@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { ReaderFooter } from './ReaderFooter'
 
 /** Hub pages use the wide column. Reading pages keep the narrow one. */
-const WIDE_PATHS = new Set(['/', '/topics', '/series', '/news'])
+const WIDE_PATHS = new Set(['/', '/topics', '/series', '/news', '/search'])
 
 /**
  * Reader frame. The navigation links only to destinations that exist and
@@ -65,6 +65,9 @@ export function ReaderLayout() {
             </NavLink>
             <NavLink to="/news" className="reader-nav-link" onClick={closeMenu}>
               Tin công nghệ
+            </NavLink>
+            <NavLink to="/search" className="reader-nav-link" onClick={closeMenu}>
+              Tìm kiếm
             </NavLink>
             <NavLink to="/about" className="reader-nav-link" onClick={closeMenu}>
               Về Ajarline

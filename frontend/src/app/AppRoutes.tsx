@@ -19,6 +19,7 @@ import { HomePage } from '../pages/HomePage'
 import { ModulePage } from '../pages/ModulePage'
 import { NewsIndexPage } from '../pages/NewsIndexPage'
 import { NewsPage } from '../pages/NewsPage'
+import { SearchPage } from '../pages/SearchPage'
 import { SeriesIndexPage } from '../pages/SeriesIndexPage'
 import { SeriesPage } from '../pages/SeriesPage'
 import { StandaloneIndexPage } from '../pages/StandaloneIndexPage'
@@ -41,6 +42,7 @@ export function AppRoutes() {
         <Route path="news/:slug" element={<NewsPage />} />
         <Route path="series" element={<SeriesIndexPage />} />
         <Route path="series/:slug" element={<SeriesPage />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="topics" element={<TopicIndexPage />} />
         <Route path="topics/:slug" element={<TopicHomePage />} />
         <Route path="*" element={<NotFoundPage />} />

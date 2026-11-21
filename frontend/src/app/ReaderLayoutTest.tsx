@@ -113,6 +113,7 @@ describe('ReaderLayout', () => {
       'Chủ đề',
       'Series',
       'Tin công nghệ',
+      'Tìm kiếm',
       'Về Ajarline',
     ])
     const about = within(mainNavigation()).getByRole('link', { name: 'Về Ajarline' })
@@ -198,5 +199,24 @@ describe('ReaderLayout', () => {
     renderAppRoute('/articles/hieu-protobuf')
 
     expect(screen.getByRole('main')).not.toHaveClass('reader-main-wide')
+  })
+
+  it('render_ShouldMarkSearchAsCurrent_WhenSearchIsOpened', () => {
+    renderAppRoute('/search')
+
+    const search = within(mainNavigation()).getByRole('link', { name: 'Tìm kiếm' })
+    expect(search).toHaveAttribute('href', '/search')
+    expect(search).toHaveAttribute('aria-current', 'page')
+    expect(within(mainNavigation()).getByRole('link', { name: 'Trang chủ' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('navigate_ShouldOpenSearch_WhenSearchLinkIsClicked', async () => {
+    const user = userEvent.setup()
+    renderAppRoute('/about')
+
+    await user.click(within(mainNavigation()).getByRole('link', { name: 'Tìm kiếm' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Bạn đang muốn tìm hiểu điều gì?' })).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/search')
   })
 })
