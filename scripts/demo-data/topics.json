@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "java",
+    "name": "Java",
+    "description": "Ngôn ngữ Java, thư viện chuẩn và kỹ thuật lập trình cơ bản. Dữ liệu demo."
+  },
+  {
+    "slug": "spring-boot",
+    "name": "Spring Boot",
+    "description": "Xây dựng ứng dụng backend với Spring Boot. Dữ liệu demo."
+  },
+  {
+    "slug": "postgresql",
+    "name": "PostgreSQL",
+    "description": "Cơ sở dữ liệu quan hệ PostgreSQL: truy vấn, chỉ mục, migration. Dữ liệu demo."
+  },
+  {
+    "slug": "tri-tue-nhan-tao",
+    "name": "Trí tuệ nhân tạo",
+    "description": "Tin tức và kiến thức về AI trong công việc của lập trình viên. Dữ liệu demo."
+  }
+]

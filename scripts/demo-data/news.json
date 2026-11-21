@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "demo-tin-java-ban-phat-hanh-moi",
+    "title": "Java ra bản phát hành mới với nhiều cải tiến hiệu năng",
+    "summary": "Bản phát hành mới của Java tập trung vào hiệu năng khởi động và bộ thu gom rác.",
+    "bodyMarkdown": [
+      "Bản phát hành mới đưa ra các cải tiến về thời gian khởi động và mức dùng bộ nhớ.",
+      "",
+      "_Tin demo, không phải tin thật._"
+    ],
+    "source": {
+      "name": "Demo News Wire",
+      "url": "https://example.com/demo/java-ban-phat-hanh-moi",
+      "publishedAt": "2026-11-10T08:00:00+07:00"
+    },
+    "topics": ["java"]
+  },
+  {
+    "slug": "demo-tin-postgresql-cap-nhat",
+    "title": "PostgreSQL cập nhật bản vá bảo mật định kỳ",
+    "summary": "Nhóm phát triển PostgreSQL phát hành bản vá sửa lỗi và vá bảo mật cho các nhánh đang hỗ trợ.",
+    "bodyMarkdown": [
+      "Người vận hành nên cập nhật lên bản vá mới nhất của nhánh đang dùng.",
+      "",
+      "_Tin demo, không phải tin thật._"
+    ],
+    "source": {
+      "name": "Demo News Wire",
+      "url": "https://example.com/demo/postgresql-cap-nhat",
+      "publishedAt": "2026-11-12T09:30:00+07:00"
+    },
+    "topics": ["postgresql"]
+  },
+  {
+    "slug": "demo-tin-spring-boot-tinh-nang-moi",
+    "title": "Spring Boot bổ sung tính năng mới cho ứng dụng đám mây",
+    "summary": "Bản Spring Boot mới cải thiện quan sát ứng dụng và rút ngắn thời gian khởi động.",
+    "bodyMarkdown": [
+      "Các thay đổi nhắm tới ứng dụng chạy trong container và cần khởi động nhanh.",
+      "",
+      "_Tin demo, không phải tin thật._"
+    ],
+    "source": {
+      "name": "Demo News Wire",
+      "url": "https://example.com/demo/spring-boot-tinh-nang-moi",
+      "publishedAt": "2026-11-15T10:00:00+07:00"
+    },
+    "topics": ["spring-boot", "java"]
+  },
+  {
+    "slug": "demo-tin-ai-ho-tro-lap-trinh",
+    "title": "Công cụ AI hỗ trợ lập trình viên viết và rà soát mã",
+    "summary": "Ngày càng nhiều nhóm dùng công cụ AI để gợi ý mã, viết kiểm thử và rà soát thay đổi.",
+    "bodyMarkdown": [
+      "Công cụ AI giúp việc lặp đi lặp lại nhanh hơn, nhưng người viết vẫn phải đọc và chịu trách nhiệm về mã.",
+      "",
+      "_Tin demo, không phải tin thật._"
+    ],
+    "source": {
+      "name": "Demo News Wire",
+      "url": "https://example.com/demo/ai-ho-tro-lap-trinh",
+      "publishedAt": "2026-11-18T14:00:00+07:00"
+    },
+    "topics": ["tri-tue-nhan-tao"]
+  }
+]

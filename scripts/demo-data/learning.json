@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "demo-lap-trinh-web-spring-boot",
+    "title": "Lập trình web với Spring Boot",
+    "summary": "Đi từ REST API đầu tiên đến kết nối cơ sở dữ liệu PostgreSQL, qua hai module ngắn.",
+    "overviewMarkdown": [
+      "## Series này dành cho ai",
+      "",
+      "Dành cho người đã biết Java cơ bản và muốn tự dựng một dịch vụ web nhỏ.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["java", "spring-boot"],
+    "modules": [
+      {
+        "slug": "demo-nen-tang-rest-api",
+        "position": 1,
+        "title": "Nền tảng REST API",
+        "summary": "Hiểu Spring Boot, tạo endpoint đầu tiên và kiểm tra dữ liệu đầu vào.",
+        "overviewMarkdown": [
+          "## Trong module này",
+          "",
+          "Ba bài ngắn: giới thiệu Spring Boot, tạo REST API đầu tiên, kiểm tra dữ liệu đầu vào.",
+          "",
+          "_Nội dung demo, không phải nội dung thật._"
+        ],
+        "topics": ["spring-boot"]
+      },
+      {
+        "slug": "demo-lam-viec-voi-postgresql",
+        "position": 2,
+        "title": "Làm việc với PostgreSQL",
+        "summary": "Kết nối ứng dụng với PostgreSQL và quản lý thay đổi schema bằng Flyway.",
+        "overviewMarkdown": [
+          "## Trong module này",
+          "",
+          "Hai bài: kết nối cơ sở dữ liệu và viết migration có kiểm soát phiên bản.",
+          "",
+          "_Nội dung demo, không phải nội dung thật._"
+        ],
+        "topics": ["postgresql", "spring-boot"]
+      }
+    ]
+  }
+]

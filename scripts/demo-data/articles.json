@@ -1,0 +1,150 @@
+[
+  {
+    "slug": "demo-spring-boot-la-gi",
+    "title": "Spring Boot là gì và vì sao nên dùng",
+    "summary": "Giới thiệu Spring Boot: cấu hình tự động, máy chủ nhúng và cách một ứng dụng web khởi động chỉ với vài dòng mã.",
+    "bodyMarkdown": [
+      "## Spring Boot giải quyết việc gì",
+      "",
+      "Spring Boot gom các thư viện của Spring và đưa ra cấu hình mặc định hợp lý. Bạn không phải viết nhiều tệp cấu hình trước khi chạy được ứng dụng đầu tiên.",
+      "",
+      "## Ba điểm chính",
+      "",
+      "- Cấu hình tự động theo thư viện có trong dự án.",
+      "- Máy chủ web nhúng, chạy bằng một lệnh.",
+      "- Starter gom sẵn các phụ thuộc hay dùng.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["spring-boot", "java"],
+    "module": "demo-nen-tang-rest-api",
+    "position": 1
+  },
+  {
+    "slug": "demo-tao-rest-api-dau-tien",
+    "title": "Tạo REST API đầu tiên với Spring Boot",
+    "summary": "Viết một controller trả về JSON và chạy thử bằng trình duyệt hoặc công cụ gọi HTTP.",
+    "bodyMarkdown": [
+      "## Một endpoint đơn giản",
+      "",
+      "Một lớp controller có một phương thức GET là đủ để trả về dữ liệu JSON cho người dùng.",
+      "",
+      "## Chạy thử",
+      "",
+      "Khởi động ứng dụng, mở địa chỉ của endpoint và kiểm tra mã trạng thái 200.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["spring-boot"],
+    "module": "demo-nen-tang-rest-api",
+    "position": 2
+  },
+  {
+    "slug": "demo-kiem-tra-du-lieu-dau-vao",
+    "title": "Kiểm tra dữ liệu đầu vào của API",
+    "summary": "Từ chối yêu cầu sai sớm, trả mã lỗi rõ ràng và không để dữ liệu xấu đi sâu vào hệ thống.",
+    "bodyMarkdown": [
+      "## Vì sao kiểm tra ở biên",
+      "",
+      "Dữ liệu từ bên ngoài không đáng tin. Kiểm tra ngay khi nhận giúp lỗi được báo gần nơi phát sinh.",
+      "",
+      "## Mã lỗi",
+      "",
+      "Dữ liệu sai hình dạng nên trả 400 kèm mã lỗi để phía gọi xử lý được.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["spring-boot", "java"],
+    "module": "demo-nen-tang-rest-api",
+    "position": 3
+  },
+  {
+    "slug": "demo-ket-noi-postgresql",
+    "title": "Kết nối Spring Boot với PostgreSQL",
+    "summary": "Cấu hình nguồn dữ liệu, tạo kết nối và đọc dữ liệu đầu tiên từ cơ sở dữ liệu PostgreSQL.",
+    "bodyMarkdown": [
+      "## Cấu hình kết nối",
+      "",
+      "Ứng dụng cần địa chỉ, tên người dùng và mật khẩu của cơ sở dữ liệu. Mật khẩu không nên nằm trong mã nguồn.",
+      "",
+      "## Đọc dữ liệu",
+      "",
+      "Sau khi kết nối được, ứng dụng đọc bảng bằng repository và trả về cho controller.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["postgresql", "spring-boot"],
+    "module": "demo-lam-viec-voi-postgresql",
+    "position": 1
+  },
+  {
+    "slug": "demo-flyway-migration",
+    "title": "Quản lý schema bằng Flyway",
+    "summary": "Viết migration theo phiên bản để schema của mọi môi trường luôn giống nhau.",
+    "bodyMarkdown": [
+      "## Migration là gì",
+      "",
+      "Mỗi thay đổi schema là một tệp SQL có số phiên bản. Flyway chạy các tệp chưa chạy, theo thứ tự.",
+      "",
+      "## Quy tắc",
+      "",
+      "Không sửa migration đã chạy. Muốn đổi thì thêm migration mới.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["postgresql"],
+    "module": "demo-lam-viec-voi-postgresql",
+    "position": 2
+  },
+  {
+    "slug": "demo-chi-muc-postgresql",
+    "title": "Chỉ mục trong PostgreSQL hoạt động thế nào",
+    "summary": "Chỉ mục giúp truy vấn nhanh hơn nhưng làm việc ghi chậm đi. Khi nào nên tạo, khi nào không.",
+    "bodyMarkdown": [
+      "## Ý tưởng",
+      "",
+      "Chỉ mục là cấu trúc phụ giúp tìm dòng theo giá trị mà không quét cả bảng.",
+      "",
+      "## Đánh đổi",
+      "",
+      "Mỗi chỉ mục tốn chỗ lưu và làm thêm việc khi ghi. Chỉ tạo chỉ mục cho truy vấn thật sự cần.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["postgresql"]
+  },
+  {
+    "slug": "demo-cach-hoc-lap-trinh",
+    "title": "Cách học lập trình hiệu quả",
+    "summary": "Vài thói quen giúp người mới tiến bộ đều: viết mã mỗi ngày, đọc mã của người khác và làm dự án nhỏ.",
+    "bodyMarkdown": [
+      "## Học bằng cách làm",
+      "",
+      "Đọc lý thuyết là chưa đủ. Hãy viết một chương trình nhỏ sau mỗi bài học.",
+      "",
+      "## Đọc mã của người khác",
+      "",
+      "Đọc một dự án nguồn mở nhỏ giúp bạn thấy cách người có kinh nghiệm tổ chức mã.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["java"]
+  },
+  {
+    "slug": "demo-java-stream-api",
+    "title": "Java Stream API cho người mới",
+    "summary": "Dùng stream để lọc, biến đổi và gom dữ liệu trong danh sách ngắn gọn hơn vòng lặp.",
+    "bodyMarkdown": [
+      "## Một dòng thay cho vòng lặp",
+      "",
+      "Stream cho phép mô tả việc lọc và biến đổi thành một chuỗi bước dễ đọc.",
+      "",
+      "## Lưu ý",
+      "",
+      "Stream không thay mọi vòng lặp. Nếu logic phức tạp, vòng lặp rõ ràng vẫn tốt hơn.",
+      "",
+      "_Nội dung demo, không phải nội dung thật._"
+    ],
+    "topics": ["java"]
+  }
+]
