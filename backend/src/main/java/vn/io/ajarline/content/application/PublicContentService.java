@@ -110,7 +110,7 @@ public class PublicContentService implements PublicContentQuery {
 
         List<PublicContentSummary> articles = window.stream()
                 .limit(size)
-                .map(this::toSummary)
+                .map(PublicContentService::toSummary)
                 .toList();
         if (articles.isEmpty()) {
             return StandaloneArticlePage.empty();
@@ -146,7 +146,7 @@ public class PublicContentService implements PublicContentQuery {
 
         List<PublicContentSummary> news = window.stream()
                 .limit(size)
-                .map(this::toSummary)
+                .map(PublicContentService::toSummary)
                 .toList();
         if (news.isEmpty()) {
             return PublicNewsPage.empty();
@@ -203,7 +203,7 @@ public class PublicContentService implements PublicContentQuery {
         }
     }
 
-    private PublicContentSummary toSummary(ContentItemEntity content) {
+    static PublicContentSummary toSummary(ContentItemEntity content) {
         return new PublicContentSummary(
                 content.getId(),
                 content.getType(),
