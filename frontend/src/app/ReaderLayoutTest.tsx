@@ -132,4 +132,71 @@ describe('ReaderLayout', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/about')
     expect(within(mainNavigation()).getByRole('link', { name: 'Về Ajarline' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('render_ShouldShowFooterLinks_WhenReaderPageOpens', () => {
+    renderAppRoute('/about')
+
+    const footer = screen.getByRole('contentinfo')
+    const links = within(within(footer).getByRole('navigation', { name: 'Liên kết cuối trang' })).getAllByRole('link')
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Chủ đề', '/topics'],
+      ['Về Ajarline', '/about'],
+    ])
+  })
+
+  it('click_ShouldOpenAndCloseMenu_WhenToggleIsPressed', async () => {
+    const user = userEvent.setup()
+    renderAppRoute('/about')
+
+    const closed = screen.getByRole('button', { name: 'Mở menu' })
+    expect(closed).toHaveAttribute('aria-expanded', 'false')
+    expect(mainNavigation()).not.toHaveClass('is-open')
+
+    await user.click(closed)
+
+    expect(screen.getByRole('button', { name: 'Đóng menu' })).toHaveAttribute('aria-expanded', 'true')
+    expect(mainNavigation()).toHaveClass('is-open')
+
+    await user.click(screen.getByRole('button', { name: 'Đóng menu' }))
+
+    expect(screen.getByRole('button', { name: 'Mở menu' })).toHaveAttribute('aria-expanded', 'false')
+    expect(mainNavigation()).not.toHaveClass('is-open')
+  })
+
+  it('keyboard_ShouldCloseMenu_WhenEscapeIsPressed', async () => {
+    const user = userEvent.setup()
+    renderAppRoute('/about')
+    await user.click(screen.getByRole('button', { name: 'Mở menu' }))
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.getByRole('button', { name: 'Mở menu' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('click_ShouldCloseMenu_WhenALinkIsChosen', async () => {
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
+    const user = userEvent.setup()
+    renderAppRoute('/about')
+    await user.click(screen.getByRole('button', { name: 'Mở menu' }))
+
+    await user.click(within(mainNavigation()).getByRole('link', { name: 'Series' }))
+
+    expect(screen.getByRole('button', { name: 'Mở menu' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('render_ShouldUseWideColumn_WhenAHubIsOpened', () => {
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
+
+    renderAppRoute('/series')
+
+    expect(screen.getByRole('main')).toHaveClass('reader-main-wide')
+  })
+
+  it('render_ShouldUseReadingColumn_WhenAnArticleIsOpened', () => {
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
+
+    renderAppRoute('/articles/hieu-protobuf')
+
+    expect(screen.getByRole('main')).not.toHaveClass('reader-main-wide')
+  })
 })
