@@ -70,6 +70,22 @@ class PageQueryTest {
                 });
     }
 
+    @Test
+    void parse_ShouldUseTheGivenDefaultSize_WhenSizeIsAbsent() {
+        PageQuery query = PageQuery.parse(null, null, 50, 10);
+
+        assertThat(query.page()).isZero();
+        assertThat(query.size()).isEqualTo(10);
+    }
+
+    @Test
+    void parse_ShouldKeepTheGivenSizeAndLimit_WhenADefaultSizeIsPassed() {
+        assertThat(PageQuery.parse("2", "7", 50, 10).size()).isEqualTo(7);
+        assertThatThrownBy(() -> PageQuery.parse("0", "51", 50, 10))
+                .isInstanceOfSatisfying(ApiQueryException.class,
+                        exception -> assertThat(exception.code()).isEqualTo("INVALID_PAGE_SIZE"));
+    }
+
     private static void assertRejected(String page, String size, String code) {
         assertThatThrownBy(() -> PageQuery.parse(page, size))
                 .isInstanceOfSatisfying(ApiQueryException.class,
