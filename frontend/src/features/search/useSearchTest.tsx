@@ -108,4 +108,96 @@ describe('useSearch', () => {
     expect(signals.get(searchApiPath('java'))?.aborted).toBe(true)
     expect(itemIds(result.current.state)).toEqual(['spring-1'])
   })
+
+  it('loadMore_ShouldAppendTheNextPage_WhenThereIsAnotherPage', async () => {
+    new StubApiServer()
+      .on('GET', searchApiPath('java'), jsonResponse(200, searchResponse([contentItem({ id: 'a' })], { hasMore: true })))
+      .on(
+        'GET',
+        searchApiPath('java', { page: 1 }),
+        jsonResponse(200, searchResponse([contentItem({ id: 'b' })], { page: 1 })),
+      )
+      .install()
+    const { result } = renderHook(() => useSearch(JAVA), { wrapper })
+    await waitFor(() => expect(result.current.state.status).toBe('loaded'))
+
+    act(() => result.current.loadMore())
+
+    await waitFor(() => expect(itemIds(result.current.state)).toEqual(['a', 'b']))
+    expect(result.current.state).toMatchObject({ hasMore: false, lastPage: 1, more: 'idle' })
+  })
+
+  it('loadMore_ShouldKeepTheListAndAllowRetry_WhenTheNextPageFails', async () => {
+    new StubApiServer()
+      .on('GET', searchApiPath('java'), jsonResponse(200, searchResponse([contentItem({ id: 'a' })], { hasMore: true })))
+      .on(
+        'GET',
+        searchApiPath('java', { page: 1 }),
+        problemResponse(500, 'INTERNAL_ERROR'),
+        jsonResponse(200, searchResponse([contentItem({ id: 'b' })], { page: 1 })),
+      )
+      .install()
+    const { result } = renderHook(() => useSearch(JAVA), { wrapper })
+    await waitFor(() => expect(result.current.state.status).toBe('loaded'))
+
+    act(() => result.current.loadMore())
+    await waitFor(() => expect(result.current.state).toMatchObject({ more: 'failed' }))
+
+    expect(itemIds(result.current.state)).toEqual(['a'])
+    act(() => result.current.loadMore())
+    await waitFor(() => expect(itemIds(result.current.state)).toEqual(['a', 'b']))
+  })
+
+  it('loadMore_ShouldKeepTheListAndStopAsking_WhenTheNextPageIsEmpty', async () => {
+    new StubApiServer()
+      .on('GET', searchApiPath('java'), jsonResponse(200, searchResponse([contentItem({ id: 'a' })], { hasMore: true })))
+      .on(
+        'GET',
+        searchApiPath('java', { page: 1 }),
+        jsonResponse(200, searchResponse([], { page: 1, noRelevantResult: false })),
+      )
+      .install()
+    const { result } = renderHook(() => useSearch(JAVA), { wrapper })
+    await waitFor(() => expect(result.current.state.status).toBe('loaded'))
+
+    act(() => result.current.loadMore())
+
+    await waitFor(() => expect(result.current.state).toMatchObject({ hasMore: false, more: 'idle' }))
+    expect(itemIds(result.current.state)).toEqual(['a'])
+    expect(result.current.state).toMatchObject({ view: { kind: 'results' } })
+  })
+
+  it('loadMore_ShouldIgnoreTheAnswer_WhenTheQueryChangesBeforeItArrives', async () => {
+    let finishMore: (response: Response) => void = () => {}
+    const slowMore = new Promise<Response>((resolve) => {
+      finishMore = resolve
+    })
+    vi.stubGlobal('fetch', (input: RequestInfo | URL) => {
+      const path = String(input)
+      if (path === searchApiPath('java')) {
+        return Promise.resolve(ok(searchResponse([contentItem({ id: 'a' })], { hasMore: true })))
+      }
+      if (path === searchApiPath('java', { page: 1 })) {
+        return slowMore
+      }
+      if (path === searchApiPath('spring')) {
+        return Promise.resolve(ok(searchResponse([contentItem({ id: 'c' })])))
+      }
+      throw new Error(`Unexpected request in test: ${path}`)
+    })
+    const { result, rerender } = renderHook(({ query }) => useSearch(query), {
+      wrapper,
+      initialProps: { query: JAVA },
+    })
+    await waitFor(() => expect(result.current.state.status).toBe('loaded'))
+    act(() => result.current.loadMore())
+
+    rerender({ query: { q: 'spring', typesParam: null } })
+    await waitFor(() => expect(itemIds(result.current.state)).toEqual(['c']))
+    await act(async () => {
+      finishMore(ok(searchResponse([contentItem({ id: 'b' })], { page: 1 })))
+    })
+
+    expect(itemIds(result.current.state)).toEqual(['c'])
+  })
 })

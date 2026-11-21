@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { contentItem } from '../../topic-browsing/fixture/publicTopicFixture'
 import { searchResponse } from '../fixture/searchFixture'
-import { viewOf } from './searchState'
+import { viewOf, withMorePage } from './searchState'
 
 describe('viewOf', () => {
   it('viewOf_ShouldReturnResults_WhenTheAnswerHasItems', () => {
@@ -30,5 +30,34 @@ describe('viewOf', () => {
     expect(viewOf(searchResponse([], { noRelevantResult: false, degraded: true }), true)).toEqual({
       kind: 'pastEnd',
     })
+  })
+})
+
+describe('withMorePage', () => {
+  it('withMorePage_ShouldAppendTheNewItemsAtTheEnd_WhenTheNextPageHasItems', () => {
+    const first = contentItem({ id: 'a' })
+    const second = contentItem({ id: 'b' })
+
+    const result = withMorePage([first], searchResponse([second], { hasMore: true }))
+
+    expect(result.items.map((item) => item.id)).toEqual(['a', 'b'])
+    expect(result.hasMore).toBe(true)
+  })
+
+  it('withMorePage_ShouldKeepTheListAndStopAsking_WhenTheNextPageIsEmpty', () => {
+    const first = contentItem({ id: 'a' })
+
+    const result = withMorePage([first], searchResponse([], { noRelevantResult: false, hasMore: true }))
+
+    expect(result.items.map((item) => item.id)).toEqual(['a'])
+    expect(result.hasMore).toBe(false)
+  })
+
+  it('withMorePage_ShouldKeepEveryItem_WhenTheSameItemComesAgain', () => {
+    const item = contentItem({ id: 'a' })
+
+    const result = withMorePage([item], searchResponse([item]))
+
+    expect(result.items).toHaveLength(2)
   })
 })

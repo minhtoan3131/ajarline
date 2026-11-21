@@ -9,7 +9,7 @@ import { useSearch } from '../features/search/useSearch'
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = parseSearchQuery(searchParams)
-  const { state, retry } = useSearch(query)
+  const { state, retry, loadMore } = useSearch(query)
 
   // A new search is a new history entry, so Back returns to the previous one.
   function search(next: SearchQuery) {
@@ -41,7 +41,9 @@ export function SearchPage() {
             onRetry={retry}
             onClearFilter={() => search({ q: query.q, typesParam: null })}
           />
-          {state.status === 'loaded' && state.view.kind === 'results' && <SearchResults items={state.items} />}
+          {state.status === 'loaded' && state.view.kind === 'results' && (
+            <SearchResults items={state.items} hasMore={state.hasMore} more={state.more} onLoadMore={loadMore} />
+          )}
         </section>
       )}
     </section>

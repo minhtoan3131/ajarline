@@ -182,4 +182,47 @@ describe('SearchPage', () => {
     expect(screen.getByRole('checkbox', { name: 'Bài viết' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Module' })).not.toBeChecked()
   })
+
+  it('click_ShouldAppendTheNextPage_WhenShowMoreIsPressed', async () => {
+    new StubApiServer()
+      .on(
+        'GET',
+        searchApiPath('java'),
+        jsonResponse(200, searchResponse([contentItem({ id: 'a', slug: 'bai-a', title: 'Bài A' })], { hasMore: true })),
+      )
+      .on(
+        'GET',
+        searchApiPath('java', { page: 1 }),
+        jsonResponse(200, searchResponse([contentItem({ id: 'b', slug: 'bai-b', title: 'Bài B' })], { page: 1 })),
+      )
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/search?q=java')
+
+    await user.click(await screen.findByRole('button', { name: 'Xem thêm' }))
+
+    expect(await screen.findByRole('link', { name: 'Bài B' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Bài A' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Xem thêm' })).toBeNull()
+  })
+
+  it('click_ShouldKeepTheListAndShowAnError_WhenShowMoreFails', async () => {
+    new StubApiServer()
+      .on(
+        'GET',
+        searchApiPath('java'),
+        jsonResponse(200, searchResponse([contentItem({ id: 'a', slug: 'bai-a', title: 'Bài A' })], { hasMore: true })),
+      )
+      .on('GET', searchApiPath('java', { page: 1 }), problemResponse(500, 'INTERNAL_ERROR'))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/search?q=java')
+
+    await user.click(await screen.findByRole('button', { name: 'Xem thêm' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải thêm được kết quả')
+    expect(screen.getByRole('link', { name: 'Bài A' })).toBeInTheDocument()
+    expect(screen.queryByText('Chưa tìm thấy kết quả phù hợp.')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+  })
 })

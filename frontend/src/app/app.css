@@ -1798,3 +1798,8 @@ a.admin-button {
     text-align: left;
   }
 }
+
+.reader-search-more {
+  display: block;
+  margin: 24px auto 0;
+}
