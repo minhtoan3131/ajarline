@@ -44,6 +44,7 @@ springdoc:
     - vn.io.ajarline.administration.api
     - vn.io.ajarline.content.api
     - vn.io.ajarline.learning.api
+    - vn.io.ajarline.retrieval.api
     - vn.io.ajarline.topic.api
   paths-to-match:
     - /api/auth/v1/**
@@ -62,6 +63,7 @@ springdoc:
     - /api/admin/v1/content
     - /api/admin/v1/content/**
     - /api/v1/articles/**
+    - /api/v1/search
     - /api/v1/news
     - /api/v1/news/**
     - /api/v1/modules/**

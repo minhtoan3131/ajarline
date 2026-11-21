@@ -80,6 +80,8 @@ class ApiDocumentationIT {
                     "get", "listPublicNews")),
             Map.entry("/api/v1/news/{slug}", Map.of(
                     "get", "getPublicNews")),
+            Map.entry("/api/v1/search", Map.of(
+                    "get", "searchContent")),
             Map.entry("/api/v1/series", Map.of(
                     "get", "listPublicSeries")),
             Map.entry("/api/v1/series/{slug}", Map.of(
