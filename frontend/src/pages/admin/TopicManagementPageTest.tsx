@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -223,7 +223,6 @@ describe('TopicManagementPage create form', () => {
     await openCreateForm(user)
     await user.type(screen.getByLabelText('Tên'), 'Tạm')
     expect(screen.getByRole('button', { name: 'Tạo Topic' })).toBeDisabled()
-    expect(screen.getByText('Lưu hoặc hủy thay đổi hiện tại trước khi mở Topic khác.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Hủy' }))
 
@@ -422,5 +421,114 @@ describe('TopicManagementPage delete', () => {
     expect(screen.queryByLabelText('Slug')).toBeNull()
     expect(await screen.findByText('Chưa có Topic nào.')).toBeInTheDocument()
     expect(api.requestsTo('GET', TOPICS_PATH)).toHaveLength(2)
+  })
+})
+
+describe('TopicManagementPage dialog', () => {
+  it('open_ShouldShowCreateFormInNamedDialogAndFocusSlug_WhenCreateIsClicked', async () => {
+    givenSignedInAdmin(new StubApiServer()).on('GET', TOPICS_PATH, jsonResponse(200, topicList())).install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+
+    await openCreateForm(user)
+
+    const dialog = screen.getByRole('dialog', { name: 'Topic mới' })
+    expect(within(dialog).getByLabelText('Slug')).toHaveFocus()
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1)
+  })
+
+  it('open_ShouldFocusNameField_WhenEditIsClickedBecauseSlugIsReadOnly', async () => {
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', TOPICS_PATH, jsonResponse(200, topicList(activeTopic())))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa Topic Java' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Sửa Topic' })
+    expect(within(dialog).getByLabelText('Tên')).toHaveFocus()
+  })
+
+  it('close_ShouldDiscardChangesAndSendNothing_WhenEscapeIsPressed', async () => {
+    const api = givenSignedInAdmin(new StubApiServer())
+      .on('GET', TOPICS_PATH, jsonResponse(200, topicList(activeTopic())))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await user.click(await screen.findByRole('button', { name: 'Sửa Topic Java' }))
+    await user.type(screen.getByLabelText('Tên'), ' mới')
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(api.requestsTo('PUT', topicPath(TOPIC_ID))).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Sửa Topic Java' }))
+    expect(screen.getByLabelText('Tên')).toHaveValue('Java')
+  })
+
+  it('close_ShouldCloseDialogWithoutRequest_WhenCloseButtonIsClicked', async () => {
+    const api = givenSignedInAdmin(new StubApiServer())
+      .on('GET', TOPICS_PATH, jsonResponse(200, topicList()))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await user.type(screen.getByLabelText('Slug'), 'java')
+
+    await user.click(screen.getByRole('button', { name: 'Đóng' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(api.requestsTo('POST', TOPICS_PATH)).toHaveLength(0)
+  })
+
+  it('close_ShouldKeepDialogAndTypedText_WhenBackdropIsPressed', async () => {
+    givenSignedInAdmin(new StubApiServer()).on('GET', TOPICS_PATH, jsonResponse(200, topicList())).install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await user.type(screen.getByLabelText('Slug'), 'java')
+    const backdrop = screen.getByRole('dialog').parentElement as HTMLElement
+
+    await user.click(backdrop)
+
+    expect(screen.getByRole('dialog', { name: 'Topic mới' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Slug')).toHaveValue('java')
+  })
+
+  it('save_ShouldShowFailureInsideDialogOnly_WhenServerRejects', async () => {
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', TOPICS_PATH, jsonResponse(200, topicList()))
+      .on('POST', TOPICS_PATH, problemResponse(422, 'VALIDATION_FAILED'))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await fillCreateForm(user, { slug: 'khong hop le', name: 'Java' })
+    const dialog = screen.getByRole('dialog')
+
+    await user.click(screen.getByRole('button', { name: 'Tạo' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Giá trị chưa hợp lệ')
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(within(dialog).getByLabelText('Slug')).toHaveValue('khong hop le')
+  })
+
+  it('save_ShouldCloseDialogAndShowNoticeOnPage_WhenTopicIsCreated', async () => {
+    const created = activeTopic()
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', TOPICS_PATH, jsonResponse(200, topicList()), jsonResponse(200, topicList(created)))
+      .on('POST', TOPICS_PATH, jsonResponse(201, created))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await fillCreateForm(user, { slug: 'java', name: 'Java' })
+
+    await user.click(screen.getByRole('button', { name: 'Tạo' }))
+
+    expect(await screen.findByText('Đã tạo Topic.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.body).not.toHaveClass('scroll-locked')
   })
 })

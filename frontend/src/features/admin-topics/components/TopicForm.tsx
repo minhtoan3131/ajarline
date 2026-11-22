@@ -1,4 +1,4 @@
-import { useId, useState, type ChangeEvent } from 'react'
+import { useId, useState, type ChangeEvent, type RefObject } from 'react'
 
 import type { TopicAdminItem, TopicFields } from '../model/topic'
 import type { TopicFailure } from '../model/topicFailure'
@@ -11,6 +11,8 @@ export interface TopicFormProps {
   failure: TopicFailure | null
   pending: PendingTopicAction | null
   dirty: boolean
+  /** Gets the focus when the dialog opens: the slug when creating, the name when editing. */
+  firstFieldRef: RefObject<HTMLInputElement | null>
   onChange: (changes: Partial<TopicFields>) => void
   onSubmit: () => void
   onCancel: () => void
@@ -18,7 +20,18 @@ export interface TopicFormProps {
 }
 
 /** Form for one Topic. It keeps the typed text on every failure. */
-export function TopicForm({ topic, fields, failure, pending, dirty, onChange, onSubmit, onCancel, onDelete }: TopicFormProps) {
+export function TopicForm({
+  topic,
+  fields,
+  failure,
+  pending,
+  dirty,
+  firstFieldRef,
+  onChange,
+  onSubmit,
+  onCancel,
+  onDelete,
+}: TopicFormProps) {
   const idPrefix = useId()
   const editing = topic !== null
   const saving = pending === 'saving'
@@ -27,20 +40,19 @@ export function TopicForm({ topic, fields, failure, pending, dirty, onChange, on
 
   return (
     <form
-      className="topic-form"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
         onSubmit()
       }}
     >
-      <h2>{editing ? 'Sửa Topic' : 'Topic mới'}</h2>
       <TopicField
         id={`${idPrefix}-slug`}
         label="Slug"
         value={fields.slug}
         error={slugError}
         readOnly={editing}
+        inputRef={editing ? undefined : firstFieldRef}
         hint={
           editing
             ? 'Slug đã cố định từ lúc tạo.'
@@ -53,6 +65,7 @@ export function TopicForm({ topic, fields, failure, pending, dirty, onChange, on
         label="Tên"
         value={fields.name}
         error={null}
+        inputRef={editing ? firstFieldRef : undefined}
         hint="Tên hiển thị cho người đọc, tối đa 200 ký tự."
         onChange={(name) => onChange({ name })}
       />
@@ -74,22 +87,24 @@ export function TopicForm({ topic, fields, failure, pending, dirty, onChange, on
         <label htmlFor={`${idPrefix}-active`}>Cho phép gán Topic này cho bài viết mới</label>
       </div>
       <p className="admin-field-hint">Tắt không xóa Topic: các bài đã gắn vẫn được giữ.</p>
-      <div className="topic-form-actions">
-        <button type="submit" className="admin-button admin-button-primary" disabled={busy}>
-          {submitLabel(editing, saving)}
-        </button>
-        <button type="button" className="admin-button" disabled={busy} onClick={onCancel}>
-          Hủy
-        </button>
-        <p className="topic-form-status" aria-live="polite">
-          {dirty ? 'Có thay đổi chưa lưu' : ''}
-        </p>
-      </div>
-      {topic !== null && (
-        <div className="topic-form-danger">
-          <DeleteControl topicName={topic.name} deleting={pending === 'deleting'} disabled={busy} onDelete={onDelete} />
+      <div className="admin-dialog-footer">
+        {topic !== null && (
+          <div className="admin-dialog-footer-danger">
+            <DeleteControl topicName={topic.name} deleting={pending === 'deleting'} disabled={busy} onDelete={onDelete} />
+          </div>
+        )}
+        <div className="admin-dialog-footer-actions">
+          <p className="admin-dialog-status" aria-live="polite">
+            {dirty ? 'Có thay đổi chưa lưu' : ''}
+          </p>
+          <button type="button" className="admin-button" disabled={busy} onClick={onCancel}>
+            Hủy
+          </button>
+          <button type="submit" className="admin-button admin-button-primary" disabled={busy}>
+            {submitLabel(editing, saving)}
+          </button>
         </div>
-      )}
+      </div>
     </form>
   )
 }
@@ -120,7 +135,7 @@ function DeleteControl({ topicName, deleting, disabled, onDelete }: DeleteContro
     )
   }
   return (
-    <div className="topic-delete-confirm" role="group" aria-label="Xác nhận xóa Topic">
+    <div className="admin-delete-confirm" role="group" aria-label="Xác nhận xóa Topic">
       <p>Xóa Topic “{topicName}”? Việc này không hoàn tác được.</p>
       <button
         type="button"
@@ -156,9 +171,10 @@ interface TopicFieldProps {
   hint?: string
   readOnly?: boolean
   rows?: number
+  inputRef?: RefObject<HTMLInputElement | null>
 }
 
-function TopicField({ id, label, value, error, onChange, hint, readOnly = false, rows }: TopicFieldProps) {
+function TopicField({ id, label, value, error, onChange, hint, readOnly = false, rows, inputRef }: TopicFieldProps) {
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const describedBy = [hint === undefined ? null : hintId, error === null ? null : errorId]
@@ -177,7 +193,7 @@ function TopicField({ id, label, value, error, onChange, hint, readOnly = false,
   return (
     <div className="admin-field">
       <label htmlFor={id}>{label}</label>
-      {rows === undefined ? <input type="text" {...control} /> : <textarea rows={rows} {...control} />}
+      {rows === undefined ? <input type="text" ref={inputRef} {...control} /> : <textarea rows={rows} {...control} />}
       {hint !== undefined && (
         <p id={hintId} className="admin-field-hint">
           {hint}
