@@ -26,7 +26,7 @@ export function ConceptDeleteControl({ conceptName, deleting, disabled, onDelete
     )
   }
   return (
-    <div className="concept-delete-confirm" role="group" aria-label="Xác nhận xóa Concept">
+    <div className="admin-delete-confirm" role="group" aria-label="Xác nhận xóa Concept">
       <p>Xóa Concept “{conceptName}”? Các expression của nó bị xóa theo. Việc này không hoàn tác được.</p>
       <button
         type="button"

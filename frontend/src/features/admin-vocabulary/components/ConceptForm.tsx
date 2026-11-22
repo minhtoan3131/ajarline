@@ -1,4 +1,4 @@
-import { useId, type ChangeEvent } from 'react'
+import { useId, type ChangeEvent, type RefObject } from 'react'
 
 import type { ConceptAdminItem, ConceptFieldChanges, ConceptFields, ExpressionChanges } from '../model/concept'
 import type { ConceptFailure } from '../model/conceptFailure'
@@ -13,6 +13,8 @@ export interface ConceptFormProps {
   failure: ConceptFailure | null
   pending: PendingConceptAction | null
   dirty: boolean
+  /** Gets the focus when the dialog opens: the key when creating, the name when editing. */
+  firstFieldRef: RefObject<HTMLInputElement | null>
   onChange: (changes: ConceptFieldChanges) => void
   onAddExpression: () => void
   onChangeExpression: (rowKey: string, changes: ExpressionChanges) => void
@@ -29,6 +31,7 @@ export function ConceptForm({
   failure,
   pending,
   dirty,
+  firstFieldRef,
   onChange,
   onAddExpression,
   onChangeExpression,
@@ -45,37 +48,39 @@ export function ConceptForm({
 
   return (
     <form
-      className="concept-form"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
         onSubmit()
       }}
     >
-      <h2>{editing ? 'Sửa Concept' : 'Concept mới'}</h2>
-      <ConceptField
-        id={`${idPrefix}-key`}
-        label="Key"
-        value={fields.key}
-        error={keyError}
-        maxLength={160}
-        readOnly={editing}
-        hint={
-          editing
-            ? 'Key đã cố định từ lúc tạo.'
-            : 'Chữ thường, chữ số, ngăn cách bằng dấu gạch ngang, gạch dưới hoặc dấu chấm. Không đổi được sau khi tạo.'
-        }
-        onChange={(key) => onChange({ key })}
-      />
-      <ConceptField
-        id={`${idPrefix}-name`}
-        label="Tên"
-        value={fields.displayName}
-        error={null}
-        maxLength={200}
-        hint="Tên hiển thị cho Admin, tối đa 200 ký tự."
-        onChange={(displayName) => onChange({ displayName })}
-      />
+      <div className="concept-form-pair">
+        <ConceptField
+          id={`${idPrefix}-key`}
+          label="Key"
+          value={fields.key}
+          error={keyError}
+          maxLength={160}
+          readOnly={editing}
+          inputRef={editing ? undefined : firstFieldRef}
+          hint={
+            editing
+              ? 'Key đã cố định từ lúc tạo.'
+              : 'Chữ thường, chữ số, ngăn cách bằng dấu gạch ngang, gạch dưới hoặc dấu chấm. Không đổi được sau khi tạo.'
+          }
+          onChange={(key) => onChange({ key })}
+        />
+        <ConceptField
+          id={`${idPrefix}-name`}
+          label="Tên"
+          value={fields.displayName}
+          error={null}
+          maxLength={200}
+          inputRef={editing ? firstFieldRef : undefined}
+          hint="Tên hiển thị cho Admin, tối đa 200 ký tự."
+          onChange={(displayName) => onChange({ displayName })}
+        />
+      </div>
       <ConceptField
         id={`${idPrefix}-description`}
         label="Mô tả"
@@ -101,27 +106,29 @@ export function ConceptForm({
         onChange={onChangeExpression}
         onRemove={onRemoveExpression}
       />
-      <div className="concept-form-actions">
-        <button type="submit" className="admin-button admin-button-primary" disabled={busy}>
-          {submitLabel(editing, saving)}
-        </button>
-        <button type="button" className="admin-button" disabled={busy} onClick={onCancel}>
-          Hủy
-        </button>
-        <p className="concept-form-status" aria-live="polite">
-          {dirty ? 'Có thay đổi chưa lưu' : ''}
-        </p>
-      </div>
-      {concept !== null && (
-        <div className="concept-form-danger">
-          <ConceptDeleteControl
-            conceptName={concept.displayName}
-            deleting={pending === 'deleting'}
-            disabled={busy}
-            onDelete={onDelete}
-          />
+      <div className="admin-dialog-footer">
+        {concept !== null && (
+          <div className="admin-dialog-footer-danger">
+            <ConceptDeleteControl
+              conceptName={concept.displayName}
+              deleting={pending === 'deleting'}
+              disabled={busy}
+              onDelete={onDelete}
+            />
+          </div>
+        )}
+        <div className="admin-dialog-footer-actions">
+          <p className="admin-dialog-status" aria-live="polite">
+            {dirty ? 'Có thay đổi chưa lưu' : ''}
+          </p>
+          <button type="button" className="admin-button" disabled={busy} onClick={onCancel}>
+            Hủy
+          </button>
+          <button type="submit" className="admin-button admin-button-primary" disabled={busy}>
+            {submitLabel(editing, saving)}
+          </button>
         </div>
-      )}
+      </div>
     </form>
   )
 }
@@ -143,9 +150,21 @@ interface ConceptFieldProps {
   hint?: string
   readOnly?: boolean
   rows?: number
+  inputRef?: RefObject<HTMLInputElement | null>
 }
 
-function ConceptField({ id, label, value, error, onChange, maxLength, hint, readOnly = false, rows }: ConceptFieldProps) {
+function ConceptField({
+  id,
+  label,
+  value,
+  error,
+  onChange,
+  maxLength,
+  hint,
+  readOnly = false,
+  rows,
+  inputRef,
+}: ConceptFieldProps) {
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const describedBy = [hint === undefined ? null : hintId, error === null ? null : errorId]
@@ -165,7 +184,7 @@ function ConceptField({ id, label, value, error, onChange, maxLength, hint, read
   return (
     <div className="admin-field">
       <label htmlFor={id}>{label}</label>
-      {rows === undefined ? <input type="text" {...control} /> : <textarea rows={rows} {...control} />}
+      {rows === undefined ? <input type="text" ref={inputRef} {...control} /> : <textarea rows={rows} {...control} />}
       {hint !== undefined && (
         <p id={hintId} className="admin-field-hint">
           {hint}

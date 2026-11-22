@@ -333,7 +333,6 @@ describe('ConceptManagementPage create form', () => {
     await openCreateForm(user)
     await user.type(screen.getByLabelText('Tên'), 'Tạm')
     expect(screen.getByRole('button', { name: 'Tạo Concept' })).toBeDisabled()
-    expect(screen.getByText('Lưu hoặc hủy thay đổi hiện tại trước khi mở Concept khác.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Hủy' }))
 
@@ -687,5 +686,116 @@ describe('ConceptManagementPage delete', () => {
     expect(screen.getByRole('button', { name: 'Xóa Concept' })).toBeEnabled()
     expect(screen.getByRole('table', { name: 'Danh sách Concept' })).toHaveTextContent('Thread')
     expect(api.requestsTo('GET', CONCEPTS_PATH)).toHaveLength(1)
+  })
+})
+
+describe('ConceptManagementPage dialog', () => {
+  it('open_ShouldShowCreateFormInNamedDialogAndFocusKey_WhenCreateIsClicked', async () => {
+    givenSignedInAdmin(new StubApiServer()).on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList())).install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+
+    await openCreateForm(user)
+
+    const dialog = screen.getByRole('dialog', { name: 'Concept mới' })
+    expect(within(dialog).getByLabelText('Key')).toHaveFocus()
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1)
+  })
+
+  it('open_ShouldFocusNameField_WhenEditIsClickedBecauseKeyIsReadOnly', async () => {
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList(activeConcept())))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa Concept Thread' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Sửa Concept' })
+    expect(within(dialog).getByLabelText('Tên')).toHaveFocus()
+  })
+
+  it('close_ShouldDiscardChangesAndSendNothing_WhenEscapeIsPressed', async () => {
+    const api = givenSignedInAdmin(new StubApiServer())
+      .on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList(activeConcept())))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await user.click(await screen.findByRole('button', { name: 'Sửa Concept Thread' }))
+    await user.type(screen.getByLabelText('Tên'), ' mới')
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(api.requestsTo('PUT', conceptPath(CONCEPT_ID))).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Sửa Concept Thread' }))
+    expect(screen.getByLabelText('Tên')).toHaveValue('Thread')
+  })
+
+  it('close_ShouldCloseDialogWithoutRequest_WhenCloseButtonIsClicked', async () => {
+    const api = givenSignedInAdmin(new StubApiServer())
+      .on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList()))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await user.type(screen.getByLabelText('Key'), 'thread')
+
+    await user.click(screen.getByRole('button', { name: 'Đóng' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(api.requestsTo('POST', CONCEPTS_PATH)).toHaveLength(0)
+  })
+
+  it('close_ShouldKeepDialogAndTypedTextIncludingRows_WhenBackdropIsPressed', async () => {
+    givenSignedInAdmin(new StubApiServer()).on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList())).install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await user.type(screen.getByLabelText('Key'), 'thread')
+    await addExpression(user, 'đa luồng')
+    const backdrop = screen.getByRole('dialog').parentElement as HTMLElement
+
+    await user.click(backdrop)
+
+    expect(screen.getByRole('dialog', { name: 'Concept mới' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Key')).toHaveValue('thread')
+    expect(expressionTexts()).toEqual(['đa luồng'])
+  })
+
+  it('save_ShouldShowFailureInsideDialogOnly_WhenServerRejects', async () => {
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList()))
+      .on('POST', CONCEPTS_PATH, problemResponse(422, 'VALIDATION_FAILED'))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await fillCreateForm(user, { key: 'khong hop le', displayName: 'Thread' })
+    const dialog = screen.getByRole('dialog')
+
+    await user.click(screen.getByRole('button', { name: 'Tạo' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Giá trị chưa hợp lệ')
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(within(dialog).getByLabelText('Key')).toHaveValue('khong hop le')
+  })
+
+  it('save_ShouldCloseDialogAndShowNoticeOnPage_WhenConceptIsCreated', async () => {
+    const created = activeConcept()
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList()), jsonResponse(200, conceptList(created)))
+      .on('POST', CONCEPTS_PATH, jsonResponse(201, created))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(ROUTE)
+    await openCreateForm(user)
+    await fillCreateForm(user, { key: 'thread', displayName: 'Thread' })
+
+    await user.click(screen.getByRole('button', { name: 'Tạo' }))
+
+    expect(await screen.findByText('Đã tạo Concept.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.body).not.toHaveClass('scroll-locked')
   })
 })
