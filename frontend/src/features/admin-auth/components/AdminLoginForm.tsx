@@ -43,25 +43,29 @@ export function AdminLoginForm() {
   return (
     <form className="admin-login" noValidate onSubmit={(event) => void submit(event)}>
       <h1>Đăng nhập quản trị</h1>
-      <label htmlFor="admin-username">Tên đăng nhập</label>
-      <input
-        id="admin-username"
-        className="admin-input"
-        name="username"
-        autoComplete="username"
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-      />
-      <label htmlFor="admin-password">Mật khẩu</label>
-      <input
-        id="admin-password"
-        className="admin-input"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-      />
+      <div className="admin-login-field">
+        <label htmlFor="admin-username">Tên đăng nhập</label>
+        <input
+          id="admin-username"
+          className="admin-input"
+          name="username"
+          autoComplete="username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+        />
+      </div>
+      <div className="admin-login-field">
+        <label htmlFor="admin-password">Mật khẩu</label>
+        <input
+          id="admin-password"
+          className="admin-input"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </div>
       {feedback.kind !== 'none' && (
         <p className="admin-notice admin-notice-error" role="alert">
           {feedbackText(feedback)}

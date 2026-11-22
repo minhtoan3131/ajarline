@@ -9,6 +9,8 @@ import {
   givenAnonymousVisitor,
   givenSignedInAdmin,
 } from '../../features/admin-auth/fixture/adminSessionFixture'
+import { givenContentIndex } from '../../features/admin-content/fixture/contentIndexFixture'
+import { activeTopic, TOPICS_PATH, topicList } from '../../features/admin-topics/fixture/topicAdminFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../../shared/api/testsupport/StubApiServer'
 
 const LOGIN = '/api/auth/v1/login'
@@ -36,29 +38,47 @@ describe('AdminLoginPage', () => {
 
   it('signIn_ShouldRenewCsrfAroundLogin_WhenCredentialsAreValid', async () => {
     // Given
-    const api = new StubApiServer()
-      .on('GET', '/api/auth/v1/session', jsonResponse(200, { authenticated: false }))
-      .on(
-        'GET',
-        '/api/auth/v1/csrf',
-        jsonResponse(200, csrfTokenBody('boot')),
-        jsonResponse(200, csrfTokenBody('before-login')),
-        jsonResponse(200, csrfTokenBody('after-login')),
-      )
-      .on('POST', LOGIN, jsonResponse(200, { authenticated: true }))
-      .install()
+    const api = givenContentIndex(
+      new StubApiServer()
+        .on('GET', '/api/auth/v1/session', jsonResponse(200, { authenticated: false }))
+        .on(
+          'GET',
+          '/api/auth/v1/csrf',
+          jsonResponse(200, csrfTokenBody('boot')),
+          jsonResponse(200, csrfTokenBody('before-login')),
+          jsonResponse(200, csrfTokenBody('after-login')),
+        )
+        .on('POST', LOGIN, jsonResponse(200, { authenticated: true })),
+      [],
+    ).install()
     renderAppRoute('/admin/login')
 
     // When
     await submitCredentials('admin', 'correct horse battery staple')
 
     // Then
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/articles/new'))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/content'))
     const [login] = api.requestsTo('POST', LOGIN)
     expect(login.body).toEqual({ username: 'admin', password: 'correct horse battery staple' })
     expect(login.headers.get('X-CSRF-TOKEN')).toBe('before-login')
     const calls = api.requests.map((request) => `${request.method} ${request.path}`)
     expect(calls.lastIndexOf('GET /api/auth/v1/csrf')).toBeGreaterThan(calls.indexOf(`POST ${LOGIN}`))
+  })
+
+  it('signIn_ShouldReturnToRequestedPage_WhenVisitorWasSentFromAdminPage', async () => {
+    // Given
+    givenAnonymousVisitor(new StubApiServer())
+      .on('POST', LOGIN, jsonResponse(200, { authenticated: true }))
+      .on('GET', TOPICS_PATH, jsonResponse(200, topicList(activeTopic())))
+      .install()
+    renderAppRoute('/admin/topics')
+
+    // When
+    await submitCredentials('admin', 'correct horse battery staple')
+
+    // Then
+    expect(await screen.findByRole('heading', { level: 1, name: 'Topic' })).toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/admin/topics')
   })
 
   it('signIn_ShouldShowGenericMessage_WhenCredentialsAreInvalid', async () => {
@@ -93,7 +113,9 @@ describe('AdminLoginPage', () => {
 
   it('signOut_ShouldReturnToLoginWithoutBrowserStorage_WhenAdminLogsOut', async () => {
     // Given
-    const api = givenSignedInAdmin(new StubApiServer()).on('POST', '/api/auth/v1/logout', { status: 204 }).install()
+    const api = givenContentIndex(givenSignedInAdmin(new StubApiServer()), [])
+      .on('POST', '/api/auth/v1/logout', { status: 204 })
+      .install()
     const user = userEvent.setup()
     renderAppRoute('/admin/login')
 

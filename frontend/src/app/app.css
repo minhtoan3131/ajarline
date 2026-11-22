@@ -916,17 +916,39 @@ body {
 
 .admin-login {
   display: grid;
-  gap: 8px;
-  width: min(400px, 100%);
-  margin: 48px auto;
-  padding: 32px;
+  gap: var(--admin-space-5);
+  padding: var(--admin-space-10);
   border: 1px solid var(--admin-border);
-  border-radius: 8px;
+  border-radius: var(--admin-radius-lg);
   background: var(--admin-surface);
 }
 
-.admin-login h1 { margin: 0 0 16px; font-size: 1.5rem; }
-.admin-login .admin-button { min-height: 44px; margin-top: 12px; }
+.admin-login h1 {
+  margin: 0;
+  font-size: var(--admin-size-3xl);
+  letter-spacing: -0.03em;
+}
+
+.admin-login-field {
+  display: grid;
+  gap: var(--admin-space-2);
+}
+
+.admin-login-field label {
+  font-size: var(--admin-size-sm);
+  font-weight: 600;
+}
+
+.admin-login .admin-notice { margin: 0; }
+
+.admin-login .admin-button {
+  min-height: var(--admin-control-height);
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .admin-login { padding: var(--admin-space-6); }
+}
 
 .article-editor-bar {
   display: flex;
