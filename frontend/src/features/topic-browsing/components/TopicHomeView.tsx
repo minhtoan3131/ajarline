@@ -1,11 +1,23 @@
-import { Link } from 'react-router'
-
 import type { PublicTopic, TopicContentItem, TopicContentPage } from '../model/publicTopic'
-import { contextTrailOf, groupTopicContent, readerPathOf, type TopicContentGroup } from '../model/topicContentGroups'
+import {
+  contextTrailOf,
+  groupTopicContent,
+  readerPathOf,
+  type TopicContentGroup,
+  type TopicContentGroupKey,
+} from '../model/topicContentGroups'
 import { topicHomePath } from '../topicRoutes'
+import { Link } from 'react-router'
 import { Pagination } from '../../../shared/ui/Pagination'
+import { ReaderBreadcrumb, type BreadcrumbItem } from '../../../shared/ui/ReaderBreadcrumb'
+import { ReaderPageHeader } from '../../../shared/ui/ReaderPageHeader'
 import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import { TopicChips } from './TopicChips'
+
+/** Heading id of a group. The group index links to it. */
+function groupHeadingId(key: TopicContentGroupKey): string {
+  return `topic-group-${key}`
+}
 
 /**
  * Topic Home. It shows only groups that have items on this page and links an
@@ -13,23 +25,31 @@ import { TopicChips } from './TopicChips'
  */
 export function TopicHomeView({ topic, content }: { topic: PublicTopic; content: TopicContentPage }) {
   const groups = groupTopicContent(content.items)
+  const path: BreadcrumbItem[] = [
+    { label: 'Chủ đề', path: '/topics' },
+    { label: topic.name, path: topicHomePath(topic.slug) },
+  ]
 
   return (
     <section className="reader-browse" aria-labelledby="topic-home-title">
       <title>{`${topic.name} · Ajarline`}</title>
-      <header className="reader-browse-header">
-        <p className="reader-browse-back">
-          <Link to="/topics">Tất cả chủ đề</Link>
-        </p>
-        <h1 id="topic-home-title">{topic.name}</h1>
-        {topic.description && <p className="reader-browse-intro">{topic.description}</p>}
-      </header>
+      <ReaderBreadcrumb items={path} />
+      <ReaderPageHeader title={topic.name} titleId="topic-home-title" lead={topic.description || undefined} />
       {groups.length === 0 ? (
         <ReaderStateBlock kind="empty" text="Trang này không còn nội dung.">
           <Link to={topicHomePath(topic.slug)}>Về trang đầu</Link>
         </ReaderStateBlock>
       ) : (
         <>
+          <nav className="reader-topic-toc" aria-label="Đi tới nhóm nội dung">
+            <ul>
+              {groups.map((group) => (
+                <li key={group.key}>
+                  <a href={`#${groupHeadingId(group.key)}`}>{group.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           {groups.map((group) => (
             <TopicContentGroupView key={group.key} group={group} topicSlug={topic.slug} />
           ))}
@@ -45,7 +65,7 @@ export function TopicHomeView({ topic, content }: { topic: PublicTopic; content:
 }
 
 function TopicContentGroupView({ group, topicSlug }: { group: TopicContentGroup; topicSlug: string }) {
-  const headingId = `topic-group-${group.key}`
+  const headingId = groupHeadingId(group.key)
   return (
     <section className="reader-content-group" aria-labelledby={headingId}>
       <h2 id={headingId}>{group.label}</h2>

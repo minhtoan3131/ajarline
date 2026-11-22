@@ -64,6 +64,43 @@ describe('TopicHomePage', () => {
     expect(api.requests.map((request) => request.path)).toEqual([topicPath('java'), topicContentPath('java', 0)])
   })
 
+  it('render_ShouldShowBreadcrumbToTopicIndex_WhenTopicIsPublic', async () => {
+    stubJavaTopic(0, onePage(contentItem())).install()
+
+    renderAppRoute('/topics/java')
+
+    const path = await screen.findByRole('navigation', { name: 'Đường dẫn điều hướng' })
+    expect(within(path).getByRole('link', { name: 'Chủ đề' })).toHaveAttribute('href', '/topics')
+    expect(within(path).getByText('Java')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('render_ShouldListOnlyPresentGroupsAndPointToTheirHeadings_WhenPageMixesTypes', async () => {
+    const series = contentItem({ id: 'series-1', type: 'series', slug: 'java-concurrency', title: 'Java Concurrency' })
+    stubJavaTopic(0, onePage(series, contentItem())).install()
+
+    renderAppRoute('/topics/java')
+
+    const index = await screen.findByRole('navigation', { name: 'Đi tới nhóm nội dung' })
+    const links = within(index).getAllByRole('link')
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Series', '#topic-group-series'],
+      ['Bài viết độc lập', '#topic-group-standalone'],
+    ])
+    for (const link of links) {
+      const target = document.getElementById((link.getAttribute('href') ?? '').slice(1))
+      expect(target).toHaveTextContent(link.textContent ?? '')
+    }
+  })
+
+  it('render_ShouldNotShowGroupIndex_WhenPageIsBeyondLastOne', async () => {
+    stubJavaTopic(5, jsonResponse(200, topicContentResponse([], { page: 5 }))).install()
+
+    renderAppRoute('/topics/java?page=5')
+
+    await screen.findByText('Trang này không còn nội dung.')
+    expect(screen.queryByRole('navigation', { name: 'Đi tới nhóm nội dung' })).toBeNull()
+  })
+
   it('render_ShouldLinkNewsAndPlaceItLast_WhenTopicHasNewsAndLearningContent', async () => {
     const series = contentItem({
       id: '1f0b6c2e-3a47-4d58-9e61-7b8c9d0e1f23',

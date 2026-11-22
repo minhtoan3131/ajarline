@@ -16,7 +16,7 @@ export function TopicHomePage() {
   switch (state.status) {
     case 'loading':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
           <ReaderStateBlock kind="loading" text="Đang tải chủ đề…" />
         </ReaderPage>
       )
@@ -24,13 +24,13 @@ export function TopicHomePage() {
       return <NotFoundPage />
     case 'failed':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
           <ReaderStateBlock kind="error" text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ." onRetry={retry} />
         </ReaderPage>
       )
     case 'found':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
           <TopicHomeView topic={state.topic} content={state.content} />
         </ReaderPage>
       )

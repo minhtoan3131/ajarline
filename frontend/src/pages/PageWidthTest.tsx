@@ -17,7 +17,7 @@ describe('Reader page width', () => {
     ['/modules/thread-co-ban', 'reading'],
     ['/news/spring-boot-4-1', 'article'],
     ['/series/java-concurrency', 'hub'],
-    ['/topics/java', 'reading'],
+    ['/topics/java', 'hub'],
     ['/khong-co-trang-nay', 'reading'],
   ])('render_ShouldDeclareWidth_WhenPageOpens (%s)', (path, width) => {
     vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))

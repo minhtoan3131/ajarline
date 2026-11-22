@@ -23,6 +23,25 @@ describe('TopicIndexPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách chủ đề…')
   })
 
+  it('render_ShouldKeepHeadingWhileLoading_WhenTopicsAreRequested', () => {
+    new StubApiServer().on('GET', TOPICS_PATH, jsonResponse(200, topicDiscovery(JAVA_TOPIC_REF))).install()
+
+    renderAppRoute('/topics')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Chủ đề' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách chủ đề…')
+  })
+
+  it('render_ShouldKeepHeadingAndOfferRetry_WhenServerFails', async () => {
+    new StubApiServer().on('GET', TOPICS_PATH, problemResponse(500, 'INTERNAL_ERROR')).install()
+
+    renderAppRoute('/topics')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được danh sách chủ đề')
+    expect(screen.getByRole('heading', { level: 1, name: 'Chủ đề' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
+
   it('render_ShouldLinkTopicsInServerOrder_WhenTopicsArePublic', async () => {
     // Given: not alphabetical on purpose, so a client-side sort would fail
     const api = new StubApiServer()
