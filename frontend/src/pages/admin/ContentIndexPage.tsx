@@ -147,7 +147,9 @@ function IndexResults({ query, index, onShow, onDeleted, onDeleteFailed }: Index
     case 'past-end':
       return (
         <AdminStateBlock kind="empty" text="Trang này không còn nội dung.">
-          <Link to={contentIndexPath({ ...query, page: 0 })}>Về trang đầu</Link>
+          <Link className="admin-button" to={contentIndexPath({ ...query, page: 0 })}>
+            Về trang đầu
+          </Link>
         </AdminStateBlock>
       )
     case null:
