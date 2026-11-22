@@ -2791,55 +2791,7 @@ body.scroll-locked {
   }
 }
 
-/* Topic pages: directory rows and the index of groups. */
-.reader-topic-directory {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--reader-line);
-}
-
-.reader-topic-row {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 18px 4px;
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-topic-row:hover {
-  background: var(--reader-paper);
-}
-
-.reader-topic-index {
-  flex: none;
-  width: 2.5ch;
-  color: var(--reader-muted);
-  font: 650 0.75rem/1 var(--reader-mono);
-}
-
-.reader-topic-row-link {
-  flex: 1;
-  min-width: 0;
-  color: var(--reader-ink);
-  font-size: 1.25rem;
-  font-weight: 620;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-/* The link covers the whole row, so the row is easy to hit on a phone. */
-.reader-topic-row-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.reader-topic-arrow {
-  color: var(--reader-green);
-}
-
+/* Topic Home: the index of groups. */
 .reader-topic-toc {
   margin: 0 0 8px;
   padding: 14px 0;

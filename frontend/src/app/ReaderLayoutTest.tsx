@@ -39,7 +39,7 @@ describe('ReaderLayout', () => {
 
     await user.click(within(mainNavigation()).getByRole('link', { name: 'Chủ đề' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Chủ đề' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Chủ đề công nghệ' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/topics')
     expect(within(mainNavigation()).getByRole('link', { name: 'Chủ đề' })).toHaveAttribute('aria-current', 'page')
     expect(within(mainNavigation()).getByRole('link', { name: 'Trang chủ' })).not.toHaveAttribute('aria-current')
