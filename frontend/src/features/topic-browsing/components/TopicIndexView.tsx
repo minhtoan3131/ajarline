@@ -1,9 +1,12 @@
 import { Link } from 'react-router'
 
+import { ReaderSearchNote } from '../../../shared/ui/ReaderSearchNote'
 import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import type { PublicTopicRef } from '../model/publicTopic'
 import { topicHomePath } from '../topicRoutes'
 import { TopicIndexHeader } from './TopicIndexHeader'
+
+const SEARCH_NOTE_LEAD = 'Không thấy chủ đề bạn cần?'
 
 /**
  * Topic Index. It lists only Topics that have public content and shows no
@@ -33,6 +36,7 @@ export function TopicIndexView({ topics }: { topics: PublicTopicRef[] }) {
           ))}
         </ul>
       )}
+      <ReaderSearchNote lead={SEARCH_NOTE_LEAD} />
     </>
   )
 }

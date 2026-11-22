@@ -87,4 +87,12 @@ describe('TopicIndexPage', () => {
     // Then
     expect(await screen.findByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
   })
+
+  it('render_ShouldLinkToSearch_WhenTopicsArePublic', async () => {
+    new StubApiServer().on('GET', TOPICS_PATH, jsonResponse(200, topicDiscovery(JAVA_TOPIC_REF))).install()
+
+    renderAppRoute('/topics')
+
+    expect(await screen.findByRole('link', { name: 'Tìm trong toàn bộ nội dung' })).toHaveAttribute('href', '/search')
+  })
 })

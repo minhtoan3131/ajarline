@@ -1,11 +1,14 @@
 import { Link } from 'react-router'
 
 import { Pagination } from '../../../shared/ui/Pagination'
+import { ReaderSearchNote } from '../../../shared/ui/ReaderSearchNote'
 import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import { SERIES_PAGE_SIZE } from '../api/publicLearningApi'
 import { seriesIndexPath } from '../learningRoutes'
 import type { SeriesCollectionPage } from '../model/seriesCollection'
 import { SeriesIndexEntry } from './SeriesIndexEntry'
+
+const SEARCH_NOTE_LEAD = 'Không thấy Series bạn cần?'
 
 /**
  * Series Index body: the public Series as a catalog, one page at a time. The
@@ -16,9 +19,7 @@ export function SeriesIndexView({ collection }: { collection: SeriesCollectionPa
     <>
       <title>Series · Ajarline</title>
       <IndexBody collection={collection} />
-      <p className="reader-catalog-note">
-        Không thấy Series bạn cần? <Link to="/search">Tìm trong toàn bộ nội dung</Link>.
-      </p>
+      <ReaderSearchNote lead={SEARCH_NOTE_LEAD} />
     </>
   )
 }

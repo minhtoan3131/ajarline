@@ -2425,13 +2425,13 @@ a.admin-button {
   text-align: right;
 }
 
-.reader-catalog-note {
+.reader-hub-note {
   margin: 24px 0 0;
   color: var(--reader-muted);
   font-size: 0.875rem;
 }
 
-.reader-catalog-note a {
+.reader-hub-note a {
   color: var(--reader-green);
   font-weight: 650;
 }

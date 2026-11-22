@@ -270,4 +270,14 @@ describe('StandaloneIndexPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Bài viết độc lập' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
   })
+
+  it('render_ShouldLinkToSearch_WhenListIsShown', async () => {
+    new StubApiServer()
+      .on('GET', standaloneArticlesPath(0), jsonResponse(200, articleCollectionResponse([articleSummary()])))
+      .install()
+
+    renderAppRoute('/articles?standalone=true')
+
+    expect(await screen.findByRole('link', { name: 'Tìm trong toàn bộ nội dung' })).toHaveAttribute('href', '/search')
+  })
 })

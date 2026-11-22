@@ -1,10 +1,13 @@
 import { Link } from 'react-router'
 
 import { Pagination } from '../../../shared/ui/Pagination'
+import { ReaderSearchNote } from '../../../shared/ui/ReaderSearchNote'
 import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import { standaloneIndexPath } from '../articleRoutes'
 import type { ArticleCollectionPage } from '../model/articleCollection'
 import { StandaloneArticleEntry } from './StandaloneArticleEntry'
+
+const SEARCH_NOTE_LEAD = 'Không thấy bài viết bạn cần?'
 
 /**
  * Standalone Article Index body. It shows no counts and no sequence: each
@@ -16,6 +19,7 @@ export function StandaloneIndexView({ collection }: { collection: ArticleCollect
     <>
       <title>Bài viết độc lập · Ajarline</title>
       <IndexBody collection={collection} />
+      <ReaderSearchNote lead={SEARCH_NOTE_LEAD} />
     </>
   )
 }

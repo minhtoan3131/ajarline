@@ -175,4 +175,12 @@ describe('NewsIndexPage', () => {
     expect(await screen.findByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toBeInTheDocument()
     expect(api.requestsTo('GET', newsCollectionApiPath(0))).toHaveLength(1)
   })
+
+  it('render_ShouldLinkToSearch_WhenListIsShown', async () => {
+    new StubApiServer().on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST]))).install()
+
+    renderAppRoute('/news')
+
+    expect(await screen.findByRole('link', { name: 'Tìm trong toàn bộ nội dung' })).toHaveAttribute('href', '/search')
+  })
 })
