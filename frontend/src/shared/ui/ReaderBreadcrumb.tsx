@@ -6,18 +6,26 @@ export interface BreadcrumbItem {
   path: string
 }
 
+interface ReaderBreadcrumbProps {
+  items: BreadcrumbItem[]
+  /** The name of the navigation. */
+  label?: string
+  /** A short line under the path. */
+  note?: string
+}
+
 /**
  * The path from a higher level to the current page. An empty list draws
  * nothing. The page decides which levels the reader may see.
  */
-export function ReaderBreadcrumb({ items }: { items: BreadcrumbItem[] }) {
+export function ReaderBreadcrumb({ items, label = 'Đường dẫn điều hướng', note }: ReaderBreadcrumbProps) {
   if (items.length === 0) {
     return null
   }
   const lastIndex = items.length - 1
 
   return (
-    <nav className="reader-breadcrumb" aria-label="Đường dẫn điều hướng">
+    <nav className="reader-breadcrumb" aria-label={label}>
       <ol>
         {items.map((item, index) => (
           <li key={item.path}>
@@ -29,6 +37,7 @@ export function ReaderBreadcrumb({ items }: { items: BreadcrumbItem[] }) {
           </li>
         ))}
       </ol>
+      {note !== undefined && <p className="reader-breadcrumb-note">{note}</p>}
     </nav>
   )
 }

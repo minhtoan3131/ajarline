@@ -142,4 +142,46 @@ describe('ArticlePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Java' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/topics/java')
   })
+
+  it('render_ShouldShowTocLinkedToHeadingIds_WhenBodyHasH2AndH3', async () => {
+    const body = '## Giới thiệu\n\nMột.\n\n### Cài đặt\n\nHai.\n\n## Kết luận\n\nBa.'
+    new StubApiServer()
+      .on('GET', ARTICLE_PATH, jsonResponse(200, { ...PUBLIC_ARTICLE, bodyMarkdown: body }))
+      .install()
+
+    renderAppRoute('/articles/hieu-protobuf')
+
+    const toc = await screen.findByRole('navigation', { name: 'Mục lục bài viết' })
+    const links = within(toc).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(['Giới thiệu', 'Cài đặt', 'Kết luận'])
+    for (const link of links) {
+      const target = document.getElementById(link.getAttribute('href')?.slice(1) ?? '')
+      expect(target).not.toBeNull()
+      expect(target).toHaveTextContent(link.textContent ?? '')
+    }
+  })
+
+  it.each([
+    ['no heading', 'Chỉ có đoạn văn.'],
+    ['only h1 and h4', '# Một\n\n#### Bốn\n\nChữ.'],
+  ])('render_ShouldShowNoToc_WhenBodyHas (%s)', async (_label, body) => {
+    new StubApiServer()
+      .on('GET', ARTICLE_PATH, jsonResponse(200, { ...PUBLIC_ARTICLE, bodyMarkdown: body }))
+      .install()
+
+    renderAppRoute('/articles/hieu-protobuf')
+
+    await screen.findByRole('heading', { level: 1, name: 'Hiểu Protobuf với Java' })
+    expect(screen.queryByRole('navigation', { name: 'Mục lục bài viết' })).toBeNull()
+  })
+
+  it('render_ShouldKeepTheSameWidthFrame_WhenArticleFinishesLoading', async () => {
+    new StubApiServer().on('GET', ARTICLE_PATH, jsonResponse(200, PUBLIC_ARTICLE)).install()
+
+    renderAppRoute('/articles/hieu-protobuf')
+
+    expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-article')
+    await screen.findByRole('heading', { level: 1, name: 'Hiểu Protobuf với Java' })
+    expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-article')
+  })
 })

@@ -38,4 +38,25 @@ describe('ReaderBreadcrumb', () => {
 
     expect(screen.queryByRole('navigation')).toBeNull()
   })
+
+  it('render_ShouldUseGivenLabel_WhenLabelIsGiven', () => {
+    render(
+      <MemoryRouter>
+        <ReaderBreadcrumb items={ITEMS} label="Vị trí trong lộ trình học" />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('navigation', { name: 'Vị trí trong lộ trình học' })).toBeInTheDocument()
+  })
+
+  it('render_ShouldShowNoteInsideTheNavigation_WhenNoteIsGiven', () => {
+    render(
+      <MemoryRouter>
+        <ReaderBreadcrumb items={ITEMS} note="Module 3 · Bài 2" />
+      </MemoryRouter>,
+    )
+
+    const nav = screen.getByRole('navigation', { name: 'Đường dẫn điều hướng' })
+    expect(within(nav).getByText('Module 3 · Bài 2')).toBeInTheDocument()
+  })
 })

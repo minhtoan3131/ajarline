@@ -1,26 +1,29 @@
-import { Link } from 'react-router'
-
+import { ReaderBreadcrumb, type BreadcrumbItem } from '../../../shared/ui/ReaderBreadcrumb'
+import { articlePath } from '../../article-reading/articleRoutes'
+import { seriesIndexPath } from '../learningRoutes'
 import type { ArticleLearningContext } from '../model/articleLearningContext'
 
 /** Where this Article sits in the learning path. It shows ranks, never a total. */
-export function ArticleLearningTrail({ context }: { context: ArticleLearningContext }) {
+export function ArticleLearningTrail({
+  context,
+  article,
+}: {
+  context: ArticleLearningContext
+  article: { slug: string; title: string }
+}) {
   const rank = [context.module.position === null ? null : `Module ${context.module.position}`, `Bài ${context.ownRank}`]
     .filter((part): part is string => part !== null)
     .join(' · ')
+  const items: BreadcrumbItem[] = [
+    ...(context.series === null
+      ? []
+      : [
+          { label: 'Series', path: seriesIndexPath() },
+          { label: context.series.title, path: context.series.path },
+        ]),
+    { label: context.module.title, path: context.module.path },
+    { label: article.title, path: articlePath(article.slug) },
+  ]
 
-  return (
-    <nav className="reader-learning-trail" aria-label="Vị trí trong lộ trình học">
-      <ol className="reader-learning-crumbs">
-        {context.series !== null && (
-          <li>
-            <Link to={context.series.path}>{context.series.title}</Link>
-          </li>
-        )}
-        <li>
-          <Link to={context.module.path}>{context.module.title}</Link>
-        </li>
-      </ol>
-      <p className="reader-learning-rank">{rank}</p>
-    </nav>
-  )
+  return <ReaderBreadcrumb items={items} label="Vị trí trong lộ trình học" note={rank} />
 }

@@ -226,4 +226,33 @@ describe('ArticlePage learning context', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/modules/thread-co-ban')
   })
+
+  it('render_ShouldShowSeriesHubModuleAndCurrentArticle_WhenSeriesIsPublic', async () => {
+    new StubApiServer().on('GET', ARTICLE_API, jsonResponse(200, learningArticle())).install()
+
+    renderAppRoute('/articles/dong-bo-hoa')
+
+    const trail = await screen.findByRole('navigation', TRAIL)
+    expect(within(trail).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Series',
+      'Java Concurrency',
+      'Thread cơ bản',
+      'Đồng bộ hoá',
+    ])
+    expect(within(trail).getByRole('link', { name: 'Series' })).toHaveAttribute('href', '/series')
+    expect(within(trail).getByText('Đồng bộ hoá')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('render_ShouldNotLinkSeriesHub_WhenSeriesIsHidden', async () => {
+    new StubApiServer().on('GET', ARTICLE_API, jsonResponse(200, learningArticle({ series: null }))).install()
+
+    renderAppRoute('/articles/dong-bo-hoa')
+
+    const trail = await screen.findByRole('navigation', TRAIL)
+    expect(within(trail).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Thread cơ bản',
+      'Đồng bộ hoá',
+    ])
+    expect(within(trail).queryByRole('link', { name: 'Series' })).toBeNull()
+  })
 })

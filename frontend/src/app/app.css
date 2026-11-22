@@ -436,39 +436,11 @@ body {
   margin: 0 0 40px;
 }
 
-.reader-learning-trail {
-  margin: 0 0 24px;
-  font-size: 0.875rem;
-}
-
-.reader-learning-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reader-learning-crumbs li + li::before {
-  content: "›";
-  margin-right: 8px;
-  color: var(--reader-muted);
-}
-
-.reader-learning-crumbs a {
-  color: var(--reader-ink);
-}
-
-.reader-learning-rank {
-  margin: 6px 0 0;
-  color: var(--reader-muted);
-}
-
 .reader-sequence {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+  max-width: 760px;
   margin-top: 32px;
 }
 
@@ -2118,5 +2090,82 @@ a.admin-button {
 @media (max-width: 640px) {
   .reader-module-panel {
     padding-left: 0;
+  }
+}
+
+/* Article page: reading column, table of contents and path note. */
+.reader-breadcrumb-note {
+  margin: 6px 0 0;
+  color: var(--reader-muted);
+}
+
+.reader-article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760px);
+  justify-content: start;
+}
+
+.reader-article-side {
+  display: none;
+}
+
+.reader-article-body :is(h2, h3)[id] {
+  scroll-margin-top: 92px;
+}
+
+.reader-toc {
+  padding: 4px 0 4px 20px;
+  border-left: 1px solid var(--reader-line);
+}
+
+.reader-toc-title {
+  margin: 0 0 12px;
+  color: var(--reader-muted);
+  font: 650 0.6875rem/1.4 var(--reader-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reader-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-toc li {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.reader-toc-sub {
+  padding-left: 14px;
+}
+
+.reader-toc a {
+  color: var(--reader-ink-soft);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.reader-toc a:hover {
+  color: var(--reader-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+  .reader-article-layout {
+    grid-template-columns: minmax(0, 760px) 260px;
+    column-gap: 56px;
+  }
+
+  .reader-article-side {
+    display: block;
+  }
+
+  .reader-toc {
+    position: sticky;
+    top: 92px;
   }
 }
