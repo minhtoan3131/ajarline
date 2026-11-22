@@ -1,20 +1,32 @@
+import { useRef } from 'react'
+
+import { ReaderPageHeader } from '../../../shared/ui/ReaderPageHeader'
+import { useRevealOnScroll } from '../useRevealOnScroll'
 import { AboutNextLinks } from './AboutNextLinks'
 import { ResponsibilityProfile } from './ResponsibilityProfile'
 
 /**
  * The About page. It is static text: it never loads data, so it has no
- * loading, empty or error state.
+ * loading, empty or error state. Its four sections fade in as the reader scrolls.
  */
 export function AboutView() {
-  return (
-    <article className="reader-about" aria-labelledby="about-title">
-      <title>Về Ajarline · Ajarline</title>
-      <header className="reader-browse-header">
-        <h1 id="about-title">Về Ajarline</h1>
-        <p className="reader-browse-intro">Một nơi để đọc và tự học công nghệ bằng tiếng Việt.</p>
-      </header>
+  const rootRef = useRef<HTMLElement>(null)
+  useRevealOnScroll(rootRef)
 
-      <section className="reader-about-section" aria-labelledby="about-what-title">
+  return (
+    <article className="reader-about" aria-labelledby="about-title" ref={rootRef}>
+      <title>Về Ajarline · Ajarline</title>
+      <ReaderPageHeader
+        title="Về Ajarline"
+        titleId="about-title"
+        lead="Một nơi để đọc và tự học công nghệ bằng tiếng Việt."
+      />
+
+      <section
+        className="reader-about-section reader-about-chapter-dark"
+        aria-labelledby="about-what-title"
+        data-reveal
+      >
         <h2 id="about-what-title">Ajarline là gì</h2>
         <p>
           Ajarline là nơi đọc và tự học công nghệ bằng tiếng Việt. Một người viết và biên tập toàn bộ nội dung.
@@ -25,7 +37,7 @@ export function AboutView() {
         </p>
       </section>
 
-      <section className="reader-about-section" aria-labelledby="about-method-title">
+      <section className="reader-about-section" aria-labelledby="about-method-title" data-reveal>
         <h2 id="about-method-title">Cách làm nội dung</h2>
         <p>Không phải nội dung nào cũng cần được tổ chức theo cùng một cách.</p>
         <ul className="reader-about-list">

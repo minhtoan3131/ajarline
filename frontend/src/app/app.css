@@ -506,7 +506,13 @@ body {
 }
 
 .reader-about-section {
-  margin-top: 40px;
+  margin-top: 24px;
+  padding: 32px 36px;
+  border: 1px solid var(--reader-line);
+  background: var(--reader-paper);
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s ease;
 }
 
 .reader-about-section h2 {
@@ -2342,4 +2348,47 @@ a.admin-button {
 
 .reader-content-group h2[id] {
   scroll-margin-top: 92px;
+}
+
+/* About page: dark chapters and the reveal on scroll. */
+.reader-about-chapter-dark {
+  border-color: var(--reader-night);
+  background: var(--reader-night);
+  color: #cad2d0;
+}
+
+.reader-about-chapter-dark h2 {
+  border-bottom-color: rgba(248, 245, 238, 0.2);
+  color: #f8f5ee;
+}
+
+.reader-about-chapter-dark p,
+.reader-about-chapter-dark .reader-about-list {
+  color: #cad2d0;
+}
+
+.reader-about-chapter-dark strong {
+  color: #f8f5ee;
+}
+
+.reader-reveal-hidden {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+@media (max-width: 640px) {
+  .reader-about-section {
+    padding: 24px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-about-section {
+    transition: none;
+  }
+
+  .reader-reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
 }

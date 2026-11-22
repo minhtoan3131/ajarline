@@ -9,7 +9,11 @@ import { newsIndexPath } from '../../news-reading/newsRoutes'
  */
 export function AboutNextLinks() {
   return (
-    <section className="reader-about-section" aria-labelledby="about-next-title">
+    <section
+      className="reader-about-section reader-about-chapter-dark"
+      aria-labelledby="about-next-title"
+      data-reveal
+    >
       <h2 id="about-next-title">Đi tiếp</h2>
       <ul className="reader-topic-list" aria-label="Các trang để đọc tiếp">
         <li>

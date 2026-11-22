@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EDITORIAL_PROFILE } from '../../../shared/content/editorialProfile'
 import { AboutView } from './AboutView'
@@ -13,6 +13,46 @@ function renderAbout() {
     </MemoryRouter>,
   )
 }
+
+const HIDDEN_CLASS = 'reader-reveal-hidden'
+
+// A small stand-in for IntersectionObserver that the test can drive by hand.
+class FakeIntersectionObserver {
+  static instances: FakeIntersectionObserver[] = []
+
+  observed = new Set<Element>()
+  private callback: IntersectionObserverCallback
+
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback
+    FakeIntersectionObserver.instances.push(this)
+  }
+
+  observe(element: Element) {
+    this.observed.add(element)
+  }
+
+  unobserve(element: Element) {
+    this.observed.delete(element)
+  }
+
+  disconnect() {
+    this.observed.clear()
+  }
+
+  reveal(element: Element) {
+    const entry = { isIntersecting: true, target: element } as IntersectionObserverEntry
+    this.callback([entry], this as unknown as IntersectionObserver)
+  }
+}
+
+function revealTargets(): Element[] {
+  return Array.from(document.querySelectorAll('[data-reveal]'))
+}
+
+beforeEach(() => {
+  FakeIntersectionObserver.instances = []
+})
 
 describe('AboutView', () => {
   it('render_ShouldShowPageWithoutHttpClient_WhenAboutIsRendered', () => {
@@ -59,5 +99,58 @@ describe('AboutView', () => {
     renderAbout()
 
     expect(document.title).toBe('Về Ajarline · Ajarline')
+  })
+
+  it('render_ShouldKeepEverySectionVisible_WhenIntersectionObserverIsMissing', () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+
+    renderAbout()
+
+    expect(revealTargets()).toHaveLength(4)
+    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(0)
+  })
+
+  it('render_ShouldHideEverySectionUntilItEntersView_WhenObserverIsAvailable', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
+
+    renderAbout()
+
+    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(4)
+    expect(FakeIntersectionObserver.instances[0].observed.size).toBe(4)
+  })
+
+  it('reveal_ShouldShowSectionAndStopWatchingIt_WhenSectionEntersView', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
+    renderAbout()
+    const [first] = revealTargets()
+    const observer = FakeIntersectionObserver.instances[0]
+
+    observer.reveal(first)
+
+    expect(first).not.toHaveClass(HIDDEN_CLASS)
+    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(3)
+    expect(observer.observed.has(first)).toBe(false)
+    expect(observer.observed.size).toBe(3)
+  })
+
+  it('render_ShouldKeepEverySectionVisible_WhenReducedMotionIsPreferred', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+
+    renderAbout()
+
+    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(0)
+    expect(FakeIntersectionObserver.instances).toHaveLength(0)
+  })
+
+  it('unmount_ShouldStopObservingAndLeaveNothingHidden_WhenAboutIsClosed', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
+    const { unmount } = renderAbout()
+    const targets = revealTargets()
+
+    unmount()
+
+    expect(FakeIntersectionObserver.instances[0].observed.size).toBe(0)
+    expect(targets.some((target) => target.classList.contains(HIDDEN_CLASS))).toBe(false)
   })
 })

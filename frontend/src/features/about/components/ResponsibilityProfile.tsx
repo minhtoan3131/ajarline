@@ -6,7 +6,7 @@ import { EDITORIAL_PROFILE } from '../../../shared/content/editorialProfile'
  */
 export function ResponsibilityProfile() {
   return (
-    <section className="reader-about-section" aria-labelledby="about-responsibility-title">
+    <section className="reader-about-section" aria-labelledby="about-responsibility-title" data-reveal>
       <h2 id="about-responsibility-title">Trách nhiệm</h2>
       <p>Niềm tin không đến từ việc tự nói mình đáng tin. Ajarline cố giữ ba điều sau.</p>
       <ul className="reader-about-list">
