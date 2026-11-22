@@ -16,6 +16,8 @@ import type { EditorFailure } from '../model/editorFailure'
 import type { CarriedNotice } from '../model/indexNotice'
 import { useArticleEditor } from '../useArticleEditor'
 
+const PREVIEW_LABEL = 'Bản xem trước'
+
 /** What the editor hands to the control that chooses the Module of the Article. */
 export interface PlacementSlot {
   value: Placement | null
@@ -82,10 +84,14 @@ export function ArticleEditor({ initial, initialNotice, onCreated, renderPlaceme
           void editor.save()
         }}
       >
-        <div className="article-editor-bar">
+        <div className="article-editor-context">
           <h1>{article === null ? 'Bài viết mới' : 'Sửa bài viết'}</h1>
-          <PublicationBadge status={article?.status ?? null} />
-          <SaveStatus pending={state.pending} dirty={dirty} saved={article !== null} />
+        </div>
+        <div className="article-editor-bar">
+          <div className="article-editor-meta">
+            <PublicationBadge status={article?.status ?? null} />
+            <SaveStatus pending={state.pending} dirty={dirty} saved={article !== null} />
+          </div>
           <div className="article-editor-actions">
             <button type="submit" className="admin-button admin-button-primary" disabled={state.pending !== null}>
               {state.pending === 'saving' ? 'Đang lưu…' : 'Lưu'}
@@ -102,7 +108,7 @@ export function ArticleEditor({ initial, initialNotice, onCreated, renderPlaceme
               onUnpublish={() => void editor.unpublish()}
             />
             {published && (
-              <Link className="article-public-link" to={articlePath(article.slug)}>
+              <Link className="admin-button admin-button-quiet" to={articlePath(article.slug)}>
                 Mở trang công khai
               </Link>
             )}
@@ -123,12 +129,17 @@ export function ArticleEditor({ initial, initialNotice, onCreated, renderPlaceme
         />
         <div className="article-editor-workspace" data-pane={pane}>
           <div className="article-editor-pane-switch" role="group" aria-label="Chế độ soạn thảo">
-            <button type="button" className="admin-button" aria-pressed={pane === 'write'} onClick={() => setPane('write')}>
+            <button
+              type="button"
+              className="article-editor-tab"
+              aria-pressed={pane === 'write'}
+              onClick={() => setPane('write')}
+            >
               Soạn
             </button>
             <button
               type="button"
-              className="admin-button"
+              className="article-editor-tab"
               aria-pressed={pane === 'preview'}
               onClick={() => setPane('preview')}
             >
@@ -166,7 +177,10 @@ export function ArticleEditor({ initial, initialNotice, onCreated, renderPlaceme
             <EditorField label="Nội dung Markdown" {...fieldProps('bodyMarkdown')} rows={24} monospace />
           </section>
           <section className="article-editor-preview" aria-label="Xem trước trực tiếp">
-            <ArticlePreview fields={previewFields} />
+            <p className="article-editor-preview-label">{PREVIEW_LABEL}</p>
+            <div className="article-editor-preview-body">
+              <ArticlePreview fields={previewFields} />
+            </div>
           </section>
         </div>
       </form>

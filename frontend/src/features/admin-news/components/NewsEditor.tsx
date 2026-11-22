@@ -16,6 +16,8 @@ import { useNewsEditor } from '../useNewsEditor'
 import { NewsPreview } from './NewsPreview'
 import { SourceFields } from './SourceFields'
 
+const PREVIEW_LABEL = 'Bản xem trước'
+
 export interface NewsEditorProps {
   /** Loaded News item, or null when the Admin creates a new one. */
   initial: Versioned<NewsAdminDetail> | null
@@ -67,10 +69,14 @@ export function NewsEditor({ initial, initialNotice, onCreated, onRemoved }: New
           void editor.save()
         }}
       >
-        <div className="article-editor-bar">
+        <div className="article-editor-context">
           <h1>{news === null ? 'Tin mới' : 'Sửa tin'}</h1>
-          <PublicationBadge status={news?.status ?? null} />
-          <SaveStatus pending={state.pending} dirty={dirty} saved={news !== null} />
+        </div>
+        <div className="article-editor-bar">
+          <div className="article-editor-meta">
+            <PublicationBadge status={news?.status ?? null} />
+            <SaveStatus pending={state.pending} dirty={dirty} saved={news !== null} />
+          </div>
           <div className="article-editor-actions">
             <button type="submit" className="admin-button admin-button-primary" disabled={state.pending !== null}>
               {state.pending === 'saving' ? 'Đang lưu…' : 'Lưu'}
@@ -103,12 +109,17 @@ export function NewsEditor({ initial, initialNotice, onCreated, onRemoved }: New
         />
         <div className="article-editor-workspace" data-pane={pane}>
           <div className="article-editor-pane-switch" role="group" aria-label="Chế độ soạn thảo">
-            <button type="button" className="admin-button" aria-pressed={pane === 'write'} onClick={() => setPane('write')}>
+            <button
+              type="button"
+              className="article-editor-tab"
+              aria-pressed={pane === 'write'}
+              onClick={() => setPane('write')}
+            >
               Soạn
             </button>
             <button
               type="button"
-              className="admin-button"
+              className="article-editor-tab"
               aria-pressed={pane === 'preview'}
               onClick={() => setPane('preview')}
             >
@@ -148,7 +159,10 @@ export function NewsEditor({ initial, initialNotice, onCreated, onRemoved }: New
             <EditorField label="Nội dung Markdown" {...fieldProps('bodyMarkdown')} rows={24} monospace />
           </section>
           <section className="article-editor-preview" aria-label="Xem trước trực tiếp">
-            <NewsPreview fields={previewFields} />
+            <p className="article-editor-preview-label">{PREVIEW_LABEL}</p>
+            <div className="article-editor-preview-body">
+              <NewsPreview fields={previewFields} />
+            </div>
           </section>
         </div>
       </form>
