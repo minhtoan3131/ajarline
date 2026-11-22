@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import { Pagination } from '../../../shared/ui/Pagination'
+import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import type { NewsCollectionPage } from '../model/newsCollection'
 import { newsIndexPath } from '../newsRoutes'
 import { NewsIndexEntry } from './NewsIndexEntry'
@@ -22,12 +23,11 @@ export function NewsIndexView({ collection }: { collection: NewsCollectionPage }
 function IndexBody({ collection }: { collection: NewsCollectionPage }) {
   if (collection.items.length === 0) {
     return collection.page === 0 ? (
-      <p className="reader-state">Chưa có tin nào được công khai.</p>
+      <ReaderStateBlock kind="empty" text="Chưa có tin nào được công khai." />
     ) : (
-      <section className="reader-state">
-        <p>Trang này không còn nội dung.</p>
+      <ReaderStateBlock kind="empty" text="Trang này không còn nội dung.">
         <Link to={newsIndexPath()}>Về trang đầu</Link>
-      </section>
+      </ReaderStateBlock>
     )
   }
   return (

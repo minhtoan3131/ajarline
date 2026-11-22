@@ -5,6 +5,7 @@ import { SearchResults } from '../features/search/components/SearchResults'
 import { SearchStateMessage } from '../features/search/components/SearchStateMessage'
 import { parseSearchQuery, searchParamsOf, type SearchQuery } from '../features/search/model/searchQuery'
 import { useSearch } from '../features/search/useSearch'
+import { ReaderPage } from '../shared/ui/ReaderPage'
 
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -21,6 +22,7 @@ export function SearchPage() {
   const showResults = query.q !== '' && failure !== 'query' && failure !== 'types'
 
   return (
+    <ReaderPage width="hub">
     <section className="reader-search" aria-labelledby="search-title">
       <title>{query.q === '' ? 'Tìm kiếm · Ajarline' : `${query.q} · Tìm kiếm · Ajarline`}</title>
       <header className="reader-search-intro">
@@ -47,5 +49,6 @@ export function SearchPage() {
         </section>
       )}
     </section>
+    </ReaderPage>
   )
 }

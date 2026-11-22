@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 
 import { ReaderFooter } from './ReaderFooter'
-
-/** Hub pages use the wide column. Reading pages keep the narrow one. */
-const WIDE_PATHS = new Set(['/', '/topics', '/series', '/news', '/search'])
 
 /**
  * Reader frame. The navigation links only to destinations that exist and
  * never to the Admin area.
  */
 export function ReaderLayout() {
-  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -75,7 +71,7 @@ export function ReaderLayout() {
           </nav>
         </div>
       </header>
-      <main className={WIDE_PATHS.has(pathname) ? 'reader-main reader-main-wide' : 'reader-main'}>
+      <main className="reader-main">
         <Outlet />
       </main>
       <ReaderFooter />

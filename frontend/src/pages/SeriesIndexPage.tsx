@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router'
 import { SeriesIndexView } from '../features/learning-navigation/components/SeriesIndexView'
 import { useSeriesIndex } from '../features/learning-navigation/useSeriesIndex'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 
 export function SeriesIndexPage() {
   const [searchParams] = useSearchParams()
@@ -11,20 +13,25 @@ export function SeriesIndexPage() {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải danh sách Series…
-        </p>
+        <ReaderPage width="hub">
+          <ReaderStateBlock kind="loading" text="Đang tải danh sách Series…" />
+        </ReaderPage>
       )
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được danh sách Series do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="hub">
+          <ReaderStateBlock
+            kind="error"
+            text="Không tải được danh sách Series do lỗi kết nối hoặc máy chủ."
+            onRetry={retry}
+          />
+        </ReaderPage>
       )
     case 'found':
-      return <SeriesIndexView collection={state.collection} />
+      return (
+        <ReaderPage width="hub">
+          <SeriesIndexView collection={state.collection} />
+        </ReaderPage>
+      )
   }
 }

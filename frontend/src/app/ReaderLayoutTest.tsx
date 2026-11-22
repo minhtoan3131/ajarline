@@ -185,22 +185,6 @@ describe('ReaderLayout', () => {
     expect(screen.getByRole('button', { name: 'Mở menu' })).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('render_ShouldUseWideColumn_WhenAHubIsOpened', () => {
-    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
-
-    renderAppRoute('/series')
-
-    expect(screen.getByRole('main')).toHaveClass('reader-main-wide')
-  })
-
-  it('render_ShouldUseReadingColumn_WhenAnArticleIsOpened', () => {
-    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
-
-    renderAppRoute('/articles/hieu-protobuf')
-
-    expect(screen.getByRole('main')).not.toHaveClass('reader-main-wide')
-  })
-
   it('render_ShouldMarkSearchAsCurrent_WhenSearchIsOpened', () => {
     renderAppRoute('/search')
 

@@ -3,6 +3,8 @@ import { useParams, useSearchParams } from 'react-router'
 import { TopicHomeView } from '../features/topic-browsing/components/TopicHomeView'
 import { useTopicHome } from '../features/topic-browsing/useTopicHome'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
 
 export function TopicHomePage() {
@@ -14,22 +16,23 @@ export function TopicHomePage() {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải chủ đề…
-        </p>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="loading" text="Đang tải chủ đề…" />
+        </ReaderPage>
       )
     case 'not-found':
       return <NotFoundPage />
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được chủ đề do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="error" text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ." onRetry={retry} />
+        </ReaderPage>
       )
     case 'found':
-      return <TopicHomeView topic={state.topic} content={state.content} />
+      return (
+        <ReaderPage width="reading">
+          <TopicHomeView topic={state.topic} content={state.content} />
+        </ReaderPage>
+      )
   }
 }

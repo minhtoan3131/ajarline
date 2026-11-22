@@ -5,6 +5,8 @@ import { usePublicArticle } from '../features/article-reading/usePublicArticle'
 import { ArticleLearningTrail } from '../features/learning-navigation/components/ArticleLearningTrail'
 import { ArticleSequenceNav } from '../features/learning-navigation/components/ArticleSequenceNav'
 import { articleContextOf } from '../features/learning-navigation/model/articleLearningContext'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ArticlePage() {
@@ -14,29 +16,26 @@ export function ArticlePage() {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải bài viết…
-        </p>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="loading" text="Đang tải bài viết…" />
+        </ReaderPage>
       )
     case 'not-found':
       return <NotFoundPage />
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được bài viết do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="error" text="Không tải được bài viết do lỗi kết nối hoặc máy chủ." onRetry={retry} />
+        </ReaderPage>
       )
     case 'found': {
       const context = articleContextOf(state.article)
       return (
-        <>
+        <ReaderPage width="reading">
           {context !== null && <ArticleLearningTrail context={context} />}
           <PublicArticleView article={state.article} />
           <ArticleSequenceNav previous={state.article.previousArticle} next={state.article.nextArticle} />
-        </>
+        </ReaderPage>
       )
     }
   }

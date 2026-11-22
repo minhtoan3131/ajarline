@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import { Pagination } from '../../../shared/ui/Pagination'
+import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import { standaloneIndexPath } from '../articleRoutes'
 import type { ArticleCollectionPage } from '../model/articleCollection'
 import { StandaloneArticleEntry } from './StandaloneArticleEntry'
@@ -25,12 +26,11 @@ export function StandaloneIndexView({ collection }: { collection: ArticleCollect
 function IndexBody({ collection }: { collection: ArticleCollectionPage }) {
   if (collection.items.length === 0) {
     return collection.page === 0 ? (
-      <p className="reader-state">Chưa có bài viết độc lập nào được công khai.</p>
+      <ReaderStateBlock kind="empty" text="Chưa có bài viết độc lập nào được công khai." />
     ) : (
-      <section className="reader-state">
-        <p>Trang này không còn nội dung.</p>
+      <ReaderStateBlock kind="empty" text="Trang này không còn nội dung.">
         <Link to={standaloneIndexPath()}>Về trang đầu</Link>
-      </section>
+      </ReaderStateBlock>
     )
   }
   return (

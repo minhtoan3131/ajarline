@@ -2,6 +2,8 @@ import { useParams } from 'react-router'
 
 import { SeriesView } from '../features/learning-navigation/components/SeriesView'
 import { usePublicSeries } from '../features/learning-navigation/usePublicSeries'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
 
 export function SeriesPage() {
@@ -11,22 +13,23 @@ export function SeriesPage() {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải Series…
-        </p>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="loading" text="Đang tải Series…" />
+        </ReaderPage>
       )
     case 'not-found':
       return <NotFoundPage />
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được Series do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="error" text="Không tải được Series do lỗi kết nối hoặc máy chủ." onRetry={retry} />
+        </ReaderPage>
       )
     case 'found':
-      return <SeriesView series={state.series} />
+      return (
+        <ReaderPage width="reading">
+          <SeriesView series={state.series} />
+        </ReaderPage>
+      )
   }
 }

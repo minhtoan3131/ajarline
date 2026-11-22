@@ -1,5 +1,7 @@
 import { TopicIndexView } from '../features/topic-browsing/components/TopicIndexView'
 import { useTopicIndex } from '../features/topic-browsing/useTopicIndex'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 
 export function TopicIndexPage() {
   const { state, retry } = useTopicIndex()
@@ -7,20 +9,25 @@ export function TopicIndexPage() {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải danh sách chủ đề…
-        </p>
+        <ReaderPage width="hub">
+          <ReaderStateBlock kind="loading" text="Đang tải danh sách chủ đề…" />
+        </ReaderPage>
       )
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được danh sách chủ đề do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="hub">
+          <ReaderStateBlock
+            kind="error"
+            text="Không tải được danh sách chủ đề do lỗi kết nối hoặc máy chủ."
+            onRetry={retry}
+          />
+        </ReaderPage>
       )
     case 'ready':
-      return <TopicIndexView topics={state.topics} />
+      return (
+        <ReaderPage width="hub">
+          <TopicIndexView topics={state.topics} />
+        </ReaderPage>
+      )
   }
 }

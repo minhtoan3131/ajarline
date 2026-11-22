@@ -4,6 +4,8 @@ import { isStandaloneIndexQuery, standaloneIndexPath } from '../features/article
 import { StandaloneIndexView } from '../features/article-browsing/components/StandaloneIndexView'
 import { useStandaloneIndex } from '../features/article-browsing/useStandaloneIndex'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 
 export function StandaloneIndexPage() {
   const [searchParams] = useSearchParams()
@@ -22,20 +24,25 @@ function StandaloneIndexScreen({ page }: { page: number }) {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải danh sách bài viết…
-        </p>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="loading" text="Đang tải danh sách bài viết…" />
+        </ReaderPage>
       )
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được danh sách bài viết do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="reading">
+          <ReaderStateBlock
+            kind="error"
+            text="Không tải được danh sách bài viết do lỗi kết nối hoặc máy chủ."
+            onRetry={retry}
+          />
+        </ReaderPage>
       )
     case 'found':
-      return <StandaloneIndexView collection={state.collection} />
+      return (
+        <ReaderPage width="reading">
+          <StandaloneIndexView collection={state.collection} />
+        </ReaderPage>
+      )
   }
 }

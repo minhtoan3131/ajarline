@@ -178,12 +178,20 @@ body {
 
 .reader-main {
   flex: 1 0 auto;
-  width: min(760px, 100% - 40px);
-  margin: 0 auto;
   padding: 40px 0 64px;
 }
 
-.reader-main-wide {
+/* Each Reader page chooses its width through ReaderPage. */
+.reader-page {
+  margin: 0 auto;
+}
+
+.reader-page-reading {
+  width: min(760px, 100% - 40px);
+}
+
+.reader-page-hub,
+.reader-page-article {
   width: min(1180px, 100% - 40px);
 }
 
@@ -247,6 +255,7 @@ body {
 }
 
 .reader-article-meta,
+.reader-dates,
 .reader-attribution {
   margin: 0 0 8px;
   color: var(--reader-muted);
@@ -648,8 +657,9 @@ body {
 
 @media (max-width: 640px) {
   .reader-shell,
-  .reader-main,
-  .reader-main-wide {
+  .reader-page-reading,
+  .reader-page-hub,
+  .reader-page-article {
     width: calc(100% - 28px);
   }
 

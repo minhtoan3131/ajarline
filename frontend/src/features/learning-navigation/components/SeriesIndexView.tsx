@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import { Pagination } from '../../../shared/ui/Pagination'
+import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import { seriesIndexPath } from '../learningRoutes'
 import type { SeriesCollectionPage } from '../model/seriesCollection'
 import { SeriesIndexEntry } from './SeriesIndexEntry'
@@ -24,12 +25,11 @@ export function SeriesIndexView({ collection }: { collection: SeriesCollectionPa
 function IndexBody({ collection }: { collection: SeriesCollectionPage }) {
   if (collection.items.length === 0) {
     return collection.page === 0 ? (
-      <p className="reader-state">Chưa có Series nào được công khai.</p>
+      <ReaderStateBlock kind="empty" text="Chưa có Series nào được công khai." />
     ) : (
-      <section className="reader-state">
-        <p>Trang này không còn nội dung.</p>
+      <ReaderStateBlock kind="empty" text="Trang này không còn nội dung.">
         <Link to={seriesIndexPath()}>Về trang đầu</Link>
-      </section>
+      </ReaderStateBlock>
     )
   }
   return (

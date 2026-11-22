@@ -4,6 +4,7 @@ import type { PublicTopic, TopicContentItem, TopicContentPage } from '../model/p
 import { contextTrailOf, groupTopicContent, readerPathOf, type TopicContentGroup } from '../model/topicContentGroups'
 import { topicHomePath } from '../topicRoutes'
 import { Pagination } from '../../../shared/ui/Pagination'
+import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import { TopicChips } from './TopicChips'
 
 /**
@@ -24,10 +25,9 @@ export function TopicHomeView({ topic, content }: { topic: PublicTopic; content:
         {topic.description && <p className="reader-browse-intro">{topic.description}</p>}
       </header>
       {groups.length === 0 ? (
-        <section className="reader-state">
-          <p>Trang này không còn nội dung.</p>
+        <ReaderStateBlock kind="empty" text="Trang này không còn nội dung.">
           <Link to={topicHomePath(topic.slug)}>Về trang đầu</Link>
-        </section>
+        </ReaderStateBlock>
       ) : (
         <>
           {groups.map((group) => (

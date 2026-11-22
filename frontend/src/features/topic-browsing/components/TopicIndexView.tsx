@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 
+import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import type { PublicTopicRef } from '../model/publicTopic'
 import { topicHomePath } from '../topicRoutes'
 
@@ -19,7 +20,7 @@ export function TopicIndexView({ topics }: { topics: PublicTopicRef[] }) {
         </p>
       </header>
       {topics.length === 0 ? (
-        <p className="reader-state">Chưa có chủ đề nào có nội dung công khai.</p>
+        <ReaderStateBlock kind="empty" text="Chưa có chủ đề nào có nội dung công khai." />
       ) : (
         <ul className="reader-topic-list" aria-label="Các chủ đề">
           {topics.map((topic) => (

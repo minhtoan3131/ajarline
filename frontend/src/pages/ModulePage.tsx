@@ -2,6 +2,8 @@ import { useParams } from 'react-router'
 
 import { ModuleView } from '../features/learning-navigation/components/ModuleView'
 import { usePublicModule } from '../features/learning-navigation/usePublicModule'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ModulePage() {
@@ -11,22 +13,23 @@ export function ModulePage() {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải Module…
-        </p>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="loading" text="Đang tải Module…" />
+        </ReaderPage>
       )
     case 'not-found':
       return <NotFoundPage />
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được Module do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="error" text="Không tải được Module do lỗi kết nối hoặc máy chủ." onRetry={retry} />
+        </ReaderPage>
       )
     case 'found':
-      return <ModuleView module={state.module} />
+      return (
+        <ReaderPage width="reading">
+          <ModuleView module={state.module} />
+        </ReaderPage>
+      )
   }
 }

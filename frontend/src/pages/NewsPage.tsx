@@ -2,6 +2,8 @@ import { useParams } from 'react-router'
 
 import { PublicNewsView } from '../features/news-reading/components/PublicNewsView'
 import { usePublicNews } from '../features/news-reading/usePublicNews'
+import { ReaderPage } from '../shared/ui/ReaderPage'
+import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
 
 export function NewsPage() {
@@ -11,22 +13,23 @@ export function NewsPage() {
   switch (state.status) {
     case 'loading':
       return (
-        <p className="reader-state" role="status">
-          Đang tải tin…
-        </p>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="loading" text="Đang tải tin…" />
+        </ReaderPage>
       )
     case 'not-found':
       return <NotFoundPage />
     case 'failed':
       return (
-        <section className="reader-state" role="alert">
-          <p>Không tải được tin do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="reader-button" onClick={retry}>
-            Thử lại
-          </button>
-        </section>
+        <ReaderPage width="reading">
+          <ReaderStateBlock kind="error" text="Không tải được tin do lỗi kết nối hoặc máy chủ." onRetry={retry} />
+        </ReaderPage>
       )
     case 'found':
-      return <PublicNewsView news={state.news} />
+      return (
+        <ReaderPage width="reading">
+          <PublicNewsView news={state.news} />
+        </ReaderPage>
+      )
   }
 }
