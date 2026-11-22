@@ -11,10 +11,11 @@ export type StandaloneIndexState =
   | { status: 'failed' }
 
 /**
- * Loads one page of standalone Articles. An empty page is a found state: it
- * is a valid answer, not a failure. Every failure is the same failed state.
+ * Loads one page of standalone Articles. Without `size`, the page has the
+ * default size. An empty page is a found state: it is a valid answer, not a
+ * failure. Every failure is the same failed state.
  */
-export function useStandaloneIndex(page: number): { state: StandaloneIndexState; retry: () => void } {
+export function useStandaloneIndex(page: number, size?: number): { state: StandaloneIndexState; retry: () => void } {
   const client = useHttpClient()
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<StandaloneIndexState>({ status: 'loading' })
@@ -22,7 +23,7 @@ export function useStandaloneIndex(page: number): { state: StandaloneIndexState;
   useEffect(() => {
     const controller = new AbortController()
     setState({ status: 'loading' })
-    fetchStandaloneArticles(client, page, undefined, controller.signal).then(
+    fetchStandaloneArticles(client, page, size, controller.signal).then(
       (collection) => {
         if (!controller.signal.aborted) {
           setState({ status: 'found', collection })
@@ -36,7 +37,7 @@ export function useStandaloneIndex(page: number): { state: StandaloneIndexState;
       },
     )
     return () => controller.abort()
-  }, [client, page, attempt])
+  }, [client, page, size, attempt])
 
   return { state, retry: () => setAttempt((value) => value + 1) }
 }

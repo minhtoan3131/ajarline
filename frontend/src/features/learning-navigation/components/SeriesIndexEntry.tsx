@@ -5,12 +5,18 @@ import { seriesPath } from '../learningRoutes'
 import type { SeriesSummary } from '../model/seriesCollection'
 
 /** One Series row: title, summary and Topics. No count and no progress. */
-export function SeriesIndexEntry({ series }: { series: SeriesSummary }) {
+export function SeriesIndexEntry({
+  series,
+  headingLevel: Heading = 'h2',
+}: {
+  series: SeriesSummary
+  headingLevel?: 'h2' | 'h3'
+}) {
   return (
     <li className="reader-content-entry">
-      <h2>
+      <Heading>
         <Link to={seriesPath(series.slug)}>{series.title}</Link>
-      </h2>
+      </Heading>
       <p className="reader-content-summary">{series.summary}</p>
       <TopicChips topics={series.topics} label={`Chủ đề của ${series.title}`} />
     </li>

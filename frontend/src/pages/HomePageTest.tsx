@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { renderAppRoute } from '../app/testsupport/renderAppRoute'
 import {
@@ -18,204 +18,245 @@ import {
   newsCollectionResponse,
   newsSummary,
 } from '../features/news-reading/fixture/publicNewsFixture'
+import {
+  JAVA_TOPIC_REF,
+  SPRING_TOPIC_REF,
+  topicDiscovery,
+  TOPICS_PATH,
+} from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer, type StubResponse } from '../shared/api/testsupport/StubApiServer'
 
-const SOME_STANDALONE = jsonResponse(200, articleCollectionResponse([articleSummary()], { size: 1, hasMore: true }))
-const NO_STANDALONE = jsonResponse(200, articleCollectionResponse([], { size: 1 }))
-const SOME_SERIES = jsonResponse(200, seriesCollectionResponse([seriesSummary()], { size: 1, hasMore: true }))
-const NO_SERIES = jsonResponse(200, seriesCollectionResponse([], { size: 1 }))
-const SOME_NEWS = jsonResponse(200, newsCollectionResponse([newsSummary()], { size: 1, hasMore: true }))
-const NO_NEWS = jsonResponse(200, newsCollectionResponse([], { size: 1 }))
+const SHELF_SIZE = 3
+
+type ShelfKey = 'topics' | 'series' | 'standalone' | 'news'
+
+const SOME: Record<ShelfKey, StubResponse> = {
+  topics: jsonResponse(200, topicDiscovery(JAVA_TOPIC_REF, SPRING_TOPIC_REF)),
+  series: jsonResponse(200, seriesCollectionResponse([seriesSummary()], { size: SHELF_SIZE })),
+  standalone: jsonResponse(200, articleCollectionResponse([articleSummary()], { size: SHELF_SIZE })),
+  news: jsonResponse(200, newsCollectionResponse([newsSummary()], { size: SHELF_SIZE })),
+}
+
+const EMPTY: Record<ShelfKey, StubResponse> = {
+  topics: jsonResponse(200, topicDiscovery()),
+  series: jsonResponse(200, seriesCollectionResponse([], { size: SHELF_SIZE })),
+  standalone: jsonResponse(200, articleCollectionResponse([], { size: SHELF_SIZE })),
+  news: jsonResponse(200, newsCollectionResponse([], { size: SHELF_SIZE })),
+}
+
 const FAILURE = problemResponse(500, 'INTERNAL_ERROR')
 
-/** Stubs the three entry requests Home sends, each with its own answer. */
-function stubHome(standalone: StubResponse, series: StubResponse, news: StubResponse = NO_NEWS): StubApiServer {
-  return new StubApiServer()
-    .on('GET', standaloneArticlesPath(0, 1), standalone)
-    .on('GET', seriesCollectionApiPath(0, 1), series)
-    .on('GET', newsCollectionApiPath(0, 1), news)
-    .install()
+const PATHS: Record<ShelfKey, string> = {
+  topics: TOPICS_PATH,
+  series: seriesCollectionApiPath(0, SHELF_SIZE),
+  standalone: standaloneArticlesPath(0, SHELF_SIZE),
+  news: newsCollectionApiPath(0, SHELF_SIZE),
+}
+
+/** Stubs the four requests Home sends. Each shelf has content unless the test says otherwise. */
+function stubHome(answers: Partial<Record<ShelfKey, StubResponse | StubResponse[]>> = {}): StubApiServer {
+  const api = new StubApiServer()
+  for (const key of Object.keys(PATHS) as ShelfKey[]) {
+    const answer = answers[key] ?? SOME[key]
+    api.on('GET', PATHS[key], ...(Array.isArray(answer) ? answer : [answer]))
+  }
+  return api.install()
 }
 
 /**
- * Waits until all three Home requests were sent, then one more turn of the
+ * Waits until all four Home requests were sent, then one more turn of the
  * event loop so their answers are handled. Needed to check that something is
  * absent: there is no element to wait for.
  */
 async function waitForHomeRequests(api: StubApiServer): Promise<void> {
-  await waitFor(() => expect(api.requests).toHaveLength(3))
+  await waitFor(() => expect(api.requests).toHaveLength(4))
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
 describe('HomePage', () => {
-  it('render_ShouldShowHeadingWithoutEntriesOrStatus_WhenAnswersAreStillLoading', () => {
-    stubHome(SOME_STANDALONE, SOME_SERIES)
+  it('render_ShouldShowIntroAndSearchWithoutShelves_WhenAnswersAreStillLoading', () => {
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
 
     renderAppRoute('/')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Ajarline' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Bài viết độc lập' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Học theo Series' })).toBeNull()
+    expect(screen.getByRole('search')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Đọc thêm về Ajarline' })).toHaveAttribute('href', '/about')
+    expect(screen.queryByRole('list', { name: 'Lối vào' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Series' })).toBeNull()
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('render_ShouldLinkToStandaloneIndex_WhenStandaloneArticlesExist', async () => {
-    const api = stubHome(SOME_STANDALONE, NO_SERIES)
+  it('render_ShouldShowThreeSeriesInApiOrderWithoutLabels_WhenSeriesExist', async () => {
+    const items = ['Series một', 'Series hai', 'Series ba'].map((title, index) =>
+      seriesSummary({ id: `series-${index}`, slug: `series-${index}`, title }),
+    )
+    const api = stubHome({
+      series: jsonResponse(200, seriesCollectionResponse(items, { size: SHELF_SIZE, hasMore: true })),
+    })
 
     renderAppRoute('/')
 
-    const entry = await screen.findByRole('link', { name: 'Bài viết độc lập' })
-    expect(entry).toHaveAttribute('href', '/articles?standalone=true')
-    expect(api.requestsTo('GET', standaloneArticlesPath(0, 1))).toHaveLength(1)
-    const header = screen.getByRole('navigation', { name: 'Điều hướng chính' })
-    expect(within(header).queryByRole('link', { name: 'Bài viết độc lập' })).toBeNull()
+    const shelf = await screen.findByRole('region', { name: 'Series' })
+    expect(within(shelf).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'Series một',
+      'Series hai',
+      'Series ba',
+    ])
+    expect(screen.queryByText(/nổi bật|đề xuất/i)).toBeNull()
+    expect(api.requestsTo('GET', PATHS.series)).toHaveLength(1)
   })
 
-  it('render_ShouldLinkToSeriesIndexWithOneSeriesRequest_WhenSeriesExist', async () => {
-    const api = stubHome(NO_STANDALONE, SOME_SERIES)
+  it('render_ShouldLinkEachShelfToItsHub_WhenEveryShelfHasContent', async () => {
+    stubHome()
 
     renderAppRoute('/')
 
-    const entry = await screen.findByRole('link', { name: 'Học theo Series' })
-    expect(entry).toHaveAttribute('href', '/series')
-    expect(api.requestsTo('GET', seriesCollectionApiPath(0, 1))).toHaveLength(1)
-    expect(screen.queryByRole('link', { name: 'Bài viết độc lập' })).toBeNull()
+    const series = await screen.findByRole('region', { name: 'Series' })
+    const standalone = await screen.findByRole('region', { name: 'Bài viết độc lập' })
+    const topics = await screen.findByRole('region', { name: 'Chủ đề' })
+    const news = await screen.findByRole('region', { name: 'Tin công nghệ' })
+    expect(within(series).getByRole('link', { name: 'Xem tất cả Series' })).toHaveAttribute('href', '/series')
+    expect(within(standalone).getByRole('link', { name: 'Xem tất cả bài viết' })).toHaveAttribute(
+      'href',
+      '/articles?standalone=true',
+    )
+    expect(within(topics).getByRole('link', { name: 'Xem tất cả chủ đề' })).toHaveAttribute('href', '/topics')
+    expect(within(news).getByRole('link', { name: 'Xem tất cả tin' })).toHaveAttribute('href', '/news')
   })
 
-  it('render_ShouldShowBothEntriesInOrder_WhenBothDestinationsHaveContent', async () => {
-    stubHome(SOME_STANDALONE, SOME_SERIES)
+  it('render_ShouldListTopicsAsLinksToTopicHome_WhenTopicsExist', async () => {
+    stubHome()
 
     renderAppRoute('/')
 
-    await screen.findByRole('link', { name: 'Học theo Series' })
-    await screen.findByRole('link', { name: 'Bài viết độc lập' })
+    const topics = await screen.findByRole('region', { name: 'Chủ đề' })
+    expect(within(topics).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
+    expect(within(topics).getByRole('link', { name: 'Spring Boot' })).toHaveAttribute('href', '/topics/spring-boot')
+  })
+
+  it('render_ShouldShowFourEntriesInOrder_WhenEveryShelfHasContent', async () => {
+    stubHome()
+
+    renderAppRoute('/')
+
+    await screen.findByRole('region', { name: 'Tin công nghệ' })
     const entries = screen.getByRole('list', { name: 'Lối vào' })
     expect(within(entries).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Học theo Series',
       'Bài viết độc lập',
+      'Chủ đề',
+      'Tin công nghệ',
     ])
   })
 
-  it('render_ShouldHideEntries_WhenThereIsNothingToLinkTo', async () => {
-    const api = stubHome(NO_STANDALONE, NO_SERIES)
+  it.each<[ShelfKey, string, string]>([
+    ['series', 'Series', 'Học theo Series'],
+    ['standalone', 'Bài viết độc lập', 'Bài viết độc lập'],
+    ['topics', 'Chủ đề', 'Chủ đề'],
+    ['news', 'Tin công nghệ', 'Tin công nghệ'],
+  ])('render_ShouldHideShelfAndEntry_WhenAnswerIsEmpty (%s)', async (key, shelfName, entryName) => {
+    const api = stubHome({ [key]: EMPTY[key] })
 
     renderAppRoute('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Ajarline' })).toBeInTheDocument()
     await waitForHomeRequests(api)
-    expect(screen.queryByRole('list', { name: 'Lối vào' })).toBeNull()
-  })
-
-  it('render_ShouldKeepHomeUsableWithoutEntries_WhenBothRequestsFail', async () => {
-    const api = stubHome(FAILURE, FAILURE)
-
-    renderAppRoute('/')
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Ajarline' })).toBeInTheDocument()
-    await waitForHomeRequests(api)
-    expect(screen.queryByRole('list', { name: 'Lối vào' })).toBeNull()
-    expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull()
-  })
-
-  it('render_ShouldKeepOtherEntry_WhenOnlySeriesRequestFails', async () => {
-    const api = stubHome(SOME_STANDALONE, FAILURE)
-
-    renderAppRoute('/')
-
-    expect(await screen.findByRole('link', { name: 'Bài viết độc lập' })).toBeInTheDocument()
-    await waitForHomeRequests(api)
-    expect(screen.queryByRole('link', { name: 'Học theo Series' })).toBeNull()
+    expect(screen.queryByRole('region', { name: shelfName })).toBeNull()
+    expect(within(screen.getByRole('list', { name: 'Lối vào' })).queryByRole('link', { name: entryName })).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('navigate_ShouldOpenStandaloneIndex_WhenEntryIsClicked', async () => {
-    new StubApiServer()
-      .on('GET', standaloneArticlesPath(0, 1), SOME_STANDALONE)
-      .on('GET', standaloneArticlesPath(0), jsonResponse(200, articleCollectionResponse([articleSummary()])))
-      .on('GET', seriesCollectionApiPath(0, 1), NO_SERIES)
-      .install()
+  it('render_ShouldShowNoShelf_WhenEveryAnswerIsEmpty', async () => {
+    const api = stubHome(EMPTY)
+
+    renderAppRoute('/')
+
+    await waitForHomeRequests(api)
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajarline' })).toBeInTheDocument()
+    expect(screen.getByRole('search')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Lối vào' })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Series' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Tin công nghệ' })).toBeNull()
+  })
+
+  it('render_ShouldKeepOtherShelves_WhenOnlyNewsFails', async () => {
+    const api = stubHome({ news: FAILURE })
+
+    renderAppRoute('/')
+
+    const alert = await screen.findByRole('alert')
+    await waitForHomeRequests(api)
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(within(alert).getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Tin công nghệ' })).getByRole('alert')).toBe(alert)
+    expect(screen.getByRole('region', { name: 'Series' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Bài viết độc lập' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Chủ đề' })).toBeInTheDocument()
+    const entries = screen.getByRole('list', { name: 'Lối vào' })
+    expect(within(entries).queryByRole('link', { name: 'Tin công nghệ' })).toBeNull()
+  })
+
+  it('click_ShouldRetryOnlyTheFailedShelf_WhenRetryIsPressed', async () => {
+    const api = stubHome({ news: [FAILURE, SOME.news] })
     const user = userEvent.setup()
     renderAppRoute('/')
 
-    await user.click(await screen.findByRole('link', { name: 'Bài viết độc lập' }))
+    await user.click(await screen.findByRole('button', { name: 'Thử lại' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Bài viết độc lập' })).toBeInTheDocument()
-    expect(screen.getByTestId('location')).toHaveTextContent('/articles')
-    expect(screen.getByTestId('search')).toHaveTextContent('?standalone=true')
+    expect(await screen.findByRole('heading', { level: 3, name: 'Spring Boot 4.1 ra mắt' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(api.requestsTo('GET', PATHS.news)).toHaveLength(2)
+    expect(api.requestsTo('GET', PATHS.series)).toHaveLength(1)
+    expect(api.requestsTo('GET', PATHS.standalone)).toHaveLength(1)
+    expect(api.requestsTo('GET', PATHS.topics)).toHaveLength(1)
+  })
+
+  it('render_ShouldKeepHomeUsable_WhenEveryRequestFails', async () => {
+    const api = stubHome({ topics: FAILURE, series: FAILURE, standalone: FAILURE, news: FAILURE })
+
+    renderAppRoute('/')
+
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(4))
+    await waitForHomeRequests(api)
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajarline' })).toBeInTheDocument()
+    expect(screen.getByRole('search')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Lối vào' })).toBeNull()
   })
 
   it('navigate_ShouldOpenSeriesIndex_WhenEntryIsClicked', async () => {
-    new StubApiServer()
-      .on('GET', standaloneArticlesPath(0, 1), NO_STANDALONE)
-      .on('GET', seriesCollectionApiPath(0, 1), SOME_SERIES)
-      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary()])))
-      .install()
+    const api = stubHome()
+    api.on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary()])))
     const user = userEvent.setup()
     renderAppRoute('/')
 
-    await user.click(await screen.findByRole('link', { name: 'Học theo Series' }))
+    const entries = await screen.findByRole('list', { name: 'Lối vào' })
+    await user.click(within(entries).getByRole('link', { name: 'Học theo Series' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Series' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/series')
   })
 
-  it('render_ShouldLinkToNewsIndexWithOneNewsRequest_WhenNewsExist', async () => {
-    const api = stubHome(NO_STANDALONE, NO_SERIES, SOME_NEWS)
-
-    renderAppRoute('/')
-
-    const entries = await screen.findByRole('list', { name: 'Lối vào' })
-    expect(within(entries).getByRole('link', { name: 'Tin công nghệ' })).toHaveAttribute('href', '/news')
-    expect(api.requestsTo('GET', newsCollectionApiPath(0, 1))).toHaveLength(1)
-    expect(screen.queryByText('Spring Boot 4.1 ra mắt')).toBeNull()
-  })
-
-  it('render_ShouldShowThreeEntriesInOrder_WhenEveryDestinationHasContent', async () => {
-    stubHome(SOME_STANDALONE, SOME_SERIES, SOME_NEWS)
-
-    renderAppRoute('/')
-
-    await screen.findByRole('link', { name: 'Học theo Series' })
-    await screen.findByRole('link', { name: 'Bài viết độc lập' })
-    const entries = await screen.findByRole('list', { name: 'Lối vào' })
-    await within(entries).findByRole('link', { name: 'Tin công nghệ' })
-    expect(within(entries).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Học theo Series',
-      'Bài viết độc lập',
-      'Tin công nghệ',
-    ])
-  })
-
-  it.each([
-    ['empty', NO_NEWS],
-    ['a failure', FAILURE],
-  ])('render_ShouldHideNewsEntry_WhenNewsAnswerIs (%s)', async (_label, news) => {
-    const api = stubHome(SOME_STANDALONE, NO_SERIES, news)
-
-    renderAppRoute('/')
-
-    const entries = await screen.findByRole('list', { name: 'Lối vào' })
-    await waitForHomeRequests(api)
-    expect(within(entries).queryByRole('link', { name: 'Tin công nghệ' })).toBeNull()
-    expect(within(entries).getByRole('link', { name: 'Bài viết độc lập' })).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).toBeNull()
-  })
-
-  it('navigate_ShouldOpenNewsIndex_WhenEntryIsClicked', async () => {
-    new StubApiServer()
-      .on('GET', standaloneArticlesPath(0, 1), NO_STANDALONE)
-      .on('GET', seriesCollectionApiPath(0, 1), NO_SERIES)
-      .on('GET', newsCollectionApiPath(0, 1), SOME_NEWS)
-      .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([newsSummary()])))
-      .install()
+  it('submit_ShouldOpenSearchWithTheWords_WhenSearchIsSent', async () => {
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
     const user = userEvent.setup()
     renderAppRoute('/')
 
-    const entries = await screen.findByRole('list', { name: 'Lối vào' })
-    await user.click(within(entries).getByRole('link', { name: 'Tin công nghệ' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' }), '  lập trình ')
+    await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tin công nghệ' })).toBeInTheDocument()
-    expect(screen.getByTestId('location')).toHaveTextContent('/news')
+    expect(screen.getByTestId('location')).toHaveTextContent('/search')
+    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('q')).toBe('lập trình')
+  })
+
+  it('submit_ShouldStayOnHome_WhenTheWordsAreBlank', async () => {
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
+    const user = userEvent.setup()
+    renderAppRoute('/')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' }), '   ')
+    await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
   })
 })

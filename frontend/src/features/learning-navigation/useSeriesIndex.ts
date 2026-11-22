@@ -11,10 +11,11 @@ export type SeriesIndexState =
   | { status: 'failed' }
 
 /**
- * Loads one page of public Series. An empty page is a found state: it is a
- * valid answer, not a failure. Every failure is the same failed state.
+ * Loads one page of public Series. Without `size`, the page has the default
+ * size. An empty page is a found state: it is a valid answer, not a failure.
+ * Every failure is the same failed state.
  */
-export function useSeriesIndex(page: number): { state: SeriesIndexState; retry: () => void } {
+export function useSeriesIndex(page: number, size?: number): { state: SeriesIndexState; retry: () => void } {
   const client = useHttpClient()
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<SeriesIndexState>({ status: 'loading' })
@@ -22,7 +23,7 @@ export function useSeriesIndex(page: number): { state: SeriesIndexState; retry: 
   useEffect(() => {
     const controller = new AbortController()
     setState({ status: 'loading' })
-    fetchSeriesPage(client, page, undefined, controller.signal).then(
+    fetchSeriesPage(client, page, size, controller.signal).then(
       (collection) => {
         if (!controller.signal.aborted) {
           setState({ status: 'found', collection })
@@ -36,7 +37,7 @@ export function useSeriesIndex(page: number): { state: SeriesIndexState; retry: 
       },
     )
     return () => controller.abort()
-  }, [client, page, attempt])
+  }, [client, page, size, attempt])
 
   return { state, retry: () => setAttempt((value) => value + 1) }
 }

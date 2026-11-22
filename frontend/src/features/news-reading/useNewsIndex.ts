@@ -11,10 +11,11 @@ export type NewsIndexState =
   | { status: 'failed' }
 
 /**
- * Loads one page of public News. An empty page is a found state: it is a
- * valid answer, not a failure. Every failure is the same failed state.
+ * Loads one page of public News. Without `size`, the page has the default
+ * size. An empty page is a found state: it is a valid answer, not a failure.
+ * Every failure is the same failed state.
  */
-export function useNewsIndex(page: number): { state: NewsIndexState; retry: () => void } {
+export function useNewsIndex(page: number, size?: number): { state: NewsIndexState; retry: () => void } {
   const client = useHttpClient()
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<NewsIndexState>({ status: 'loading' })
@@ -22,7 +23,7 @@ export function useNewsIndex(page: number): { state: NewsIndexState; retry: () =
   useEffect(() => {
     const controller = new AbortController()
     setState({ status: 'loading' })
-    fetchNewsPage(client, page, undefined, controller.signal).then(
+    fetchNewsPage(client, page, size, controller.signal).then(
       (collection) => {
         if (!controller.signal.aborted) {
           setState({ status: 'found', collection })
@@ -36,7 +37,7 @@ export function useNewsIndex(page: number): { state: NewsIndexState; retry: () =
       },
     )
     return () => controller.abort()
-  }, [client, page, attempt])
+  }, [client, page, size, attempt])
 
   return { state, retry: () => setAttempt((value) => value + 1) }
 }
