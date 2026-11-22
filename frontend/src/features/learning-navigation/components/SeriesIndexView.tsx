@@ -2,23 +2,24 @@ import { Link } from 'react-router'
 
 import { Pagination } from '../../../shared/ui/Pagination'
 import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
+import { SERIES_PAGE_SIZE } from '../api/publicLearningApi'
 import { seriesIndexPath } from '../learningRoutes'
 import type { SeriesCollectionPage } from '../model/seriesCollection'
 import { SeriesIndexEntry } from './SeriesIndexEntry'
 
-/** Series Index: a short orientation and the public Series, one page at a time. */
+/**
+ * Series Index body: the public Series as a catalog, one page at a time. The
+ * header is drawn by the page, so it keeps the same place while the list loads.
+ */
 export function SeriesIndexView({ collection }: { collection: SeriesCollectionPage }) {
   return (
-    <section className="reader-browse" aria-labelledby="series-index-title">
+    <>
       <title>Series · Ajarline</title>
-      <header className="reader-browse-header">
-        <h1 id="series-index-title">Series</h1>
-        <p className="reader-browse-intro">
-          Lộ trình học theo thứ tự. Mỗi Series gồm các Module, mỗi Module gồm các bài viết.
-        </p>
-      </header>
       <IndexBody collection={collection} />
-    </section>
+      <p className="reader-catalog-note">
+        Không thấy Series bạn cần? <Link to="/search">Tìm trong toàn bộ nội dung</Link>.
+      </p>
+    </>
   )
 }
 
@@ -34,9 +35,13 @@ function IndexBody({ collection }: { collection: SeriesCollectionPage }) {
   }
   return (
     <>
-      <ul className="reader-content-list" aria-label="Các Series">
-        {collection.items.map((series) => (
-          <SeriesIndexEntry key={series.id} series={series} />
+      <ul className="reader-catalog-list" aria-label="Các Series">
+        {collection.items.map((series, index) => (
+          <SeriesIndexEntry
+            key={series.id}
+            series={series}
+            ordinal={collection.page * SERIES_PAGE_SIZE + index + 1}
+          />
         ))}
       </ul>
       <Pagination page={collection.page} hasMore={collection.hasMore} pathOf={seriesIndexPath} />

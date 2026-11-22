@@ -5,11 +5,9 @@ import type { SeriesSummary } from '../model/seriesCollection'
 
 const PUBLISHED_AT = '2026-11-01T02:00:00Z'
 
-/** A Series as the wire sends it: the model fields plus the ones the Reader ignores. */
+/** A Series as the wire sends it: the model fields plus the type tag. */
 export type SeriesSummaryWire = SeriesSummary & {
   type: 'series'
-  publishedAt: string
-  updatedAt: string
 }
 
 /** Series Index request exactly as the Reader sends it. */

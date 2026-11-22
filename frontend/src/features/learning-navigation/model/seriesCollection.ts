@@ -8,6 +8,9 @@ export interface SeriesSummary {
   /** Every public Series has a summary, so the contract never sends null. */
   summary: string
   topics: PublicTopicRef[]
+  /** ISO-8601 instants. The contract always sends both. */
+  publishedAt: string
+  updatedAt: string
 }
 
 /**

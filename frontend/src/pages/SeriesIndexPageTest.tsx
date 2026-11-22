@@ -189,4 +189,87 @@ describe('SeriesIndexPage', () => {
     expect(screen.getByRole('link', { name: 'Spring Security' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Java Concurrency' })).toBeNull()
   })
+
+  it('render_ShouldShowHeadingAndIntro_WhenListIsStillLoading', () => {
+    new StubApiServer()
+      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary()])))
+      .install()
+
+    renderAppRoute('/series')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Series' })).toBeInTheDocument()
+    expect(screen.getByText(/^Lộ trình học theo thứ tự/)).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách Series…')
+  })
+
+  it('render_ShouldKeepHeadingAndOfferRetry_WhenLoadFails', async () => {
+    new StubApiServer().on('GET', seriesCollectionApiPath(0), problemResponse(500, 'INTERNAL_ERROR')).install()
+
+    renderAppRoute('/series')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được danh sách Series')
+    expect(screen.getByRole('heading', { level: 1, name: 'Series' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
+
+  it('render_ShouldShowUpdateDateOfEachSeries_WhenSeriesExist', async () => {
+    new StubApiServer()
+      .on(
+        'GET',
+        seriesCollectionApiPath(0),
+        jsonResponse(200, seriesCollectionResponse([seriesSummary({ updatedAt: '2026-11-20T02:00:00Z' })])),
+      )
+      .install()
+
+    renderAppRoute('/series')
+
+    const list = await screen.findByRole('list', { name: 'Các Series' })
+    expect(list).toHaveTextContent(/Cập nhật\s+20 tháng 11/)
+    expect(list.querySelector('time')).toHaveAttribute('datetime', '2026-11-20T02:00:00Z')
+  })
+
+  it('render_ShouldNumberSeriesInApiOrder_WhenFirstPageIsOpen', async () => {
+    new StubApiServer()
+      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary(), SECOND_SERIES])))
+      .install()
+
+    renderAppRoute('/series')
+
+    const list = await screen.findByRole('list', { name: 'Các Series' })
+    expect(within(list).getByText('01')).toBeInTheDocument()
+    expect(within(list).getByText('02')).toBeInTheDocument()
+  })
+
+  it('render_ShouldContinueOrderNumbers_WhenPageIsNotTheFirst', async () => {
+    new StubApiServer()
+      .on('GET', seriesCollectionApiPath(1), jsonResponse(200, seriesCollectionResponse([SECOND_SERIES], { page: 1 })))
+      .install()
+
+    renderAppRoute('/series?page=1')
+
+    const list = await screen.findByRole('list', { name: 'Các Series' })
+    expect(within(list).getByText('21')).toBeInTheDocument()
+    expect(within(list).queryByText('01')).toBeNull()
+  })
+
+  it('render_ShouldShowNoCount_WhenSeriesExist', async () => {
+    new StubApiServer()
+      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary(), SECOND_SERIES])))
+      .install()
+
+    renderAppRoute('/series')
+
+    await screen.findByRole('list', { name: 'Các Series' })
+    expect(screen.getByRole('main')).not.toHaveTextContent(/\d+\s+(Series|mục|kết quả)/)
+  })
+
+  it('render_ShouldLinkToSearch_WhenListIsShown', async () => {
+    new StubApiServer()
+      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary()])))
+      .install()
+
+    renderAppRoute('/series')
+
+    expect(await screen.findByRole('link', { name: 'Tìm trong toàn bộ nội dung' })).toHaveAttribute('href', '/search')
+  })
 })
