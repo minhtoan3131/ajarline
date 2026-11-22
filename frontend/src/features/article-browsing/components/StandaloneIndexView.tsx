@@ -7,19 +7,16 @@ import type { ArticleCollectionPage } from '../model/articleCollection'
 import { StandaloneArticleEntry } from './StandaloneArticleEntry'
 
 /**
- * Standalone Article Index. It shows no counts and no sequence: each Article
- * stands alone.
+ * Standalone Article Index body. It shows no counts and no sequence: each
+ * Article stands alone. The header is drawn by the page, so it keeps the same
+ * place while the list loads.
  */
 export function StandaloneIndexView({ collection }: { collection: ArticleCollectionPage }) {
   return (
-    <section className="reader-browse" aria-labelledby="standalone-index-title">
+    <>
       <title>Bài viết độc lập · Ajarline</title>
-      <header className="reader-browse-header">
-        <h1 id="standalone-index-title">Bài viết độc lập</h1>
-        <p className="reader-browse-intro">Những bài đọc riêng lẻ. Mỗi bài đứng một mình, không theo trình tự nào.</p>
-      </header>
       <IndexBody collection={collection} />
-    </section>
+    </>
   )
 }
 
@@ -35,7 +32,7 @@ function IndexBody({ collection }: { collection: ArticleCollectionPage }) {
   }
   return (
     <>
-      <ul className="reader-content-list" aria-label="Các bài viết độc lập">
+      <ul className="reader-catalog-list" aria-label="Các bài viết độc lập">
         {collection.items.map((article) => (
           <StandaloneArticleEntry key={article.id} article={article} />
         ))}

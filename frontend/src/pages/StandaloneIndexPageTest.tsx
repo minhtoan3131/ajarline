@@ -248,4 +248,26 @@ describe('StandaloneIndexPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Hiểu Protobuf với Java' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/articles/hieu-protobuf')
   })
+
+  it('render_ShouldShowHeadingAndIntro_WhenListIsStillLoading', () => {
+    new StubApiServer()
+      .on('GET', standaloneArticlesPath(0), jsonResponse(200, articleCollectionResponse([articleSummary()])))
+      .install()
+
+    renderAppRoute('/articles?standalone=true')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Bài viết độc lập' })).toBeInTheDocument()
+    expect(screen.getByText(/^Những bài đọc riêng lẻ/)).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách bài viết…')
+  })
+
+  it('render_ShouldKeepHeadingAndOfferRetry_WhenLoadFails', async () => {
+    new StubApiServer().on('GET', standaloneArticlesPath(0), problemResponse(500, 'INTERNAL_ERROR')).install()
+
+    renderAppRoute('/articles?standalone=true')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được danh sách bài viết')
+    expect(screen.getByRole('heading', { level: 1, name: 'Bài viết độc lập' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
 })

@@ -283,24 +283,6 @@ body {
   cursor: pointer;
 }
 
-.reader-browse-header {
-  margin-bottom: 32px;
-}
-
-.reader-browse-header h1 {
-  margin: 0 0 12px;
-  font-size: clamp(30px, 3.8vw, 42px);
-  font-weight: 605;
-  line-height: 1.22;
-  overflow-wrap: anywhere;
-}
-
-.reader-browse-intro {
-  margin: 0;
-  color: #34484c;
-  line-height: 1.7;
-}
-
 .reader-topic-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

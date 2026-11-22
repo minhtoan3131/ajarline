@@ -1,6 +1,7 @@
 import { Navigate, useSearchParams } from 'react-router'
 
 import { isStandaloneIndexQuery, standaloneIndexPath } from '../features/article-browsing/articleRoutes'
+import { StandaloneIndexHeader } from '../features/article-browsing/components/StandaloneIndexHeader'
 import { StandaloneIndexView } from '../features/article-browsing/components/StandaloneIndexView'
 import { useStandaloneIndex } from '../features/article-browsing/useStandaloneIndex'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
@@ -24,13 +25,15 @@ function StandaloneIndexScreen({ page }: { page: number }) {
   switch (state.status) {
     case 'loading':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
+          <StandaloneIndexHeader />
           <ReaderStateBlock kind="loading" text="Đang tải danh sách bài viết…" />
         </ReaderPage>
       )
     case 'failed':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
+          <StandaloneIndexHeader />
           <ReaderStateBlock
             kind="error"
             text="Không tải được danh sách bài viết do lỗi kết nối hoặc máy chủ."
@@ -40,7 +43,8 @@ function StandaloneIndexScreen({ page }: { page: number }) {
       )
     case 'found':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
+          <StandaloneIndexHeader />
           <StandaloneIndexView collection={state.collection} />
         </ReaderPage>
       )
