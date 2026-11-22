@@ -18,6 +18,39 @@ describe('MarkdownRenderer', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Ba' })).toBeInTheDocument()
   })
 
+  it('render_ShouldGiveStableIds_WhenMarkdownHasH2AndH3', () => {
+    renderMarkdown('## Giới thiệu\n\n### Cài đặt\n\nChữ.')
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Giới thiệu' })).toHaveAttribute('id', 'h-gioi-thieu')
+    expect(screen.getByRole('heading', { level: 3, name: 'Cài đặt' })).toHaveAttribute('id', 'h-cai-dat')
+  })
+
+  it('render_ShouldNumberIds_WhenTwoHeadingsHaveTheSameText', () => {
+    renderMarkdown('## Mở đầu\n\n## Mở đầu\n\n### Mở đầu')
+
+    const ids = screen.getAllByRole('heading').map((heading) => heading.id)
+    expect(ids).toEqual(['h-mo-dau', 'h-mo-dau-2', 'h-mo-dau-3'])
+  })
+
+  it('render_ShouldLeaveOtherLevelsWithoutId_WhenMarkdownHasH1AndH4', () => {
+    renderMarkdown('# Một\n\n#### Bốn')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Một' })).not.toHaveAttribute('id')
+    expect(screen.getByRole('heading', { level: 4, name: 'Bốn' })).not.toHaveAttribute('id')
+  })
+
+  it('render_ShouldKeepFootnoteTitleId_WhenMarkdownHasFootnote', () => {
+    const { container } = renderMarkdown('## Mở đầu\n\nCâu có chú thích[^1].\n\n[^1]: Nội dung.')
+
+    const footnoteTitle = Array.from(container.querySelectorAll('h2')).find(
+      (heading) => heading.textContent === 'Chú thích',
+    )
+    expect(footnoteTitle).toBeDefined()
+    expect(footnoteTitle?.id).not.toBe('')
+    expect(footnoteTitle?.id).not.toMatch(/^h-/)
+    expect(screen.getByRole('heading', { level: 2, name: 'Mở đầu' })).toHaveAttribute('id', 'h-mo-dau')
+  })
+
   it('render_ShouldRenderSemanticElements_WhenMarkdownUsesBasicProfile', () => {
     // Given
     const markdown = [

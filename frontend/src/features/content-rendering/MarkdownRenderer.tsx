@@ -4,13 +4,15 @@ import remarkGfm from 'remark-gfm'
 
 import { contentComponents, previewContentComponents } from './contentComponents'
 import { contentSanitizeSchema } from './contentSanitizeSchema'
+import { rehypeHeadingIds } from './rehypeHeadingIds'
 import { transformContentUrl } from './urlPolicy'
 import './content-rendering.css'
 
 const REMARK_PLUGINS: Options['remarkPlugins'] = [remarkGfm]
 // The sanitizer must stay the last rehype plugin. A plugin added after it
-// could create HTML that was never checked.
-const REHYPE_PLUGINS: Options['rehypePlugins'] = [[rehypeSanitize, contentSanitizeSchema]]
+// could create HTML that was never checked. The heading ids are made before
+// it, so they pass the same allowlist as every other attribute.
+const REHYPE_PLUGINS: Options['rehypePlugins'] = [rehypeHeadingIds, [rehypeSanitize, contentSanitizeSchema]]
 const REMARK_REHYPE_OPTIONS: Options['remarkRehypeOptions'] = {
   footnoteLabel: 'Chú thích',
   footnoteBackLabel: 'Quay lại nội dung',
