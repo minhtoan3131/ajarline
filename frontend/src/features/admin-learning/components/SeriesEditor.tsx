@@ -61,17 +61,21 @@ export function SeriesEditor({ initial, initialNotice, onCreated, onRemoved }: S
   return (
     <>
       <form
-        className="learning-editor"
+        className="article-editor learning-editor"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
           void editor.save()
         }}
       >
-        <div className="article-editor-bar">
+        <div className="article-editor-context">
           <h1>{series === null ? 'Series mới' : 'Sửa Series'}</h1>
-          <PublicationBadge status={series?.status ?? null} />
-          <SaveStatus pending={state.pending} dirty={dirty} saved={series !== null} />
+        </div>
+        <div className="article-editor-bar">
+          <div className="article-editor-meta">
+            <PublicationBadge status={series?.status ?? null} />
+            <SaveStatus pending={state.pending} dirty={dirty} saved={series !== null} />
+          </div>
           <div className="article-editor-actions">
             <button type="submit" className="admin-button admin-button-primary" disabled={state.pending !== null}>
               {state.pending === 'saving' ? 'Đang lưu…' : 'Lưu'}
@@ -100,7 +104,7 @@ export function SeriesEditor({ initial, initialNotice, onCreated, onRemoved }: S
           reloading={state.pending === 'reloading'}
           onReload={() => void editor.reload()}
         />
-        <section aria-label="Thông tin Series">
+        <section className="article-editor-fields" aria-label="Thông tin Series">
           <EditorField label="Tiêu đề" {...fieldProps('title')} />
           <EditorField
             label="Slug"

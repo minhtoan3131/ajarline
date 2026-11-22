@@ -65,17 +65,21 @@ export function ModuleEditor({ initial, initialNotice, blank, onCreated, onRemov
   return (
     <>
       <form
-        className="learning-editor"
+        className="article-editor learning-editor"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
           void editor.save()
         }}
       >
-        <div className="article-editor-bar">
+        <div className="article-editor-context">
           <h1>{module === null ? 'Module mới' : 'Sửa Module'}</h1>
-          <PublicationBadge status={module?.status ?? null} />
-          <SaveStatus pending={state.pending} dirty={dirty} saved={module !== null} />
+        </div>
+        <div className="article-editor-bar">
+          <div className="article-editor-meta">
+            <PublicationBadge status={module?.status ?? null} />
+            <SaveStatus pending={state.pending} dirty={dirty} saved={module !== null} />
+          </div>
           <div className="article-editor-actions">
             <button type="submit" className="admin-button admin-button-primary" disabled={state.pending !== null}>
               {state.pending === 'saving' ? 'Đang lưu…' : 'Lưu'}
@@ -104,7 +108,7 @@ export function ModuleEditor({ initial, initialNotice, blank, onCreated, onRemov
           reloading={state.pending === 'reloading'}
           onReload={() => void editor.reload()}
         />
-        <section aria-label="Thông tin Module">
+        <section className="article-editor-fields" aria-label="Thông tin Module">
           <EditorField label="Tiêu đề" {...fieldProps('title')} />
           <EditorField
             label="Slug"

@@ -5,6 +5,8 @@ import type { LearningChild } from '../model/learning'
 import type { ListFailure } from '../model/learningEditorFailure'
 import { StatusTag } from './StatusTag'
 
+const ORDER_DIRTY_TEXT = 'Thứ tự đã đổi, chưa lưu.'
+
 export interface ChildOrderListProps {
   heading: string
   listLabel: string
@@ -39,8 +41,11 @@ export function ChildOrderList({
   const headingId = useId()
   const locked = pending !== null
   return (
-    <section className="learning-children" aria-labelledby={headingId}>
-      <h2 id={headingId}>{heading}</h2>
+    <section className="admin-structure" aria-labelledby={headingId}>
+      <h2 id={headingId} className="admin-structure-title">
+        {heading}
+      </h2>
+      {dirty && <p className="admin-structure-status">{ORDER_DIRTY_TEXT}</p>}
       {failure !== null && (
         <div className="admin-notice admin-notice-error" role="alert">
           <p>{failure.message}</p>
@@ -55,20 +60,22 @@ export function ChildOrderList({
         <p className="admin-status">{emptyText}</p>
       ) : (
         <>
-          <ol className="admin-list" aria-label={listLabel}>
+          <ol className="admin-structure-list" aria-label={listLabel}>
             {items.map((child, index) => (
-              <li key={child.id} className="admin-list-item">
-                <span className="admin-list-item-meta">{index + 1}.</span>
-                {pathOf === undefined ? (
-                  <span className="admin-list-item-title">{child.title}</span>
-                ) : (
-                  <Link className="admin-list-item-title" to={pathOf(child.id)}>
-                    {child.title}
-                  </Link>
-                )}
-                <span className="admin-list-item-meta">{child.slug}</span>
-                <StatusTag status={child.status} />
-                <span className="admin-list-item-actions">
+              <li key={child.id} className="admin-structure-row">
+                <span className="admin-structure-position">{index + 1}.</span>
+                <div className="admin-structure-identity">
+                  {pathOf === undefined ? (
+                    <span className="admin-structure-row-title">{child.title}</span>
+                  ) : (
+                    <Link className="admin-structure-row-title" to={pathOf(child.id)}>
+                      {child.title}
+                    </Link>
+                  )}
+                  <span className="admin-structure-slug">{child.slug}</span>
+                  <StatusTag status={child.status} />
+                </div>
+                <span className="admin-structure-row-actions">
                   <button
                     type="button"
                     className="admin-button"
@@ -92,7 +99,7 @@ export function ChildOrderList({
             ))}
           </ol>
           {items.length > 1 && (
-            <div className="learning-children-actions">
+            <div className="admin-structure-actions">
               <button type="button" className="admin-button" disabled={locked || !dirty} onClick={onSave}>
                 {pending === 'ordering' ? 'Đang lưu thứ tự…' : 'Lưu thứ tự'}
               </button>

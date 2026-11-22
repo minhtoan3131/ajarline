@@ -1491,64 +1491,109 @@ body.scroll-locked {
   letter-spacing: -0.02em;
 }
 
-.admin-list {
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
+.learning-editor { max-width: 60rem; }
+
+.learning-children-actions { margin: var(--admin-space-4) 0 0; }
+
+.admin-structure {
+  margin-top: var(--admin-space-8);
+  padding: var(--admin-space-6);
   border: 1px solid var(--admin-border);
-  border-radius: 6px;
+  border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
 }
 
-.admin-list-item {
-  display: flex;
+.admin-structure-title {
+  margin: 0 0 var(--admin-space-4);
+  font-size: var(--admin-size-xl);
+}
+
+.admin-structure-status {
+  margin: 0 0 var(--admin-space-4);
+  color: var(--admin-warning);
+  font-size: var(--admin-size-sm);
+  font-weight: 500;
+}
+
+.admin-structure .admin-status {
+  margin: 0;
+  padding: var(--admin-space-5) 0;
+}
+
+.admin-structure-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-structure-row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--admin-space-3);
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  padding: var(--admin-space-3) 0;
   border-bottom: 1px solid var(--admin-border);
 }
 
-.admin-list-item:last-child { border-bottom: 0; }
-.admin-list-item-title { font-weight: 600; }
-
-.admin-list-item-meta {
+.admin-structure-position {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-pill);
   color: var(--admin-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--admin-size-xs);
+  font-weight: 600;
 }
 
-.learning-editor { max-width: 860px; }
-.learning-children { margin-top: 24px; }
-.learning-children h2 { margin: 0 0 12px; font-size: 1.125rem; }
-
-.learning-children-actions { margin: 0 0 16px; }
-
-.admin-list-item-actions {
+.admin-structure-identity {
   display: flex;
-  gap: 4px;
-  margin-left: auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--admin-space-2);
 }
 
+.admin-structure-row-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+.admin-structure-slug {
+  overflow-wrap: anywhere;
+  color: var(--admin-text-secondary);
+  font-family: var(--admin-mono);
+  font-size: var(--admin-size-xs);
+}
+
+.admin-structure-row-actions,
+.admin-structure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--admin-space-2);
+}
+
+.admin-structure-actions { margin-top: var(--admin-space-4); }
+
+.admin-structure-row .admin-button {
+  min-height: var(--admin-control-height-compact);
+  padding-inline: var(--admin-space-3);
+}
+
+@media (max-width: 820px) {
+  .admin-structure { padding: var(--admin-space-4); }
+  .admin-structure-row { grid-template-columns: auto minmax(0, 1fr); }
+  .admin-structure-row-actions { grid-column: 2; }
+}
+
+.news-source,
+.placement-picker,
 .learning-parent {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--admin-border);
-  border-radius: 4px;
-  background: var(--admin-surface);
-}
-
-.learning-parent legend { padding: 0 6px; font-weight: 600; }
-
-.placement-picker {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--admin-border);
-  border-radius: 4px;
-  background: var(--admin-surface);
-}
-
-.placement-picker legend { padding: 0 6px; font-weight: 600; }
-
-.news-source {
   min-width: 0;
   margin: 0 0 var(--admin-space-5);
   padding: var(--admin-space-5);
@@ -1557,13 +1602,17 @@ body.scroll-locked {
   background: var(--admin-subtle);
 }
 
-.news-source legend {
+.news-source legend,
+.placement-picker legend,
+.learning-parent legend {
   padding: 0 var(--admin-space-2);
   font-size: var(--admin-size-sm);
   font-weight: 600;
 }
 
-.news-source > :last-child { margin-bottom: 0; }
+.news-source > :last-child,
+.placement-picker > :last-child,
+.learning-parent > :last-child { margin-bottom: 0; }
 
 .news-source-invalid {
   border-color: var(--admin-error);
