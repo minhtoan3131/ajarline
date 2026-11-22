@@ -85,7 +85,7 @@ export function seriesModuleItem(changes: Partial<SeriesModuleItem> = {}): Serie
   }
 }
 
-export type PublicSeriesWire = PublicSeries & { type: 'series'; publishedAt: string; updatedAt: string }
+export type PublicSeriesWire = PublicSeries & { type: 'series' }
 
 /** A public Series with one Module that has one Article. */
 export function publicSeries(changes: Partial<PublicSeriesWire> = {}): PublicSeriesWire {
@@ -111,7 +111,7 @@ export const MODULE_SERIES_REF: ModuleSeriesRef = {
   title: 'Java Concurrency',
 }
 
-export type PublicModuleWire = PublicModule & { type: 'module'; publishedAt: string; updatedAt: string }
+export type PublicModuleWire = PublicModule & { type: 'module' }
 
 /** A public Module in a public Series, with two Articles. */
 export function publicModule(changes: Partial<PublicModuleWire> = {}): PublicModuleWire {

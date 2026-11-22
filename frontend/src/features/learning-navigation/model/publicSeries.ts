@@ -23,4 +23,7 @@ export interface PublicSeries {
   overviewMarkdown: string
   topics: PublicTopicRef[]
   modules: SeriesModuleItem[]
+  /** ISO-8601 instants. The contract always sends both. */
+  publishedAt: string
+  updatedAt: string
 }

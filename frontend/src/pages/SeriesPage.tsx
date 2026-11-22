@@ -13,7 +13,7 @@ export function SeriesPage() {
   switch (state.status) {
     case 'loading':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
           <ReaderStateBlock kind="loading" text="Đang tải Series…" />
         </ReaderPage>
       )
@@ -21,13 +21,13 @@ export function SeriesPage() {
       return <NotFoundPage />
     case 'failed':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
           <ReaderStateBlock kind="error" text="Không tải được Series do lỗi kết nối hoặc máy chủ." onRetry={retry} />
         </ReaderPage>
       )
     case 'found':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="hub">
           <SeriesView series={state.series} />
         </ReaderPage>
       )

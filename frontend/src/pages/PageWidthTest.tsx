@@ -16,7 +16,7 @@ describe('Reader page width', () => {
     ['/articles/hieu-protobuf', 'reading'],
     ['/modules/thread-co-ban', 'reading'],
     ['/news/spring-boot-4-1', 'reading'],
-    ['/series/java-concurrency', 'reading'],
+    ['/series/java-concurrency', 'hub'],
     ['/topics/java', 'reading'],
     ['/khong-co-trang-nay', 'reading'],
   ])('render_ShouldDeclareWidth_WhenPageOpens (%s)', (path, width) => {

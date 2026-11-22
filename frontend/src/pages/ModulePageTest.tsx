@@ -140,4 +140,43 @@ describe('ModulePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Java Concurrency' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/series/java-concurrency')
   })
+
+  it('render_ShouldShowPathEyebrowDatesAndCount_WhenSeriesIsPublic', async () => {
+    new StubApiServer()
+      .on('GET', MODULE_API, jsonResponse(200, publicModule({ updatedAt: '2026-11-10T02:00:00Z' })))
+      .install()
+
+    renderAppRoute('/modules/thread-co-ban')
+    await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })
+
+    const path = screen.getByRole('navigation', { name: 'Đường dẫn điều hướng' })
+    expect(within(path).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Series',
+      'Java Concurrency',
+      'Thread cơ bản',
+    ])
+    expect(within(path).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
+      'href',
+      '/series/java-concurrency',
+    )
+    expect(within(path).getByText('Thread cơ bản')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByText('Module trong Series Java Concurrency')).toBeInTheDocument()
+    expect(screen.getByText('2 bài viết')).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent('Cập nhật')
+    expect(screen.getByRole('link', { name: 'Về Series Java Concurrency' })).toHaveAttribute(
+      'href',
+      '/series/java-concurrency',
+    )
+  })
+
+  it('render_ShouldShowNoPathAndNoEyebrow_WhenSeriesIsHidden', async () => {
+    new StubApiServer().on('GET', MODULE_API, jsonResponse(200, publicModule({ series: null }))).install()
+
+    renderAppRoute('/modules/thread-co-ban')
+    await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })
+
+    expect(screen.queryByRole('navigation', { name: 'Đường dẫn điều hướng' })).toBeNull()
+    expect(screen.queryByText(/Module trong Series/)).toBeNull()
+    expect(screen.getByText('2 bài viết')).toBeInTheDocument()
+  })
 })
