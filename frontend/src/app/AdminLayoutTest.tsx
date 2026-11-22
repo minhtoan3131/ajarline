@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { givenAnonymousVisitor, givenSignedInAdmin } from '../features/admin-auth/fixture/adminSessionFixture'
 import { activeConcept, CONCEPTS_PATH, conceptList } from '../features/admin-vocabulary/fixture/conceptAdminFixture'
 import { activeTopic, TOPICS_PATH, topicList } from '../features/admin-topics/fixture/topicAdminFixture'
-import { jsonResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
+import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 import { renderAppRoute } from './testsupport/renderAppRoute'
 
 describe('AdminLayout', () => {
@@ -72,5 +72,55 @@ describe('AdminLayout', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Concept' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/admin/concepts')
     expect(screen.getByRole('link', { name: 'Concept' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('render_ShouldShowSidebarWithBrandNavigationAndSignOut_WhenAdminIsSignedIn', async () => {
+    givenSignedInAdmin(new StubApiServer()).install()
+
+    renderAppRoute('/admin/khong-co-trang-nay')
+
+    const sidebar = await screen.findByRole('complementary')
+    expect(within(sidebar).getByRole('link', { name: 'Ajarline · Quản trị' })).toHaveAttribute('href', '/admin/content')
+    expect(within(sidebar).getByRole('navigation', { name: 'Điều hướng quản trị' })).toBeInTheDocument()
+    expect(within(sidebar).getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Không tìm thấy trang quản trị' })).toBeInTheDocument()
+  })
+
+  it('render_ShouldNotShowSidebar_WhenVisitorIsAnonymous', async () => {
+    givenAnonymousVisitor(new StubApiServer()).install()
+
+    renderAppRoute('/admin/login')
+
+    expect(await screen.findByLabelText('Tên đăng nhập')).toBeInTheDocument()
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+
+  it('render_ShouldKeepPageAndShowNoticeAtTopOfContent_WhenSessionHasExpired', async () => {
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', TOPICS_PATH, problemResponse(401, 'AUTHENTICATION_REQUIRED'))
+      .install()
+
+    renderAppRoute('/admin/topics')
+
+    const notice = await screen.findByText(/Phiên đăng nhập đã hết hạn/)
+    const main = screen.getByRole('main')
+    expect(main.firstElementChild).toBe(notice)
+    expect(within(main).getByRole('heading', { level: 1, name: 'Topic' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Content' })).toBeInTheDocument()
+  })
+
+  it('signOut_ShouldKeepShellAndWarnInSidebar_WhenLogoutFails', async () => {
+    givenSignedInAdmin(new StubApiServer())
+      .on('POST', '/api/auth/v1/logout', problemResponse(500, 'INTERNAL_ERROR'))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/admin/khong-co-trang-nay')
+
+    await user.click(await screen.findByRole('button', { name: 'Đăng xuất' }))
+
+    const sidebar = screen.getByRole('complementary')
+    expect(await within(sidebar).findByRole('alert')).toHaveTextContent('Không đăng xuất được do lỗi kết nối.')
+    expect(within(sidebar).getByRole('button', { name: 'Đăng xuất' })).toBeEnabled()
+    expect(screen.getByTestId('location')).toHaveTextContent('/admin/khong-co-trang-nay')
   })
 })
