@@ -6,7 +6,7 @@ import type { ReaderPageWidth } from '../shared/ui/ReaderPage'
 
 describe('Reader page width', () => {
   it.each<[string, ReaderPageWidth]>([
-    ['/', 'hub'],
+    ['/', 'full'],
     ['/topics', 'hub'],
     ['/series', 'hub'],
     ['/news', 'hub'],

@@ -195,6 +195,12 @@ body {
   width: min(1180px, 100% - 40px);
 }
 
+/* Home draws its own bands and columns, from the header to the footer. */
+.reader-page-full {
+  width: 100%;
+  margin: -40px 0 -64px;
+}
+
 .reader-footer {
   padding: 34px 0;
   background: #17272c;
@@ -2402,138 +2408,9 @@ body.scroll-locked {
   margin: 24px auto 0;
 }
 
-/* Home page. */
-.reader-home {
-  display: grid;
-  gap: 64px;
-}
-
-.reader-home-hero {
-  padding: 56px 48px;
-  background: linear-gradient(110deg, #102328, var(--reader-night));
-  color: #f8f6ed;
-}
-
-.reader-home-hero .reader-eyebrow {
-  color: #c8d2cd;
-}
-
-.reader-home-hero h1 {
-  margin: 22px 0 18px;
-  font-size: clamp(44px, 6vw, 67px);
-  font-weight: 635;
-  line-height: 1.06;
-  letter-spacing: -0.048em;
-  overflow-wrap: anywhere;
-}
-
-.reader-home-lead {
-  max-width: 625px;
-  margin: 0;
-  color: #bdccc9;
-  font-size: 1rem;
-  line-height: 1.8;
-}
-
-.reader-home-entries {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 32px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reader-home-entry {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgba(238, 225, 188, 0.4);
-  border-radius: 6px;
-  color: #eee1bc;
-  font-size: 0.8125rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.reader-home-entry:hover {
-  background: rgba(238, 225, 188, 0.12);
-}
-
-.reader-shelf-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-shelf-header h2 {
-  margin: 0;
-  font-size: clamp(22px, 2.6vw, 30px);
-  font-weight: 620;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-}
-
-.reader-shelf-link {
-  color: var(--reader-green);
-  font-size: 0.8125rem;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
+/* Compact state block: an error inside one Home block. */
 .reader-state-compact {
   padding: 16px 0;
-}
-
-.reader-home-about h2,
-.reader-home-find h2 {
-  margin: 0 0 12px;
-  font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 615;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-}
-
-.reader-home-about p,
-.reader-home-find p {
-  max-width: 640px;
-  margin: 0 0 16px;
-  color: #647376;
-  line-height: 1.75;
-}
-
-.reader-home-find {
-  padding: 40px 32px 44px;
-  background: #efede5;
-}
-
-.reader-home-search {
-  max-width: 560px;
-}
-
-@media (max-width: 640px) {
-  .reader-home {
-    gap: 44px;
-  }
-
-  .reader-home-hero {
-    padding: 40px 22px;
-  }
-
-  .reader-shelf-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .reader-home-find {
-    padding: 32px 20px 36px;
-  }
 }
 
 /* Page header, breadcrumb, Series and Module pages. */

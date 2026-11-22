@@ -10,7 +10,7 @@ describe('App', () => {
 
     // Then
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Ajarline' }),
+      screen.getByRole('heading', { level: 1, name: /Hiểu một điều\./ }),
     ).toBeInTheDocument()
   })
 })

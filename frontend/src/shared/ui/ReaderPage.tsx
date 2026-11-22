@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 
-/** Page types: a hub, a reading page, and a reading page with a side column. */
-export type ReaderPageWidth = 'hub' | 'reading' | 'article'
+/**
+ * Page types: a hub, a reading page, a reading page with a side column, and a
+ * full-width page whose sections draw their own bands and columns (Home).
+ */
+export type ReaderPageWidth = 'hub' | 'reading' | 'article' | 'full'
 
 /**
  * Frame of one Reader page. The page chooses its width, so the layout does not

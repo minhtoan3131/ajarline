@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatReaderDate } from './formatReaderDate'
+import { formatReaderDate, formatReaderShortDate } from './formatReaderDate'
 
 describe('formatReaderDate', () => {
   it('formatReaderDate_ShouldShowSameVietnamDay_WhenInstantIsOneSecondBeforeVietnamMidnight', () => {
@@ -13,5 +13,15 @@ describe('formatReaderDate', () => {
 
   it('formatReaderDate_ShouldIncludeYear_WhenDateIsFormatted', () => {
     expect(formatReaderDate('2026-10-05T17:00:00Z')).toContain('2026')
+  })
+})
+
+describe('formatReaderShortDate', () => {
+  it('formatReaderShortDate_ShouldUseDotsAndTwoDigits_WhenDateIsFormatted', () => {
+    expect(formatReaderShortDate('2026-10-05T03:00:00Z')).toBe('05.10.2026')
+  })
+
+  it('formatReaderShortDate_ShouldShowNextVietnamDay_WhenInstantIsVietnamMidnight', () => {
+    expect(formatReaderShortDate('2026-10-05T17:00:00Z')).toBe('06.10.2026')
   })
 })

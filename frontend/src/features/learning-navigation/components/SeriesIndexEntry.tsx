@@ -12,11 +12,9 @@ import type { SeriesSummary } from '../model/seriesCollection'
 export function SeriesIndexEntry({
   series,
   ordinal,
-  headingLevel: Heading = 'h2',
 }: {
   series: SeriesSummary
   ordinal?: number
-  headingLevel?: 'h2' | 'h3'
 }) {
   return (
     <li className="reader-content-entry reader-catalog-row">
@@ -26,9 +24,9 @@ export function SeriesIndexEntry({
         </span>
       )}
       <div className="reader-catalog-body">
-        <Heading>
+        <h2>
           <Link to={seriesPath(series.slug)}>{series.title}</Link>
-        </Heading>
+        </h2>
         <p className="reader-content-summary">{series.summary}</p>
         <TopicChips topics={series.topics} label={`Chủ đề của ${series.title}`} />
       </div>

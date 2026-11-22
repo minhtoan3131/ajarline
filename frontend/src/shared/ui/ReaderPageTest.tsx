@@ -8,6 +8,7 @@ describe('ReaderPage', () => {
     ['hub', 'reader-page-hub'],
     ['reading', 'reader-page-reading'],
     ['article', 'reader-page-article'],
+    ['full', 'reader-page-full'],
   ])('render_ShouldUseWidthClass_WhenWidthIs (%s)', (width, className) => {
     render(
       <ReaderPage width={width}>
