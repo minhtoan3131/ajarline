@@ -1,42 +1,37 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
+
+import { AdminDialog } from '../../../shared/ui/AdminDialog'
 
 /**
  * Tells the Admin that unpublishing changes only this content. The levels
- * below keep their own status. Cancel is the default focus.
+ * below keep their own status. Cancel has the focus when the dialog opens.
  */
 export function UnpublishWarning({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
-  const titleId = useId()
   const descriptionId = useId()
+  const cancelRef = useRef<HTMLButtonElement>(null)
 
   return (
-    <div className="admin-dialog-backdrop">
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        className="admin-dialog"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            onCancel()
-          }
-        }}
-      >
-        <h2 id={titleId}>Gỡ xuất bản?</h2>
-        <p id={descriptionId}>
-          Gỡ xuất bản chỉ đổi trạng thái của nội dung này. Các cấp bên dưới (Module, bài viết) giữ nguyên trạng thái
-          xuất bản của chúng.
-        </p>
-        <div className="admin-dialog-actions">
-          <button type="button" className="admin-button" autoFocus onClick={onCancel}>
-            Huỷ
-          </button>
-          <button type="button" className="admin-button admin-button-primary" onClick={onConfirm}>
-            Vẫn gỡ xuất bản
-          </button>
-        </div>
+    <AdminDialog
+      title="Gỡ xuất bản?"
+      role="alertdialog"
+      size="small"
+      descriptionId={descriptionId}
+      initialFocus={cancelRef}
+      onClose={onCancel}
+    >
+      <p id={descriptionId} className="admin-dialog-message">
+        Gỡ xuất bản chỉ đổi trạng thái của nội dung này. Các cấp bên dưới (Module, bài viết) giữ nguyên trạng thái
+        xuất bản của chúng.
+      </p>
+      <div className="admin-dialog-actions">
+        <button ref={cancelRef} type="button" className="admin-button" onClick={onCancel}>
+          Huỷ
+        </button>
+        <button type="button" className="admin-button admin-button-primary" onClick={onConfirm}>
+          Vẫn gỡ xuất bản
+        </button>
       </div>
-    </div>
+    </AdminDialog>
   )
 }
 

@@ -8,6 +8,7 @@ import { useLeaveToIndex } from '../../features/admin-content/useLeaveToIndex'
 import { useAdminModule } from '../../features/admin-learning/useAdminModule'
 import { useNewModuleParent } from '../../features/admin-learning/useNewModuleParent'
 import { AdminNotFoundPage } from './AdminNotFoundPage'
+import { AdminStateBlock } from '../../shared/ui/AdminStateBlock'
 
 export function ModuleEditorPage() {
   const { moduleId } = useParams()
@@ -25,11 +26,7 @@ function NewModuleEditor() {
   const parent = useNewModuleParent(searchParams.get('seriesId'))
 
   if (parent.status === 'loading') {
-    return (
-      <p className="admin-status" role="status">
-        Đang tải Series…
-      </p>
-    )
+    return <AdminStateBlock kind="loading" text="Đang tải Series…" />
   }
   return (
     <ModuleEditor
@@ -50,21 +47,12 @@ function ExistingModuleEditor({ moduleId, initialNotice }: { moduleId: string; i
 
   switch (load.status) {
     case 'loading':
-      return (
-        <p className="admin-status" role="status">
-          Đang tải Module…
-        </p>
-      )
+      return <AdminStateBlock kind="loading" text="Đang tải Module…" />
     case 'not-found':
       return <AdminNotFoundPage />
     case 'failed':
       return (
-        <div className="admin-notice admin-notice-error" role="alert">
-          <p>Không tải được Module do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="admin-button" onClick={retry}>
-            Thử lại
-          </button>
-        </div>
+        <AdminStateBlock kind="error" text="Không tải được Module do lỗi kết nối hoặc máy chủ." onRetry={retry} />
       )
     case 'ready':
       return <ModuleEditor initial={load.module} initialNotice={initialNotice} onRemoved={leaveToIndex} />

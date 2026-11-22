@@ -6,6 +6,7 @@ import { newsEditorPath } from '../../features/admin-news/newsRoutes'
 import { useLeaveToIndex } from '../../features/admin-content/useLeaveToIndex'
 import { useAdminNews } from '../../features/admin-news/useAdminNews'
 import { AdminNotFoundPage } from './AdminNotFoundPage'
+import { AdminStateBlock } from '../../shared/ui/AdminStateBlock'
 
 export function NewsEditorPage() {
   const { newsId } = useParams()
@@ -33,22 +34,11 @@ function ExistingNewsEditor({ newsId, initialNotice }: { newsId: string; initial
 
   switch (load.status) {
     case 'loading':
-      return (
-        <p className="admin-status" role="status">
-          Đang tải tin…
-        </p>
-      )
+      return <AdminStateBlock kind="loading" text="Đang tải tin…" />
     case 'not-found':
       return <AdminNotFoundPage />
     case 'failed':
-      return (
-        <div className="admin-notice admin-notice-error" role="alert">
-          <p>Không tải được tin do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="admin-button" onClick={retry}>
-            Thử lại
-          </button>
-        </div>
-      )
+      return <AdminStateBlock kind="error" text="Không tải được tin do lỗi kết nối hoặc máy chủ." onRetry={retry} />
     case 'ready':
       return <NewsEditor initial={load.news} initialNotice={initialNotice} onRemoved={leaveToIndex} />
   }

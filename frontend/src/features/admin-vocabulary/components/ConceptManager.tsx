@@ -1,3 +1,4 @@
+import { AdminStateBlock } from '../../../shared/ui/AdminStateBlock'
 import type { ConceptAdminItem } from '../model/concept'
 import { useConceptList, type ConceptListLoad } from '../useConceptList'
 import { useConceptManager } from '../useConceptManager'
@@ -60,19 +61,14 @@ interface ConceptListSectionProps {
 function ConceptListSection({ load, onRetry, onEdit, editDisabled }: ConceptListSectionProps) {
   switch (load.status) {
     case 'loading':
-      return (
-        <p className="admin-status" role="status">
-          Đang tải danh sách Concept…
-        </p>
-      )
+      return <AdminStateBlock kind="loading" text="Đang tải danh sách Concept…" />
     case 'failed':
       return (
-        <div className="admin-notice admin-notice-error" role="alert">
-          <p>Không tải được danh sách Concept do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="admin-button" onClick={onRetry}>
-            Thử lại
-          </button>
-        </div>
+        <AdminStateBlock
+          kind="error"
+          text="Không tải được danh sách Concept do lỗi kết nối hoặc máy chủ."
+          onRetry={onRetry}
+        />
       )
     case 'ready':
       return <ConceptList concepts={load.concepts} editDisabled={editDisabled} onEdit={onEdit} />

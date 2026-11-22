@@ -20,6 +20,7 @@ import {
   type IndexNotice,
 } from '../../features/admin-content/model/indexNotice'
 import { useContentIndex, type ContentIndexState } from '../../features/admin-content/useContentIndex'
+import { AdminStateBlock } from '../../shared/ui/AdminStateBlock'
 import { Pagination } from '../../shared/ui/Pagination'
 
 /** A notice and the search part of the URL it was made for. */
@@ -109,19 +110,14 @@ interface ContentIndexBodyProps {
 function ContentIndexBody({ query, state, onRetry, ...rest }: ContentIndexBodyProps) {
   switch (state.status) {
     case 'loading':
-      return (
-        <p className="admin-status" role="status">
-          Đang tải danh sách nội dung…
-        </p>
-      )
+      return <AdminStateBlock kind="loading" text="Đang tải danh sách nội dung…" />
     case 'failed':
       return (
-        <div className="admin-notice admin-notice-error" role="alert">
-          <p>Không tải được danh sách nội dung do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="admin-button" onClick={onRetry}>
-            Thử lại
-          </button>
-        </div>
+        <AdminStateBlock
+          kind="error"
+          text="Không tải được danh sách nội dung do lỗi kết nối hoặc máy chủ."
+          onRetry={onRetry}
+        />
       )
     case 'found':
       return <IndexResults query={query} index={state.index} {...rest} />
@@ -139,22 +135,20 @@ interface IndexResultsProps {
 function IndexResults({ query, index, onShow, onDeleted, onDeleteFailed }: IndexResultsProps) {
   switch (describeEmpty(query, index)) {
     case 'store-empty':
-      return <p className="admin-status">Chưa có nội dung nào.</p>
+      return <AdminStateBlock kind="empty" text="Chưa có nội dung nào." />
     case 'no-match':
       return (
-        <div className="admin-status">
-          <p>Không có nội dung nào khớp bộ lọc.</p>
+        <AdminStateBlock kind="empty" text="Không có nội dung nào khớp bộ lọc.">
           <button type="button" className="admin-button" onClick={() => onShow(NO_FILTER)}>
             Bỏ lọc
           </button>
-        </div>
+        </AdminStateBlock>
       )
     case 'past-end':
       return (
-        <div className="admin-status">
-          <p>Trang này không còn nội dung.</p>
+        <AdminStateBlock kind="empty" text="Trang này không còn nội dung.">
           <Link to={contentIndexPath({ ...query, page: 0 })}>Về trang đầu</Link>
-        </div>
+        </AdminStateBlock>
       )
     case null:
       return (

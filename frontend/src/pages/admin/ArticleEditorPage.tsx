@@ -6,6 +6,7 @@ import type { EditorNotice } from '../../features/admin-content/model/articleEdi
 import { useAdminArticle } from '../../features/admin-content/useAdminArticle'
 import { useLeaveToIndex } from '../../features/admin-content/useLeaveToIndex'
 import { ModulePlacementPicker } from '../../features/admin-learning/components/ModulePlacementPicker'
+import { AdminStateBlock } from '../../shared/ui/AdminStateBlock'
 
 /** Draws the Module picker for the slot of the Article editor. A new Article has no id yet. */
 function placementPicker(articleId: string | null) {
@@ -39,25 +40,12 @@ function ExistingArticleEditor({ articleId, initialNotice }: { articleId: string
 
   switch (load.status) {
     case 'loading':
-      return (
-        <p className="admin-status" role="status">
-          Đang tải bài viết…
-        </p>
-      )
+      return <AdminStateBlock kind="loading" text="Đang tải bài viết…" />
     case 'not-found':
-      return (
-        <p className="admin-notice admin-notice-error" role="alert">
-          Không tìm thấy bài viết này.
-        </p>
-      )
+      return <AdminStateBlock kind="error" text="Không tìm thấy bài viết này." />
     case 'failed':
       return (
-        <div className="admin-notice admin-notice-error" role="alert">
-          <p>Không tải được bài viết do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="admin-button" onClick={retry}>
-            Thử lại
-          </button>
-        </div>
+        <AdminStateBlock kind="error" text="Không tải được bài viết do lỗi kết nối hoặc máy chủ." onRetry={retry} />
       )
     case 'ready':
       return (

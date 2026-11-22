@@ -617,16 +617,21 @@ body {
   }
 }
 
-/* Admin scope: tokens of the Admin design system. Reader styles never use these. */
-.admin-scope {
+/* Admin tokens. Reader styles never use these.
+   The layer class gives the same tokens to a dialog that is portaled out of .admin-scope. */
+.admin-scope,
+.admin-layer {
   --admin-canvas: #faf8f3;
   --admin-surface: #ffffff;
   --admin-subtle: #f3f0e8;
   --admin-text: #20252a;
   --admin-text-secondary: #5b646c;
+  --admin-text-disabled: #8b9298;
   --admin-structural: #2f5368;
   --admin-structural-hover: #244557;
+  --admin-structural-subtle: #e7eff3;
   --admin-focus: #2b6f9b;
+  --admin-accent: #9a631c;
   --admin-border: #d7d2c8;
   --admin-border-strong: #b9b3a8;
   --admin-success: #2f6a4f;
@@ -637,12 +642,46 @@ body {
   --admin-error-bg: #f7e7e5;
   --admin-mono: "JetBrains Mono", SFMono-Regular, Consolas, "Liberation Mono", monospace;
 
+  --admin-size-xs: 0.75rem;
+  --admin-size-sm: 0.875rem;
+  --admin-size-md: 1rem;
+  --admin-size-lg: 1.125rem;
+  --admin-size-xl: 1.25rem;
+  --admin-size-2xl: 1.5rem;
+  --admin-size-3xl: 1.875rem;
+
+  --admin-space-1: 0.25rem;
+  --admin-space-2: 0.5rem;
+  --admin-space-3: 0.75rem;
+  --admin-space-4: 1rem;
+  --admin-space-5: 1.25rem;
+  --admin-space-6: 1.5rem;
+  --admin-space-8: 2rem;
+  --admin-space-10: 2.5rem;
+  --admin-space-12: 3rem;
+  --admin-space-16: 4rem;
+  --admin-gutter-medium: 1.5rem;
+  --admin-gutter-desktop: 2rem;
+
+  --admin-radius-sm: 0.25rem;
+  --admin-radius-md: 0.5rem;
+  --admin-radius-lg: 0.75rem;
+  --admin-radius-pill: 999px;
+
+  --admin-control-height: 2.75rem;
+  --admin-control-height-compact: 2.25rem;
+  --admin-container-admin: 75rem;
+  --admin-shadow-overlay: 0 8px 24px rgb(32 37 42 / 0.14);
+}
+
+.admin-scope {
   min-height: 100vh;
   background: var(--admin-canvas);
   color: var(--admin-text);
 }
 
-.admin-scope :focus-visible {
+.admin-scope :focus-visible,
+.admin-layer :focus-visible {
   outline: 2px solid var(--admin-focus);
   outline-offset: 2px;
 }
@@ -703,6 +742,33 @@ body {
 .admin-notice-error { border-color: var(--admin-error); background: var(--admin-error-bg); color: var(--admin-error); }
 .admin-status { color: var(--admin-text-secondary); }
 
+.admin-state {
+  margin: 0 0 var(--admin-space-4);
+  padding: var(--admin-space-8);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  background: var(--admin-surface);
+  color: var(--admin-text-secondary);
+  line-height: 1.65;
+}
+
+.admin-state p {
+  max-width: 65ch;
+  margin: 0;
+}
+
+.admin-state-error {
+  border-inline-start: 3px solid var(--admin-error);
+  color: var(--admin-text);
+}
+
+.admin-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--admin-space-3);
+  margin-top: var(--admin-space-5);
+}
+
 .admin-input {
   width: 100%;
   min-height: 44px;
@@ -749,14 +815,36 @@ body {
 }
 
 .admin-badge {
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--admin-space-1) var(--admin-space-3);
   border: 1px solid var(--admin-border-strong);
-  border-radius: 999px;
-  font-size: 0.875rem;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-subtle);
+  color: var(--admin-text-secondary);
+  font-size: var(--admin-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.admin-badge-published { border-color: var(--admin-success); color: var(--admin-success); }
-.admin-badge-unpublished { border-color: var(--admin-warning); color: var(--admin-warning); }
+.admin-badge-published,
+.admin-badge-active {
+  border-color: var(--admin-success);
+  background: var(--admin-success-bg);
+  color: var(--admin-success);
+}
+
+.admin-badge-unpublished,
+.admin-badge-inactive {
+  border-color: var(--admin-warning);
+  background: var(--admin-warning-bg);
+  color: var(--admin-warning);
+}
+
+.admin-badge-new {
+  border-style: dashed;
+  background: transparent;
+}
 
 .article-save-status {
   margin: 0;
@@ -845,64 +933,107 @@ body {
   color: #34484c;
 }
 
-/* The overlay is portaled to <body>, outside .admin-scope, so it uses
-   literal values instead of the Admin variables. */
 body.scroll-locked {
   overflow: hidden;
 }
 
-.preview-overlay {
+.admin-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 40;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: var(--admin-space-6);
   background: rgb(32 37 42 / 45%);
 }
 
-.preview-overlay-panel {
+.admin-dialog {
   display: flex;
   flex-direction: column;
-  width: min(960px, 100%);
+  width: min(100%, 50rem);
   max-height: 100%;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgb(32 37 42 / 14%);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  box-shadow: var(--admin-shadow-overlay);
 }
 
-.preview-overlay-bar {
+.admin-dialog-small { width: min(100%, 34rem); }
+.admin-dialog-medium { width: min(100%, 50rem); }
+.admin-dialog-large { width: min(100%, 72rem); }
+.admin-dialog-full { width: min(100%, 76rem); }
+
+.admin-dialog-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid #d7d2c8;
+  gap: var(--admin-space-4);
+  padding: var(--admin-space-3) var(--admin-space-5);
+  border-bottom: 1px solid var(--admin-border);
 }
 
-.preview-overlay-bar h2 {
+.admin-dialog-bar h2 {
   margin: 0;
-  font-size: 1rem;
+  overflow-wrap: anywhere;
+  font-size: var(--admin-size-xl);
 }
 
-.preview-overlay-close {
-  min-width: 44px;
-  min-height: 44px;
-  border: 1px solid #b9b3a8;
-  border-radius: 4px;
-  background: #ffffff;
-  font-size: 1.25rem;
+.admin-dialog-close {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-md);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
 }
 
-.preview-overlay :focus-visible {
-  outline: 2px solid #2b6f9b;
-  outline-offset: 2px;
+.admin-dialog-close:hover:not(:disabled) {
+  border-color: var(--admin-border-strong);
+  background: var(--admin-subtle);
 }
 
-.preview-overlay-body {
-  padding: 24px;
+.admin-dialog-close:disabled {
+  color: var(--admin-text-disabled);
+  cursor: not-allowed;
+}
+
+.admin-dialog-body {
+  padding: var(--admin-space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.admin-dialog-message {
+  margin: 0 0 var(--admin-space-6);
+  color: var(--admin-text-secondary);
+  line-height: 1.6;
+}
+
+.admin-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--admin-space-2);
+}
+
+@media (max-width: 820px) {
+  .admin-dialog-medium,
+  .admin-dialog-large,
+  .admin-dialog-full {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .admin-dialog-backdrop:has(.admin-dialog-medium, .admin-dialog-large, .admin-dialog-full) {
+    padding: 0;
+  }
 }
 
 .article-public-link {
@@ -940,9 +1071,6 @@ body.scroll-locked {
   color: var(--admin-text-secondary);
   font-size: 0.875rem;
 }
-
-.admin-badge-active { border-color: var(--admin-success); color: var(--admin-success); }
-.admin-badge-inactive { border-color: var(--admin-warning); color: var(--admin-warning); }
 
 .admin-nav {
   display: flex;
@@ -1139,32 +1267,6 @@ a.admin-button {
 }
 
 .placement-picker legend { padding: 0 6px; font-weight: 600; }
-
-.admin-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  background: rgb(32 37 42 / 45%);
-}
-
-.admin-dialog {
-  width: min(480px, calc(100% - 32px));
-  padding: 20px 24px;
-  border: 1px solid var(--admin-border);
-  border-radius: 8px;
-  background: var(--admin-surface);
-}
-
-.admin-dialog h2 { margin: 0 0 8px; font-size: 1.125rem; }
-.admin-dialog p { margin: 0 0 16px; }
-
-.admin-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
 
 .news-source {
   margin: 0 0 16px;

@@ -1,3 +1,4 @@
+import { AdminStateBlock } from '../../../shared/ui/AdminStateBlock'
 import type { TopicAdminItem } from '../model/topic'
 import { useTopicList, type TopicListLoad } from '../useTopicList'
 import { useTopicManager } from '../useTopicManager'
@@ -58,19 +59,14 @@ interface TopicListSectionProps {
 function TopicListSection({ load, onRetry, onEdit, editDisabled }: TopicListSectionProps) {
   switch (load.status) {
     case 'loading':
-      return (
-        <p className="admin-status" role="status">
-          Đang tải danh sách Topic…
-        </p>
-      )
+      return <AdminStateBlock kind="loading" text="Đang tải danh sách Topic…" />
     case 'failed':
       return (
-        <div className="admin-notice admin-notice-error" role="alert">
-          <p>Không tải được danh sách Topic do lỗi kết nối hoặc máy chủ.</p>
-          <button type="button" className="admin-button" onClick={onRetry}>
-            Thử lại
-          </button>
-        </div>
+        <AdminStateBlock
+          kind="error"
+          text="Không tải được danh sách Topic do lỗi kết nối hoặc máy chủ."
+          onRetry={onRetry}
+        />
       )
     case 'ready':
       return <TopicList topics={load.topics} editDisabled={editDisabled} onEdit={onEdit} />
