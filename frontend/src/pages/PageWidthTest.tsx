@@ -15,7 +15,7 @@ describe('Reader page width', () => {
     ['/articles?standalone=true', 'reading'],
     ['/articles/hieu-protobuf', 'article'],
     ['/modules/thread-co-ban', 'reading'],
-    ['/news/spring-boot-4-1', 'reading'],
+    ['/news/spring-boot-4-1', 'article'],
     ['/series/java-concurrency', 'hub'],
     ['/topics/java', 'reading'],
     ['/khong-co-trang-nay', 'reading'],

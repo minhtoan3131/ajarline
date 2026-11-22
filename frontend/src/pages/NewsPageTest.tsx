@@ -43,6 +43,47 @@ describe('NewsPage', () => {
     expect(api.requests.map((request) => request.path)).toEqual([NEWS_PATH])
   })
 
+  it('render_ShouldShowBreadcrumbToNewsIndex_WhenNewsIsShown', async () => {
+    stubNews(publicNews())
+
+    renderAppRoute('/news/spring-boot-4-1')
+
+    const path = await screen.findByRole('navigation', { name: 'Đường dẫn điều hướng' })
+    expect(within(path).getByRole('link', { name: 'Tin công nghệ' })).toHaveAttribute('href', '/news')
+    expect(within(path).getByText('Spring Boot 4.1 ra mắt')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('render_ShouldPutDatesAndSourceInSideColumn_WhenNewsIsShown', async () => {
+    stubNews(publicNews())
+
+    renderAppRoute('/news/spring-boot-4-1')
+
+    const side = await screen.findByRole('complementary', { name: 'Thông tin của tin' })
+    expect(within(side).getByText(/^Xuất bản/)).toHaveTextContent(/Xuất bản\s+4 tháng 11/)
+    expect(within(side).getByRole('region', { name: 'Nguồn gốc' })).toBeInTheDocument()
+  })
+
+  it('render_ShouldShowRelatedTopicsAfterBody_WhenNewsHasTopics', async () => {
+    stubNews(publicNews())
+
+    renderAppRoute('/news/spring-boot-4-1')
+
+    const related = await screen.findByRole('region', { name: 'Chủ đề liên quan' })
+    expect(within(related).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
+    const body = screen.getByRole('heading', { level: 2, name: 'Điểm mới' })
+    expect(body.compareDocumentPosition(related) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('render_ShouldNotShowRelatedTopics_WhenNewsHasNoTopic', async () => {
+    stubNews(publicNews({ topics: [] }))
+
+    renderAppRoute('/news/spring-boot-4-1')
+
+    await screen.findByRole('heading', { level: 1, name: 'Spring Boot 4.1 ra mắt' })
+    expect(screen.queryByRole('heading', { name: 'Chủ đề liên quan' })).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Chủ đề của tin' })).toBeNull()
+  })
+
   it('render_ShouldShowUpdatedDate_WhenUpdatedOnAnotherDay', async () => {
     stubNews(publicNews({ updatedAt: '2026-11-06T02:00:00Z' }))
 

@@ -13,7 +13,7 @@ export function NewsPage() {
   switch (state.status) {
     case 'loading':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="article">
           <ReaderStateBlock kind="loading" text="Đang tải tin…" />
         </ReaderPage>
       )
@@ -21,13 +21,13 @@ export function NewsPage() {
       return <NotFoundPage />
     case 'failed':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="article">
           <ReaderStateBlock kind="error" text="Không tải được tin do lỗi kết nối hoặc máy chủ." onRetry={retry} />
         </ReaderPage>
       )
     case 'found':
       return (
-        <ReaderPage width="reading">
+        <ReaderPage width="article">
           <PublicNewsView news={state.news} />
         </ReaderPage>
       )

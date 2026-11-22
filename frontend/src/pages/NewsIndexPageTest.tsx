@@ -29,6 +29,39 @@ describe('NewsIndexPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách tin…')
   })
 
+  it('render_ShouldKeepHeadingWhileLoading_WhenIndexIsRequested', () => {
+    new StubApiServer().on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST]))).install()
+
+    renderAppRoute('/news')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Tin công nghệ' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách tin…')
+  })
+
+  it('render_ShouldKeepHeadingAndOfferRetry_WhenServerFails', async () => {
+    new StubApiServer().on('GET', newsCollectionApiPath(0), problemResponse(500, 'INTERNAL_ERROR')).install()
+
+    renderAppRoute('/news')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Không tải được danh sách tin do lỗi kết nối hoặc máy chủ.',
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Tin công nghệ' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
+
+  it('render_ShouldShowEveryNewsAsCardInGrid_WhenNewsExist', async () => {
+    new StubApiServer()
+      .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST, SECOND])))
+      .install()
+
+    renderAppRoute('/news')
+
+    const grid = await screen.findByRole('list', { name: 'Các tin' })
+    expect(grid).toHaveClass('reader-news-grid')
+    expect(grid.children).toHaveLength(2)
+  })
+
   it('render_ShouldKeepServerOrderAndLinkEachNews_WhenNewsExist', async () => {
     const api = new StubApiServer()
       .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST, SECOND])))

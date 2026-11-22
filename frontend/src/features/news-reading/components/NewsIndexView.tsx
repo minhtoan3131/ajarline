@@ -6,17 +6,16 @@ import type { NewsCollectionPage } from '../model/newsCollection'
 import { newsIndexPath } from '../newsRoutes'
 import { NewsIndexEntry } from './NewsIndexEntry'
 
-/** News Index: a short orientation and the public News, one page at a time. */
+/**
+ * News Index body: the public News, one page at a time. The header is drawn by
+ * the page, so it keeps the same place while the list loads.
+ */
 export function NewsIndexView({ collection }: { collection: NewsCollectionPage }) {
   return (
-    <section className="reader-browse" aria-labelledby="news-index-title">
+    <>
       <title>Tin công nghệ · Ajarline</title>
-      <header className="reader-browse-header">
-        <h1 id="news-index-title">Tin công nghệ</h1>
-        <p className="reader-browse-intro">Tin công nghệ kèm nguồn gốc để bạn tự kiểm chứng.</p>
-      </header>
       <IndexBody collection={collection} />
-    </section>
+    </>
   )
 }
 
@@ -32,7 +31,7 @@ function IndexBody({ collection }: { collection: NewsCollectionPage }) {
   }
   return (
     <>
-      <ul className="reader-content-list" aria-label="Các tin">
+      <ul className="reader-news-grid" aria-label="Các tin">
         {collection.items.map((news) => (
           <NewsIndexEntry key={news.id} news={news} />
         ))}
