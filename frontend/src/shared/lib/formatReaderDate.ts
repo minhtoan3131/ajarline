@@ -23,3 +23,18 @@ export function formatReaderShortDate(iso: string): string {
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? ''
   return `${part('day')}.${part('month')}.${part('year')}`
 }
+
+const READER_DATE_PARTS = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  weekday: 'long',
+  timeZone: 'Asia/Ho_Chi_Minh',
+})
+
+/** Day, month, year and weekday of an ISO-8601 instant, in Vietnam time. Used by the date card of the News page. */
+export function readerDateParts(iso: string): { day: string; month: string; year: string; weekday: string } {
+  const parts = READER_DATE_PARTS.formatToParts(new Date(iso))
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? ''
+  return { day: part('day'), month: part('month'), year: part('year'), weekday: part('weekday') }
+}

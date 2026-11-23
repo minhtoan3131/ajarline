@@ -4,28 +4,25 @@ import { safeLinkHref } from '../../content-rendering/urlPolicy'
 import type { NewsSource } from '../model/publicNews'
 
 /**
- * Where a News item came from. The source name is a link only when its URL
- * passes the URL policy. A URL that does not pass is neither linked nor shown.
+ * Where a News item came from, as the source strip of the News page. The
+ * source name is a link only when its URL passes the URL policy. A URL that
+ * does not pass is neither linked nor shown.
  */
 export function NewsSourceBlock({ source }: { source: NewsSource }) {
   const href = safeLinkHref(source.url)
 
   return (
-    <section className="reader-news-source" aria-labelledby="news-source-title">
-      <h2 id="news-source-title">Nguồn gốc</h2>
-      {href === null ? (
-        <p className="reader-news-source-name">{source.name}</p>
-      ) : (
-        <>
-          <p className="reader-news-source-name">
-            <ExternalLink href={href}>{source.name}</ExternalLink>
-          </p>
-          <p className="reader-news-source-url">{href}</p>
-        </>
-      )}
+    <section aria-labelledby="news-source-title" className="source-strip">
+      <h2 className="label" id="news-source-title">
+        Nguồn gốc
+      </h2>
+      <div className="source-main">
+        <b>{href === null ? source.name : <ExternalLink href={href}>{source.name}</ExternalLink>}</b>
+        {href !== null && <span>{href}</span>}
+      </div>
       {source.publishedAt !== null && (
-        <p className="reader-article-meta">
-          Nguồn đăng <time dateTime={source.publishedAt}>{formatReaderDate(source.publishedAt)}</time>
+        <p className="source-date">
+          <span>Nguồn đăng</span> <time dateTime={source.publishedAt}>{formatReaderDate(source.publishedAt)}</time>
         </p>
       )}
     </section>

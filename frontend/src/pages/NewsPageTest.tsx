@@ -43,24 +43,29 @@ describe('NewsPage', () => {
     expect(api.requests.map((request) => request.path)).toEqual([NEWS_PATH])
   })
 
-  it('render_ShouldShowBreadcrumbToNewsIndex_WhenNewsIsShown', async () => {
+  it('render_ShouldLinkBackToNewsIndex_WhenNewsIsShown', async () => {
     stubNews(publicNews())
 
     renderAppRoute('/news/spring-boot-4-1')
 
-    const path = await screen.findByRole('navigation', { name: 'Đường dẫn điều hướng' })
-    expect(within(path).getByRole('link', { name: 'Tin công nghệ' })).toHaveAttribute('href', '/news')
-    expect(within(path).getByText('Spring Boot 4.1 ra mắt')).toHaveAttribute('aria-current', 'page')
+    const back = await screen.findByRole('navigation', { name: 'Về danh sách tin' })
+    expect(within(back).getByRole('link', { name: /Xem các tin công nghệ khác/ })).toHaveAttribute('href', '/news')
+    expect(screen.queryByRole('navigation', { name: 'Đường dẫn điều hướng' })).toBeNull()
   })
 
-  it('render_ShouldPutDatesAndSourceInSideColumn_WhenNewsIsShown', async () => {
-    stubNews(publicNews())
+  it('render_ShouldPutDateCardAndSourceCheckInSideColumn_WhenNewsIsShown', async () => {
+    stubNews(publicNews({ publishedAt: '2026-11-03T20:00:00Z' }))
 
     renderAppRoute('/news/spring-boot-4-1')
 
     const side = await screen.findByRole('complementary', { name: 'Thông tin của tin' })
-    expect(within(side).getByText(/^Xuất bản/)).toHaveTextContent(/Xuất bản\s+4 tháng 11/)
-    expect(within(side).getByRole('region', { name: 'Nguồn gốc' })).toBeInTheDocument()
+    expect(side).toHaveTextContent('11 / 2026')
+    expect(within(side).getByText('04')).toHaveAttribute('dateTime', '2026-11-03T20:00:00Z')
+    expect(side).toHaveTextContent('Thứ Tư')
+    expect(within(side).getByRole('link', { name: 'Spring Blog (mở trong tab mới)' })).toHaveAttribute(
+      'href',
+      'https://spring.io/blog/spring-boot-4-1',
+    )
   })
 
   it('render_ShouldShowRelatedTopicsAfterBody_WhenNewsHasTopics', async () => {
@@ -89,7 +94,7 @@ describe('NewsPage', () => {
 
     renderAppRoute('/news/spring-boot-4-1')
 
-    expect(await screen.findByText(/^Xuất bản/)).toHaveTextContent(/Cập nhật\s+6 tháng 11/)
+    expect(await screen.findByText(/^Cập nhật/)).toHaveTextContent(/Cập nhật\s+6 tháng 11/)
   })
 
   it('render_ShouldNotShowUpdatedDate_WhenUpdatedOnSameDay', async () => {
@@ -109,7 +114,8 @@ describe('NewsPage', () => {
     const source = await screen.findByRole('region', { name: 'Nguồn gốc' })
     expect(within(source).queryByText(EDITORIAL_PROFILE.displayName)).toBeNull()
     expect(source).not.toHaveTextContent(EDITORIAL_PROFILE.responsibilityLabel)
-    const headerLine = screen.getByText('Nguồn: Spring Blog')
+    const headerLine = screen.getByText(/^Nguồn:/)
+    expect(headerLine).toHaveTextContent('Nguồn: Spring Blog')
     expect(headerLine.closest('a')).toBeNull()
     expect(within(headerLine).queryByRole('link')).toBeNull()
   })
@@ -148,6 +154,9 @@ describe('NewsPage', () => {
     expect(within(source).getByText('Spring Blog')).toBeInTheDocument()
     expect(source).not.toHaveTextContent('javascript')
     expect(within(source).queryByText(/Nguồn đăng/)).toBeNull()
+    const side = screen.getByRole('complementary', { name: 'Thông tin của tin' })
+    expect(within(side).queryByRole('link')).toBeNull()
+    expect(within(side).getByText('Spring Blog')).toBeInTheDocument()
   })
 
   it('render_ShouldOpenBodyExternalLinkInNewTab_WhenBodyHasExternalLink', async () => {
