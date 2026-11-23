@@ -9,6 +9,7 @@ import {
   publicSeries,
   seriesApiPath,
 } from '../features/learning-navigation/fixture/publicLearningFixture'
+import { JAVA_TOPIC_REF } from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
 const MODULE_API = moduleApiPath('thread-co-ban')
@@ -30,13 +31,14 @@ describe('ModulePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })).toBeInTheDocument()
     expect(screen.getByText('Làm quen với Thread.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Nội dung' })).toBeInTheDocument()
-    expect(screen.getByText('Bài 1')).toBeInTheDocument()
-    expect(screen.getByText('Bài 2')).toBeInTheDocument()
-    const articles = screen.getByRole('region', { name: 'Các bài viết' })
-    expect(within(articles).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Tạo Thread',
-      'Đồng bộ hoá',
-    ])
+    expect(screen.getByText('01')).toBeInTheDocument()
+    expect(screen.getByText('02')).toBeInTheDocument()
+    const articles = screen.getByRole('region', { name: 'Các bài viết trong Module' })
+    const links = within(articles).getAllByRole('link')
+    expect(links).toHaveLength(2)
+    expect(links[0]).toHaveAccessibleName('Tạo Thread')
+    expect(links[1]).toHaveAccessibleName('Đồng bộ hoá')
+    expect(within(articles).getByText('02 BÀI')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tạo Thread' })).toHaveAttribute('href', '/articles/tao-thread')
     expect(screen.getByRole('link', { name: 'Đồng bộ hoá' })).toHaveAttribute('href', '/articles/dong-bo-hoa')
   })
@@ -150,20 +152,17 @@ describe('ModulePage', () => {
     await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })
 
     const path = screen.getByRole('navigation', { name: 'Đường dẫn điều hướng' })
-    expect(within(path).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Series',
-      'Java Concurrency',
-      'Thread cơ bản',
-    ])
+    expect(within(path).getByRole('link', { name: 'Trang chủ' })).toHaveAttribute('href', '/')
+    expect(within(path).getByRole('link', { name: 'Series' })).toHaveAttribute('href', '/series')
     expect(within(path).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
       'href',
       '/series/java-concurrency',
     )
     expect(within(path).getByText('Thread cơ bản')).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByText('Module trong Series Java Concurrency')).toBeInTheDocument()
-    expect(screen.getByText('2 bài viết')).toBeInTheDocument()
-    expect(screen.getByRole('main')).toHaveTextContent('Cập nhật')
-    expect(screen.getByRole('link', { name: 'Về Series Java Concurrency' })).toHaveAttribute(
+    expect(screen.getByText('Module · Java Concurrency')).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent(/Xuất bản\s*01\.11\.2026/)
+    expect(screen.getByRole('main')).toHaveTextContent(/Cập nhật\s*10\.11\.2026/)
+    expect(screen.getByRole('link', { name: 'Trở về mục lục Series' })).toHaveAttribute(
       'href',
       '/series/java-concurrency',
     )
@@ -176,7 +175,29 @@ describe('ModulePage', () => {
     await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })
 
     expect(screen.queryByRole('navigation', { name: 'Đường dẫn điều hướng' })).toBeNull()
-    expect(screen.queryByText(/Module trong Series/)).toBeNull()
-    expect(screen.getByText('2 bài viết')).toBeInTheDocument()
+    expect(screen.getByText('Module')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Trở về mục lục Series' })).toBeNull()
+    expect(screen.getByText('02 BÀI')).toBeInTheDocument()
+  })
+
+  it('render_ShouldLinkTopicsAndHideSameDayUpdate_WhenModuleHasTopics', async () => {
+    new StubApiServer().on('GET', MODULE_API, jsonResponse(200, publicModule({ topics: [JAVA_TOPIC_REF] }))).install()
+
+    renderAppRoute('/modules/thread-co-ban')
+    await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })
+
+    const topics = screen.getByRole('list', { name: 'Chủ đề của Module' })
+    expect(within(topics).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
+    expect(screen.getByRole('main')).not.toHaveTextContent('Cập nhật')
+  })
+
+  it('render_ShouldUseFullWidth_WhenModuleFinishesLoading', async () => {
+    new StubApiServer().on('GET', MODULE_API, jsonResponse(200, publicModule())).install()
+
+    renderAppRoute('/modules/thread-co-ban')
+
+    expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-reading')
+    await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })
+    expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-full')
   })
 })
