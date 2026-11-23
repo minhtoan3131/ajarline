@@ -60,9 +60,22 @@ describe('SearchPage', () => {
       'href',
       '/articles/hieu-protobuf',
     )
-    expect(within(entries[0]).getByText('Trong Java Concurrency › Thread cơ bản')).toBeInTheDocument()
+    expect(within(entries[0]).getByText('Trong')).toBeInTheDocument()
+    expect(within(entries[0]).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
+      'href',
+      '/series/java-concurrency',
+    )
+    expect(within(entries[0]).getByRole('link', { name: 'Thread cơ bản' })).toHaveAttribute(
+      'href',
+      '/modules/thread-co-ban',
+    )
     expect(within(entries[0]).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
-    expect(within(entries[1]).getByText('Tin chọn lọc')).toBeInTheDocument()
+    expect(entries[0]).toHaveTextContent('01.11.2026')
+    expect(within(entries[1]).getByText('Tin công nghệ')).toBeInTheDocument()
+    expect(within(entries[1]).getByText('Xuất bản')).toBeInTheDocument()
+    expect(screen.queryByText(/\d+ kết quả/)).toBeNull()
+    expect(screen.queryByRole('combobox', { name: 'Sắp xếp' })).toBeNull()
+    expect(screen.getByText('Đã hiển thị tất cả kết quả phù hợp.')).toBeInTheDocument()
     expect(within(entries[1]).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute(
       'href',
       '/news/spring-boot-4-1',
@@ -77,6 +90,53 @@ describe('SearchPage', () => {
     expect(await screen.findByRole('heading', { level: 3, name: 'Chưa tìm thấy kết quả phù hợp.' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Bỏ bộ lọc' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Khám phá Series' })).toHaveAttribute('href', '/series')
+  })
+
+  it('click_ShouldClearQueryAndFilter_WhenResetIsPressedAfterNoResult', async () => {
+    new StubApiServer().on('GET', searchApiPath('zzz'), jsonResponse(200, searchResponse([]))).install()
+    const user = userEvent.setup()
+    renderAppRoute('/search?q=zzz')
+
+    await user.click(await screen.findByRole('button', { name: 'Đặt lại tìm kiếm' }))
+
+    expect(screen.getByTestId('search').textContent).toBe('')
+    expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveValue('')
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
+  })
+
+  it('click_ShouldEmptyTheBoxAndKeepTheUrl_WhenClearIsPressed', async () => {
+    new StubApiServer().on('GET', searchApiPath('java'), jsonResponse(200, searchResponse([contentItem()]))).install()
+    const user = userEvent.setup()
+    renderAppRoute('/search?q=java')
+
+    await user.click(await screen.findByRole('button', { name: 'Xóa từ khóa' }))
+
+    expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveValue('')
+    expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Xóa từ khóa' })).toBeNull()
+    expect(screen.getByTestId('search')).toHaveTextContent('?q=java')
+  })
+
+  it('click_ShouldPressAllAndReleaseEveryType_WhenAllIsPressed', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('fetch', vi.fn())
+    renderAppRoute('/search')
+    const all = screen.getByRole('button', { name: 'Tất cả' })
+    const news = screen.getByRole('button', { name: 'Tin công nghệ' })
+    expect(all).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(news)
+    await user.click(screen.getByRole('button', { name: 'Module' }))
+
+    expect(all).toHaveAttribute('aria-pressed', 'false')
+    expect(news).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(all)
+
+    expect(all).toHaveAttribute('aria-pressed', 'true')
+    expect(news).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Module' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('click_ShouldSearchWithoutFilter_WhenNoResultOffersToDropTheFilter', async () => {
@@ -150,7 +210,7 @@ describe('SearchPage', () => {
     renderAppRoute('/search')
 
     await user.type(screen.getByRole('searchbox', SEARCHBOX), '  java spring ')
-    await user.click(screen.getByRole('checkbox', { name: 'Module' }))
+    await user.click(screen.getByRole('button', { name: 'Module' }))
     await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
 
     expect(await screen.findByRole('link', { name: 'Thread cơ bản' })).toHaveAttribute('href', '/modules/thread-co-ban')
@@ -179,8 +239,9 @@ describe('SearchPage', () => {
     renderAppRoute('/search?q=java&types=abc,article')
 
     await screen.findByRole('alert')
-    expect(screen.getByRole('checkbox', { name: 'Bài viết' })).toBeChecked()
-    expect(screen.getByRole('checkbox', { name: 'Module' })).not.toBeChecked()
+    expect(screen.getByRole('button', { name: 'Bài viết' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Module' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('click_ShouldAppendTheNextPage_WhenShowMoreIsPressed', async () => {

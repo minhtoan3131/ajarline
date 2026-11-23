@@ -54,7 +54,7 @@ describe('selectedTypesOf and typesParamOf', () => {
 })
 
 describe('typeLabelOf', () => {
-  it('typeLabelOf_ShouldNameNewsAsSelectedNews_WhenTypeIsNews', () => {
-    expect(typeLabelOf('news')).toBe('Tin chọn lọc')
+  it('typeLabelOf_ShouldNameNewsLikeTheNav_WhenTypeIsNews', () => {
+    expect(typeLabelOf('news')).toBe('Tin công nghệ')
   })
 })

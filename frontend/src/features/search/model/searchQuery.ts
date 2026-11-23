@@ -11,7 +11,7 @@ export const SEARCH_TYPE_OPTIONS: { token: PublicContentType; label: string }[] 
   { token: 'article', label: 'Bài viết' },
   { token: 'module', label: 'Module' },
   { token: 'series', label: 'Series' },
-  { token: 'news', label: 'Tin chọn lọc' },
+  { token: 'news', label: 'Tin công nghệ' },
 ]
 
 export function typeLabelOf(type: PublicContentType): string {
