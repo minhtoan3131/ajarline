@@ -1,8 +1,9 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { PublicArticleView } from '../features/article-reading/components/PublicArticleView'
 import { ArticlePreview } from '../features/admin-content/components/ArticlePreview'
+import { renderAppRoute } from '../app/testsupport/renderAppRoute'
+import { jsonResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
 const FIXTURE = [
   '## Tiêu đề phụ',
@@ -18,7 +19,7 @@ function rendererHtml(container: HTMLElement): string {
 }
 
 describe('Rendering parity', () => {
-  it('render_ShouldProduceSameMarkup_WhenPreviewAndPublicPageRenderSameMarkdown', () => {
+  it('render_ShouldProduceSameMarkup_WhenPreviewAndPublicPageRenderSameMarkdown', async () => {
     // Given
     const preview = render(
       <ArticlePreview fields={{ title: 'T', slug: 't', summary: 'S', bodyMarkdown: FIXTURE, topicIds: [], placement: null }} />,
@@ -27,10 +28,13 @@ describe('Rendering parity', () => {
     preview.unmount()
 
     // When
-    const publicPage = render(
-      <PublicArticleView
-        article={{
+    new StubApiServer()
+      .on(
+        'GET',
+        '/api/v1/articles/t',
+        jsonResponse(200, {
           id: 'a',
+          type: 'article',
           slug: 't',
           title: 'T',
           summary: 'S',
@@ -42,12 +46,14 @@ describe('Rendering parity', () => {
           nextArticle: null,
           publishedAt: '2026-11-01T02:00:00Z',
           updatedAt: '2026-11-01T02:00:00Z',
-        }}
-      />,
-    )
+        }),
+      )
+      .install()
+    renderAppRoute('/articles/t')
+    const publicArticle = await screen.findByRole('article')
 
     // Then
     expect(previewHtml).not.toBe('')
-    expect(rendererHtml(publicPage.container)).toBe(previewHtml)
+    expect(rendererHtml(publicArticle)).toBe(previewHtml)
   })
 })

@@ -19,13 +19,13 @@ describe('CodeBlock', () => {
     expect(container.querySelector('[style]')).toBeNull()
   })
 
-  it('render_ShouldShowPlainCodeWithoutLabel_WhenLanguageIsUnknown', () => {
+  it('render_ShouldShowPlainCodeWithPlainTextLabel_WhenLanguageIsUnknown', () => {
     // When
     const { container } = render(<MarkdownRenderer markdown={'```cobol\nDISPLAY "XIN CHAO".\n```'} />)
 
     // Then
     expect(container.querySelector('.token')).toBeNull()
-    expect(container.querySelector('.md-code-language')).toBeNull()
+    expect(container.querySelector('.md-code-language')).toHaveTextContent('Văn bản')
     expect(container.querySelector('pre code')).toHaveTextContent('DISPLAY "XIN CHAO".')
   })
 

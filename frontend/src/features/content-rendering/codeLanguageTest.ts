@@ -28,9 +28,9 @@ describe('codeLanguage', () => {
     },
   )
 
-  it('codeLanguageLabel_ShouldReturnNull_WhenLanguageIsPlainText', () => {
+  it('codeLanguageLabel_ShouldReturnPlainTextLabel_WhenLanguageIsPlainText', () => {
     // When / Then
-    expect(codeLanguageLabel('text')).toBeNull()
+    expect(codeLanguageLabel('text')).toBe('Văn bản')
     expect(codeLanguageLabel('sql')).toBe('SQL')
   })
 })

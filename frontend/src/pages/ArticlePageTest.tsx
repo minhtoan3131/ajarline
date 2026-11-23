@@ -175,13 +175,38 @@ describe('ArticlePage', () => {
     expect(screen.queryByRole('navigation', { name: 'Mục lục bài viết' })).toBeNull()
   })
 
-  it('render_ShouldKeepTheSameWidthFrame_WhenArticleFinishesLoading', async () => {
+  it('render_ShouldUseFullWidth_WhenArticleFinishesLoading', async () => {
     new StubApiServer().on('GET', ARTICLE_PATH, jsonResponse(200, PUBLIC_ARTICLE)).install()
 
     renderAppRoute('/articles/hieu-protobuf')
 
     expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-article')
     await screen.findByRole('heading', { level: 1, name: 'Hiểu Protobuf với Java' })
-    expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-article')
+    expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-full')
+  })
+
+  it('render_ShouldShowKickerWithTopicsAndUpdateDate_WhenArticleWasUpdated', async () => {
+    new StubApiServer()
+      .on(
+        'GET',
+        ARTICLE_PATH,
+        jsonResponse(200, {
+          ...PUBLIC_ARTICLE,
+          topics: [JAVA_TOPIC_REF, SPRING_TOPIC_REF],
+          updatedAt: '2026-11-10T02:00:00Z',
+        }),
+      )
+      .install()
+
+    renderAppRoute('/articles/hieu-protobuf')
+    await screen.findByRole('heading', { level: 1, name: 'Hiểu Protobuf với Java' })
+
+    expect(screen.getByText('Bài viết')).toBeInTheDocument()
+    expect(screen.getByText('Java / Spring Boot')).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent(/Xuất bản\s*1 tháng 11, 2026/)
+    expect(screen.getByRole('main')).toHaveTextContent(/Cập nhật\s*10 tháng 11, 2026/)
+    expect(screen.getByRole('main')).toHaveTextContent(
+      `${EDITORIAL_PROFILE.responsibilityLabel}: ${EDITORIAL_PROFILE.displayName}`,
+    )
   })
 })

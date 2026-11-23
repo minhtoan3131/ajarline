@@ -77,7 +77,7 @@ describe('ArticlePage learning context', () => {
       'href',
       '/articles/tao-thread',
     )
-    expect(within(sequence).getByRole('link', { name: /Bài sau.*Khoá và Lock/ })).toHaveAttribute(
+    expect(within(sequence).getByRole('link', { name: /Tiếp theo.*Khoá và Lock/ })).toHaveAttribute(
       'href',
       '/articles/khoa-va-lock',
     )
@@ -93,7 +93,7 @@ describe('ArticlePage learning context', () => {
     expect(await screen.findByRole('navigation', TRAIL)).toHaveTextContent('Module 3 · Bài 1')
     const sequence = screen.getByRole('navigation', SEQUENCE)
     expect(within(sequence).queryByRole('link', { name: /Bài trước/ })).toBeNull()
-    expect(within(sequence).getByRole('link', { name: /Bài sau/ })).toBeInTheDocument()
+    expect(within(sequence).getByRole('link', { name: /Tiếp theo/ })).toBeInTheDocument()
   })
 
   it('render_ShouldShowOnlyPrevious_WhenArticleIsLastInModule', async () => {
@@ -103,7 +103,7 @@ describe('ArticlePage learning context', () => {
 
     const sequence = await screen.findByRole('navigation', SEQUENCE)
     expect(within(sequence).getByRole('link', { name: /Bài trước/ })).toBeInTheDocument()
-    expect(within(sequence).queryByRole('link', { name: /Bài sau/ })).toBeNull()
+    expect(within(sequence).queryByRole('link', { name: /Tiếp theo/ })).toBeNull()
   })
 
   it('render_ShouldDropSeriesAndModulePosition_WhenSeriesIsHidden', async () => {
@@ -190,7 +190,7 @@ describe('ArticlePage learning context', () => {
     const user = userEvent.setup()
     renderAppRoute('/articles/dong-bo-hoa')
 
-    await user.click(await screen.findByRole('link', { name: /Bài sau/ }))
+    await user.click(await screen.findByRole('link', { name: /Tiếp theo/ }))
 
     expect(await screen.findByRole('status')).toHaveTextContent('Đang tải bài viết…')
     expect(screen.queryByRole('heading', { level: 1, name: 'Đồng bộ hoá' })).toBeNull()
@@ -221,38 +221,53 @@ describe('ArticlePage learning context', () => {
     const user = userEvent.setup()
     renderAppRoute('/articles/dong-bo-hoa')
 
-    await user.click(await screen.findByRole('link', { name: 'Thread cơ bản' }))
+    await user.click(within(await screen.findByRole('navigation', TRAIL)).getByRole('link', { name: 'Thread cơ bản' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/modules/thread-co-ban')
   })
 
-  it('render_ShouldShowSeriesHubModuleAndCurrentArticle_WhenSeriesIsPublic', async () => {
+  it('render_ShouldShowPathModuleNoteAndRank_WhenSeriesIsPublic', async () => {
     new StubApiServer().on('GET', ARTICLE_API, jsonResponse(200, learningArticle())).install()
 
     renderAppRoute('/articles/dong-bo-hoa')
 
     const trail = await screen.findByRole('navigation', TRAIL)
-    expect(within(trail).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Series',
+    expect(within(trail).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Java Concurrency',
       'Thread cơ bản',
-      'Đồng bộ hoá',
     ])
-    expect(within(trail).getByRole('link', { name: 'Series' })).toHaveAttribute('href', '/series')
-    expect(within(trail).getByText('Đồng bộ hoá')).toHaveAttribute('aria-current', 'page')
+    expect(trail).toHaveTextContent(/^Trong lộ trình/)
+    const side = screen.getByRole('complementary', { name: 'Cột bên bài viết' })
+    expect(side).toHaveTextContent('Đang học')
+    expect(side).toHaveTextContent('Thread cơ bản')
+    expect(side).toHaveTextContent('Phần này nằm trong lộ trình Java Concurrency.')
   })
 
-  it('render_ShouldNotLinkSeriesHub_WhenSeriesIsHidden', async () => {
+  it('render_ShouldKeepModuleNoteWithoutSeries_WhenSeriesIsHidden', async () => {
     new StubApiServer().on('GET', ARTICLE_API, jsonResponse(200, learningArticle({ series: null }))).install()
 
     renderAppRoute('/articles/dong-bo-hoa')
 
     const trail = await screen.findByRole('navigation', TRAIL)
-    expect(within(trail).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Thread cơ bản',
-      'Đồng bộ hoá',
-    ])
-    expect(within(trail).queryByRole('link', { name: 'Series' })).toBeNull()
+    expect(within(trail).getAllByRole('link').map((link) => link.textContent)).toEqual(['Thread cơ bản'])
+    const side = screen.getByRole('complementary', { name: 'Cột bên bài viết' })
+    expect(side).toHaveTextContent('Đang học')
+    expect(screen.getByRole('main')).not.toHaveTextContent('Java Concurrency')
+  })
+
+  it('render_ShouldShowNoModuleNote_WhenArticleIsStandalone', async () => {
+    new StubApiServer()
+      .on(
+        'GET',
+        ARTICLE_API,
+        jsonResponse(200, learningArticle({ series: null, module: null, previousArticle: null, nextArticle: null })),
+      )
+      .install()
+
+    renderAppRoute('/articles/dong-bo-hoa')
+
+    await screen.findByRole('heading', { level: 1, name: 'Đồng bộ hoá' })
+    expect(screen.getByRole('main')).not.toHaveTextContent('Đang học')
   })
 })

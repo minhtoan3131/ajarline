@@ -25,7 +25,7 @@ export function CodeBlock({ code, declaredLanguage }: CodeBlockProps) {
   return (
     <div className="md-code-block">
       <div className="md-code-toolbar">
-        {label !== null && <span className="md-code-language">{label}</span>}
+        <span className="md-code-language">{label}</span>
         <CopyCodeButton code={code} />
       </div>
       {language === PLAIN_TEXT ? (

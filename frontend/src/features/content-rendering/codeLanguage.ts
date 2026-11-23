@@ -48,7 +48,10 @@ export function normalizeCodeLanguage(declared: string | null): string {
   return name === PLAIN_TEXT || name in LANGUAGE_LABELS ? name : PLAIN_TEXT
 }
 
-/** Visible label of a highlighted language, or null for plain text. */
-export function codeLanguageLabel(language: string): string | null {
-  return LANGUAGE_LABELS[language] ?? null
+/** Label of plain text, as the reference page writes it. */
+const PLAIN_TEXT_LABEL = 'Văn bản'
+
+/** Visible label of a code block: the language name, or "Văn bản" for plain text. */
+export function codeLanguageLabel(language: string): string {
+  return LANGUAGE_LABELS[language] ?? PLAIN_TEXT_LABEL
 }
