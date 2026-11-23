@@ -16,7 +16,7 @@ import { searchParamsOf } from '../features/search/model/searchQuery'
 import type { PublicTopicRef } from '../features/topic-browsing/model/publicTopic'
 import { topicHomePath } from '../features/topic-browsing/topicRoutes'
 import { useTopicIndex, type TopicIndexState } from '../features/topic-browsing/useTopicIndex'
-import { formatReaderShortDate } from '../shared/lib/formatReaderDate'
+import { formatReaderDate, formatReaderShortDate } from '../shared/lib/formatReaderDate'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import './HomePage.css'
@@ -65,6 +65,7 @@ const FEATURED_SERIES_SIZE = 1
 const STANDALONE_SIZE = 1
 const NEWS_SIZE = 2
 const SEARCH_PATH = '/search'
+const TOPIC_INDEX_PATH = '/topics'
 const ABOUT_PATH = '/about'
 
 /** What a block shows. Loading and empty both show nothing. */
@@ -117,7 +118,7 @@ export function HomePage() {
 
   const routes: { anchor: string; label: string }[] = []
   if (seriesShelf.kind === 'items') {
-    routes.push({ anchor: '#series', label: 'Theo Series' })
+    routes.push({ anchor: '#series', label: 'Học theo Series' })
   }
   if (standaloneShelf.kind === 'items') {
     routes.push({ anchor: '#independent', label: 'Bài độc lập' })
@@ -292,6 +293,9 @@ function FeaturedSeriesBlock({ shelf, onRetry }: { shelf: HomeShelf<SeriesSummar
         <div className="micro-label">Series · Có cấu trúc</div>
         <h3 id="featured-series-title">{series.title}</h3>
         <p>{series.summary}</p>
+        <p className="feature-meta">
+          Cập nhật <time dateTime={series.updatedAt}>{formatReaderDate(series.updatedAt)}</time>
+        </p>
         <TopicTags topics={series.topics} label={`Chủ đề của ${series.title}`} />
         <div className="feature-links">
           <Link className="link-accent" to={seriesPath(series.slug)}>
@@ -371,6 +375,7 @@ function LearningBottom({ standalone, onRetryStandalone, topics, onRetryTopics }
                 <Link to={articlePath(standalone.items[0].slug)}>{standalone.items[0].title}</Link>
               </h4>
               <p>{standalone.items[0].summary}</p>
+              <TopicTags topics={standalone.items[0].topics} label={`Chủ đề của ${standalone.items[0].title}`} />
             </>
           )}
         </section>
@@ -381,9 +386,14 @@ function LearningBottom({ standalone, onRetryStandalone, topics, onRetryTopics }
             <span className="micro-label" id="topics-label">
               Khám phá theo Topic
             </span>
-            <Link className="link-accent" to={SEARCH_PATH}>
-              Tìm nội dung ↗
-            </Link>
+            <span className="label-links">
+              <Link className="link-accent" to={TOPIC_INDEX_PATH}>
+                Xem tất cả chủ đề ↗
+              </Link>
+              <Link className="link-accent" to={SEARCH_PATH}>
+                Tìm nội dung ↗
+              </Link>
+            </span>
           </div>
           {topics.kind === 'failed' ? (
             <BlockError text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ." onRetry={onRetryTopics} />

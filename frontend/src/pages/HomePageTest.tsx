@@ -119,6 +119,7 @@ describe('HomePage', () => {
     expect(within(feature).getByRole('link', { name: 'Mở Series ↗' })).toHaveAttribute('href', '/series/java-concurrency')
     expect(within(feature).getByRole('link', { name: 'Xem tất cả Series ↗' })).toHaveAttribute('href', '/series')
     expect(within(feature).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
+    expect(within(feature).getByText(/^Cập nhật/)).toHaveTextContent('Cập nhật 1 tháng 11, 2026')
     const outline = await screen.findByRole('complementary', { name: 'Các Module trong Series' })
     expect(within(outline).getByText('02 Module')).toBeInTheDocument()
     expect(within(outline).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
@@ -150,6 +151,11 @@ describe('HomePage', () => {
       'href',
       '/articles/hieu-protobuf',
     )
+    expect(
+      within(within(standalone).getByRole('list', { name: 'Chủ đề của Hiểu Protobuf với Java' })).getByRole('link', {
+        name: 'Java',
+      }),
+    ).toHaveAttribute('href', '/topics/java')
     expect(within(standalone).getByRole('link', { name: 'Xem tất cả ↗' })).toHaveAttribute(
       'href',
       '/articles?standalone=true',
@@ -157,6 +163,7 @@ describe('HomePage', () => {
     const topics = await screen.findByRole('region', { name: 'Khám phá theo Topic' })
     expect(within(topics).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
     expect(within(topics).getByRole('link', { name: 'Spring Boot' })).toHaveAttribute('href', '/topics/spring-boot')
+    expect(within(topics).getByRole('link', { name: 'Xem tất cả chủ đề ↗' })).toHaveAttribute('href', '/topics')
     expect(within(topics).getByRole('link', { name: 'Tìm nội dung ↗' })).toHaveAttribute('href', '/search')
   })
 
@@ -187,14 +194,14 @@ describe('HomePage', () => {
     await screen.findByRole('region', { name: 'Khám phá theo Topic' })
     const routes = screen.getByRole('navigation', ROUTES)
     expect(within(routes).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['01Theo Series↗', '#series'],
+      ['01Học theo Series↗', '#series'],
       ['02Bài độc lập↗', '#independent'],
       ['03Theo Topic↗', '#topics'],
     ])
   })
 
   it.each<[Exclude<ShelfKey, 'news'>, string]>([
-    ['series', 'Theo Series'],
+    ['series', 'Học theo Series'],
     ['standalone', 'Bài độc lập'],
     ['topics', 'Theo Topic'],
   ])('render_ShouldHideBlockAndRoute_WhenAnswerIsEmpty (%s)', async (key, routeName) => {

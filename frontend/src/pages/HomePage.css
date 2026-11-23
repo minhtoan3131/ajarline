@@ -1033,3 +1033,18 @@
 .reader-scope .reader-home .series-feature.is-state {
   display: block;
 }
+
+/* Update date of the featured Series, under its summary. */
+.reader-scope .reader-home .series-feature .feature-meta {
+  margin-top: 12px;
+  color: #7d8a88;
+  font: 500 11px/1.5 var(--mono);
+}
+
+/* The Topic block links both to the Topic list and to Search. */
+.reader-scope .reader-home .learning-bottom .label-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 16px;
+}
