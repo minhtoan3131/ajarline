@@ -259,30 +259,6 @@ body {
   cursor: pointer;
 }
 
-.reader-topic-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reader-topic-link {
-  display: block;
-  padding: 16px 18px;
-  border: 1px solid var(--reader-line);
-  background: var(--reader-paper);
-  color: var(--reader-ink);
-  font-weight: 600;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.reader-topic-link:hover {
-  border-color: var(--reader-focus);
-}
-
 .reader-content-group {
   margin-top: 40px;
 }
@@ -371,62 +347,6 @@ body {
   font-size: 0.875rem;
 }
 
-.reader-about-section {
-  margin-top: 24px;
-  padding: 32px 36px;
-  border: 1px solid var(--reader-line);
-  background: var(--reader-paper);
-  transition:
-    opacity 0.65s ease,
-    transform 0.65s ease;
-}
-
-.reader-about-section h2 {
-  margin: 0 0 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--reader-line);
-  font-size: 1.25rem;
-  font-weight: 620;
-}
-
-.reader-about-section p,
-.reader-about-list {
-  color: #34484c;
-  line-height: 1.7;
-}
-
-.reader-about-list {
-  margin: 0;
-  padding-left: 20px;
-}
-
-.reader-about-list li + li {
-  margin-top: 8px;
-}
-
-.reader-about-profile {
-  margin-top: 24px;
-  padding: 20px 24px;
-  border: 1px solid var(--reader-line);
-  border-left: 4px solid var(--reader-focus);
-  background: var(--reader-paper);
-}
-
-.reader-about-profile p {
-  margin: 0 0 4px;
-}
-
-.reader-about-profile-label {
-  color: var(--reader-muted);
-  font-size: 0.875rem;
-}
-
-.reader-about-profile-name {
-  color: var(--reader-ink);
-  font-size: 1.125rem;
-  font-weight: 620;
-}
-
 @media (max-width: 920px) {
   .reader-header-bar {
     height: 62px;
@@ -482,10 +402,6 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 9px;
-  }
-
-  .reader-about-profile {
-    padding: 16px;
   }
 }
 
@@ -1967,49 +1883,6 @@ body.scroll-locked {
 /* A group heading that a link targets stays clear of the sticky header. */
 .reader-content-group h2[id] {
   scroll-margin-top: 92px;
-}
-
-/* About page: dark chapters and the reveal on scroll. */
-.reader-about-chapter-dark {
-  border-color: var(--reader-night);
-  background: var(--reader-night);
-  color: #cad2d0;
-}
-
-.reader-about-chapter-dark h2 {
-  border-bottom-color: rgba(248, 245, 238, 0.2);
-  color: #f8f5ee;
-}
-
-.reader-about-chapter-dark p,
-.reader-about-chapter-dark .reader-about-list {
-  color: #cad2d0;
-}
-
-.reader-about-chapter-dark strong {
-  color: #f8f5ee;
-}
-
-.reader-reveal-hidden {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-@media (max-width: 640px) {
-  .reader-about-section {
-    padding: 24px 20px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reader-about-section {
-    transition: none;
-  }
-
-  .reader-reveal-hidden {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* Catalog rows of the standalone Article Index. */

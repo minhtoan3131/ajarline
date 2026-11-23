@@ -129,7 +129,9 @@ describe('ReaderLayout', () => {
 
     await user.click(within(mainNavigation()).getByRole('link', { name: 'Về Ajarline' }))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Về Ajarline' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Một khoảng học riêng tư, nhưng không đóng kín.' }),
+    ).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/about')
     expect(within(mainNavigation()).getByRole('link', { name: 'Về Ajarline' })).toHaveAttribute('aria-current', 'page')
   })

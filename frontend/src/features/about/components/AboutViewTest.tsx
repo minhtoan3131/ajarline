@@ -58,34 +58,41 @@ describe('AboutView', () => {
   it('render_ShouldShowPageWithoutHttpClient_WhenAboutIsRendered', () => {
     renderAbout()
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Về Ajarline' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Một khoảng học riêng tư, nhưng không đóng kín.' }),
+    ).toBeInTheDocument()
   })
 
-  it('render_ShouldShowFourSectionsInOrder_WhenAboutIsRendered', () => {
+  it('render_ShouldShowSectionsInReferenceOrder_WhenAboutIsRendered', () => {
     renderAbout()
 
     const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-    expect(headings).toEqual(['Ajarline là gì', 'Cách làm nội dung', 'Trách nhiệm', 'Đi tiếp'])
+    expect(headings).toEqual([
+      'Học công nghệ không nhất thiết phải giống theo dõi một feed.',
+      'Ajar + line.',
+      'Không phải mọi nội dung đều cần được tổ chức theo cùng một cách.',
+      'Niềm tin không đến từ việc tự nói mình đáng tin.',
+      'Độc lập, nhỏ gọn và không giả vờ là một tổ chức lớn.',
+      'Học trong một khoảng riêng. Chia sẻ khi đã hiểu.',
+    ])
   })
 
   it('render_ShouldShowProfileFromEditorialProfile_WhenAboutIsRendered', () => {
     renderAbout()
 
-    const section = screen.getByRole('region', { name: 'Trách nhiệm' })
+    const section = screen.getByRole('region', { name: 'Độc lập, nhỏ gọn và không giả vờ là một tổ chức lớn.' })
     expect(within(section).getByText(EDITORIAL_PROFILE.responsibilityLabel)).toBeInTheDocument()
     expect(within(section).getByText(EDITORIAL_PROFILE.displayName)).toBeInTheDocument()
     expect(within(section).getByText(EDITORIAL_PROFILE.shortBio)).toBeInTheDocument()
   })
 
-  it('render_ShouldLinkFourInternalPagesInSameTab_WhenAboutIsRendered', () => {
+  it('render_ShouldLinkClosingButtonsToSeriesAndNewsInSameTab_WhenAboutIsRendered', () => {
     renderAbout()
 
-    const next = within(screen.getByRole('region', { name: 'Đi tiếp' }))
+    const next = within(screen.getByRole('navigation', { name: 'Đi tiếp' }))
     const expected = [
-      ['Trang chủ', '/'],
-      ['Chủ đề', '/topics'],
-      ['Series', '/series'],
-      ['Tin công nghệ', '/news'],
+      ['Mở Học', '/series'],
+      ['Xem Tin công nghệ', '/news'],
     ]
     expect(next.getAllByRole('link')).toHaveLength(expected.length)
     for (const [name, href] of expected) {
@@ -93,6 +100,12 @@ describe('AboutView', () => {
       expect(link).toHaveAttribute('href', href)
       expect(link).not.toHaveAttribute('target')
     }
+  })
+
+  it('render_ShouldUseLabelTinCongNghe_WhenAboutIsRendered', () => {
+    renderAbout()
+
+    expect(screen.queryByText(/Tin chọn lọc/)).toBeNull()
   })
 
   it('render_ShouldSetTabTitle_WhenAboutIsRendered', () => {
@@ -106,7 +119,7 @@ describe('AboutView', () => {
 
     renderAbout()
 
-    expect(revealTargets()).toHaveLength(4)
+    expect(revealTargets().length).toBeGreaterThan(0)
     expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(0)
   })
 
@@ -115,22 +128,24 @@ describe('AboutView', () => {
 
     renderAbout()
 
-    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(4)
-    expect(FakeIntersectionObserver.instances[0].observed.size).toBe(4)
+    const count = revealTargets().length
+    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(count)
+    expect(FakeIntersectionObserver.instances[0].observed.size).toBe(count)
   })
 
   it('reveal_ShouldShowSectionAndStopWatchingIt_WhenSectionEntersView', () => {
     vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
     renderAbout()
-    const [first] = revealTargets()
+    const targets = revealTargets()
+    const [first] = targets
     const observer = FakeIntersectionObserver.instances[0]
 
     observer.reveal(first)
 
     expect(first).not.toHaveClass(HIDDEN_CLASS)
-    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(3)
+    expect(document.querySelectorAll(`.${HIDDEN_CLASS}`)).toHaveLength(targets.length - 1)
     expect(observer.observed.has(first)).toBe(false)
-    expect(observer.observed.size).toBe(3)
+    expect(observer.observed.size).toBe(targets.length - 1)
   })
 
   it('render_ShouldKeepEverySectionVisible_WhenReducedMotionIsPreferred', () => {
