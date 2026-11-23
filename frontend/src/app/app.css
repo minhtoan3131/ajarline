@@ -2791,29 +2791,7 @@ body.scroll-locked {
   }
 }
 
-/* Topic Home: the index of groups. */
-.reader-topic-toc {
-  margin: 0 0 8px;
-  padding: 14px 0;
-  border-top: 1px solid var(--reader-line);
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-topic-toc ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reader-topic-toc a {
-  color: var(--reader-green);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
+/* A group heading that a link targets stays clear of the sticky header. */
 .reader-content-group h2[id] {
   scroll-margin-top: 92px;
 }

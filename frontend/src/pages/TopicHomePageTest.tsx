@@ -52,14 +52,19 @@ describe('TopicHomePage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Java' })).toBeInTheDocument()
     expect(screen.getByText('Ngôn ngữ và nền tảng Java.')).toBeInTheDocument()
-    const group = screen.getByRole('region', { name: 'Bài viết độc lập' })
+    const group = screen.getByRole('region', { name: 'Bài viết độc lập thuộc chủ đề này' })
+    expect(within(group).getByText('Bài đọc độc lập')).toBeInTheDocument()
+    expect(within(group).getByRole('link', { name: 'Đọc bài: Hiểu Protobuf với Java' })).toHaveAttribute(
+      'href',
+      '/articles/hieu-protobuf',
+    )
     expect(within(group).getByRole('link', { name: 'Hiểu Protobuf với Java' })).toHaveAttribute(
       'href',
       '/articles/hieu-protobuf',
     )
     expect(within(group).getByText('Tóm tắt bài viết.')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { level: 2, name: 'Series' })).toBeNull()
-    expect(screen.queryByRole('heading', { level: 2, name: 'Tin công nghệ' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Series thuộc chủ đề này' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Tin công nghệ thuộc chủ đề này' })).toBeNull()
     expect(screen.queryByRole('navigation', { name: 'Phân trang' })).toBeNull()
     expect(api.requests.map((request) => request.path)).toEqual([topicPath('java'), topicContentPath('java', 0)])
   })
@@ -70,6 +75,7 @@ describe('TopicHomePage', () => {
     renderAppRoute('/topics/java')
 
     const path = await screen.findByRole('navigation', { name: 'Đường dẫn điều hướng' })
+    expect(within(path).getByRole('link', { name: 'Trang chủ' })).toHaveAttribute('href', '/')
     expect(within(path).getByRole('link', { name: 'Chủ đề' })).toHaveAttribute('href', '/topics')
     expect(within(path).getByText('Java')).toHaveAttribute('aria-current', 'page')
   })
@@ -121,11 +127,16 @@ describe('TopicHomePage', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Java' })
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-      'Series',
-      'Bài viết độc lập',
-      'Tin công nghệ',
+      'Series thuộc chủ đề này',
+      'Bài viết độc lập thuộc chủ đề này',
+      'Tin công nghệ thuộc chủ đề này',
+      'Đi tiếp từ Topic này',
     ])
-    const group = screen.getByRole('region', { name: 'Tin công nghệ' })
+    const group = screen.getByRole('region', { name: 'Tin công nghệ thuộc chủ đề này' })
+    expect(within(group).getByRole('link', { name: 'Đọc bản tin: Spring Boot 4.1 ra mắt' })).toHaveAttribute(
+      'href',
+      '/news/spring-boot-4-1',
+    )
     expect(within(group).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute(
       'href',
       '/news/spring-boot-4-1',
@@ -142,6 +153,44 @@ describe('TopicHomePage', () => {
     const links = within(chips).getAllByRole('link')
     expect(links.map((link) => link.textContent)).toEqual(['Spring Boot'])
     expect(links[0]).toHaveAttribute('href', '/topics/spring-boot')
+  })
+
+  it('render_ShouldShowNoTopicChips_WhenItemHasOnlyThisTopic', async () => {
+    stubJavaTopic(0, onePage(contentItem({ topics: [JAVA_TOPIC_REF] }))).install()
+
+    renderAppRoute('/topics/java')
+
+    await screen.findByRole('heading', { level: 1, name: 'Java' })
+    expect(screen.queryByRole('list', { name: 'Chủ đề khác của Hiểu Protobuf với Java' })).toBeNull()
+  })
+
+  it('render_ShouldShowTopicsAndShortDateOnNews_WhenNewsHasSeveralTopics', async () => {
+    const news = contentItem({
+      id: 'news-1',
+      type: 'news',
+      slug: 'spring-boot-4-1',
+      title: 'Spring Boot 4.1 ra mắt',
+      topics: [JAVA_TOPIC_REF, SPRING_TOPIC_REF],
+      publishedAt: '2026-10-05T03:00:00Z',
+    })
+    stubJavaTopic(0, onePage(news)).install()
+
+    renderAppRoute('/topics/java')
+
+    const group = await screen.findByRole('region', { name: 'Tin công nghệ thuộc chủ đề này' })
+    expect(within(group).getByText('Java / Spring Boot')).toBeInTheDocument()
+    expect(within(group).getByText('05.10.2026')).toBeInTheDocument()
+  })
+
+  it('render_ShouldShowIntroAsideAndOutro_WhenTopicIsPublic', async () => {
+    stubJavaTopic(0, onePage(contentItem())).install()
+
+    renderAppRoute('/topics/java')
+
+    expect(await screen.findByText('Trong Topic này')).toBeInTheDocument()
+    const outro = screen.getByRole('region', { name: 'Đi tiếp từ Topic này' })
+    expect(within(outro).getByRole('link', { name: 'Mở Topic Hub' })).toHaveAttribute('href', '/topics')
+    expect(within(outro).getByRole('link', { name: 'Tìm kiếm trong Ajarline' })).toHaveAttribute('href', '/search')
   })
 
   it('render_ShouldShowGenericNotFound_WhenTopicIsNotPublic', async () => {
@@ -298,17 +347,27 @@ describe('TopicHomePage', () => {
 
     renderAppRoute('/topics/java')
 
-    const seriesGroup = await screen.findByRole('region', { name: 'Series' })
+    const seriesGroup = await screen.findByRole('region', { name: 'Series thuộc chủ đề này' })
     expect(within(seriesGroup).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
       'href',
       '/series/java-concurrency',
     )
-    const inSeries = screen.getByRole('region', { name: 'Trong Series' })
+    expect(within(seriesGroup).getByRole('link', { name: 'Mở Series Home: Java Concurrency' })).toHaveAttribute(
+      'href',
+      '/series/java-concurrency',
+    )
+    // The side column points to the reading group below.
+    expect(within(seriesGroup).getByRole('link', { name: 'Xem bài đọc' })).toHaveAttribute(
+      'href',
+      '#topic-group-in-series',
+    )
+    const inSeries = screen.getByRole('region', { name: 'Module và bài viết trong Series' })
     expect(within(inSeries).getByRole('link', { name: 'Thread cơ bản' })).toHaveAttribute(
       'href',
       '/modules/thread-co-ban',
     )
-    expect(within(inSeries).getByText('Java Concurrency')).toBeInTheDocument()
+    expect(within(inSeries).getByRole('link', { name: 'Mở Module: Thread cơ bản' })).toBeInTheDocument()
+    expect(within(inSeries).getByText('Trong series · Java Concurrency')).toBeInTheDocument()
   })
 
   it('navigate_ShouldOpenSeries_WhenSeriesItemIsClicked', async () => {
