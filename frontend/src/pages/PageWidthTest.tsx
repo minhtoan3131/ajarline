@@ -8,7 +8,7 @@ describe('Reader page width', () => {
   it.each<[string, ReaderPageWidth]>([
     ['/', 'full'],
     ['/topics', 'full'],
-    ['/series', 'hub'],
+    ['/series', 'full'],
     ['/news', 'hub'],
     ['/search', 'hub'],
     ['/about', 'reading'],

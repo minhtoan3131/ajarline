@@ -2839,7 +2839,7 @@ body.scroll-locked {
   }
 }
 
-/* Catalog rows: Series Index and standalone Article Index. */
+/* Catalog rows of the standalone Article Index. */
 .reader-catalog-list {
   margin: 0;
   padding: 0;
@@ -2865,28 +2865,9 @@ body.scroll-locked {
   line-height: 1.44;
 }
 
-.reader-catalog-ordinal {
-  flex: none;
-  width: 3rem;
-  padding-top: 6px;
-  color: var(--reader-muted);
-  font: 650 1.5rem/1 var(--reader-mono);
-  font-variant-numeric: tabular-nums;
-}
-
 .reader-catalog-body {
   flex: 1;
   min-width: 0;
-}
-
-.reader-catalog-date {
-  flex: none;
-  width: 160px;
-  margin: 0;
-  padding-top: 8px;
-  color: var(--reader-muted);
-  font: 600 0.75rem/1.5 var(--reader-mono);
-  text-align: right;
 }
 
 .reader-hub-note {
@@ -2905,17 +2886,5 @@ body.scroll-locked {
     flex-wrap: wrap;
     gap: 8px 14px;
     padding: 22px 0 24px;
-  }
-
-  .reader-catalog-ordinal {
-    width: 2rem;
-    font-size: 1.0625rem;
-  }
-
-  .reader-catalog-date {
-    flex-basis: 100%;
-    width: auto;
-    padding-top: 0;
-    text-align: left;
   }
 }
