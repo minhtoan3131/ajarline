@@ -9,7 +9,7 @@ describe('Reader page width', () => {
     ['/', 'full'],
     ['/topics', 'full'],
     ['/series', 'full'],
-    ['/news', 'hub'],
+    ['/news', 'full'],
     ['/search', 'hub'],
     ['/about', 'reading'],
     ['/articles?standalone=true', 'hub'],

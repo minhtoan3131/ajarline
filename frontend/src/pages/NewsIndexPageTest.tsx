@@ -57,9 +57,9 @@ describe('NewsIndexPage', () => {
 
     renderAppRoute('/news')
 
-    const grid = await screen.findByRole('list', { name: 'Các tin' })
-    expect(grid).toHaveClass('reader-news-grid')
-    expect(grid.children).toHaveLength(2)
+    const list = await screen.findByRole('list', { name: 'Các tin' })
+    expect(list).toHaveClass('news-list')
+    expect(list.children).toHaveLength(2)
   })
 
   it('render_ShouldKeepServerOrderAndLinkEachNews_WhenNewsExist', async () => {
@@ -71,7 +71,7 @@ describe('NewsIndexPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Tin công nghệ' })).toBeInTheDocument()
     const list = screen.getByRole('list', { name: 'Các tin' })
-    expect(within(list).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+    expect(within(list).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
       'Spring Boot 4.1 ra mắt',
       'Java 26 ra mắt',
     ])
@@ -81,8 +81,12 @@ describe('NewsIndexPage', () => {
     )
     expect(within(list).getByRole('link', { name: 'Java 26 ra mắt' })).toHaveAttribute('href', '/news/java-26-ra-mat')
     expect(within(list).getByText('Các thay đổi chính của bản mới.')).toBeInTheDocument()
-    expect(list).toHaveTextContent(/Xuất bản\s+4 tháng 11/)
-    expect(list).toHaveTextContent(/Xuất bản\s+2 tháng 11/)
+    expect(list).toHaveTextContent('04.11.2026')
+    expect(list).toHaveTextContent('02.11.2026')
+    expect(within(list).getByRole('link', { name: 'Đọc bản tin Java 26 ra mắt' })).toHaveAttribute(
+      'href',
+      '/news/java-26-ra-mat',
+    )
     const chips = within(list).getByRole('list', { name: 'Chủ đề của Spring Boot 4.1 ra mắt' })
     expect(within(chips).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
     expect(within(list).queryByRole('list', { name: 'Chủ đề của Java 26 ra mắt' })).toBeNull()
@@ -90,7 +94,7 @@ describe('NewsIndexPage', () => {
     expect(api.requests.map((request) => request.path)).toEqual([newsCollectionApiPath(0)])
   })
 
-  it('render_ShouldLabelEveryRowWithTypeText_WhenNewsExist', async () => {
+  it('render_ShouldLabelEveryCardWithTypeAndTopics_WhenNewsExist', async () => {
     new StubApiServer()
       .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST, SECOND])))
       .install()
@@ -98,7 +102,40 @@ describe('NewsIndexPage', () => {
     renderAppRoute('/news')
 
     await screen.findByRole('list', { name: 'Các tin' })
-    expect(screen.getAllByText('Tin')).toHaveLength(2)
+    expect(screen.getByText('Tin / Java')).toBeInTheDocument()
+    expect(screen.getByText('Tin')).toBeInTheDocument()
+  })
+
+  it('render_ShouldOpenWithLargeCardAndEditorialNoteWithoutLabelOrCount_WhenFirstPageIsShown', async () => {
+    new StubApiServer()
+      .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST, SECOND])))
+      .install()
+
+    renderAppRoute('/news')
+
+    const list = await screen.findByRole('list', { name: 'Các tin' })
+    expect(list.children[0]).toHaveClass('featured')
+    expect(list.children[1]).toHaveClass('full')
+    const note = screen.getByRole('complementary', { name: 'Ghi chú biên tập' })
+    const newest = within(note).getByRole('list', { name: 'Tin mới nhất' })
+    expect(within(newest).getAllByRole('listitem').map((row) => row.textContent)).toEqual([
+      '04.11Spring Boot 4.1 ra mắt',
+      '02.11Java 26 ra mắt',
+    ])
+    expect(screen.queryByText(/Nổi bật|Đề xuất/)).toBeNull()
+    expect(screen.queryByText(/^\d+ bản tin$/)).toBeNull()
+  })
+
+  it('render_ShouldUseEvenCardsWithoutEditorialNote_WhenLaterPageIsShown', async () => {
+    new StubApiServer()
+      .on('GET', newsCollectionApiPath(1), jsonResponse(200, newsCollectionResponse([FIRST, SECOND], { page: 1 })))
+      .install()
+
+    renderAppRoute('/news?page=1')
+
+    const list = await screen.findByRole('list', { name: 'Các tin' })
+    expect([...list.children].map((card) => card.className)).toEqual(['card wide', 'card wide'])
+    expect(screen.queryByRole('complementary', { name: 'Ghi chú biên tập' })).toBeNull()
   })
 
   it('render_ShouldSayThereAreNoNews_WhenFirstPageIsEmpty', async () => {
