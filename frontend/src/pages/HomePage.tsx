@@ -6,7 +6,7 @@ import { standaloneIndexPath } from '../features/article-browsing/articleRoutes'
 import { useStandaloneIndex } from '../features/article-browsing/useStandaloneIndex'
 import { articlePath } from '../features/article-reading/articleRoutes'
 import type { SeriesSummary } from '../features/learning-navigation/model/seriesCollection'
-import { seriesIndexPath, seriesPath } from '../features/learning-navigation/learningRoutes'
+import { modulePath, seriesIndexPath, seriesPath } from '../features/learning-navigation/learningRoutes'
 import { usePublicSeries } from '../features/learning-navigation/usePublicSeries'
 import { useSeriesIndex } from '../features/learning-navigation/useSeriesIndex'
 import type { NewsSummary } from '../features/news-reading/model/newsCollection'
@@ -19,40 +19,29 @@ import { useTopicIndex, type TopicIndexState } from '../features/topic-browsing/
 import { formatReaderDate, formatReaderShortDate } from '../shared/lib/formatReaderDate'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
+import doorAjarImage from '../shared/assets/door-ajar.webp'
 import './HomePage.css'
 
 // Static text of the Home page. Edit the words here.
 const HERO_TITLE_LINES = ['Hiểu một điều.', 'Rồi đi tiếp từ đó.']
-const HERO_TAGLINE = 'Một không gian độc lập để học và chia sẻ tri thức công nghệ.'
-const HERO_DESCRIPTION = 'Bài viết sắp xếp có hệ thống, giải thích đủ chậm để người mới theo kịp.'
-const HERO_SEARCH_HINT = 'Tìm trong bài viết, Module, Series và Tin công nghệ. Không cần tài khoản để đọc.'
-const LEARN_TITLE = 'Một vài cách để bắt đầu.'
-const LEARN_TEXT =
-  'Bạn có thể đi theo một lộ trình có thứ tự, đọc một vấn đề độc lập hoặc bắt đầu từ chủ đề đang quan tâm.'
-const TOPICS_TITLE = 'Bắt đầu từ điều bạn quan tâm.'
-const TOPICS_TEXT = 'Chọn một chủ đề để lần theo các nội dung liên quan.'
-const NEWS_TITLE = 'Những thay đổi đáng để dừng lại.'
-const NEWS_TEXT =
-  'Không cần theo kịp mọi cập nhật. Chỉ cần biết điều gì có liên quan, vì sao đáng chú ý và có thể kiểm chứng ở đâu.'
-const ORIGIN_TITLE = 'Một khoảng học riêng tư, nhưng không đóng kín.'
-const ORIGIN_TEXT = [
-  'Hình ảnh khởi nguồn của Ajarline là một căn phòng nhỏ vẫn sáng đèn giữa đêm. Một cánh cửa hé mở, và một vệt sáng mảnh đi ra ngoài.',
-  'Những gì được học một cách nghiêm túc có thể trở thành tri thức hữu ích khi được chia sẻ cẩn thận.',
-]
+const HERO_TAGLINE = 'Học liệu và tin công nghệ bằng tiếng Việt, giải thích đủ chậm cho người mới.'
+const ABOUT_TEXT = 'Ajarline do một người viết và biên tập. Mọi nội dung đọc tự do, không cần tài khoản.'
 
-/** Items each block shows, as on the reference page. The server accepts 1 to 50. */
-const FEATURED_SERIES_SIZE = 1
-const STANDALONE_SIZE = 1
-const NEWS_SIZE = 2
-const SEARCH_PATH = '/search'
+/** Items each block asks for. The server accepts 1 to 50. */
+const SERIES_SIZE = 3
+const STANDALONE_SIZE = 3
+const NEWS_SIZE = 3
+/** Topics shown in their way; the rest are one click away on the Topic index. */
+const TOPIC_LIMIT = 8
 const TOPIC_INDEX_PATH = '/topics'
+const SEARCH_PATH = '/search'
 const ABOUT_PATH = '/about'
 
 /** What a block shows. Loading and empty both show nothing. */
-type HomeShelf<T> = { kind: 'hidden' } | { kind: 'failed' } | { kind: 'items'; items: T[] }
+type HomeBlock<T> = { kind: 'hidden' } | { kind: 'failed' } | { kind: 'items'; items: T[] }
 
 /** The one rule for every block: empty hides, failed shows an error, loading waits. */
-function shelfOf<T>(status: 'loading' | 'failed' | 'loaded', items: T[]): HomeShelf<T> {
+function blockOf<T>(status: 'loading' | 'failed' | 'loaded', items: T[]): HomeBlock<T> {
   if (status === 'failed') {
     return { kind: 'failed' }
   }
@@ -67,90 +56,92 @@ type CollectionState<T> =
   | { status: 'failed' }
   | { status: 'found'; collection: { items: T[] } }
 
-function shelfOfCollection<T>(state: CollectionState<T>): HomeShelf<T> {
-  return state.status === 'found' ? shelfOf('loaded', state.collection.items) : shelfOf(state.status, [])
+function blockOfCollection<T>(state: CollectionState<T>): HomeBlock<T> {
+  return state.status === 'found' ? blockOf('loaded', state.collection.items) : blockOf(state.status, [])
 }
 
-function shelfOfTopics(state: TopicIndexState): HomeShelf<PublicTopicRef> {
-  return state.status === 'ready' ? shelfOf('loaded', state.topics) : shelfOf(state.status, [])
+function blockOfTopics(state: TopicIndexState): HomeBlock<PublicTopicRef> {
+  return state.status === 'ready' ? blockOf('loaded', state.topics) : blockOf(state.status, [])
 }
 
-/** Two-digit rank, as the reference page numbers its lines. */
+/** The number of ways in words, for the lead of "where to start". */
+const COUNT_WORDS = ['', 'Một', 'Hai', 'Ba', 'Bốn']
+
 function twoDigits(value: number): string {
   return String(value).padStart(2, '0')
 }
 
 /**
- * Home, laid out like the reference page. Each block loads on its own, so one
- * failed request never hides the others. A route in "Chọn đường đi" shows only
- * when the block it points to has items.
+ * Home is a threshold. The hero is a room at night with its door ajar: the
+ * words, the tagline and the search on the left; on the right a picture of
+ * the door, light through its gap and on the floor, its foot level with the
+ * foot of the search. Below, an amber line lies across the page, the
+ * threshold: "ajar" and "line" in one mark. The two sides split 7 to 5. Past
+ * the threshold, on paper, is "where to start": up to four ways in, named by what
+ * the reader wants, each set in its own rhythm. The Series run wide, side by
+ * side, each with its Modules on an amber path; the standalone articles and
+ * the Topics share one row, 7 to 5; News closes on a warm band, three
+ * across. Nothing moves.
+ *
+ * Each block loads on its own, so one failed request never hides the others.
+ * An empty block hides; a failed one shows an error with its own retry.
  */
 export function HomePage() {
-  const topics = useTopicIndex()
-  const series = useSeriesIndex(0, FEATURED_SERIES_SIZE)
+  const series = useSeriesIndex(0, SERIES_SIZE)
   const standalone = useStandaloneIndex(0, STANDALONE_SIZE)
   const news = useNewsIndex(0, NEWS_SIZE)
+  const topics = useTopicIndex()
 
-  const topicShelf = shelfOfTopics(topics.state)
-  const seriesShelf = shelfOfCollection(series.state)
-  const standaloneShelf = shelfOfCollection(standalone.state)
-  const newsShelf = shelfOfCollection(news.state)
+  const seriesBlock = blockOfCollection(series.state)
+  const standaloneBlock = blockOfCollection(standalone.state)
+  const newsBlock = blockOfCollection(news.state)
+  const topicBlock = blockOfTopics(topics.state)
+
+  // The ways are numbered in the order they show, so a hidden one leaves no gap.
+  const shown = [seriesBlock, standaloneBlock, topicBlock, newsBlock].map((block) => block.kind !== 'hidden')
+  const numberOf = (index: number) => shown.slice(0, index + 1).filter(Boolean).length
+  const wayCount = numberOf(shown.length - 1)
 
   return (
     <ReaderPage width="full">
       <title>Ajarline</title>
       <div className="reader-home">
-        <section className="hero reader-dark" aria-labelledby="hero-title">
-          <div className="hero-grid">
-            <div className="hero-copy">
-              <h1 id="hero-title">
-                {HERO_TITLE_LINES[0]}
-                <br />
-                {HERO_TITLE_LINES[1]}
-              </h1>
-              <p className="hero-tagline">{HERO_TAGLINE}</p>
-              <p className="hero-description">{HERO_DESCRIPTION}</p>
-              <HomeSearch />
-              <div className="hero-actions">
-                <a className="hero-primary" href="#learn">
-                  Bắt đầu học
-                </a>
-                <a className="hero-secondary" href="#origin">
-                  Vì sao có Ajarline?
-                </a>
-              </div>
-            </div>
-            <div className="hero-visual" aria-hidden="true">
-              <div className="light-line" />
-            </div>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <h1 id="hero-title">
+              <span className="hero-line">{HERO_TITLE_LINES[0]}</span>{' '}
+              <span className="hero-line">{HERO_TITLE_LINES[1]}</span>
+            </h1>
+            <p className="hero-tagline">{HERO_TAGLINE}</p>
+            <HomeSearch />
           </div>
+          <HeroDoor />
         </section>
 
-        <section className="section" id="learn" aria-labelledby="learn-title">
-          <div className="shell">
-            <div className="section-heading">
-              <h2 id="learn-title">{LEARN_TITLE}</h2>
-              <p>{LEARN_TEXT}</p>
+        {shown.some(Boolean) && (
+          <section className="start" aria-labelledby="start-title">
+            <div className="shell">
+              <header className="start-head">
+                <h2 id="start-title">Bắt đầu từ đâu</h2>
+                <p>{COUNT_WORDS[wayCount]} cách đọc Ajarline, tùy điều bạn đang cần.</p>
+              </header>
+              <SeriesWay number={numberOf(0)} block={seriesBlock} onRetry={series.retry} />
+              {(shown[1] || shown[2]) && (
+                <div className="way-pair">
+                  <StandaloneWay number={numberOf(1)} block={standaloneBlock} onRetry={standalone.retry} />
+                  <TopicWay number={numberOf(2)} block={topicBlock} onRetry={topics.retry} />
+                </div>
+              )}
             </div>
-            <FeaturedSeriesBlock shelf={seriesShelf} onRetry={series.retry} />
-            <LearningBottom
-              standalone={standaloneShelf}
-              onRetryStandalone={standalone.retry}
-              topics={topicShelf}
-              onRetryTopics={topics.retry}
-            />
-          </div>
-        </section>
+            <NewsWay number={numberOf(3)} block={newsBlock} onRetry={news.retry} />
+          </section>
+        )}
 
-        <NewsBlock shelf={newsShelf} onRetry={news.retry} />
-
-        <section className="section origin" id="origin" aria-labelledby="origin-title">
-          <div className="shell origin-copy">
-            <h2 id="origin-title">{ORIGIN_TITLE}</h2>
-            {ORIGIN_TEXT.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-            <Link className="link-accent" to={ABOUT_PATH}>
+        <section className="about-note" aria-labelledby="about-note-title">
+          <div className="shell about-inner">
+            <h2 id="about-note-title">Về Ajarline</h2>
+            <p>{ABOUT_TEXT}</p>
+            <Link className="text-link" to={ABOUT_PATH}>
               Đọc câu chuyện Ajarline
             </Link>
           </div>
@@ -160,217 +151,220 @@ export function HomePage() {
   )
 }
 
-/** A compact error in place of a block, with a retry for that block only. */
+/** A compact error in place of a block on paper, with a retry for that block only. */
 function BlockError({ text, onRetry }: { text: string; onRetry: () => void }) {
   return <ReaderStateBlock kind="error" compact text={text} onRetry={onRetry} />
 }
 
-/** Topic links of one item, as small tags. Each opens its Topic Home. */
-function TopicTags({ topics, label }: { topics: PublicTopicRef[]; label: string }) {
-  if (topics.length === 0) {
-    return null
-  }
-  return (
-    <ul className="tags" aria-label={label}>
-      {topics.map((topic) => (
-        <li key={topic.id}>
-          <Link className="tag" to={topicHomePath(topic.slug)}>
-            {topic.name}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
+interface WayProps {
+  id: string
+  number: number
+  title: string
+  text: string
+  link: { to: string; label: string }
+  className: string
+  children: ReactNode
 }
 
 /**
- * The first Series in API order, with the Modules inside it. No "đề xuất"
- * label: the place comes from the order, not from an editorial choice.
+ * One way in: its number on a short amber mark, what the reader wants in large
+ * type, what Ajarline has for it and the way on, then the content itself. The
+ * page sets the head across a wide way and stacks it in a narrow one.
  */
-function FeaturedSeriesBlock({ shelf, onRetry }: { shelf: HomeShelf<SeriesSummary>; onRetry: () => void }) {
-  if (shelf.kind === 'hidden') {
-    return null
-  }
-  if (shelf.kind === 'failed') {
-    return (
-      <div className="series-feature is-state" id="series">
-        <BlockError text="Không tải được Series do lỗi kết nối hoặc máy chủ." onRetry={onRetry} />
+function Way({ id, number, title, text, link, className, children }: WayProps) {
+  return (
+    <section className={`way ${className}`} aria-labelledby={id}>
+      <div className="way-head">
+        <span aria-hidden="true" className="way-number">
+          {twoDigits(number)}
+        </span>
+        <h3 id={id}>{title}</h3>
+        <p>{text}</p>
+        <Link className="text-link" to={link.to}>
+          {link.label}
+        </Link>
       </div>
-    )
-  }
-  const [series] = shelf.items
-  return (
-    <div className="series-feature" id="series">
-      <article aria-labelledby="featured-series-title">
-        <div className="micro-label">Series có cấu trúc</div>
-        <h3 id="featured-series-title">{series.title}</h3>
-        <p>{series.summary}</p>
-        <p className="feature-meta">
-          Cập nhật <time dateTime={series.updatedAt}>{formatReaderDate(series.updatedAt)}</time>
-        </p>
-        <TopicTags topics={series.topics} label={`Chủ đề của ${series.title}`} />
-        <div className="feature-links">
-          <Link className="link-accent" to={seriesPath(series.slug)}>
-            Mở Series
-          </Link>
-          <Link className="link-accent" to={seriesIndexPath()}>
-            Xem tất cả Series
-          </Link>
-        </div>
-      </article>
-      <SeriesOutline slug={series.slug} />
-    </div>
-  )
-}
-
-/**
- * Modules of the featured Series. It is an extra; while it loads or when it
- * fails, the feature shows without it and no error.
- */
-function SeriesOutline({ slug }: { slug: string }) {
-  const { state } = usePublicSeries(slug)
-  if (state.status !== 'found') {
-    return null
-  }
-  const { modules } = state.series
-  return (
-    <aside className="series-outline" aria-label="Các Module trong Series">
-      <div className="outline-label">
-        <span className="micro-label">Bên trong Series</span>
-        <small>{twoDigits(modules.length)} Module</small>
-      </div>
-      <ol>
-        {modules.map((module, index) => (
-          <li key={module.id} className="module-line">
-            <span>{twoDigits(index + 1)}</span>
-            <div>
-              <b>{module.title}</b>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </aside>
-  )
-}
-
-interface LearningBottomProps {
-  standalone: HomeShelf<ArticleSummary>
-  onRetryStandalone: () => void
-  topics: HomeShelf<PublicTopicRef>
-  onRetryTopics: () => void
-}
-
-/** The standalone Article and the Topic links, side by side. */
-function LearningBottom({ standalone, onRetryStandalone, topics, onRetryTopics }: LearningBottomProps) {
-  if (standalone.kind === 'hidden' && topics.kind === 'hidden') {
-    return null
-  }
-  return (
-    <div className="learning-bottom">
-      {standalone.kind !== 'hidden' && (
-        <section id="independent" aria-labelledby="independent-label">
-          <div className="label-row">
-            <span className="micro-label" id="independent-label">
-              Bài viết độc lập
-            </span>
-            {standalone.kind === 'items' && (
-              <Link className="link-accent" to={standaloneIndexPath()}>
-                Xem tất cả bài độc lập
-              </Link>
-            )}
-          </div>
-          {standalone.kind === 'failed' ? (
-            <BlockError text="Không tải được bài viết độc lập do lỗi kết nối hoặc máy chủ." onRetry={onRetryStandalone} />
-          ) : (
-            <>
-              <h3>
-                <Link to={articlePath(standalone.items[0].slug)}>{standalone.items[0].title}</Link>
-              </h3>
-              <p>{standalone.items[0].summary}</p>
-              <TopicTags topics={standalone.items[0].topics} label={`Chủ đề của ${standalone.items[0].title}`} />
-            </>
-          )}
-        </section>
-      )}
-      {topics.kind !== 'hidden' && (
-        <section id="topics" aria-labelledby="topics-label">
-          <div className="label-row">
-            <span className="micro-label" id="topics-label">
-              Khám phá theo Topic
-            </span>
-            <Link className="link-accent" to={TOPIC_INDEX_PATH}>
-              Xem tất cả chủ đề
-            </Link>
-          </div>
-          {topics.kind === 'failed' ? (
-            <BlockError text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ." onRetry={onRetryTopics} />
-          ) : (
-            <>
-              <h3>{TOPICS_TITLE}</h3>
-              <p>{TOPICS_TEXT}</p>
-              <ul className="topic-links" aria-label="Các chủ đề">
-                {topics.items.map((topic) => (
-                  <li key={topic.id}>
-                    <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-      )}
-    </div>
-  )
-}
-
-/** The newest News, on the light aqua band of the reference page. No source: the list does not carry it. */
-function NewsBlock({ shelf, onRetry }: { shelf: HomeShelf<NewsSummary>; onRetry: () => void }) {
-  if (shelf.kind === 'hidden') {
-    return null
-  }
-  return (
-    <section className="section" id="news" aria-labelledby="news-title">
-      <div className="shell">
-        <div className="section-heading">
-          <h2 id="news-title">{NEWS_TITLE}</h2>
-          <p>{NEWS_TEXT}</p>
-          {shelf.kind === 'items' && (
-            <Link className="link-accent news-head-link" to={newsIndexPath()}>
-              Xem toàn bộ Tin công nghệ
-            </Link>
-          )}
-        </div>
-        {shelf.kind === 'failed' ? (
-          <BlockError text="Không tải được tin do lỗi kết nối hoặc máy chủ." onRetry={onRetry} />
-        ) : (
-          <div className="news-preview">
-            {shelf.items.map((item) => (
-              <NewsTile key={item.id} news={item} />
-            ))}
-          </div>
-        )}
-      </div>
+      <div className="way-body">{children}</div>
     </section>
   )
 }
 
-function NewsTile({ news }: { news: NewsSummary }): ReactNode {
+interface WayBlockProps<T> {
+  number: number
+  block: HomeBlock<T>
+  onRetry: () => void
+}
+
+/** Learning in order: every Series the same way, with its Modules as a path. No Series is "featured". */
+function SeriesWay({ number, block, onRetry }: WayBlockProps<SeriesSummary>) {
+  if (block.kind === 'hidden') {
+    return null
+  }
   return (
-    <article className="news-tile" aria-labelledby={`news-tile-${news.id}`}>
-      <div>
-        <div className="news-top">
-          <span>{news.topics.map((topic) => topic.name).join(' / ')}</span>
-          <time dateTime={news.publishedAt}>{formatReaderShortDate(news.publishedAt)}</time>
-        </div>
-        <h3 id={`news-tile-${news.id}`}>{news.title}</h3>
-        <p>{news.summary}</p>
+    <Way
+      id="series-way-title"
+      number={number}
+      title="Muốn học có thứ tự"
+      text="Học theo Series: mỗi Series đi từ nền tảng, chia thành các Module nối tiếp nhau."
+      link={{ to: seriesIndexPath(), label: 'Xem tất cả Series' }}
+      className="series-way"
+    >
+      {block.kind === 'failed' ? (
+        <BlockError text="Không tải được Series do lỗi kết nối hoặc máy chủ." onRetry={onRetry} />
+      ) : (
+        <ul className="series-rows" aria-label="Các Series">
+          {block.items.map((item) => (
+            <SeriesRow key={item.id} series={item} />
+          ))}
+        </ul>
+      )}
+    </Way>
+  )
+}
+
+/** The Modules are an extra; while they load or when they fail, the Series shows without them and no error. */
+function SeriesRow({ series }: { series: SeriesSummary }) {
+  const { state } = usePublicSeries(series.slug)
+  const modules = state.status === 'found' ? state.series.modules : []
+
+  return (
+    <li className="series-row">
+      <h4>
+        <Link to={seriesPath(series.slug)}>{series.title}</Link>
+      </h4>
+      <p className="series-summary">{series.summary}</p>
+      <p className="series-meta">
+        Cập nhật <time dateTime={series.updatedAt}>{formatReaderDate(series.updatedAt)}</time>
+        {modules.length > 0 && <span> · {modules.length} Module</span>}
+      </p>
+      {modules.length > 0 && (
+        <ol className="path" aria-label={`Các Module của ${series.title}`}>
+          {modules.map((module, index) => (
+            <li key={module.id} className="station">
+              <span aria-hidden="true" className="station-number">
+                {twoDigits(index + 1)}
+              </span>
+              <Link className="station-title" to={modulePath(module.slug)}>
+                {module.title}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+    </li>
+  )
+}
+
+function StandaloneWay({ number, block, onRetry }: WayBlockProps<ArticleSummary>) {
+  if (block.kind === 'hidden') {
+    return null
+  }
+  return (
+    <Way
+      id="standalone-way-title"
+      number={number}
+      title="Có một câu hỏi cụ thể"
+      text="Bài viết độc lập: một vấn đề, giải thích trọn trong một bài."
+      link={{ to: standaloneIndexPath(), label: 'Xem tất cả bài độc lập' }}
+      className="standalone-way"
+    >
+      {block.kind === 'failed' ? (
+        <BlockError text="Không tải được bài viết độc lập do lỗi kết nối hoặc máy chủ." onRetry={onRetry} />
+      ) : (
+        <ul className="entries" aria-label="Các bài viết độc lập">
+          {block.items.map((item) => (
+            <li key={item.id} className="entry">
+              <h4>
+                <Link to={articlePath(item.slug)}>{item.title}</Link>
+              </h4>
+              <p>{item.summary}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Way>
+  )
+}
+
+/**
+ * Reading around one subject: the Topics as plain links, each opening its
+ * Topic Home, never a search. No Topic colors on Home. A long list stops at a
+ * few and the way's link leads to all of them.
+ */
+function TopicWay({ number, block, onRetry }: WayBlockProps<PublicTopicRef>) {
+  if (block.kind === 'hidden') {
+    return null
+  }
+  return (
+    <Way
+      id="topic-way-title"
+      number={number}
+      title="Muốn đọc quanh một mảng"
+      text="Chủ đề: gom Series, bài viết và tin của cùng một mảng vào một chỗ."
+      link={{ to: TOPIC_INDEX_PATH, label: 'Xem tất cả chủ đề' }}
+      className="topic-way"
+    >
+      {block.kind === 'failed' ? (
+        <BlockError text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ." onRetry={onRetry} />
+      ) : (
+        <ul className="topic-rows" aria-label="Các chủ đề">
+          {block.items.slice(0, TOPIC_LIMIT).map((topic) => (
+            <li key={topic.id}>
+              <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Way>
+  )
+}
+
+/** The newest News, on a warm band that sets them apart. No source: the list does not carry it. */
+function NewsWay({ number, block, onRetry }: WayBlockProps<NewsSummary>) {
+  if (block.kind === 'hidden') {
+    return null
+  }
+  return (
+    <div className="news-band">
+      <div className="shell">
+        <Way
+          id="news-way-title"
+          number={number}
+          title="Muốn biết điều gì đang thay đổi"
+          text="Tin công nghệ: tóm tắt ngắn, dẫn về nguồn."
+          link={{ to: newsIndexPath(), label: 'Xem tất cả tin công nghệ' }}
+          className="news-way"
+        >
+          {block.kind === 'failed' ? (
+            <BlockError text="Không tải được tin do lỗi kết nối hoặc máy chủ." onRetry={onRetry} />
+          ) : (
+            <ul className="news-columns" aria-label="Tin mới đăng">
+              {block.items.map((item) => (
+                <li key={item.id} className="news-entry">
+                  <time dateTime={item.publishedAt}>{formatReaderShortDate(item.publishedAt)}</time>
+                  <h4>
+                    <Link to={newsPath(item.slug)}>{item.title}</Link>
+                  </h4>
+                  <p>{item.summary}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Way>
       </div>
-      <div className="news-tile-bottom">
-        <Link className="link-accent" to={newsPath(news.slug)} aria-label={`Đọc tin: ${news.title}`}>
-          Đọc tin
-        </Link>
-      </div>
-    </article>
+    </div>
+  )
+}
+
+/**
+ * The door ajar: the same picture as on About (shared/assets), with no frame
+ * of its own; the CSS matches its dark to the room's. Decoration only.
+ */
+function HeroDoor() {
+  return (
+    <div aria-hidden="true" className="hero-door">
+      <img alt="" className="hero-door-image" decoding="async" src={doorAjarImage} />
+    </div>
   )
 }
 
@@ -390,17 +384,22 @@ function HomeSearch() {
 
   return (
     <form className="search-form" role="search" onSubmit={submit}>
-      <input
-        type="search"
-        name="q"
-        aria-label="Từ khóa tìm kiếm"
-        placeholder="Ví dụ: Java memory visibility"
-        autoComplete="off"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
+      <div className="search-box">
+        <svg aria-hidden="true" className="search-icon" fill="none" height="20" viewBox="0 0 24 24" width="20">
+          <circle cx="10.5" cy="10.5" r="7.2" stroke="currentColor" strokeWidth="1.8" />
+          <path d="m16 16 5 5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+        </svg>
+        <input
+          type="search"
+          name="q"
+          aria-label="Từ khóa tìm kiếm"
+          placeholder="Ví dụ: Java memory visibility"
+          autoComplete="off"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+      </div>
       <button type="submit">Tìm kiếm</button>
-      <span className="search-hint">{HERO_SEARCH_HINT}</span>
     </form>
   )
 }

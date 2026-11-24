@@ -1,31 +1,33 @@
 /*
- * Home. Every value comes from the Reader tokens in app.css (colours, type scale,
- * spacing, radius). Site chrome (header, footer, focus ring) stays in app.css.
- * Breakpoints follow the guideline: 840 and 600.
+ * Home: a threshold (brand §6, "Rõ hơn"; sync suggestion K19).
+ * The hero is a room at night with its door ajar: the words on the left, a
+ * picture of the door on the right (the same as on About), its foot level
+ * with the foot of the search. Below, the amber line lying across the page,
+ * the threshold: "ajar" and "line" in one mark. The shell splits 7 to 5
+ * (7fr | 5fr) inside the page margins, so the room weighs even. Past the
+ * threshold, "where to start": up to four ways in, one head for all, each
+ * in its own rhythm: the Series wide and side by side, the articles and the
+ * Topics in one row (7 to 5), News three across on the warm page color.
+ * Groups are split by space and hairlines, no cards; no Topic colors;
+ * nothing moves.
+ * Every value comes from the Reader tokens in app.css. Breakpoints: 840 and 600.
  */
 .reader-scope .reader-home {
+  --margin: max(1.25rem, calc((100% - 1180px) / 2));
+
   color: var(--reader-ink);
   font-size: var(--reader-text-md);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-.reader-scope .reader-home :is(button, input) {
-  font: inherit;
-}
-
-.reader-scope .reader-home button {
-  cursor: pointer;
-}
-
-.reader-scope .reader-home :is(ul, ol) {
+.reader-scope .reader-home :is(h1, h2, h3, h4, p, ol, ul) {
   margin: 0;
+}
+
+.reader-scope .reader-home :is(ol, ul) {
   padding: 0;
   list-style: none;
-}
-
-.reader-scope .reader-home :is(h1, h2, h3, p) {
-  margin: 0;
 }
 
 .reader-scope .reader-home .shell {
@@ -33,140 +35,164 @@
   margin-inline: auto;
 }
 
-/* Links: a line under the text, so a link never rests on colour alone. */
-.reader-scope .reader-home .link-accent {
+.reader-scope .reader-home .text-link {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   min-height: 44px;
   color: var(--reader-green);
-  font-size: var(--reader-text-sm);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(49, 95, 88, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--reader-green) 40%, transparent);
   text-underline-offset: 4px;
 }
 
-.reader-scope .reader-home .link-accent:hover {
+.reader-scope .reader-home .text-link:hover {
   color: var(--reader-green-hover);
   text-decoration-color: currentColor;
 }
 
-.reader-scope .reader-home .micro-label {
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-  font-weight: 600;
-}
-
-/* Hero: the one dark moment of the Reader, with one amber line as the mark. */
-.reader-scope .reader-home .hero {
-  background: var(--reader-night-deep);
-  color: var(--reader-on-night);
-}
-
-.reader-scope .reader-home .hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--reader-space-7);
-  gap: var(--reader-space-6);
-  width: min(1180px, calc(100% - 2.5rem));
-  margin-inline: auto;
-  padding: var(--reader-space-8) 0;
-}
-
-.reader-scope .reader-home .hero-copy {
-  max-width: 640px;
-}
-
-.reader-scope .reader-home .hero h1 {
-  font-size: clamp(var(--reader-text-4xl), 5vw, var(--reader-text-6xl));
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-
-.reader-scope .reader-home .hero-tagline {
-  margin-top: var(--reader-space-5);
-  color: var(--reader-on-night);
-  font-size: var(--reader-text-lg);
-  font-weight: 500;
-}
-
-.reader-scope .reader-home .hero-description {
-  margin-top: var(--reader-space-2);
-  color: var(--reader-on-night-soft);
-}
-
-.reader-scope .reader-home .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--reader-space-5);
-  margin-top: var(--reader-space-5);
-}
-
-.reader-scope .reader-home .hero-primary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--reader-space-5);
-  border-radius: var(--reader-radius-control);
-  background: #eee1bc;
-  color: #26353a;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.reader-scope .reader-home .hero-primary:hover {
-  background: #f7ebca;
-}
-
-.reader-scope .reader-home .hero-primary:active {
-  background: #e4d5a8;
-}
-
-.reader-scope .reader-home .hero-secondary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--reader-on-night);
+/* A title that is a link: a quiet line at rest, green and a full line on hover. */
+.reader-scope .reader-home :is(.series-row h4, .entry h4, .news-entry h4) a {
+  display: inline;
+  padding-block: 0.6rem;
+  color: var(--reader-ink);
   text-decoration: underline;
-  text-decoration-color: rgba(248, 246, 237, 0.5);
-  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--reader-ink) 18%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: color 0.16s ease, text-decoration-color 0.16s ease;
 }
 
-.reader-scope .reader-home .hero-secondary:hover {
+.reader-scope .reader-home :is(.series-row h4, .entry h4, .news-entry h4) a:hover {
+  color: var(--reader-green);
   text-decoration-color: currentColor;
 }
 
-.reader-scope .reader-home .hero-visual {
+/* ---------- Hero: the room, the door ajar, the threshold ---------- */
+
+/*
+ * The room splits 7 to 5 inside the same margins as the page below, so the
+ * words keep their left edge and the door balances them on the right.
+ */
+.reader-scope .reader-home .hero {
   position: relative;
+  display: grid;
+  grid-template-columns: var(--margin) minmax(0, 7fr) minmax(0, 5fr) var(--margin);
+  background: var(--reader-night);
+  /* Glows stop at the threshold, never on the paper below. */
+  overflow: clip;
+  color: var(--reader-on-night);
 }
 
-.reader-scope .reader-home .light-line {
+/* The threshold: the amber line lying across the whole page. */
+.reader-scope .reader-home .hero::after {
+  content: "";
   position: absolute;
-  inset-block: 8% 8%;
-  right: 0;
-  width: 4px;
-  background: linear-gradient(#f4d896, var(--reader-amber), #fbebc4);
-  box-shadow: 0 0 16px rgba(216, 169, 79, 0.35);
+  inset: auto 0 0;
+  z-index: 1;
+  height: 3px;
+  background: var(--reader-amber);
 }
 
-/* Search in the hero. */
+.reader-scope .reader-home .hero-copy {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  align-self: end;
+  padding: var(--reader-space-9) var(--reader-space-7) var(--reader-space-9) 0;
+}
+
+.reader-scope .reader-home .hero h1 {
+  /* The hero size, capped at 72px: the focus, not a poster. */
+  font-size: min(var(--reader-text-hero), 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.reader-scope .reader-home .hero-line {
+  display: block;
+}
+
+.reader-scope .reader-home .hero-tagline {
+  max-width: 34ch;
+  margin-top: var(--reader-space-5);
+  color: var(--reader-on-night-soft);
+  font-size: var(--reader-text-2xl);
+  line-height: 1.45;
+}
+
+/*
+ * The door: a picture (shared/assets/door-ajar.webp). Its dark is #0f1d21;
+ * brightened 1.27 times it is the room's own --reader-night, and its edges
+ * fade out, so there is no frame to it. It is wider than its column and
+ * overflows it on both sides, under the words on the left. Its foot stands level with the bottom of the search: the item ends
+ * where the words end above their padding (6rem), and the picture rises
+ * above and hangs below by the empty
+ * dark over the door's top (190 of 1286 px) and under its foot (282 of 1286
+ * px), as shares of its width. The light on the floor falls toward the
+ * threshold and stops there.
+ */
+.reader-scope .reader-home .hero-door {
+  --door-width: 40rem;
+
+  grid-column: 3;
+  align-self: end;
+  margin-top: calc(var(--door-width) * -190 / 1286);
+  margin-bottom: calc(var(--reader-space-9) - var(--door-width) * 282 / 1286);
+  pointer-events: none;
+}
+
+/*
+ * The eye takes the gap of light as the door's mark, not the picture's box.
+ * Centred by its box, the door reads left; so the gap (x 751 of 1286 px)
+ * stands 6rem in from the shell's right edge, a little right of centre.
+ */
+.reader-scope .reader-home .hero-door-image {
+  position: relative;
+  left: calc(100% - var(--reader-space-9));
+  display: block;
+  width: var(--door-width);
+  max-width: none;
+  height: auto;
+  filter: brightness(1.27);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  transform: translateX(calc(-751 / 1286 * 100%));
+}
+
 .reader-scope .reader-home .search-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--reader-space-2);
-  margin-top: var(--reader-space-6);
+  max-width: 40rem;
+  margin-top: var(--reader-space-7);
+}
+
+.reader-scope .reader-home .search-box {
+  position: relative;
+}
+
+.reader-scope .reader-home .search-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--reader-space-4);
+  color: var(--reader-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .reader-scope .reader-home .search-form input {
   width: 100%;
   min-width: 0;
-  min-height: 48px;
-  padding: 0 var(--reader-space-4);
-  border: 1px solid var(--reader-on-night-soft);
+  height: 56px;
+  padding: 0 var(--reader-space-4) 0 3rem;
+  border: 1px solid var(--reader-paper);
   border-radius: var(--reader-radius-control);
   background: var(--reader-paper);
   color: var(--reader-ink);
+  font: inherit;
+  font-size: var(--reader-text-lg);
 }
 
 .reader-scope .reader-home .search-form input::placeholder {
@@ -174,356 +200,587 @@
 }
 
 .reader-scope .reader-home .search-form button {
-  min-height: 48px;
-  padding: 0 var(--reader-space-5);
-  border: 1px solid #7f9a97;
+  height: 56px;
+  padding: 0 var(--reader-space-6);
+  border: 1px solid color-mix(in srgb, var(--reader-on-night) 30%, transparent);
   border-radius: var(--reader-radius-control);
-  background: #2c4a4e;
+  background: var(--reader-green);
   color: var(--reader-on-night);
+  font: inherit;
   font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
 }
 
 .reader-scope .reader-home .search-form button:hover {
-  background: #36595d;
+  background: var(--reader-green-hover);
 }
 
-.reader-scope .reader-home .search-form button:active {
-  background: #254145;
+.reader-scope .reader-home .hero :focus-visible {
+  outline: 2px solid var(--reader-amber);
+  outline-offset: 3px;
 }
 
-.reader-scope .reader-home .search-hint {
-  grid-column: 1 / -1;
-  color: var(--reader-on-night-soft);
-  font-size: var(--reader-text-sm);
+/* ---------- Where to start: the paper past the threshold ---------- */
+
+/*
+ * The ways keep one grammar (the same head) but each has its own rhythm, so
+ * the page has a beat (design guidelines §1.2, §3.3): the Series wide and side
+ * by side, then two narrow lists in one row, then News on a warm band.
+ */
+.reader-scope .reader-home .start {
+  background: var(--reader-paper);
 }
 
-/* Sections. */
-.reader-scope .reader-home .section {
-  padding: var(--reader-space-9) 0;
+.reader-scope .reader-home .start > .shell {
+  padding-top: var(--reader-space-9);
 }
 
-.reader-scope .reader-home .section-heading {
-  margin-bottom: var(--reader-space-7);
+.reader-scope .reader-home .start-head {
+  max-width: 40rem;
 }
 
-.reader-scope .reader-home .section-heading h2,
-.reader-scope .reader-home .origin-copy h2 {
-  max-width: 680px;
-  font-size: clamp(var(--reader-text-2xl), 3vw, var(--reader-text-4xl));
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+.reader-scope .reader-home .start-head h2 {
+  font-size: var(--reader-text-5xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
-.reader-scope .reader-home .section-heading p,
-.reader-scope .reader-home .origin-copy p {
-  max-width: 62ch;
+.reader-scope .reader-home .start-head p {
   margin-top: var(--reader-space-3);
-  color: var(--reader-muted);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-xl);
 }
 
-.reader-scope .reader-home .news-head-link {
-  margin-top: var(--reader-space-2);
+/* A way: its head, then its content. */
+.reader-scope .reader-home .way {
+  display: flex;
+  flex-direction: column;
+  gap: var(--reader-space-6);
 }
 
-/* Featured Series. */
-.reader-scope .reader-home .series-feature {
+/*
+ * A wide way sets its head across: what the reader wants on the left, what
+ * Ajarline has for it and the way on at the right, on the title's last baseline.
+ */
+.reader-scope .reader-home .way-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(280px, 0.96fr);
-  gap: var(--reader-space-8);
-  padding-bottom: var(--reader-space-7);
-  border-bottom: 1px solid var(--reader-line);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--reader-space-2) var(--reader-space-8);
+  align-items: last baseline;
 }
 
-.reader-scope .reader-home .series-feature.is-state {
-  display: block;
+/* The number of the way, on a short amber mark: the brand's line, small. */
+.reader-scope .reader-home .way-number {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--reader-space-3);
+  color: var(--reader-amber-ink);
+  font-family: var(--reader-mono);
+  font-size: var(--reader-text-sm);
+  font-weight: 600;
 }
 
-.reader-scope .reader-home .series-feature h3 {
-  margin-top: var(--reader-space-2);
-  max-width: 640px;
-  font-size: clamp(var(--reader-text-2xl), 2.5vw, var(--reader-text-3xl));
-  font-weight: 700;
+.reader-scope .reader-home .way-number::after {
+  content: "";
+  width: var(--reader-space-6);
+  height: 2px;
+  background: var(--reader-amber);
+}
+
+.reader-scope .reader-home .way-head h3 {
+  grid-column: 1;
+  font-size: var(--reader-text-4xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.reader-scope .reader-home .way-head p {
+  grid-column: 2;
+  max-width: 46ch;
+  color: var(--reader-muted);
+  font-size: var(--reader-text-lg);
+}
+
+.reader-scope .reader-home .way-head .text-link {
+  grid-column: 2;
+}
+
+.reader-scope .reader-home .way-body {
+  min-width: 0;
+}
+
+/* ----- 01 Series: wide, side by side, each with its path ----- */
+
+.reader-scope .reader-home .series-way {
+  padding: var(--reader-space-8) 0 var(--reader-space-9);
+}
+
+/* Every Series the same way, in columns: none is featured. */
+.reader-scope .reader-home .series-rows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--reader-space-7);
+  align-items: start;
+}
+
+.reader-scope .reader-home .series-row {
+  padding-top: var(--reader-space-5);
+  border-top: 1px solid var(--reader-line-strong);
+}
+
+.reader-scope .reader-home .series-row h4 {
+  font-size: var(--reader-text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.3;
 }
 
-.reader-scope .reader-home .series-feature p {
-  max-width: 62ch;
+.reader-scope .reader-home .series-summary {
   margin-top: var(--reader-space-3);
-  color: var(--reader-muted);
+  color: var(--reader-ink-soft);
 }
 
-.reader-scope .reader-home .series-feature .feature-meta {
+.reader-scope .reader-home .series-meta {
   margin-top: var(--reader-space-3);
+  color: var(--reader-muted);
   font-size: var(--reader-text-sm);
 }
 
-.reader-scope .reader-home .feature-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--reader-space-5);
-  margin-top: var(--reader-space-3);
+/* The path: the brand's thin line down the column, a dot at each Module. */
+.reader-scope .reader-home .path {
+  margin: var(--reader-space-5) 0 0 var(--reader-space-1);
+  border-left: 2px solid var(--reader-amber);
 }
 
-.reader-scope .reader-home .series-outline {
-  padding-left: var(--reader-space-6);
-  border-left: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-home .outline-label {
+.reader-scope .reader-home .station {
+  position: relative;
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: var(--reader-space-3);
-  padding-bottom: var(--reader-space-2);
+  padding-left: var(--reader-space-4);
 }
 
-.reader-scope .reader-home .outline-label small {
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-}
-
-.reader-scope .reader-home .module-line {
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: var(--reader-space-3);
-  padding: var(--reader-space-3) 0;
-  border-top: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-home .module-line span {
-  color: var(--reader-amber-ink);
-  font: 600 var(--reader-text-sm) / 1.6 var(--reader-mono);
-}
-
-.reader-scope .reader-home .module-line b {
-  display: block;
-  color: var(--reader-ink-soft);
-  font-weight: 600;
-}
-
-/* Topic chips: 32px to the eye, 44px to a finger. */
-.reader-scope .reader-home .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--reader-space-3) var(--reader-space-2);
-  margin-top: var(--reader-space-4);
-}
-
-.reader-scope .reader-home .tags li,
-.reader-scope .reader-home .topic-links li {
-  display: inline-flex;
-}
-
-.reader-scope .reader-home .tag {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: var(--reader-space-1) var(--reader-space-3);
-  border: 1px solid var(--reader-control-border);
-  border-radius: var(--reader-radius-full);
-  background: var(--reader-paper);
-  color: var(--reader-ink-soft);
-  font-size: var(--reader-text-sm);
-  text-decoration: none;
-}
-
-.reader-scope .reader-home .tag::after {
+/* The dot sits on the line, level with the middle of the 44px row. */
+.reader-scope .reader-home .station::before {
   content: "";
   position: absolute;
-  inset: -6px 0;
+  top: calc(22px - 5px);
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--reader-paper);
+  border-radius: var(--reader-radius-full);
+  background: var(--reader-amber-ink);
 }
 
-.reader-scope .reader-home .tag:hover {
-  border-color: var(--reader-green);
-  color: var(--reader-green);
+.reader-scope .reader-home .station-number {
+  color: var(--reader-amber-ink);
+  font-family: var(--reader-mono);
+  font-size: var(--reader-text-sm);
 }
 
-/* Standalone Article and Topics. */
-.reader-scope .reader-home .learning-bottom {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--reader-space-8);
-  padding-top: var(--reader-space-7);
-}
-
-.reader-scope .reader-home .label-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--reader-space-2) var(--reader-space-3);
-  margin-bottom: var(--reader-space-2);
-}
-
-.reader-scope .reader-home .learning-bottom h3 {
-  max-width: 40ch;
-  font-size: var(--reader-text-xl);
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.reader-scope .reader-home .learning-bottom h3 a {
-  display: inline-block;
-  padding-block: 10px;
-  color: var(--reader-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--reader-line-strong);
-  text-underline-offset: 4px;
-}
-
-.reader-scope .reader-home .learning-bottom h3 a:hover {
-  color: var(--reader-green);
-  text-decoration-color: currentColor;
-}
-
-.reader-scope .reader-home .learning-bottom p {
-  max-width: 62ch;
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-home .topic-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--reader-space-5);
-  margin-top: var(--reader-space-3);
-}
-
-.reader-scope .reader-home .topic-links a {
+.reader-scope .reader-home .station-title {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--reader-ink);
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.reader-scope .reader-home .station-title:hover {
   color: var(--reader-green);
-  font-size: var(--reader-text-sm);
-  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(49, 95, 88, 0.4);
   text-underline-offset: 4px;
 }
 
-.reader-scope .reader-home .topic-links a:hover {
-  color: var(--reader-green-hover);
-  text-decoration-color: currentColor;
-}
+/* ----- 02 and 03: two narrow lists in one row, 7 to 5 ----- */
 
-/* News: one band, two tiles of the same kind. */
-.reader-scope .reader-home #news {
-  border-block: 1px solid var(--reader-line);
-  background: var(--reader-band);
-}
-
-.reader-scope .reader-home .news-preview {
+/*
+ * The two heads stack, and a subgrid lines the two lists up on one top edge
+ * however long each head runs.
+ */
+.reader-scope .reader-home .way-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--reader-space-4);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--reader-space-8);
+  padding: var(--reader-space-8) 0 var(--reader-space-9);
+  border-top: 1px solid var(--reader-line);
 }
 
-.reader-scope .reader-home .news-tile {
+.reader-scope .reader-home .way-pair > .way {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: var(--reader-space-6);
+}
+
+.reader-scope .reader-home .way-pair > .way:only-child {
+  grid-column: 1 / -1;
+}
+
+.reader-scope .reader-home .way-pair .way-head {
   display: flex;
   flex-direction: column;
-  gap: var(--reader-space-3);
-  padding: var(--reader-space-5);
-  border: 1px solid var(--reader-line);
-  background: var(--reader-paper);
+  align-items: stretch;
+  gap: var(--reader-space-2);
 }
 
-.reader-scope .reader-home .news-tile:hover {
-  border-color: var(--reader-line-strong);
+.reader-scope .reader-home .way-pair .way-number {
+  margin-bottom: var(--reader-space-1);
 }
 
-.reader-scope .reader-home .news-top {
+.reader-scope .reader-home .way-pair .way-head h3 {
+  font-size: var(--reader-text-3xl);
+}
+
+/* The standalone articles: a plain list. */
+.reader-scope .reader-home .entry {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--reader-space-3);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
+  flex-direction: column;
+  gap: var(--reader-space-2);
+  padding: var(--reader-space-5) 0;
+  border-top: 1px solid var(--reader-line);
 }
 
-.reader-scope .reader-home .news-top time {
-  font-variant-numeric: tabular-nums;
+.reader-scope .reader-home .entry:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
-.reader-scope .reader-home .news-tile h3 {
-  max-width: 36ch;
+.reader-scope .reader-home .entry h4 {
   font-size: var(--reader-text-xl);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
-.reader-scope .reader-home .news-tile p {
+.reader-scope .reader-home .entry p {
   max-width: 62ch;
   color: var(--reader-muted);
 }
 
-.reader-scope .reader-home .news-tile-bottom {
-  margin-top: auto;
+/* The Topics: plain rows split by hairlines, one column beside the articles. */
+.reader-scope .reader-home .topic-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--reader-space-7);
+  border-bottom: 1px solid var(--reader-line);
 }
 
-/* Origin: words only. */
-.reader-scope .reader-home .origin-copy p + p {
-  margin-top: var(--reader-space-3);
+.reader-scope .reader-home .way-pair > .topic-way:only-child .topic-rows {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.reader-scope .reader-home .origin-copy .link-accent {
-  margin-top: var(--reader-space-3);
+.reader-scope .reader-home .topic-rows li {
+  border-top: 1px solid var(--reader-line);
 }
 
-.reader-scope .reader-home section[id] {
-  scroll-margin-top: 80px;
+.reader-scope .reader-home .topic-rows a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--reader-space-4);
+  min-height: 52px;
+  color: var(--reader-ink);
+  font-size: var(--reader-text-lg);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.16s ease;
 }
 
-@media (max-width: 840px) {
-  .reader-scope .reader-home .hero-grid {
-    grid-template-columns: 1fr;
+.reader-scope .reader-home .topic-rows a::after {
+  content: "→";
+  color: var(--reader-muted);
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.reader-scope .reader-home .topic-rows a:hover {
+  color: var(--reader-green);
+}
+
+.reader-scope .reader-home .topic-rows a:hover::after {
+  color: var(--reader-green);
+  transform: translateX(3px);
+}
+
+/* ----- 04 News: a warm band, three across ----- */
+
+/*
+ * On the warm page color, a band in the same family as the paper, so the
+ * change of rhythm needs no new hue. The fresh note of News stays small: the
+ * teal mark beside its number.
+ */
+.reader-scope .reader-home .news-band {
+  background: var(--reader-bg);
+  border-top: 1px solid var(--reader-line);
+}
+
+.reader-scope .reader-home .news-band > .shell {
+  padding: var(--reader-space-8) 0 var(--reader-space-9);
+}
+
+.reader-scope .reader-home .news-way .way-number::after {
+  background: var(--reader-teal);
+}
+
+.reader-scope .reader-home .news-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--reader-space-7);
+}
+
+.reader-scope .reader-home .news-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--reader-space-2);
+  padding-top: var(--reader-space-4);
+  border-top: 1px solid var(--reader-line-strong);
+}
+
+.reader-scope .reader-home .news-entry time {
+  color: var(--reader-ink-soft);
+  font-family: var(--reader-mono);
+  font-size: var(--reader-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-scope .reader-home .news-entry h4 {
+  font-size: var(--reader-text-xl);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.reader-scope .reader-home .news-entry p {
+  color: var(--reader-ink-soft);
+}
+
+/* ---------- About, in one line ---------- */
+
+.reader-scope .reader-home .about-note {
+  padding: var(--reader-space-7) 0;
+  background: var(--reader-paper);
+  border-top: 1px solid var(--reader-line);
+}
+
+.reader-scope .reader-home .about-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--reader-space-3) var(--reader-space-7);
+  align-items: center;
+}
+
+.reader-scope .reader-home .about-note h2 {
+  font-size: var(--reader-text-xl);
+  font-weight: 600;
+}
+
+.reader-scope .reader-home .about-note p {
+  max-width: 62ch;
+  color: var(--reader-ink-soft);
+}
+
+/* ---------- Narrow desktop: the same split, smaller words ---------- */
+
+@media (max-width: 1100px) {
+  .reader-scope .reader-home .hero h1 {
+    font-size: var(--reader-text-5xl);
   }
 
-  .reader-scope .reader-home .hero-visual {
+  .reader-scope .reader-home .hero-tagline {
+    font-size: var(--reader-text-xl);
+  }
+
+  /* Smaller words, a smaller door: about as tall as the words, so its top stays clear of the room's. */
+  .reader-scope .reader-home .hero-door {
+    --door-width: 32rem;
+  }
+
+  .reader-scope .reader-home .series-row h4 {
+    font-size: var(--reader-text-xl);
+  }
+}
+
+/* ---------- Tablet: one column, the door a strip along the right edge ---------- */
+
+@media (max-width: 840px) {
+  .reader-scope .reader-home .hero {
+    grid-template-columns: var(--margin) minmax(0, 1fr) var(--reader-space-7);
+  }
+
+  .reader-scope .reader-home .hero-copy {
+    padding: var(--reader-space-8) var(--reader-space-5) var(--reader-space-8) 0;
+  }
+
+  /* No room for the picture: the door becomes a darker strip, its gap one amber line. */
+  .reader-scope .reader-home .hero-copy {
+    align-self: center;
+  }
+
+  .reader-scope .reader-home .hero-door {
+    position: relative;
+    grid-column: 3 / -1;
+    align-self: stretch;
+    margin-block: 0;
+    background: var(--reader-night-deep);
+  }
+
+  .reader-scope .reader-home .hero-door::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: var(--reader-amber);
+  }
+
+  .reader-scope .reader-home .hero-door-image {
     display: none;
   }
 
-  .reader-scope .reader-home .series-feature {
-    grid-template-columns: 1fr;
-    gap: var(--reader-space-5);
+  .reader-scope .reader-home .start > .shell {
+    padding-top: var(--reader-space-8);
   }
 
-  .reader-scope .reader-home .series-outline {
-    padding: var(--reader-space-4) 0 0;
-    border-top: 1px solid var(--reader-line);
-    border-left: 0;
+  .reader-scope .reader-home .start-head h2 {
+    font-size: var(--reader-text-4xl);
   }
 
-  .reader-scope .reader-home .learning-bottom,
-  .reader-scope .reader-home .news-preview {
-    grid-template-columns: 1fr;
-    gap: var(--reader-space-7);
+  /* One column: the head's parts join the way, and the way on comes after the content. */
+  .reader-scope .reader-home .way,
+  .reader-scope .reader-home .way-pair > .way {
+    display: flex;
+    gap: var(--reader-space-3);
   }
 
-  .reader-scope .reader-home .news-preview {
-    gap: var(--reader-space-4);
-  }
-}
-
-@media (max-width: 600px) {
-  .reader-scope .reader-home .shell,
-  .reader-scope .reader-home .hero-grid {
-    width: calc(100% - 2rem);
+  .reader-scope .reader-home .way-head,
+  .reader-scope .reader-home .way-pair .way-head {
+    display: contents;
   }
 
-  .reader-scope .reader-home .hero-grid {
+  .reader-scope .reader-home .way-body {
+    margin-top: var(--reader-space-4);
+  }
+
+  .reader-scope .reader-home .way-head .text-link {
+    order: 1;
+  }
+
+  .reader-scope .reader-home .way-head h3,
+  .reader-scope .reader-home .way-pair .way-head h3 {
+    font-size: var(--reader-text-3xl);
+  }
+
+  .reader-scope .reader-home .series-way {
     padding: var(--reader-space-7) 0;
   }
 
-  .reader-scope .reader-home .section {
-    padding: var(--reader-space-8) 0;
+  .reader-scope .reader-home .series-rows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--reader-space-6);
   }
 
-  .reader-scope .reader-home .section-heading {
-    margin-bottom: var(--reader-space-6);
+  .reader-scope .reader-home .series-row h4 {
+    font-size: var(--reader-text-2xl);
+  }
+
+  .reader-scope .reader-home .way-pair {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 0;
+  }
+
+  .reader-scope .reader-home .way-pair > .way {
+    grid-row: auto;
+    padding: var(--reader-space-7) 0;
+  }
+
+  .reader-scope .reader-home .way-pair > .way + .way {
+    border-top: 1px solid var(--reader-line);
+  }
+
+  .reader-scope .reader-home .way-pair > .topic-way:only-child .topic-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-scope .reader-home .news-band > .shell {
+    padding: var(--reader-space-7) 0;
+  }
+
+  .reader-scope .reader-home .news-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--reader-space-5);
+  }
+
+  .reader-scope .reader-home .about-inner {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 600px) {
+  .reader-scope .reader-home {
+    --margin: 1rem;
+  }
+
+  .reader-scope .reader-home .shell {
+    width: calc(100% - 2rem);
+  }
+
+  .reader-scope .reader-home .hero {
+    grid-template-columns: var(--margin) minmax(0, 1fr) var(--reader-space-6);
+  }
+
+  .reader-scope .reader-home .hero h1 {
+    font-size: var(--reader-text-4xl);
+  }
+
+  .reader-scope .reader-home .hero-tagline {
+    font-size: var(--reader-text-lg);
   }
 
   .reader-scope .reader-home .search-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--reader-space-6);
+  }
+
+  .reader-scope .reader-home .search-form input {
+    height: 52px;
+    font-size: var(--reader-text-md);
+  }
+
+  .reader-scope .reader-home .search-form button {
+    height: 48px;
+  }
+
+  .reader-scope .reader-home .start-head h2 {
+    font-size: var(--reader-text-3xl);
+  }
+
+  .reader-scope .reader-home .start-head p,
+  .reader-scope .reader-home .way-head p {
+    font-size: var(--reader-text-md);
+  }
+
+  .reader-scope .reader-home .way-head h3,
+  .reader-scope .reader-home .way-pair .way-head h3 {
+    font-size: var(--reader-text-2xl);
+  }
+
+  .reader-scope .reader-home .series-row h4 {
+    font-size: var(--reader-text-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-scope .reader-home :is(a, button),
+  .reader-scope .reader-home a::after {
+    transition: none;
   }
 }

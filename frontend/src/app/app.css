@@ -85,6 +85,8 @@ body {
   --reader-text-4xl: 2.25rem;
   --reader-text-5xl: 3rem;
   --reader-text-6xl: 3.75rem;
+  /* The Home title: larger than a page title, smaller than the About display. */
+  --reader-text-hero: clamp(2.75rem, 6.4vw, 5.75rem);
   /* One display size for the brand moments (About), larger than any heading. */
   --reader-text-display: clamp(3.75rem, 9vw, 7.5rem);
 
