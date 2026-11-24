@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { articlePath } from '../features/article-reading/articleRoutes'
@@ -46,12 +45,11 @@ export function ModulePage() {
 }
 
 /**
- * Module Home: intro, overview, the paper band of Articles, then a way back
- * to the Series. The path, the Series name and the way back show only when
- * the Series is public: a hidden Series leaves no trace.
+ * Module Home: the head, then two columns: the Module overview on the left
+ * (its context) and the Articles on the right (what to read). The path and the
+ * way back show only when the Series is public: a hidden Series leaves no trace.
  * The response has no position of the Module itself, so there is no
  * "Module 01" and no "next Module" (reference gap B1, Q7).
- * Class names follow the reference page; the styles are in ModulePage.css.
  */
 function ModuleHome({ module }: { module: PublicModule }) {
   const series = module.series
@@ -59,62 +57,50 @@ function ModuleHome({ module }: { module: PublicModule }) {
   return (
     <div className="reader-module-home">
       <title>{`${module.title} · Ajarline`}</title>
-      <div className="reading-shell">
-        {series !== null && (
-          <nav aria-label="Đường dẫn điều hướng" className="breadcrumb">
-            <Link to="/">Trang chủ</Link>
-            <span aria-hidden="true" className="sep">
-              /
-            </span>
-            <Link to={seriesIndexPath()}>Series</Link>
-            <span aria-hidden="true" className="sep">
-              /
-            </span>
-            <Link to={seriesPath(series.slug)}>{series.title}</Link>
-            <span aria-hidden="true" className="sep">
-              /
-            </span>
-            <span aria-current="page">{module.title}</span>
-          </nav>
-        )}
-        <section aria-labelledby="module-title" className="module-intro">
-          <div className="eyebrow">{series === null ? 'Module' : `Module · ${series.title}`}</div>
+      <header className="module-head">
+        <div className="shell">
+          {series !== null && (
+            <nav aria-label="Đường dẫn điều hướng" className="breadcrumbs">
+              <Link to="/">Trang chủ</Link>
+              <span aria-hidden="true">/</span>
+              <Link to={seriesIndexPath()}>Series</Link>
+              <span aria-hidden="true">/</span>
+              <Link to={seriesPath(series.slug)}>{series.title}</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{module.title}</span>
+            </nav>
+          )}
           <h1 id="module-title">{module.title}</h1>
-          <p className="intro-lead">{module.summary}</p>
+          <p className="lead">{module.summary}</p>
           <ModuleMeta module={module} />
-        </section>
-      </div>
-      <section aria-label="Giới thiệu Module" className="overview">
-        <div className="reading-shell">
-          <MarkdownRenderer markdown={module.overviewMarkdown} linkBehavior="navigate" />
         </div>
-      </section>
-      <section aria-labelledby="readings-heading" className="readings" id="articles">
-        <div className="reading-shell">
-          <div className="readings-head">
-            <div>
+      </header>
+      <div className="module-body">
+        <div className="shell body-grid">
+          <section aria-label="Giới thiệu Module" className="overview">
+            <MarkdownRenderer markdown={module.overviewMarkdown} linkBehavior="navigate" />
+          </section>
+          <section aria-labelledby="readings-heading" className="readings" id="articles">
+            <div className="readings-head">
               <h2 id="readings-heading">Các bài viết trong Module</h2>
-              <p className="hint">Đọc theo thứ tự hoặc chọn đúng nội dung bạn đang cần.</p>
+              <p>
+                {module.articles.length} bài, xếp theo thứ tự đọc đề xuất. Bạn có thể mở thẳng bài mình cần.
+              </p>
             </div>
-            <span className="count">{twoDigits(module.articles.length)} BÀI</span>
-          </div>
-          <ol className="article-list">
-            {module.articles.map((article) => (
-              <ArticleRow key={article.id} article={article} />
-            ))}
-          </ol>
-          <p className="readings-note">Đây là thứ tự đọc đề xuất; bạn có thể mở từng bài độc lập.</p>
+            <ol className="article-list">
+              {module.articles.map((article) => (
+                <ArticleRow key={article.id} article={article} />
+              ))}
+            </ol>
+            {series !== null && (
+              <div className="readings-end">
+                <p>Các Module khác của Series này nằm trong mục lục Series.</p>
+                <Link to={seriesPath(series.slug)}>Xem các Module khác</Link>
+              </div>
+            )}
+          </section>
         </div>
-      </section>
-      {series !== null && (
-        <section aria-label="Quay lại Series" className="continue">
-          <div className="reading-shell">
-            <Link className="back-link" to={seriesPath(series.slug)}>
-              <span aria-hidden="true">← </span>Trở về mục lục Series
-            </Link>
-          </div>
-        </section>
-      )}
+      </div>
     </div>
   )
 }
@@ -125,75 +111,53 @@ function ModuleMeta({ module }: { module: PublicModule }) {
   const updated = formatReaderShortDate(module.updatedAt)
 
   return (
-    <div className="intro-meta">
+    <div className="meta">
       {module.topics.length > 0 && (
-        <>
-          <ul className="intro-topics" aria-label="Chủ đề của Module">
-            {module.topics.map((topic, index) => (
-              <Fragment key={topic.id}>
-                {index > 0 && (
-                  <li aria-hidden="true" className="topic-sep">
-                    ·
-                  </li>
-                )}
-                <li>
-                  <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
-                </li>
-              </Fragment>
-            ))}
-          </ul>
-          <span aria-hidden="true" className="dot" />
-        </>
+        <ul className="topics" aria-label="Chủ đề của Module">
+          {module.topics.map((topic) => (
+            <li key={topic.id}>
+              <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
+            </li>
+          ))}
+        </ul>
       )}
-      <span>
-        Xuất bản{' '}
-        <b>
-          <time dateTime={module.publishedAt}>{published}</time>
-        </b>
-      </span>
-      {updated !== published && (
+      <p className="dates">
         <span>
-          Cập nhật{' '}
-          <b>
-            <time dateTime={module.updatedAt}>{updated}</time>
-          </b>
+          Xuất bản <time dateTime={module.publishedAt}>{published}</time>
         </span>
-      )}
+        {updated !== published && (
+          <span>
+            Cập nhật <time dateTime={module.updatedAt}>{updated}</time>
+          </span>
+        )}
+      </p>
     </div>
   )
 }
 
 /**
- * One Article of the Module. The whole row is the link; its name is the
- * title, and the summary describes it.
+ * One Article of the Module. The title is the link and covers the row; the
+ * summary describes it. The arrow says the row opens a page.
  */
 function ArticleRow({ article }: { article: ModuleArticleItem }) {
-  const titleId = `module-article-${article.id}-title`
   const summaryId = `module-article-${article.id}-summary`
 
   return (
     <li className="article">
-      <Link
-        className="article-link"
-        to={articlePath(article.slug)}
-        aria-labelledby={titleId}
-        aria-describedby={summaryId}
-      >
-        <span aria-hidden="true" className="article-index">
-          {twoDigits(article.position)}
-        </span>
-        <span className="article-copy">
-          <strong className="article-title" id={titleId}>
+      <span aria-hidden="true" className="article-index">
+        {twoDigits(article.position)}
+      </span>
+      <div className="article-copy">
+        <h3>
+          <Link to={articlePath(article.slug)} aria-describedby={summaryId}>
             {article.title}
-          </strong>
-          <span className="article-description" id={summaryId}>
-            {article.summary}
-          </span>
-        </span>
-        <span aria-hidden="true" className="article-action">
-          Đọc bài <span className="arrow">↗</span>
-        </span>
-      </Link>
+          </Link>
+        </h3>
+        <p id={summaryId}>{article.summary}</p>
+      </div>
+      <svg aria-hidden="true" className="article-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M5 13L13 5M6.5 5H13v6.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </li>
   )
 }
