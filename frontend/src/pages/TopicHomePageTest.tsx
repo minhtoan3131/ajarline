@@ -53,11 +53,9 @@ describe('TopicHomePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Java' })).toBeInTheDocument()
     expect(screen.getByText('Ngôn ngữ và nền tảng Java.')).toBeInTheDocument()
     const group = screen.getByRole('region', { name: 'Bài viết độc lập thuộc chủ đề này' })
-    expect(within(group).getByText('Bài đọc độc lập')).toBeInTheDocument()
-    expect(within(group).getByRole('link', { name: 'Đọc bài: Hiểu Protobuf với Java' })).toHaveAttribute(
-      'href',
-      '/articles/hieu-protobuf',
-    )
+    // One link per item: the title. The group heading already says the item is standalone.
+    expect(within(group).queryByText('Bài đọc độc lập')).toBeNull()
+    expect(within(group).getAllByRole('link', { name: /Hiểu Protobuf với Java/ })).toHaveLength(1)
     expect(within(group).getByRole('link', { name: 'Hiểu Protobuf với Java' })).toHaveAttribute(
       'href',
       '/articles/hieu-protobuf',
@@ -133,10 +131,6 @@ describe('TopicHomePage', () => {
       'Đi tiếp từ Topic này',
     ])
     const group = screen.getByRole('region', { name: 'Tin công nghệ thuộc chủ đề này' })
-    expect(within(group).getByRole('link', { name: 'Đọc bản tin: Spring Boot 4.1 ra mắt' })).toHaveAttribute(
-      'href',
-      '/news/spring-boot-4-1',
-    )
     expect(within(group).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute(
       'href',
       '/news/spring-boot-4-1',
@@ -182,14 +176,14 @@ describe('TopicHomePage', () => {
     expect(within(group).getByText('05.10.2026')).toBeInTheDocument()
   })
 
-  it('render_ShouldShowIntroAsideAndOutro_WhenTopicIsPublic', async () => {
+  it('render_ShouldShowGroupIndexAndOutro_WhenTopicIsPublic', async () => {
     stubJavaTopic(0, onePage(contentItem())).install()
 
     renderAppRoute('/topics/java')
 
-    expect(await screen.findByText('Trong Topic này')).toBeInTheDocument()
+    expect(await screen.findByText('Trên trang này')).toBeInTheDocument()
     const outro = screen.getByRole('region', { name: 'Đi tiếp từ Topic này' })
-    expect(within(outro).getByRole('link', { name: 'Mở Topic Hub' })).toHaveAttribute('href', '/topics')
+    expect(within(outro).getByRole('link', { name: 'Xem các chủ đề khác' })).toHaveAttribute('href', '/topics')
     expect(within(outro).getByRole('link', { name: 'Tìm kiếm trong Ajarline' })).toHaveAttribute('href', '/search')
   })
 
@@ -352,7 +346,7 @@ describe('TopicHomePage', () => {
       'href',
       '/series/java-concurrency',
     )
-    expect(within(seriesGroup).getByRole('link', { name: 'Mở Series Home: Java Concurrency' })).toHaveAttribute(
+    expect(within(seriesGroup).getByRole('link', { name: 'Mở Series: Java Concurrency' })).toHaveAttribute(
       'href',
       '/series/java-concurrency',
     )
@@ -366,8 +360,7 @@ describe('TopicHomePage', () => {
       'href',
       '/modules/thread-co-ban',
     )
-    expect(within(inSeries).getByRole('link', { name: 'Mở Module: Thread cơ bản' })).toBeInTheDocument()
-    expect(within(inSeries).getByText('Trong series · Java Concurrency')).toBeInTheDocument()
+    expect(within(inSeries).getByText('Module trong Series Java Concurrency')).toBeInTheDocument()
   })
 
   it('navigate_ShouldOpenSeries_WhenSeriesItemIsClicked', async () => {
