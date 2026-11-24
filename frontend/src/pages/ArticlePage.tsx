@@ -47,11 +47,13 @@ export function ArticlePage() {
 }
 
 /**
- * Article page: intro, then the reading grid with the side column on the
- * left and the Article on paper. Only data returned by the public API is
- * shown. A standalone Article has no learning path, no "Đang học" note and
- * no previous/next area at all, not even an empty one.
- * Class names follow the reference page; the styles are in ArticlePage.css.
+ * Article page, the one page of the Reader made for long reading. A short
+ * head on the page background, then the Article on a white canvas with the
+ * contents in a fixed column on the left. Nothing in the body competes with
+ * the text: the only brand light is the mark of the section being read, in
+ * the contents. Only data returned by the public API is shown. A standalone
+ * Article has no path, no Module note and no previous/next area, not even an
+ * empty one. The styles are in ArticlePage.css.
  */
 function ArticleHome({ article }: { article: PublicArticle }) {
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -60,55 +62,40 @@ function ArticleHome({ article }: { article: PublicArticle }) {
   return (
     <div className="reader-article-home">
       <title>{`${article.title} · Ajarline`}</title>
-      <section aria-labelledby="article-title" className="article-hero">
-        <div className="shell article-head">
-          <div className="kicker">
-            <span aria-hidden="true" className="line" />
-            <strong>Bài viết</strong>
+      <header className="article-head">
+        <div className="shell article-grid">
+          <p className="type-label">Bài viết</p>
+          <div className="head-main">
+            {context !== null && <LearningPathLine context={context} />}
+            <h1 id="article-title">{article.title}</h1>
+            {article.summary && <p className="lead">{article.summary}</p>}
+            <ArticleMeta article={article} />
             {article.topics.length > 0 && (
-              <>
-                <br />
-                {article.topics.map((topic) => topic.name).join(' / ')}
-              </>
+              <ul aria-label="Chủ đề của bài viết" className="topics">
+                {article.topics.map((topic) => (
+                  <li key={topic.id}>
+                    <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-          <div>
-            <h1 className="article-title" id="article-title">
-              {article.title}
-            </h1>
-            {article.summary && <p className="article-lead">{article.summary}</p>}
-            <div className="article-context">
-              {context !== null && <LearningPathLine context={context} />}
-              <ArticleMeta article={article} />
-              {article.topics.length > 0 && (
-                <ul aria-label="Chủ đề của bài viết" className="tags">
-                  {article.topics.map((topic) => (
-                    <li key={topic.id}>
-                      <Link className="tag" to={topicHomePath(topic.slug)}>
-                        {topic.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
         </div>
-      </section>
+      </header>
       <div className="reading-wrap">
-        <div className="shell reading-grid">
-          <article aria-labelledby="article-title" className="article">
+        <div className="shell article-grid">
+          <article aria-labelledby="article-title" className="canvas">
             {article.bodyMarkdown && (
               <div ref={bodyRef}>
                 <MarkdownRenderer markdown={article.bodyMarkdown} linkBehavior="navigate" />
               </div>
             )}
-            <SequenceNav previous={article.previousArticle} next={article.nextArticle} />
+            <SequenceNav previous={article.previousArticle} next={article.nextArticle} context={context} />
           </article>
           {/* After the Article in the DOM, so the contents read a drawn body; CSS puts it on the left. */}
-          <aside aria-label="Cột bên bài viết" className="article-aside">
+          <aside aria-label="Cột bên bài viết" className="side">
             {article.bodyMarkdown && <ArticleToc bodyRef={bodyRef} bodyMarkdown={article.bodyMarkdown} />}
-            {context !== null && <StudyingNote context={context} />}
+            {context !== null && <ModuleNote context={context} />}
           </aside>
         </div>
       </div>
@@ -117,8 +104,9 @@ function ArticleHome({ article }: { article: PublicArticle }) {
 }
 
 /**
- * "Trong lộ trình Series › Module", and the rank of this Article. A hidden
- * Series leaves no Series link and no Module rank (B1, `articleContextOf`).
+ * Where the Article sits: "Series / Module / Bài N", with the Article as the
+ * current, unlinked last step. A hidden Series leaves no Series link and no
+ * Module rank (B1, `articleContextOf`).
  */
 function LearningPathLine({ context }: { context: ArticleLearningContext }) {
   const rank = [context.module.position === null ? null : `Module ${context.module.position}`, `Bài ${context.ownRank}`]
@@ -126,18 +114,16 @@ function LearningPathLine({ context }: { context: ArticleLearningContext }) {
     .join(' · ')
 
   return (
-    <nav aria-label="Vị trí trong lộ trình học" className="pathline">
-      <span className="label">Trong lộ trình</span>
+    <nav aria-label="Vị trí trong lộ trình học" className="trail">
       {context.series !== null && (
         <>
           <Link to={context.series.path}>{context.series.title}</Link>
-          <span aria-hidden="true" className="arrow">
-            ›
-          </span>
+          <span aria-hidden="true">/</span>
         </>
       )}
       <Link to={context.module.path}>{context.module.title}</Link>
-      <span className="rank">{rank}</span>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{rank}</span>
     </nav>
   )
 }
@@ -148,62 +134,86 @@ function ArticleMeta({ article }: { article: PublicArticle }) {
   const updated = formatReaderDate(article.updatedAt)
 
   return (
-    <div className="meta-row">
-      <span>
-        Xuất bản{' '}
-        <strong>
-          <time dateTime={article.publishedAt}>{published}</time>
-        </strong>
-      </span>
-      {updated !== published && (
-        <span>
-          Cập nhật{' '}
-          <strong>
-            <time dateTime={article.updatedAt}>{updated}</time>
-          </strong>
-        </span>
-      )}
+    <p className="byline">
       <span>
         {EDITORIAL_PROFILE.responsibilityLabel}: <strong>{EDITORIAL_PROFILE.displayName}</strong>
       </span>
-    </div>
+      <span>
+        Xuất bản <time dateTime={article.publishedAt}>{published}</time>
+      </span>
+      {updated !== published && (
+        <span>
+          Cập nhật <time dateTime={article.updatedAt}>{updated}</time>
+        </span>
+      )}
+    </p>
   )
 }
 
-/** "Đang học <Module>" under the contents. The Series line shows only when the Series is public. */
-function StudyingNote({ context }: { context: ArticleLearningContext }) {
+/**
+ * The Module of the Article, under the contents, so its way back stays in
+ * reach while reading. The Series line shows only when the Series is public.
+ */
+function ModuleNote({ context }: { context: ArticleLearningContext }) {
   return (
-    <div className="aside-note">
-      <span>Đang học</span>
-      <b>{context.module.title}</b>
-      {context.series !== null && <small>Phần này nằm trong lộ trình {context.series.title}.</small>}
+    <div className="module-note">
+      <p className="side-title">Thuộc Module</p>
+      <Link to={context.module.path}>{context.module.title}</Link>
+      {context.series !== null && <p className="module-note-series">Trong lộ trình {context.series.title}.</p>}
     </div>
   )
 }
 
-/** Previous and next Article of the same Module. A missing side is left out; no Module, no area. */
-function SequenceNav({ previous, next }: { previous: ArticleSiblingRef | null; next: ArticleSiblingRef | null }) {
-  if (previous === null && next === null) {
+interface SequenceNavProps {
+  previous: ArticleSiblingRef | null
+  next: ArticleSiblingRef | null
+  context: ArticleLearningContext | null
+}
+
+/**
+ * Previous and next Article of the same Module. On the last Article the
+ * next place is the Module itself, so the reader is never left at a dead end.
+ * No Module, no area.
+ */
+function SequenceNav({ previous, next, context }: SequenceNavProps) {
+  if (context === null || (previous === null && next === null)) {
     return null
   }
   return (
-    <nav aria-label="Bài trước và bài sau" className="article-nav">
+    <nav aria-label="Bài trước và bài sau" className="sequence">
       {previous !== null && (
-        <Link className="prev" rel="prev" to={articlePath(previous.slug)}>
-          <span>
+        <Link className="step prev" rel="prev" to={articlePath(previous.slug)}>
+          <span className="step-label">
             <span aria-hidden="true">← </span>Bài trước
-          </span>
-          <b>{previous.title}</b>
+          </span>{' '}
+          <span className="step-title">{previous.title}</span>
         </Link>
       )}
-      {next !== null && (
-        <Link className="next" rel="next" to={articlePath(next.slug)}>
-          <span>
+      {next !== null ? (
+        <Link className="step next" rel="next" to={articlePath(next.slug)}>
+          <span className="step-label">
             Tiếp theo<span aria-hidden="true"> →</span>
+          </span>{' '}
+          <span className="step-title">{next.title}</span>
+        </Link>
+      ) : (
+        <Link className="step next" to={context.module.path}>
+          <span className="step-label">Đây là bài cuối của Module</span>{' '}
+          <span className="step-title">
+            {context.module.title}
+            <ArrowIcon />
           </span>
-          <b>{next.title}</b>
         </Link>
       )}
     </nav>
+  )
+}
+
+/** The diagonal arrow of a link that opens a page, as on Series Home and Module Home. */
+function ArrowIcon() {
+  return (
+    <svg aria-hidden="true" className="step-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M5 13L13 5M6.5 5H13v6.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }

@@ -161,6 +161,26 @@ describe('ArticlePage', () => {
     }
   })
 
+  it('toc_ShouldFoldBehindButtonAndMarkOneSection_WhenBodyHasHeadings', async () => {
+    const user = userEvent.setup()
+    const body = '## Giới thiệu\n\nMột.\n\n## Kết luận\n\nBa.'
+    new StubApiServer()
+      .on('GET', ARTICLE_PATH, jsonResponse(200, { ...PUBLIC_ARTICLE, bodyMarkdown: body }))
+      .install()
+
+    renderAppRoute('/articles/hieu-protobuf')
+
+    const toc = await screen.findByRole('navigation', { name: 'Mục lục bài viết' })
+    const toggle = within(toc).getByRole('button', { name: /Trong bài này\s*2 mục/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const current = within(toc)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'location')
+    expect(current).toHaveLength(1)
+  })
+
   it.each([
     ['no heading', 'Chỉ có đoạn văn.'],
     ['only h1 and h4', '# Một\n\n#### Bốn\n\nChữ.'],
@@ -185,7 +205,7 @@ describe('ArticlePage', () => {
     expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-full')
   })
 
-  it('render_ShouldShowKickerWithTopicsAndUpdateDate_WhenArticleWasUpdated', async () => {
+  it('render_ShouldShowTypeLabelTopicsAndUpdateDate_WhenArticleWasUpdated', async () => {
     new StubApiServer()
       .on(
         'GET',
@@ -202,7 +222,8 @@ describe('ArticlePage', () => {
     await screen.findByRole('heading', { level: 1, name: 'Hiểu Protobuf với Java' })
 
     expect(screen.getByText('Bài viết')).toBeInTheDocument()
-    expect(screen.getByText('Java / Spring Boot')).toBeInTheDocument()
+    const chips = screen.getByRole('list', { name: 'Chủ đề của bài viết' })
+    expect(within(chips).getAllByRole('link').map((link) => link.textContent)).toEqual(['Java', 'Spring Boot'])
     expect(screen.getByRole('main')).toHaveTextContent(/Xuất bản\s*1 tháng 11, 2026/)
     expect(screen.getByRole('main')).toHaveTextContent(/Cập nhật\s*10 tháng 11, 2026/)
     expect(screen.getByRole('main')).toHaveTextContent(

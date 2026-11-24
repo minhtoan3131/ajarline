@@ -55,6 +55,10 @@ body {
   --reader-stone: #f2f0e8;
   /* Accent of the aqua fill; decorative lines only, never text. */
   --reader-teal: #2f7775;
+  /* The white reading canvas of an Article, and its code surface (ux/design.md §8). */
+  --reader-canvas: #ffffff;
+  --reader-code: #eef2ee;
+  --reader-code-line: #dbe2db;
   --reader-on-night: #f8f6ed;
   --reader-on-night-soft: #c4d0cc;
   --reader-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

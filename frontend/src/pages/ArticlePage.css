@@ -1,695 +1,766 @@
 /*
- * Article page. Selectors are scoped to this page so they never reach another
- * page. Site chrome (header, footer) stays in app.css. Values are the final
- * ones of the reference page after all its passes. The Markdown body keeps
- * its shared markup (content-rendering.css); this file only restyles it here.
+ * Article page: the one Reader page made for long reading (ux/design.md §5,
+ * §8: reading canvas, contents only because they help to find the way).
+ * A short head on the page background, then the Article on a white canvas
+ * with the contents in a fixed column on the left. Head and body share one
+ * grid, so the title, the lead and the body text start on one line.
+ * Brand light (brand.md §6, "very little" in an Article body): one thin amber
+ * mark beside the section being read, in the contents, never in the body.
+ * The Markdown body keeps its shared markup (content-rendering.css); this
+ * file only restyles it here. Every value comes from the Reader tokens in
+ * app.css. Breakpoints: 840 and 600.
  */
 .reader-scope .reader-article-home {
-  --paper: #fffdf8;
-  --ink: #19272b;
-  --line: #d8d4c8;
-  --line-strong: #b8b3a7;
-  --amber: #d8a94f;
-  --green: #315f58;
-  --code: #eef2ee;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--reader-ink);
+  font-size: var(--reader-text-md);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
 
-  color: var(--ink);
-  font-family: var(--sans);
-  line-height: 1.65;
+.reader-scope .reader-article-home :is(h1, p) {
+  margin: 0;
 }
 
 .reader-scope .reader-article-home .shell {
-  width: min(1180px, calc(100% - 40px));
-  margin: auto;
+  width: min(1180px, calc(100% - 2.5rem));
+  margin-inline: auto;
 }
 
-/* Article intro */
-.reader-scope .reader-article-home .article-hero {
-  padding: 47px 0 36px;
+/* Contents column, then the canvas. A line of 45 to 75 characters at 16px. */
+.reader-scope .reader-article-home .article-grid {
+  display: grid;
+  grid-template-columns: 13.75rem minmax(0, 45rem);
+  column-gap: var(--reader-space-8);
 }
+
+/* ---------- Head ---------- */
 
 .reader-scope .reader-article-home .article-head {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 800px);
-  gap: 58px;
-  align-items: start;
+  padding: var(--reader-space-6) 0 var(--reader-space-7);
 }
 
-.reader-scope .reader-article-home .kicker {
-  padding-top: 8px;
-  font: 650 11px/1.4 var(--mono);
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: #7a8585;
+/* The content type, level with the first line of the head. */
+.reader-scope .reader-article-home .type-label {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  font-weight: 600;
 }
 
-.reader-scope .reader-article-home .kicker .line {
-  display: block;
-  width: 34px;
-  height: 1px;
-  background: var(--amber);
-  margin: 0 0 14px;
+/* Inset like the canvas text, so the title and the body share one left edge. */
+.reader-scope .reader-article-home .head-main {
+  padding-left: var(--reader-space-7);
 }
 
-.reader-scope .reader-article-home .kicker strong {
-  color: #946f34;
-  font-weight: 670;
-}
-
-.reader-scope .reader-article-home .article-title {
-  font-size: clamp(34px, 3.8vw, 46px);
-  line-height: 1.22;
-  letter-spacing: -.029em;
-  margin: 0;
-  max-width: 820px;
-  font-weight: 605;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
-}
-
-.reader-scope .reader-article-home .article-lead {
-  font-size: 15.5px;
-  line-height: 1.85;
-  color: #647276;
-  max-width: 720px;
-  margin: 19px 0 0;
-}
-
-.reader-scope .reader-article-home .article-context {
-  margin-top: 28px;
-  padding-top: 19px;
-  border-top: 1px solid var(--line);
-}
-
-.reader-scope .reader-article-home .pathline {
+.reader-scope .reader-article-home .trail {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.75;
-  color: #69787a;
-  margin-bottom: 17px;
+  column-gap: var(--reader-space-2);
+  margin-bottom: var(--reader-space-4);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
 }
 
-.reader-scope .reader-article-home .pathline .label {
-  font: 700 10px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: #8a9293;
-  margin-right: 4px;
+.reader-scope .reader-article-home .trail a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--reader-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--reader-line-strong);
+  text-underline-offset: 4px;
 }
 
-.reader-scope .reader-article-home .pathline a {
-  color: #365e63;
-  border-bottom: 1px solid #9fb1b1;
-  text-decoration: none;
+.reader-scope .reader-article-home .trail a:hover {
+  color: var(--reader-green);
+  text-decoration-color: currentColor;
 }
 
-.reader-scope .reader-article-home .pathline .arrow {
-  color: #a1a8a7;
+.reader-scope .reader-article-home .trail [aria-current] {
+  color: var(--reader-ink);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The rank is not in the reference; it stays quiet after the path. */
-.reader-scope .reader-article-home .pathline .rank {
-  color: #8a9293;
-  margin-left: 6px;
+/* Without a path, the title needs its own air above, level with the type label. */
+.reader-scope .reader-article-home .head-main h1:first-child {
+  padding-top: var(--reader-space-1);
 }
 
-.reader-scope .reader-article-home .meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  color: #7a8587;
-  font-size: 11px;
+/* Calmer than the hubs: the page is for the text below, not for its title. */
+.reader-scope .reader-article-home .article-head h1 {
+  font-size: var(--reader-text-4xl);
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.reader-scope .reader-article-home .lead {
+  max-width: 60ch;
+  margin-top: var(--reader-space-4);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-lg);
   line-height: 1.65;
 }
 
-.reader-scope .reader-article-home .meta-row strong {
-  color: #4c6063;
-  font-weight: 590;
-}
-
-.reader-scope .reader-article-home .tags {
+.reader-scope .reader-article-home .byline {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin: 17px 0 0;
+  gap: var(--reader-space-1) var(--reader-space-5);
+  margin-top: var(--reader-space-5);
+  padding-top: var(--reader-space-4);
+  border-top: 1px solid var(--reader-line);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+}
+
+.reader-scope .reader-article-home .byline :is(strong, time) {
+  color: var(--reader-ink-soft);
+  font-weight: 600;
+}
+
+.reader-scope .reader-article-home .byline time {
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-scope .reader-article-home .topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--reader-space-3) var(--reader-space-2);
+  margin: var(--reader-space-4) 0 0;
   padding: 0;
   list-style: none;
 }
 
-/* Topics are links to their Topic Home, in the tag style of the reference. */
-.reader-scope .reader-article-home .tag {
+.reader-scope .reader-article-home .topics a {
+  position: relative;
   display: inline-flex;
-  border: 1px solid #d9d2c6;
-  border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: #53676a;
-  background: rgba(255, 253, 248, .62);
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--reader-space-3);
+  background: var(--reader-paper);
+  border: 1px solid var(--reader-line-strong);
+  border-radius: var(--reader-radius-full);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-sm);
   text-decoration: none;
 }
 
-.reader-scope .reader-article-home a.tag:hover {
-  border-color: var(--green);
-  color: var(--green);
+/* A 44px hit area around a 32px chip. */
+.reader-scope .reader-article-home .topics a::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
-/* Reading layout: the side column comes after the Article in the DOM, the grid puts it on the left. */
+.reader-scope .reader-article-home .topics a:hover {
+  border-color: var(--reader-green);
+  color: var(--reader-green);
+}
+
+/* ---------- Side column: contents and Module ---------- */
+
 .reader-scope .reader-article-home .reading-wrap {
-  padding: 30px 0 84px;
-  border-top: 1px solid rgba(184, 179, 167, .42);
+  padding-bottom: var(--reader-space-9);
 }
 
-.reader-scope .reader-article-home .reading-grid {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 760px);
-  gap: 58px;
-  align-items: start;
-}
-
-.reader-scope .reader-article-home .article-aside {
+/* After the Article in the DOM; the grid puts it on the left. It stays in
+ * view under the 68px sticky header, and scrolls on its own when long. */
+.reader-scope .reader-article-home .side {
   grid-column: 1;
   grid-row: 1;
   position: sticky;
-  top: 98px;
-  padding-top: 8px;
+  top: 68px;
+  align-self: start;
+  max-height: calc(100vh - 68px);
+  overflow-y: auto;
+  padding: var(--reader-space-7) 0 var(--reader-space-5);
 }
 
-.reader-scope .reader-article-home .article-aside:empty {
+.reader-scope .reader-article-home .side:empty {
   display: none;
 }
 
-.reader-scope .reader-article-home .aside-title {
-  font: 650 10px/1.3 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: #8a9595;
-  margin: 0 0 13px;
+.reader-scope .reader-article-home .side-title {
+  margin-bottom: var(--reader-space-2);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-sm);
+  font-weight: 620;
 }
 
-.reader-scope .reader-article-home .toc {
-  display: grid;
-  gap: 2px;
+/* The button folds the list on narrow windows only. */
+.reader-scope .reader-article-home .toc-toggle {
+  display: none;
+}
+
+.reader-scope .reader-article-home .toc-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.reader-scope .reader-article-home .toc a {
-  display: block;
-  font-size: 12px;
-  line-height: 1.65;
-  color: #697a7d;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(216, 212, 200, .64);
+/* One thin track down the list; the section being read lights up on it. */
+.reader-scope .reader-article-home .toc-list li {
+  border-left: 1px solid var(--reader-line);
+}
+
+.reader-scope .reader-article-home .toc-list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: -1px;
+  padding: var(--reader-space-1) 0 var(--reader-space-1) var(--reader-space-4);
+  border-left: 2px solid transparent;
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  line-height: 1.45;
   text-decoration: none;
   overflow-wrap: anywhere;
+  transition: color 0.16s ease, border-color 0.16s ease;
 }
 
-/* An h3 is not in the reference; it sits one step in under its h2. */
+/* An h3 sits one step in under its h2. */
 .reader-scope .reader-article-home .toc-sub a {
-  padding-left: 12px;
+  padding-left: calc(var(--reader-space-4) + var(--reader-space-3));
 }
 
-.reader-scope .reader-article-home .toc a:hover {
-  color: var(--ink);
+.reader-scope .reader-article-home .toc-list a:hover {
+  color: var(--reader-ink);
 }
 
-.reader-scope .reader-article-home .aside-note {
-  margin-top: 28px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
+/* "You are here": colour, weight and the amber mark, never colour alone. */
+.reader-scope .reader-article-home .toc-list a[aria-current] {
+  border-left-color: var(--reader-amber);
+  color: var(--reader-ink);
+  font-weight: 620;
 }
 
-.reader-scope .reader-article-home .aside-note:first-child {
+.reader-scope .reader-article-home .module-note {
+  margin-top: var(--reader-space-6);
+  padding-top: var(--reader-space-5);
+  border-top: 1px solid var(--reader-line);
+}
+
+.reader-scope .reader-article-home .module-note:first-child {
   margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
-.reader-scope .reader-article-home .aside-note span {
-  display: block;
-  font: 700 10px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: #8a9293;
-  margin-bottom: 8px;
+.reader-scope .reader-article-home .module-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--reader-green);
+  font-weight: 620;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.reader-scope .reader-article-home .aside-note b {
-  display: block;
-  font-size: 12px;
-  line-height: 1.5;
-  margin-bottom: 5px;
-  font-weight: 610;
+.reader-scope .reader-article-home .module-note a:hover {
+  color: var(--reader-green-hover);
 }
 
-.reader-scope .reader-article-home .aside-note small {
-  color: #7b8688;
-  font-size: 11px;
-  line-height: 1.5;
+.reader-scope .reader-article-home .module-note-series {
+  margin-top: var(--reader-space-1);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
 }
 
-.reader-scope .reader-article-home .article {
+/* ---------- Canvas: the Article ---------- */
+
+.reader-scope .reader-article-home .canvas {
   grid-column: 2;
   grid-row: 1;
-  font-size: 16px;
   min-width: 0;
-  background: #ffffff;
-  padding: 43px 48px 49px;
-  border-top: 1px solid #eeeae2;
+  padding: var(--reader-space-7) var(--reader-space-7) var(--reader-space-8);
+  background: var(--reader-canvas);
+  border-top: 1px solid var(--reader-line);
 }
 
-/* The Markdown body, in the type of the reference. */
-.reader-scope .reader-article-home .article .md-content {
-  font-size: inherit;
-  line-height: 1.86;
+.reader-scope .reader-article-home .canvas .md-content {
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-md);
+  line-height: 1.8;
 }
 
-.reader-scope .reader-article-home .article .md-content > :first-child {
+.reader-scope .reader-article-home .canvas .md-content > :first-child {
   margin-top: 0;
 }
 
-.reader-scope .reader-article-home .article .md-content :is(h2, h3)[id] {
-  scroll-margin-top: 105px;
+.reader-scope .reader-article-home .canvas .md-content :focus-visible {
+  outline-color: var(--reader-focus);
 }
 
-.reader-scope .reader-article-home .article .md-content h2 {
-  font-size: 22.5px;
-  line-height: 1.4;
-  letter-spacing: -.017em;
-  margin: 52px 0 20px;
-  font-weight: 605;
+.reader-scope .reader-article-home .canvas .md-content :is(h2, h3) {
+  color: var(--reader-ink);
+  font-weight: 620;
   text-wrap: pretty;
+  scroll-margin-top: var(--reader-space-9);
 }
 
-.reader-scope .reader-article-home .article .md-content h3 {
-  font-size: 17.5px;
-  line-height: 1.48;
-  letter-spacing: -.008em;
-  margin: 32px 0 15px;
-  font-weight: 610;
+/* More air above a heading than below: it belongs to the text after it. */
+.reader-scope .reader-article-home .canvas .md-content h2 {
+  margin: var(--reader-space-7) 0 var(--reader-space-4);
+  font-size: var(--reader-text-2xl);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
-.reader-scope .reader-article-home .article .md-content p {
-  margin: 0 0 21px;
-  color: #3d4d50;
+.reader-scope .reader-article-home .canvas .md-content h3 {
+  margin: var(--reader-space-6) 0 var(--reader-space-3);
+  font-size: var(--reader-text-lg);
+  line-height: 1.45;
 }
 
-.reader-scope .reader-article-home .article .md-content strong {
-  font-weight: 625;
-  color: #26383b;
+.reader-scope .reader-article-home .canvas .md-content :is(p, ul, ol) {
+  margin: 0 0 var(--reader-space-5);
 }
 
-.reader-scope .reader-article-home .article .md-content a {
-  color: #315f66;
-  text-decoration: none;
-  border-bottom: 1px solid #9fb1b1;
+.reader-scope .reader-article-home .canvas .md-content strong {
+  color: var(--reader-ink);
+  font-weight: 650;
 }
 
-.reader-scope .reader-article-home .article .md-content :not(pre) > code {
-  background: #ece9df;
-  border-radius: 4px;
-  padding: .08em .3em;
-  color: #26383c;
+.reader-scope .reader-article-home .canvas .md-content a {
+  color: var(--reader-green);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-.reader-scope .reader-article-home .article .md-content :is(ul, ol) {
-  margin: 16px 0 25px;
-  padding-left: 23px;
-  color: #3d4d50;
+.reader-scope .reader-article-home .canvas .md-content a:hover {
+  color: var(--reader-green-hover);
+  text-decoration-thickness: 2px;
 }
 
-.reader-scope .reader-article-home .article .md-content li {
-  margin: 8px 0;
-  padding-left: 3px;
+.reader-scope .reader-article-home .canvas .md-content :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--reader-code);
+  border-radius: var(--reader-radius-control);
+  color: var(--reader-ink);
+  font-size: 0.9375rem;
 }
 
-.reader-scope .reader-article-home .article .md-content li :is(ul, ol) {
-  margin: 8px 0 4px;
+.reader-scope .reader-article-home .canvas .md-content :is(h2, h3) code {
+  font-size: inherit;
 }
 
-/* A task list reads as the checklist of the reference. */
-.reader-scope .reader-article-home .article .md-content .contains-task-list {
-  display: grid;
-  gap: 10px;
-  margin: 26px 0;
+.reader-scope .reader-article-home .canvas .md-content :is(ul, ol) {
+  padding-left: var(--reader-space-5);
+}
+
+.reader-scope .reader-article-home .canvas .md-content li {
+  margin: var(--reader-space-2) 0;
+  padding-left: var(--reader-space-1);
+}
+
+.reader-scope .reader-article-home .canvas .md-content li::marker {
+  color: var(--reader-muted);
+}
+
+.reader-scope .reader-article-home .canvas .md-content li :is(ul, ol) {
+  margin: var(--reader-space-2) 0 0;
+}
+
+/* A task list is read-only: a quiet checklist. */
+.reader-scope .reader-article-home .canvas .md-content .contains-task-list {
   padding-left: 0;
 }
 
 /* Not flex: text and inline code must stay in one line box. */
-.reader-scope .reader-article-home .article .md-content .task-list-item {
+.reader-scope .reader-article-home .canvas .md-content .task-list-item {
   position: relative;
-  margin: 0;
-  padding-left: 25px;
-  color: #415257;
-  font-size: 14px;
-  line-height: 1.65;
+  padding-left: var(--reader-space-6);
 }
 
-.reader-scope .reader-article-home .article .md-content .task-list-item input {
+.reader-scope .reader-article-home .canvas .md-content .task-list-item input {
   appearance: none;
   position: absolute;
+  top: 0.4em;
   left: 0;
-  top: 4px;
   display: grid;
   place-items: center;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   margin: 0;
-  border: 1px solid #b9b9af;
-  border-radius: 3px;
-  background: var(--paper);
+  background: var(--reader-canvas);
+  border: 1px solid var(--reader-control-border);
+  border-radius: var(--reader-radius-control);
 }
 
-.reader-scope .reader-article-home .article .md-content .task-list-item input:checked::after {
-  content: "✓";
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
-  color: #41635d;
+.reader-scope .reader-article-home .canvas .md-content .task-list-item input:checked {
+  background: var(--reader-green);
+  border-color: var(--reader-green);
 }
 
-/* Footnotes: small and quiet under a line, as in the reference. */
-.reader-scope .reader-article-home .article .md-content .footnotes {
-  margin-top: 42px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  color: #748083;
+.reader-scope .reader-article-home .canvas .md-content .task-list-item input:checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-bottom: 2px solid var(--reader-canvas);
+  border-left: 2px solid var(--reader-canvas);
+  transform: rotate(-45deg);
 }
 
-.reader-scope .reader-article-home .article .md-content .footnotes :is(ol, p) {
-  margin: 0;
-  color: inherit;
+/* A quote: a quiet rule and a slight change of tone, no amber and no callout. */
+.reader-scope .reader-article-home .canvas .md-content blockquote {
+  margin: var(--reader-space-6) 0;
+  padding: var(--reader-space-4) var(--reader-space-5);
+  background: var(--reader-paper-deep);
+  border-left: 3px solid var(--reader-line-strong);
+  color: var(--reader-ink-soft);
 }
 
-.reader-scope .reader-article-home .article .md-content .footnotes ol {
-  padding-left: 18px;
-}
-
-.reader-scope .reader-article-home .article .md-content .footnotes li {
-  margin: 0;
-}
-
-/* A blockquote reads as the callout of the reference. */
-.reader-scope .reader-article-home .article .md-content blockquote {
-  margin: 27px 0 32px;
-  border-left: 2px solid var(--amber);
-  background: #faf6eb;
-  padding: 17px 19px;
-  color: #53646a;
-}
-
-.reader-scope .reader-article-home .article .md-content blockquote > :last-child {
+.reader-scope .reader-article-home .canvas .md-content blockquote > :last-child {
   margin-bottom: 0;
 }
 
-.reader-scope .reader-article-home .article .md-content blockquote p {
+.reader-scope .reader-article-home .canvas .md-content hr {
+  margin: var(--reader-space-7) 0;
+  border: 0;
+  border-top: 1px solid var(--reader-line);
+}
+
+.reader-scope .reader-article-home .canvas .md-content img {
+  margin: var(--reader-space-6) 0;
+}
+
+.reader-scope .reader-article-home .canvas .md-content .md-image-fallback {
+  display: block;
+  margin: var(--reader-space-6) 0;
+  padding: var(--reader-space-4) var(--reader-space-5);
+  background: var(--reader-paper-deep);
+  border: 1px dashed var(--reader-line-strong);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+}
+
+.reader-scope .reader-article-home .canvas .md-content .footnotes {
+  margin-top: var(--reader-space-7);
+  padding-top: var(--reader-space-5);
+  border-top: 1px solid var(--reader-line);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  line-height: 1.6;
+}
+
+.reader-scope .reader-article-home .canvas .md-content .footnotes :is(ol, p) {
+  margin: 0;
   color: inherit;
 }
 
-.reader-scope .reader-article-home .article .md-content hr {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 42px 0;
+.reader-scope .reader-article-home .canvas .md-content .footnotes li {
+  margin: var(--reader-space-1) 0;
 }
 
-/* Code blocks: light, calm syntax highlighting. */
-.reader-scope .reader-article-home .article .md-code-block {
-  margin: 26px 0;
-  border: 1px solid #dbe2db;
-  border-radius: 4px;
-  background: var(--code);
+/* Code: one light surface with its language and Copy on top. */
+.reader-scope .reader-article-home .canvas .md-code-block {
+  margin: var(--reader-space-6) 0;
   overflow: hidden;
+  background: var(--reader-code);
+  border: 1px solid var(--reader-code-line);
+  border-radius: var(--reader-radius-control);
 }
 
-.reader-scope .reader-article-home .article .md-code-toolbar {
-  height: 38px;
+.reader-scope .reader-article-home .canvas .md-code-toolbar {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 var(--reader-space-1) 0 var(--reader-space-4);
+  background: transparent;
   border: 0;
-  border-bottom: 1px solid #d6ded7;
+  border-bottom: 1px solid var(--reader-code-line);
   border-radius: 0;
-  background: transparent;
-  color: #6c7979;
 }
 
-.reader-scope .reader-article-home .article .md-code-language {
-  font: 640 10px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: inherit;
+.reader-scope .reader-article-home .canvas .md-code-language {
+  color: var(--reader-muted);
+  font-family: var(--reader-mono);
+  font-size: var(--reader-text-xs);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.reader-scope .reader-article-home .article .md-code-copy {
-  min-height: 0;
+.reader-scope .reader-article-home .canvas .md-code-copy {
+  min-height: 44px;
   margin-left: auto;
-  border: 0;
+  padding: 0 var(--reader-space-3);
   background: transparent;
-  color: #48636a;
-  font-size: 11px;
+  border: 0;
+  border-radius: var(--reader-radius-control);
+  color: var(--reader-green);
+  font-size: var(--reader-text-sm);
   font-weight: 620;
-  padding: 6px 8px;
-  border-radius: 4px;
+  cursor: pointer;
 }
 
-.reader-scope .reader-article-home .article .md-code-copy:hover {
-  background: rgba(49, 95, 88, .08);
+.reader-scope .reader-article-home .canvas .md-code-copy:hover {
+  background: var(--reader-canvas);
+  color: var(--reader-green-hover);
 }
 
-.reader-scope .reader-article-home .article .md-content pre {
-  margin: 0 0 21px;
-  padding: 18px 16px 20px;
-  line-height: 1.65;
-  font-size: 13px;
-  color: #24363a;
+.reader-scope .reader-article-home .canvas .md-content pre {
+  margin: 0 0 var(--reader-space-5);
+  padding: var(--reader-space-4) var(--reader-space-5);
+  color: var(--reader-ink);
+  font-size: var(--reader-text-sm);
+  line-height: 1.7;
   tab-size: 4;
 }
 
-.reader-scope .reader-article-home .article .md-code-block pre {
+.reader-scope .reader-article-home .canvas .md-code-block pre {
   margin: 0;
+  background: transparent;
   border: 0;
   border-radius: 0;
-  background: white;
 }
 
-/* Table */
-.reader-scope .reader-article-home .article .md-table-scroll {
-  margin: 28px 0;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--paper);
+.reader-scope .reader-article-home .canvas .md-code-block pre code {
+  font-size: inherit;
 }
 
-/* Narrow screens scroll the table inside its frame instead of squeezing it. */
-.reader-scope .reader-article-home .article .md-content table {
+/* Table: light grid, a tinted head; it scrolls in its frame on a narrow window. */
+.reader-scope .reader-article-home .canvas .md-table-scroll {
+  margin: var(--reader-space-6) 0;
+  background: var(--reader-canvas);
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-control);
+}
+
+.reader-scope .reader-article-home .canvas .md-content table {
   width: 100%;
-  min-width: 690px;
-  font-size: 13px;
-  line-height: 1.65;
+  min-width: 32rem;
+  font-size: var(--reader-text-sm);
+  line-height: 1.6;
 }
 
-.reader-scope .reader-article-home .article .md-content :is(th, td) {
-  padding: 12px 14px;
+.reader-scope .reader-article-home .canvas .md-content :is(th, td) {
+  padding: var(--reader-space-3) var(--reader-space-4);
   border: 0;
-  border-bottom: 1px solid #ded9ce;
+  border-bottom: 1px solid var(--reader-line);
 }
 
-.reader-scope .reader-article-home .article .md-content th {
-  font-size: 11px;
-  color: #536367;
-  background: #f5f1e8;
-  font-weight: 650;
+.reader-scope .reader-article-home .canvas .md-content th {
+  background: var(--reader-band);
+  color: var(--reader-ink);
+  font-weight: 620;
 }
 
-.reader-scope .reader-article-home .article .md-content tr:last-child td {
+.reader-scope .reader-article-home .canvas .md-content tr:last-child td {
   border-bottom: 0;
 }
 
-.reader-scope .reader-article-home .article .md-content .md-image-fallback {
-  display: block;
-  margin: 28px 0;
-  border: 1px dashed #d2cbbf;
-  background: #faf7f0;
-  border-radius: 2px;
-  padding: 18px 20px;
-  color: #788184;
-  font-size: 12px;
-}
+/* ---------- Previous and next ---------- */
 
-/* Prev / next */
-.reader-scope .reader-article-home .article-nav {
-  margin-top: 54px;
-  padding-top: 23px;
-  border-top: 1px solid var(--line-strong);
+.reader-scope .reader-article-home .sequence {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  gap: var(--reader-space-4);
+  margin-top: var(--reader-space-8);
+  padding-top: var(--reader-space-6);
+  border-top: 1px solid var(--reader-line-strong);
 }
 
-.reader-scope .reader-article-home .article-nav a {
-  border-top: 1px solid var(--line);
-  padding: 15px 0;
-  min-height: 95px;
+.reader-scope .reader-article-home .step {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  color: inherit;
+  gap: var(--reader-space-2);
+  padding: var(--reader-space-4) var(--reader-space-5);
+  border: 1px solid var(--reader-line);
+  color: var(--reader-ink);
   text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.reader-scope .reader-article-home .article-nav a:hover {
-  border-color: #8ea69d;
+.reader-scope .reader-article-home .step:hover {
+  background: var(--reader-paper-deep);
+  border-color: var(--reader-green);
 }
 
-.reader-scope .reader-article-home .article-nav span {
-  font: 620 10px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: #8a9293;
+.reader-scope .reader-article-home .step-label {
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
 }
 
-.reader-scope .reader-article-home .article-nav b {
-  font-size: 13.5px;
-  line-height: 1.6;
-  font-weight: 605;
-  margin-top: 12px;
-  max-width: 290px;
+.reader-scope .reader-article-home .step-title {
+  font-size: var(--reader-text-lg);
+  font-weight: 620;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
-/* Without a previous Article, "Tiếp theo" still sits in the right column. */
-.reader-scope .reader-article-home .article-nav .next {
+.reader-scope .reader-article-home .step:hover .step-title {
+  color: var(--reader-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.reader-scope .reader-article-home .step-arrow {
+  margin-left: var(--reader-space-1);
+  color: var(--reader-green);
+  vertical-align: -3px;
+}
+
+/* Without a previous Article, the next one still sits in the right column. */
+.reader-scope .reader-article-home .step.next {
   grid-column: 2;
-  text-align: right;
   align-items: flex-end;
+  text-align: right;
 }
 
-@media (max-width: 900px) {
-  .reader-scope .reader-article-home .article-hero {
-    padding: 44px 0 32px;
+/* ---------- Tablet: one column; the contents fold above the canvas ---------- */
+
+@media (max-width: 840px) {
+  .reader-scope .reader-article-home .article-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .reader-scope .reader-article-home .article-head,
-  .reader-scope .reader-article-home .reading-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
+  .reader-scope .reader-article-home .article-head {
+    padding: var(--reader-space-5) 0 var(--reader-space-6);
   }
 
-  .reader-scope .reader-article-home .kicker {
-    padding-top: 0;
+  .reader-scope .reader-article-home .type-label {
+    min-height: 0;
+    margin-bottom: var(--reader-space-2);
   }
 
-  .reader-scope .reader-article-home .kicker .line {
-    display: inline-block;
-    vertical-align: middle;
-    margin: 0 10px 3px 0;
-    width: 24px;
+  .reader-scope .reader-article-home .head-main {
+    padding-inline: 0;
   }
 
-  .reader-scope .reader-article-home .article-title {
-    font-size: clamp(33px, 4.8vw, 42px);
-  }
-
-  .reader-scope .reader-article-home .article-aside {
-    grid-column: 1;
-    grid-row: 1;
+  .reader-scope .reader-article-home .side {
     position: static;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    background: rgba(255, 253, 248, .48);
-    padding: 15px 16px;
-    margin-bottom: 16px;
+    max-height: none;
+    overflow: visible;
+    padding: 0 0 var(--reader-space-4);
   }
 
-  .reader-scope .reader-article-home .article {
+  .reader-scope .reader-article-home .canvas {
     grid-column: 1;
     grid-row: 2;
+    padding: var(--reader-space-6) var(--reader-space-6) var(--reader-space-7);
   }
 
-  .reader-scope .reader-article-home .toc {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 22px;
-  }
-
-  /* The note is hidden on small screens; with no contents the side column goes too. */
-  .reader-scope .reader-article-home .aside-note {
+  /* The trail in the head already leads to the Module. */
+  .reader-scope .reader-article-home .module-note {
     display: none;
   }
 
-  .reader-scope .reader-article-home .article-aside:not(:has(nav)) {
+  .reader-scope .reader-article-home .side:not(:has(.toc)) {
     display: none;
   }
 
-  .reader-scope .reader-article-home .reading-wrap {
-    padding-top: 20px;
+  .reader-scope .reader-article-home .toc-title {
+    display: none;
+  }
+
+  .reader-scope .reader-article-home .toc-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--reader-space-3);
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--reader-space-4);
+    background: var(--reader-canvas);
+    border: 1px solid var(--reader-line);
+    color: var(--reader-ink);
+    font: inherit;
+    font-weight: 620;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .reader-scope .reader-article-home .toc-count {
+    margin-left: auto;
+    color: var(--reader-muted);
+    font-size: var(--reader-text-sm);
+    font-weight: 400;
+  }
+
+  .reader-scope .reader-article-home .toc-toggle .chevron {
+    flex: none;
+    color: var(--reader-green);
+    transition: transform 0.16s ease;
+  }
+
+  .reader-scope .reader-article-home .toc-toggle[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .reader-scope .reader-article-home .toc-list {
+    display: none;
+  }
+
+  .reader-scope .reader-article-home .toc-list.is-open {
+    display: block;
+    padding: var(--reader-space-2) var(--reader-space-4) var(--reader-space-3);
+    background: var(--reader-canvas);
+    border: 1px solid var(--reader-line);
+    border-top: 0;
   }
 }
 
-@media (max-width: 620px) {
+/* ---------- Phone: the canvas runs edge to edge ---------- */
+
+@media (max-width: 600px) {
   .reader-scope .reader-article-home .shell {
-    width: min(100% - 26px, 1180px);
+    width: calc(100% - 2rem);
   }
 
-  .reader-scope .reader-article-home .article-hero {
-    padding-top: 31px;
+  .reader-scope .reader-article-home .article-head h1 {
+    font-size: var(--reader-text-3xl);
   }
 
-  .reader-scope .reader-article-home .article-title {
-    font-size: clamp(29px, 7.3vw, 35px);
-    line-height: 1.25;
+  .reader-scope .reader-article-home .lead {
+    font-size: var(--reader-text-md);
   }
 
-  .reader-scope .reader-article-home .article-lead {
-    font-size: 14.5px;
-    line-height: 1.83;
+  .reader-scope .reader-article-home .canvas {
+    margin-inline: calc(var(--reader-space-4) * -1);
+    padding: var(--reader-space-5) var(--reader-space-4) var(--reader-space-7);
   }
 
-  .reader-scope .reader-article-home .pathline {
-    align-items: flex-start;
+  .reader-scope .reader-article-home .canvas .md-content h2 {
+    font-size: var(--reader-text-xl);
   }
 
-  .reader-scope .reader-article-home .meta-row {
-    display: grid;
-    gap: 6px;
+  .reader-scope .reader-article-home .canvas .md-code-block {
+    margin-inline: calc(var(--reader-space-4) * -1);
+    border-inline: 0;
+    border-radius: 0;
   }
 
-  .reader-scope .reader-article-home .toc {
-    grid-template-columns: 1fr;
+  .reader-scope .reader-article-home .canvas .md-code-toolbar {
+    padding-left: var(--reader-space-4);
   }
 
-  .reader-scope .reader-article-home .article .md-content h2 {
-    font-size: 21px;
-    line-height: 1.44;
+  .reader-scope .reader-article-home .canvas .md-code-block pre {
+    padding-inline: var(--reader-space-4);
   }
 
-  .reader-scope .reader-article-home .article {
-    font-size: 15.5px;
-    padding: 29px 21px 34px;
+  .reader-scope .reader-article-home .sequence {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .reader-scope .reader-article-home .article .md-code-block {
-    border-radius: 3px;
-  }
-
-  .reader-scope .reader-article-home .article-nav {
-    grid-template-columns: 1fr;
-  }
-
-  .reader-scope .reader-article-home .article-nav .next {
+  .reader-scope .reader-article-home .step.next {
     grid-column: 1;
-    text-align: left;
     align-items: flex-start;
+    text-align: left;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-article-home *,
-  .reader-scope .reader-article-home *::before,
-  .reader-scope .reader-article-home *::after {
+  .reader-scope .reader-article-home :is(*, *::before, *::after) {
     transition: none !important;
   }
 }

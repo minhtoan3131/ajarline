@@ -122,7 +122,7 @@
 }
 
 .md-content :focus-visible {
-  outline: 2px solid #b58e48;
+  outline: 2px solid #8a6420;
   outline-offset: 3px;
 }
 
@@ -186,17 +186,17 @@
 
 /* Syntax colors use classes only (CSP). Palette follows the Reader design. */
 .md-content .token.comment,
-.md-content .token.prolog { color: #7f8a8c; font-style: italic; }
+.md-content .token.prolog { color: #5e6a6c; font-style: italic; }
 .md-content .token.keyword { color: #7a3e9d; font-weight: 650; }
 .md-content .token.string,
 .md-content .token.char,
 .md-content .token.url,
 .md-content .token.attr-value { color: #2f7d32; }
 .md-content .token.class-name,
-.md-content .token.builtin { color: #9a6500; font-weight: 600; }
+.md-content .token.builtin { color: #8c5c00; font-weight: 600; }
 .md-content .token.function { color: #006b80; }
 .md-content .token.number,
-.md-content .token.boolean { color: #b45500; }
+.md-content .token.boolean { color: #a64e00; }
 .md-content .token.operator { color: #006477; }
 .md-content .token.tag,
 .md-content .token.selector { color: #6944a0; }
