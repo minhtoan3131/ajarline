@@ -2,7 +2,7 @@
   color: #172033;
   background: #f4f6fa;
   font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -33,15 +33,52 @@ body {
   --reader-paper-deep: #f8f5ee;
   --reader-ink: #19272b;
   --reader-ink-soft: #334649;
-  --reader-muted: #69767a;
+  /* Text: three colours (ink, ink-soft, muted), each 4.5:1 or more on the bg and on the bands. */
+  --reader-muted: #5a676b;
   --reader-line: #d8d4c8;
   --reader-line-strong: #b8b3a7;
-  --reader-focus: #b58e48;
+  /* Border of an input or a control: 3:1 or more, unlike the decorative lines above. */
+  --reader-control-border: #7a847f;
+  /* Focus ring and amber text on light bands. The lighter --reader-amber stays for fills and for dark bands. */
+  --reader-focus: #8a6420;
+  --reader-amber-ink: #8a6420;
   --reader-green: #315f58;
+  --reader-green-hover: #254b4d;
   --reader-amber: #d8a94f;
   --reader-night: #13252a;
+  --reader-night-deep: #102328;
   --reader-aqua: #e4f3f2;
+  --reader-band: #eeeadf;
+  --reader-on-night: #f8f6ed;
+  --reader-on-night-soft: #c4d0cc;
   --reader-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type scale (px): 12 14 16 18 20 24 30 36 48 60 */
+  --reader-text-xs: 0.75rem;
+  --reader-text-sm: 0.875rem;
+  --reader-text-md: 1rem;
+  --reader-text-lg: 1.125rem;
+  --reader-text-xl: 1.25rem;
+  --reader-text-2xl: 1.5rem;
+  --reader-text-3xl: 1.875rem;
+  --reader-text-4xl: 2.25rem;
+  --reader-text-5xl: 3rem;
+  --reader-text-6xl: 3.75rem;
+
+  /* Spacing (px): 4 8 12 16 24 32 48 64 96 */
+  --reader-space-1: 0.25rem;
+  --reader-space-2: 0.5rem;
+  --reader-space-3: 0.75rem;
+  --reader-space-4: 1rem;
+  --reader-space-5: 1.5rem;
+  --reader-space-6: 2rem;
+  --reader-space-7: 3rem;
+  --reader-space-8: 4rem;
+  --reader-space-9: 6rem;
+
+  /* Radius (px): one step for controls, one for chips. Cards and bands stay square. */
+  --reader-radius-control: 4px;
+  --reader-radius-full: 9999px;
 
   display: flex;
   flex-direction: column;
@@ -55,6 +92,33 @@ body {
   outline-offset: 3px;
 }
 
+/* On a dark band the dark amber ring would vanish, so it turns light. */
+.reader-scope :is(.reader-footer, .reader-dark) :focus-visible {
+  outline-color: var(--reader-amber);
+}
+
+/* Hidden until a keyboard user tabs to it. */
+.reader-skip-link {
+  position: absolute;
+  top: var(--reader-space-2);
+  left: var(--reader-space-2);
+  z-index: 100;
+  min-height: 44px;
+  padding: var(--reader-space-3) var(--reader-space-4);
+  border-radius: var(--reader-radius-control);
+  background: var(--reader-ink);
+  color: var(--reader-on-night);
+  transform: translateY(-200%);
+}
+
+.reader-skip-link:focus-visible {
+  transform: none;
+}
+
+.reader-main:focus {
+  outline: none;
+}
+
 .reader-shell {
   width: min(1180px, 100% - 40px);
   margin-inline: auto;
@@ -64,9 +128,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid rgba(57, 74, 77, 0.12);
-  background: rgba(248, 244, 236, 0.94);
-  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--reader-line);
+  background: var(--reader-bg);
 }
 
 .reader-header-bar {
@@ -82,10 +145,11 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 11px;
+  min-height: 44px;
   color: var(--reader-ink);
-  font-size: 1rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  font-size: var(--reader-text-md);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -121,25 +185,28 @@ body {
 .reader-nav-link {
   display: inline-flex;
   align-items: center;
-  min-height: 37px;
-  padding: 8px 11px;
-  border-radius: 7px;
-  color: #536267;
-  font-size: 0.8125rem;
-  font-weight: 450;
+  min-height: 44px;
+  padding: var(--reader-space-2) var(--reader-space-3);
+  border-bottom: 2px solid transparent;
+  border-radius: var(--reader-radius-control);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-sm);
+  font-weight: 500;
   line-height: 1.4;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.reader-nav-link:hover,
-.reader-nav-link[aria-current="page"] {
+.reader-nav-link:hover {
   background: #e9ede6;
-  color: #2f524c;
+  color: var(--reader-green);
 }
 
+/* "You are here": weight, colour and an amber line, so the mark never rests on colour alone. */
 .reader-nav-link[aria-current="page"] {
-  font-weight: 620;
+  border-bottom-color: var(--reader-amber-ink);
+  color: var(--reader-green);
+  font-weight: 700;
 }
 
 .reader-menu-toggle {
@@ -149,13 +216,13 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid #d4d0c5;
-  border-radius: 8px;
+  border: 1px solid var(--reader-control-border);
+  border-radius: var(--reader-radius-control);
   background: var(--reader-paper);
-  color: #284145;
+  color: var(--reader-ink-soft);
   cursor: pointer;
 }
 
@@ -202,7 +269,7 @@ body {
 }
 
 .reader-footer {
-  padding: 34px 0;
+  padding: var(--reader-space-6) 0;
   background: #17272c;
   color: #cad2d0;
 }
@@ -219,24 +286,29 @@ body {
 }
 
 .reader-footer small {
-  color: #8fa0a2;
-  font-size: 0.75rem;
+  color: #a9b7b8;
+  font-size: var(--reader-text-sm);
 }
 
 .reader-footer-links {
   display: flex;
-  gap: 18px;
-  font-size: 0.8125rem;
+  gap: var(--reader-space-3);
+  font-size: var(--reader-text-sm);
 }
 
 .reader-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--reader-space-2);
   color: inherit;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: rgba(202, 210, 208, 0.45);
+  text-underline-offset: 4px;
 }
 
 .reader-footer-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -347,7 +419,7 @@ body {
   font-size: 0.875rem;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 840px) {
   .reader-header-bar {
     height: 62px;
   }
@@ -367,10 +439,10 @@ body {
     align-items: stretch;
     gap: 0;
     padding: 9px 12px 14px;
-    border: 1px solid #dedbd1;
+    border: 1px solid var(--reader-line);
     border-top: 0;
     background: var(--reader-bg);
-    box-shadow: 0 12px 25px rgba(25, 39, 43, 0.09);
+    box-shadow: 0 12px 24px rgba(25, 39, 43, 0.09);
   }
 
   .reader-nav.is-open {
@@ -379,18 +451,20 @@ body {
 
   .reader-nav-link {
     min-height: 44px;
-    padding: 12px 8px;
-    border-bottom: 1px solid #e2ded4;
+    padding: var(--reader-space-3) var(--reader-space-2);
     border-radius: 0;
-    font-size: 0.875rem;
+    box-shadow: 0 -1px 0 var(--reader-line) inset;
   }
 
-  .reader-nav-link:last-child {
-    border-bottom: 0;
+  /* In the open menu the "here" mark is a bar on the left, since the bottom edge is a divider. */
+  .reader-nav-link[aria-current="page"] {
+    border-bottom-color: transparent;
+    box-shadow: 3px 0 0 var(--reader-amber-ink) inset;
+    padding-inline-start: var(--reader-space-3);
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .reader-shell,
   .reader-page-reading,
   .reader-page-hub,

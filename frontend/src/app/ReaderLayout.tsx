@@ -27,6 +27,9 @@ export function ReaderLayout() {
 
   return (
     <div className="reader-scope">
+      <a className="reader-skip-link" href="#reader-main">
+        Bỏ qua đến nội dung chính
+      </a>
       <header className="reader-header">
         <div className="reader-shell reader-header-bar">
           <Link to="/" className="reader-brand" onClick={closeMenu}>
@@ -71,7 +74,7 @@ export function ReaderLayout() {
           </nav>
         </div>
       </header>
-      <main className="reader-main">
+      <main id="reader-main" tabIndex={-1} className="reader-main">
         <Outlet />
       </main>
       <ReaderFooter />

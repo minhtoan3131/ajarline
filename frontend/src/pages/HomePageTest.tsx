@@ -92,10 +92,9 @@ async function waitForRequests(api: StubApiServer, count: number): Promise<void>
 }
 
 const HERO = { level: 1, name: /Hiểu một điều\.\s*Rồi đi tiếp từ đó\./ } as const
-const ROUTES = { name: 'Các cách bắt đầu học' } as const
 
 describe('HomePage', () => {
-  it('render_ShouldShowHeroStoryAndSearchWithoutBlocks_WhenAnswersAreStillLoading', () => {
+  it('render_ShouldShowHeroWithSearchAndNoBlocks_WhenAnswersAreStillLoading', () => {
     vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
 
     renderAppRoute('/')
@@ -103,8 +102,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', HERO)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Bắt đầu học/ })).toHaveAttribute('href', '#learn')
     expect(screen.getByRole('search')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Đọc câu chuyện Ajarline ↗' })).toHaveAttribute('href', '/about')
-    expect(screen.queryByRole('navigation', ROUTES)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Đọc câu chuyện Ajarline' })).toHaveAttribute('href', '/about')
     expect(screen.queryByRole('heading', { name: 'Java Concurrency' })).toBeNull()
     expect(screen.queryByRole('status')).toBeNull()
   })
@@ -116,8 +114,8 @@ describe('HomePage', () => {
 
     const title = await screen.findByRole('heading', { level: 3, name: 'Java Concurrency' })
     const feature = title.closest('article') as HTMLElement
-    expect(within(feature).getByRole('link', { name: 'Mở Series ↗' })).toHaveAttribute('href', '/series/java-concurrency')
-    expect(within(feature).getByRole('link', { name: 'Xem tất cả Series ↗' })).toHaveAttribute('href', '/series')
+    expect(within(feature).getByRole('link', { name: 'Mở Series' })).toHaveAttribute('href', '/series/java-concurrency')
+    expect(within(feature).getByRole('link', { name: 'Xem tất cả Series' })).toHaveAttribute('href', '/series')
     expect(within(feature).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
     expect(within(feature).getByText(/^Cập nhật/)).toHaveTextContent('Cập nhật 1 tháng 11, 2026')
     const outline = await screen.findByRole('complementary', { name: 'Các Module trong Series' })
@@ -156,15 +154,15 @@ describe('HomePage', () => {
         name: 'Java',
       }),
     ).toHaveAttribute('href', '/topics/java')
-    expect(within(standalone).getByRole('link', { name: 'Xem tất cả ↗' })).toHaveAttribute(
+    expect(within(standalone).getByRole('link', { name: 'Xem tất cả bài độc lập' })).toHaveAttribute(
       'href',
       '/articles?standalone=true',
     )
     const topics = await screen.findByRole('region', { name: 'Khám phá theo Topic' })
     expect(within(topics).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
     expect(within(topics).getByRole('link', { name: 'Spring Boot' })).toHaveAttribute('href', '/topics/spring-boot')
-    expect(within(topics).getByRole('link', { name: 'Xem tất cả chủ đề ↗' })).toHaveAttribute('href', '/topics')
-    expect(within(topics).getByRole('link', { name: 'Tìm nội dung ↗' })).toHaveAttribute('href', '/search')
+    expect(within(topics).getByRole('link', { name: 'Xem tất cả chủ đề' })).toHaveAttribute('href', '/topics')
+    expect(within(topics).queryByRole('link', { name: /Tìm nội dung/ })).toBeNull()
   })
 
   it('render_ShouldShowNewsTilesWithTopicsAndShortDateButNoSource_WhenNewsExist', async () => {
@@ -182,35 +180,21 @@ describe('HomePage', () => {
     expect(within(tiles[0]).getByText('04.11.2026')).toBeInTheDocument()
     expect(within(tiles[1]).getByText('Java / Spring Boot')).toBeInTheDocument()
     expect(within(tiles[1]).getByRole('link', { name: 'Đọc tin: JDK 26' })).toHaveAttribute('href', '/news/jdk-26')
-    expect(within(section).getByRole('link', { name: 'Xem toàn bộ Tin công nghệ ↗' })).toHaveAttribute('href', '/news')
+    expect(within(section).getByRole('link', { name: 'Xem toàn bộ Tin công nghệ' })).toHaveAttribute('href', '/news')
     expect(within(section).queryByText(/Nguồn/)).toBeNull()
   })
 
-  it('render_ShouldShowThreeRoutesInOrder_WhenEveryLearningBlockHasContent', async () => {
-    stubHome()
-
-    renderAppRoute('/')
-
-    await screen.findByRole('region', { name: 'Khám phá theo Topic' })
-    const routes = screen.getByRole('navigation', ROUTES)
-    expect(within(routes).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['01Học theo Series↗', '#series'],
-      ['02Bài độc lập↗', '#independent'],
-      ['03Theo Topic↗', '#topics'],
-    ])
-  })
-
   it.each<[Exclude<ShelfKey, 'news'>, string]>([
-    ['series', 'Học theo Series'],
-    ['standalone', 'Bài độc lập'],
-    ['topics', 'Theo Topic'],
-  ])('render_ShouldHideBlockAndRoute_WhenAnswerIsEmpty (%s)', async (key, routeName) => {
+    ['series', 'Series có cấu trúc'],
+    ['standalone', 'Bài viết độc lập'],
+    ['topics', 'Khám phá theo Topic'],
+  ])('render_ShouldHideBlock_WhenAnswerIsEmpty (%s)', async (key, blockLabel) => {
     const api = stubHome({ [key]: EMPTY[key] })
 
     renderAppRoute('/')
 
     await waitForRequests(api, key === 'series' ? 4 : 5)
-    expect(within(screen.getByRole('navigation', ROUTES)).queryByText(routeName)).toBeNull()
+    expect(screen.queryByText(blockLabel)).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
@@ -224,7 +208,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Java Concurrency' })).toBeInTheDocument()
   })
 
-  it('render_ShouldShowNoBlockAndNoRoute_WhenEveryAnswerIsEmpty', async () => {
+  it('render_ShouldShowNoBlock_WhenEveryAnswerIsEmpty', async () => {
     const api = stubHome(EMPTY)
 
     renderAppRoute('/')
@@ -232,7 +216,6 @@ describe('HomePage', () => {
     await waitForRequests(api, 4)
     expect(screen.getByRole('heading', HERO)).toBeInTheDocument()
     expect(screen.getByRole('search')).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', ROUTES)).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Bài viết độc lập' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Những thay đổi đáng để dừng lại.' })).toBeNull()
@@ -279,7 +262,6 @@ describe('HomePage', () => {
     await waitForRequests(api, 4)
     expect(screen.getByRole('heading', HERO)).toBeInTheDocument()
     expect(screen.getByRole('search')).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', ROUTES)).toBeNull()
   })
 
   it('submit_ShouldOpenSearchWithTheWords_WhenSearchIsSent', async () => {
@@ -288,7 +270,7 @@ describe('HomePage', () => {
     renderAppRoute('/')
 
     await user.type(screen.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' }), '  lập trình ')
-    await user.click(screen.getByRole('button', { name: 'Tìm kiếm →' }))
+    await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
 
     expect(screen.getByTestId('location')).toHaveTextContent('/search')
     expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('q')).toBe('lập trình')
@@ -300,7 +282,7 @@ describe('HomePage', () => {
     renderAppRoute('/')
 
     await user.type(screen.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' }), '   ')
-    await user.click(screen.getByRole('button', { name: 'Tìm kiếm →' }))
+    await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
 
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
   })

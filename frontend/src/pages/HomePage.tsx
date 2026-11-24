@@ -21,44 +21,24 @@ import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import './HomePage.css'
 
-// Static text of the Home page, taken from the reference page. Edit the words here.
-const HERO_LABEL = 'Tri thức công nghệ bằng tiếng Việt'
+// Static text of the Home page. Edit the words here.
 const HERO_TITLE_LINES = ['Hiểu một điều.', 'Rồi đi tiếp từ đó.']
-const HERO_DESCRIPTION =
-  'Ajarline là một không gian yên tĩnh để đọc, học và tra cứu công nghệ — với những bài viết được sắp xếp có hệ thống, giải thích đủ chậm để người mới có thể theo kịp.'
-const HERO_SMALL = 'Không chạy theo feed. Không ép tiến độ. Chỉ tập trung vào điều đáng hiểu.'
-const HERO_CAPTION = 'AJAR / LINE — Một cánh cửa hé mở và vệt sáng nhỏ.'
-const LEARN_INDEX = '01 / Học và khám phá'
+const HERO_TAGLINE = 'Một không gian độc lập để học và chia sẻ tri thức công nghệ.'
+const HERO_DESCRIPTION = 'Bài viết sắp xếp có hệ thống, giải thích đủ chậm để người mới theo kịp.'
+const HERO_SEARCH_HINT = 'Tìm trong bài viết, Module, Series và Tin công nghệ. Không cần tài khoản để đọc.'
 const LEARN_TITLE = 'Một vài cách để bắt đầu.'
 const LEARN_TEXT =
   'Bạn có thể đi theo một lộ trình có thứ tự, đọc một vấn đề độc lập hoặc bắt đầu từ chủ đề đang quan tâm.'
 const TOPICS_TITLE = 'Bắt đầu từ điều bạn quan tâm.'
 const TOPICS_TEXT = 'Chọn một chủ đề để lần theo các nội dung liên quan.'
-const PRINCIPLES_QUOTE =
-  'Một website học tập không cần giữ bạn ở lại lâu nhất. Nó cần giúp bạn rời đi với điều gì đó đã hiểu rõ hơn.'
-const PRINCIPLES_SOURCE = 'Nguyên tắc trải nghiệm của Ajarline'
-const PRINCIPLES = [
-  { name: 'Yên tĩnh', text: 'Không feed vô tận, không giật tít.' },
-  { name: 'Có cấu trúc', text: 'Biết mình đang ở đâu và nên đi tiếp thế nào.' },
-  { name: 'Đủ ấm', text: 'Có người phía sau, nhưng nội dung ở trước.' },
-  { name: 'Biết giới hạn', text: 'Dẫn nguồn, nói rõ điều chưa chắc chắn.' },
-]
-const NEWS_INDEX = '02 / Tin công nghệ'
 const NEWS_TITLE = 'Những thay đổi đáng để dừng lại.'
 const NEWS_TEXT =
   'Không cần theo kịp mọi cập nhật. Chỉ cần biết điều gì có liên quan, vì sao đáng chú ý và có thể kiểm chứng ở đâu.'
-const ORIGIN_INDEX = '03 / Về Ajarline'
 const ORIGIN_TITLE = 'Một khoảng học riêng tư, nhưng không đóng kín.'
 const ORIGIN_TEXT = [
   'Hình ảnh khởi nguồn của Ajarline là một căn phòng nhỏ vẫn sáng đèn giữa đêm. Một cánh cửa hé mở, và một vệt sáng mảnh đi ra ngoài.',
   'Những gì được học một cách nghiêm túc có thể trở thành tri thức hữu ích khi được chia sẻ cẩn thận.',
 ]
-const ORIGIN_VISUAL = 'AJAR + LINE / HÉ MỞ'
-const FIND_INDEX = '04 / Tra cứu'
-const FIND_TITLE = 'Bạn đang muốn hiểu điều gì?'
-const FIND_TEXT =
-  'Có thể bắt đầu bằng một khái niệm, công nghệ hoặc một câu hỏi cụ thể. Không cần tài khoản để đọc.'
-const FIND_HINT = 'Tìm trong bài viết, Module, Series và Tin công nghệ.'
 
 /** Items each block shows, as on the reference page. The server accepts 1 to 50. */
 const FEATURED_SERIES_SIZE = 1
@@ -116,51 +96,32 @@ export function HomePage() {
   const standaloneShelf = shelfOfCollection(standalone.state)
   const newsShelf = shelfOfCollection(news.state)
 
-  const routes: { anchor: string; label: string }[] = []
-  if (seriesShelf.kind === 'items') {
-    routes.push({ anchor: '#series', label: 'Học theo Series' })
-  }
-  if (standaloneShelf.kind === 'items') {
-    routes.push({ anchor: '#independent', label: 'Bài độc lập' })
-  }
-  if (topicShelf.kind === 'items') {
-    routes.push({ anchor: '#topics', label: 'Theo Topic' })
-  }
-
   return (
     <ReaderPage width="full">
       <title>Ajarline</title>
       <div className="reader-home">
-        <section className="hero" aria-labelledby="hero-title">
+        <section className="hero reader-dark" aria-labelledby="hero-title">
           <div className="hero-grid">
             <div className="hero-copy">
-              <div>
-                <div className="hero-label">{HERO_LABEL}</div>
-                <h1 id="hero-title">
-                  {HERO_TITLE_LINES[0]}
-                  <br />
-                  {HERO_TITLE_LINES[1]}
-                </h1>
-                <p className="hero-description">{HERO_DESCRIPTION}</p>
-                <div className="hero-actions">
-                  <a className="hero-primary" href="#learn">
-                    Bắt đầu học <span aria-hidden="true">↗</span>
-                  </a>
-                  <a className="hero-secondary" href="#origin">
-                    Vì sao có Ajarline? ↗
-                  </a>
-                </div>
+              <h1 id="hero-title">
+                {HERO_TITLE_LINES[0]}
+                <br />
+                {HERO_TITLE_LINES[1]}
+              </h1>
+              <p className="hero-tagline">{HERO_TAGLINE}</p>
+              <p className="hero-description">{HERO_DESCRIPTION}</p>
+              <HomeSearch />
+              <div className="hero-actions">
+                <a className="hero-primary" href="#learn">
+                  Bắt đầu học
+                </a>
+                <a className="hero-secondary" href="#origin">
+                  Vì sao có Ajarline?
+                </a>
               </div>
-              <div className="hero-small">{HERO_SMALL}</div>
             </div>
             <div className="hero-visual" aria-hidden="true">
-              <div className="floor-glow" />
-              <div className="door-frame">
-                <div className="door-recess" />
-                <div className="door-leaf" />
-                <div className="door-slit" />
-              </div>
-              <div className="hero-visual-caption">{HERO_CAPTION}</div>
+              <div className="light-line" />
             </div>
           </div>
         </section>
@@ -168,24 +129,9 @@ export function HomePage() {
         <section className="section" id="learn" aria-labelledby="learn-title">
           <div className="shell">
             <div className="section-heading">
-              <span className="section-index">{LEARN_INDEX}</span>
-              <div>
-                <h2 id="learn-title">{LEARN_TITLE}</h2>
-                <p>{LEARN_TEXT}</p>
-              </div>
+              <h2 id="learn-title">{LEARN_TITLE}</h2>
+              <p>{LEARN_TEXT}</p>
             </div>
-            {routes.length > 0 && (
-              <nav aria-label="Các cách bắt đầu học" className="learning-nav">
-                <span className="learning-nav-label">Chọn đường đi</span>
-                {routes.map((route, index) => (
-                  <a key={route.anchor} href={route.anchor}>
-                    <span>{twoDigits(index + 1)}</span>
-                    <b>{route.label}</b>
-                    <i aria-hidden="true">↗</i>
-                  </a>
-                ))}
-              </nav>
-            )}
             <FeaturedSeriesBlock shelf={seriesShelf} onRetry={series.retry} />
             <LearningBottom
               standalone={standaloneShelf}
@@ -196,51 +142,17 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="principles-section" aria-label="Nguyên tắc trải nghiệm">
-          <div className="shell principles-grid">
-            <blockquote className="principles-quote">
-              {PRINCIPLES_QUOTE}
-              <footer>{PRINCIPLES_SOURCE}</footer>
-            </blockquote>
-            <div className="principle-list">
-              {PRINCIPLES.map((principle) => (
-                <div key={principle.name} className="principle">
-                  <b>{principle.name}</b>
-                  <span>{principle.text}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <NewsBlock shelf={newsShelf} onRetry={news.retry} />
 
-        <section className="section" id="origin" aria-labelledby="origin-title">
-          <div className="shell origin-layout">
-            <div className="origin-visual" aria-hidden="true">
-              <span>{ORIGIN_VISUAL}</span>
-            </div>
-            <div className="origin-copy">
-              <span className="section-index">{ORIGIN_INDEX}</span>
-              <h2 id="origin-title">{ORIGIN_TITLE}</h2>
-              {ORIGIN_TEXT.map((text) => (
-                <p key={text}>{text}</p>
-              ))}
-              <Link className="link-accent" to={ABOUT_PATH}>
-                Đọc câu chuyện Ajarline ↗
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="find" id="find" aria-labelledby="find-heading">
-          <div className="shell find-grid">
-            <div>
-              <span className="micro-label">{FIND_INDEX}</span>
-              <h2 id="find-heading">{FIND_TITLE}</h2>
-              <p>{FIND_TEXT}</p>
-            </div>
-            <HomeSearch />
+        <section className="section origin" id="origin" aria-labelledby="origin-title">
+          <div className="shell origin-copy">
+            <h2 id="origin-title">{ORIGIN_TITLE}</h2>
+            {ORIGIN_TEXT.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            <Link className="link-accent" to={ABOUT_PATH}>
+              Đọc câu chuyện Ajarline
+            </Link>
           </div>
         </section>
       </div>
@@ -290,7 +202,7 @@ function FeaturedSeriesBlock({ shelf, onRetry }: { shelf: HomeShelf<SeriesSummar
   return (
     <div className="series-feature" id="series">
       <article aria-labelledby="featured-series-title">
-        <div className="micro-label">Series · Có cấu trúc</div>
+        <div className="micro-label">Series có cấu trúc</div>
         <h3 id="featured-series-title">{series.title}</h3>
         <p>{series.summary}</p>
         <p className="feature-meta">
@@ -299,10 +211,10 @@ function FeaturedSeriesBlock({ shelf, onRetry }: { shelf: HomeShelf<SeriesSummar
         <TopicTags topics={series.topics} label={`Chủ đề của ${series.title}`} />
         <div className="feature-links">
           <Link className="link-accent" to={seriesPath(series.slug)}>
-            Mở Series ↗
+            Mở Series
           </Link>
           <Link className="link-accent" to={seriesIndexPath()}>
-            Xem tất cả Series ↗
+            Xem tất cả Series
           </Link>
         </div>
       </article>
@@ -363,7 +275,7 @@ function LearningBottom({ standalone, onRetryStandalone, topics, onRetryTopics }
             </span>
             {standalone.kind === 'items' && (
               <Link className="link-accent" to={standaloneIndexPath()}>
-                Xem tất cả ↗
+                Xem tất cả bài độc lập
               </Link>
             )}
           </div>
@@ -371,9 +283,9 @@ function LearningBottom({ standalone, onRetryStandalone, topics, onRetryTopics }
             <BlockError text="Không tải được bài viết độc lập do lỗi kết nối hoặc máy chủ." onRetry={onRetryStandalone} />
           ) : (
             <>
-              <h4>
+              <h3>
                 <Link to={articlePath(standalone.items[0].slug)}>{standalone.items[0].title}</Link>
-              </h4>
+              </h3>
               <p>{standalone.items[0].summary}</p>
               <TopicTags topics={standalone.items[0].topics} label={`Chủ đề của ${standalone.items[0].title}`} />
             </>
@@ -386,20 +298,15 @@ function LearningBottom({ standalone, onRetryStandalone, topics, onRetryTopics }
             <span className="micro-label" id="topics-label">
               Khám phá theo Topic
             </span>
-            <span className="label-links">
-              <Link className="link-accent" to={TOPIC_INDEX_PATH}>
-                Xem tất cả chủ đề ↗
-              </Link>
-              <Link className="link-accent" to={SEARCH_PATH}>
-                Tìm nội dung ↗
-              </Link>
-            </span>
+            <Link className="link-accent" to={TOPIC_INDEX_PATH}>
+              Xem tất cả chủ đề
+            </Link>
           </div>
           {topics.kind === 'failed' ? (
             <BlockError text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ." onRetry={onRetryTopics} />
           ) : (
             <>
-              <h4>{TOPICS_TITLE}</h4>
+              <h3>{TOPICS_TITLE}</h3>
               <p>{TOPICS_TEXT}</p>
               <ul className="topic-links" aria-label="Các chủ đề">
                 {topics.items.map((topic) => (
@@ -425,16 +332,13 @@ function NewsBlock({ shelf, onRetry }: { shelf: HomeShelf<NewsSummary>; onRetry:
     <section className="section" id="news" aria-labelledby="news-title">
       <div className="shell">
         <div className="section-heading">
-          <span className="section-index">{NEWS_INDEX}</span>
-          <div>
-            <h2 id="news-title">{NEWS_TITLE}</h2>
-            <p>{NEWS_TEXT}</p>
-            {shelf.kind === 'items' && (
-              <Link className="link-accent news-head-link" to={newsIndexPath()}>
-                Xem toàn bộ Tin công nghệ ↗
-              </Link>
-            )}
-          </div>
+          <h2 id="news-title">{NEWS_TITLE}</h2>
+          <p>{NEWS_TEXT}</p>
+          {shelf.kind === 'items' && (
+            <Link className="link-accent news-head-link" to={newsIndexPath()}>
+              Xem toàn bộ Tin công nghệ
+            </Link>
+          )}
         </div>
         {shelf.kind === 'failed' ? (
           <BlockError text="Không tải được tin do lỗi kết nối hoặc máy chủ." onRetry={onRetry} />
@@ -463,7 +367,7 @@ function NewsTile({ news }: { news: NewsSummary }): ReactNode {
       </div>
       <div className="news-tile-bottom">
         <Link className="link-accent" to={newsPath(news.slug)} aria-label={`Đọc tin: ${news.title}`}>
-          Đọc tin ↗
+          Đọc tin
         </Link>
       </div>
     </article>
@@ -495,8 +399,8 @@ function HomeSearch() {
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <button type="submit">Tìm kiếm →</button>
-      <span className="search-hint">{FIND_HINT}</span>
+      <button type="submit">Tìm kiếm</button>
+      <span className="search-hint">{HERO_SEARCH_HINT}</span>
     </form>
   )
 }
