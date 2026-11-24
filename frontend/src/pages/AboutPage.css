@@ -3,9 +3,9 @@
  * The opening and the name are the dark room; the page then opens onto paper,
  * the way a private study is shared outside. A thin amber line runs down the
  * left of every chapter, the "line" of the name, with a mark at each chapter.
- * The only picture is a geometric gap of light in the opening, drawn once
- * (brand §5: no door repeated, no lamp, no book). It widens once on load,
- * the one motion that means something; reduced motion keeps it still.
+ * The only picture is a door left ajar in the opening, shown once (brand §5:
+ * no door repeated, no lamp, no book). It fades in once on load, the one
+ * motion that means something; reduced motion keeps it still.
  * Every value comes from the Reader tokens in app.css. Breakpoints: 840 and 600.
  */
 .reader-scope .reader-about-page {
@@ -54,10 +54,12 @@
   display: flex;
   align-items: center;
   min-height: min(86vh, 760px);
-  padding: var(--reader-space-8) 0;
-  background:
-    radial-gradient(60% 70% at 78% 55%, color-mix(in srgb, var(--reader-amber) 12%, transparent), transparent 70%),
-    var(--reader-night);
+  /*
+   * The words and the door sit a little above the middle: the light on the
+   * floor fills part of the space below, so even space would look short there.
+   */
+  padding: calc(var(--reader-space-8) - 0.75rem) 0 calc(var(--reader-space-8) + 0.75rem);
+  background: var(--reader-night);
   color: var(--reader-on-night);
 }
 
@@ -106,61 +108,56 @@
   line-height: 1.6;
 }
 
-/* Two panels and a narrow lit gap between them, light spilling on the floor. */
-.reader-scope .reader-about-page .gap-of-light {
+/*
+ * A door left ajar in a dark room: a picture (shared/assets/door-ajar.webp), shown
+ * brightened so its dark matches the room's colour, and its edges fade out,
+ * so there is no frame to it. It is wider than its column
+ * and overflows it on both sides, under the words. It fades in once on load.
+ */
+.reader-scope .reader-about-page .opening-copy {
   position: relative;
-  justify-self: center;
-  width: min(100%, 18rem);
-  height: 28rem;
+  z-index: 1;
 }
 
-.reader-scope .reader-about-page .panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: calc(50% - 2px);
-  border: 1px solid color-mix(in srgb, var(--reader-on-night-soft) 16%, transparent);
+/*
+ * The door's foot stands level with the baseline of the lead's last line: the
+ * two columns align at their bottoms, and the picture hangs below by what lies
+ * under the foot in it (282 of 1286 px, as a share of its width), less the
+ * half line under the baseline (0.5rem). It also rises above by the empty dark
+ * over the door's top (190 of 1286 px), so the hero centres the door itself,
+ * not the picture's margins.
+ */
+.reader-scope .reader-about-page .opening-copy {
+  align-self: end;
 }
 
-.reader-scope .reader-about-page .panel-left {
-  left: 0;
-  background: linear-gradient(90deg, var(--reader-night-deep), color-mix(in srgb, var(--reader-night-deep) 80%, black));
+.reader-scope .reader-about-page .gap-of-light {
+  --door-width: 40rem;
+
+  align-self: end;
+  justify-self: stretch;
+  margin-top: calc(var(--door-width) * -190 / 1286);
+  margin-bottom: calc(var(--door-width) * -282 / 1286 + 0.5rem);
+  pointer-events: none;
 }
 
-.reader-scope .reader-about-page .panel-right {
-  right: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--reader-night-deep) 75%, black), var(--reader-night-deep));
-}
-
-.reader-scope .reader-about-page .slit {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 4px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--reader-amber) 35%, transparent), var(--reader-amber) 18%, color-mix(in srgb, var(--reader-amber) 55%, white) 60%, var(--reader-amber));
-  box-shadow: 0 0 28px 6px color-mix(in srgb, var(--reader-amber) 38%, transparent);
-  transform: translateX(-50%);
-  animation: about-open 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
-}
-
-.reader-scope .reader-about-page .spill {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 30rem;
-  height: 7rem;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--reader-amber) 30%, transparent), color-mix(in srgb, var(--reader-amber) 0%, transparent));
-  clip-path: polygon(49.6% 0, 50.4% 0, 100% 100%, 0 100%);
-  transform: translateX(-50%);
-  animation: about-spill 1.4s ease-out 0.5s both;
-}
-
-@keyframes about-open {
-  from {
-    width: 0;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--reader-amber) 0%, transparent);
-  }
+/*
+ * The eye takes the gap of light as the door's mark, not the picture's box.
+ * Centred by its box, the door reads left; so the gap (x 751 of 1286 px)
+ * stands 6rem in from the shell's right edge, a little right of centre.
+ */
+.reader-scope .reader-about-page .door-image {
+  position: relative;
+  left: calc(100% - var(--reader-space-9));
+  display: block;
+  width: var(--door-width);
+  max-width: none;
+  height: auto;
+  /* The picture's dark is #0f1d21; brightened 1.27 times it is the room's own --reader-night. */
+  filter: brightness(1.27);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  transform: translateX(calc(-751 / 1286 * 100%));
+  animation: about-spill 1.6s ease-out 0.25s both;
 }
 
 @keyframes about-spill {
@@ -633,11 +630,19 @@
     font-size: var(--reader-text-5xl);
   }
 
+  /* One column: the picture sits under the words, nothing to stand level with. */
+  .reader-scope .reader-about-page :is(.opening-copy, .gap-of-light) {
+    align-self: auto;
+  }
+
   .reader-scope .reader-about-page .gap-of-light {
-    justify-self: start;
-    width: 12rem;
-    height: 16rem;
-    margin-left: var(--reader-space-7);
+    margin-block: 0;
+  }
+
+  /* Under the words, the door is centred: the gap at the column's middle. */
+  .reader-scope .reader-about-page .door-image {
+    left: 50%;
+    width: min(28rem, 120%);
   }
 
   .reader-scope .reader-about-page .chapter {
@@ -727,10 +732,6 @@
     font-size: var(--reader-text-lg);
   }
 
-  .reader-scope .reader-about-page .gap-of-light {
-    margin-left: var(--reader-space-5);
-  }
-
   .reader-scope .reader-about-page .name-equation {
     font-size: var(--reader-text-6xl);
   }
@@ -774,7 +775,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-about-page :is([data-reveal], .slit, .spill) {
+  .reader-scope .reader-about-page :is([data-reveal], .door-image) {
     animation: none;
     transition: none;
   }

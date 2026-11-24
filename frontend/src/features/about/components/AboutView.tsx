@@ -6,6 +6,7 @@ import { standaloneIndexPath } from '../../article-browsing/articleRoutes'
 import { seriesIndexPath } from '../../learning-navigation/learningRoutes'
 import { newsIndexPath } from '../../news-reading/newsRoutes'
 import { useRevealOnScroll } from '../useRevealOnScroll'
+import doorAjarImage from '../../../shared/assets/door-ajar.webp'
 
 interface ContentWay {
   kind: string
@@ -96,12 +97,9 @@ export function AboutView() {
               hiểu một điều được đặt cao hơn việc chạy theo mọi thứ đang xảy ra.
             </p>
           </div>
-          {/* Two panels and the gap between them: a door left ajar, drawn as geometry only. */}
+          {/* A door left ajar in a dark room, light through the gap and on the floor. Decoration only. */}
           <div aria-hidden="true" className="gap-of-light">
-            <span className="panel panel-left" />
-            <span className="slit" />
-            <span className="panel panel-right" />
-            <span className="spill" />
+            <img alt="" className="door-image" decoding="async" src={doorAjarImage} />
           </div>
         </div>
       </section>
