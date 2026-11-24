@@ -1,448 +1,511 @@
 /*
- * Series Hub. Selectors are scoped to this page so they never reach another
- * page. Site chrome (header, footer) stays in app.css.
+ * Series Hub: a short intro, then an editorial catalog in rows (ux/design.md §6).
+ * Every value comes from the Reader tokens in app.css. Site chrome (header,
+ * footer, focus ring) stays in app.css. Breakpoints: 840 and 600.
  */
 .reader-scope .reader-series-hub {
-  --bg: #f8f4ec;
-  --paper: #fffdf8;
-  --ink: #19272b;
-  --muted: #69767a;
-  --line: #d8d4c8;
-  --line-strong: #b8b3a7;
-  --amber: #d8a94f;
-  --green: #315f58;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-
-  color: var(--ink);
-  font: 400 15px/1.65 var(--sans);
+  color: var(--reader-ink);
+  font-size: var(--reader-text-md);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-.reader-scope .reader-series-hub a {
-  color: inherit;
-  text-decoration: none;
+.reader-scope .reader-series-hub :is(h1, h2, h3, p, ol, ul) {
+  margin: 0;
+}
+
+.reader-scope .reader-series-hub :is(ol, ul) {
+  padding: 0;
+  list-style: none;
 }
 
 .reader-scope .reader-series-hub .shell {
-  width: min(1180px, calc(100% - 40px));
+  width: min(1180px, calc(100% - 2.5rem));
   margin-inline: auto;
 }
 
-/* Concise intro: not a Home hero. */
+/* A link that stands alone in a block: green, underlined, 44px tall. */
+.reader-scope .reader-series-hub :is(.after-path a, .reader-pagination-link, .reader-state a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--reader-green);
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.reader-scope .reader-series-hub :is(.after-path a, .reader-pagination-link, .reader-state a):hover {
+  color: var(--reader-green-hover);
+}
+
+/* ---------- Intro: title on the left, the three levels on the right ---------- */
+
 .reader-scope .reader-series-hub .intro {
-  padding: 47px 0 36px;
-  border-bottom: 1px solid var(--line);
+  padding: var(--reader-space-8) 0 var(--reader-space-7);
+  background: var(--reader-bg);
+  border-bottom: 1px solid var(--reader-line);
 }
 
 .reader-scope .reader-series-hub .intro-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 330px);
-  gap: 62px;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--reader-space-8);
   align-items: end;
 }
 
-.reader-scope .reader-series-hub .eyebrow {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: #886a34;
-  font: 650 11px/1.4 var(--mono);
-  letter-spacing: .085em;
-  text-transform: uppercase;
-}
-
-.reader-scope .reader-series-hub .eyebrow:before {
+/* The brand mark at "Vừa" level: one short amber line above the page title. */
+.reader-scope .reader-series-hub .intro-main::before {
   content: "";
-  width: 26px;
-  height: 1px;
-  background: #b89554;
+  display: block;
+  width: var(--reader-space-7);
+  height: 3px;
+  margin-bottom: var(--reader-space-5);
+  background: var(--reader-amber);
 }
 
 .reader-scope .reader-series-hub .intro h1 {
-  font-size: clamp(38px, 4.3vw, 54px);
-  line-height: 1.16;
-  font-weight: 630;
-  letter-spacing: -.034em;
-  margin: 17px 0;
+  font-size: var(--reader-text-5xl);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .reader-scope .reader-series-hub .intro-lead {
-  font-size: 15px;
-  line-height: 1.82;
-  max-width: 710px;
-  margin: 0;
-  color: #606f73;
+  max-width: 48ch;
+  margin-top: var(--reader-space-4);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-lg);
+  line-height: 1.6;
 }
 
-.reader-scope .reader-series-hub .intro-side {
-  padding: 0 0 3px 24px;
-  border-left: 1px solid #cbc6b8;
+.reader-scope .reader-series-hub .intro-aside h2 {
+  font-size: var(--reader-text-sm);
+  font-weight: 650;
 }
 
-.reader-scope .reader-series-hub .intro-side .side-label {
-  display: block;
-  color: #778587;
-  font: 700 10px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .09em;
-  margin-bottom: 13px;
-}
-
-.reader-scope .reader-series-hub .reading-route {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.reader-scope .reader-series-hub .reading-route b {
-  font-size: 12px;
-  font-weight: 680;
-}
-
-.reader-scope .reader-series-hub .reading-route i {
-  color: #a98d54;
-  font-size: 14px;
-  font-style: normal;
-}
-
-.reader-scope .reader-series-hub .intro-side p {
-  max-width: 290px;
-  margin: 0;
-  color: #758083;
-  font-size: 12px;
-  line-height: 1.75;
-}
-
-/* Library header. */
-.reader-scope .reader-series-hub .catalog {
-  padding: 37px 0 95px;
-  background: var(--paper);
-}
-
-.reader-scope .reader-series-hub .catalog-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 25px;
-  margin-bottom: 24px;
-}
-
-.reader-scope .reader-series-hub .catalog-title {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.reader-scope .reader-series-hub .catalog-kicker {
-  font: 700 10px/1 var(--mono);
-  letter-spacing: .085em;
-  text-transform: uppercase;
-  color: #7f8b8c;
-}
-
-.reader-scope .reader-series-hub .catalog h2.catalog-heading {
-  font-size: 24px;
-  font-weight: 630;
-  line-height: 1.34;
-  letter-spacing: -.021em;
-  margin: 0;
-}
-
-/* High-density editorial index: no big cards, no image illustrations. */
-.reader-scope .reader-series-hub .series-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line-strong);
-}
-
-.reader-scope .reader-series-hub .series-item {
-  display: grid;
-  grid-template-columns: 60px minmax(0, 1fr) 145px;
-  gap: 27px;
-  padding: 29px 2px 32px 0;
-  border-bottom: 1px solid var(--line);
+/*
+ * The levels step inward, joined by one thin line: the shape of the content
+ * tree, not a decoration.
+ */
+.reader-scope .reader-series-hub .levels {
   position: relative;
-  transition: background .2s ease;
+  display: grid;
+  gap: var(--reader-space-3);
+  margin-top: var(--reader-space-4);
+  font-size: var(--reader-text-sm);
+  line-height: 1.5;
 }
 
-.reader-scope .reader-series-hub .series-item:before {
+.reader-scope .reader-series-hub .levels::before {
   content: "";
   position: absolute;
-  top: 26px;
-  bottom: 28px;
+  top: 0.6em;
+  /* Ends at the branch of the last level, whose text takes two lines. */
+  bottom: 2.4em;
+  left: 4px;
+  width: 1px;
+  background: var(--reader-line-strong);
+}
+
+.reader-scope .reader-series-hub .levels li {
+  position: relative;
+  padding-left: var(--reader-space-5);
+}
+
+.reader-scope .reader-series-hub .levels li:nth-child(2) {
+  margin-left: var(--reader-space-4);
+}
+
+.reader-scope .reader-series-hub .levels li:nth-child(3) {
+  margin-left: var(--reader-space-6);
+}
+
+/* A short branch from the line to each level. */
+.reader-scope .reader-series-hub .levels li::before {
+  content: "";
+  position: absolute;
+  top: 0.6em;
+  left: 4px;
+  width: var(--reader-space-3);
+  height: 1px;
+  background: var(--reader-line-strong);
+}
+
+.reader-scope .reader-series-hub .levels li:nth-child(2)::before {
+  left: calc(4px - var(--reader-space-4));
+  width: calc(var(--reader-space-3) + var(--reader-space-4));
+}
+
+.reader-scope .reader-series-hub .levels li:nth-child(3)::before {
+  left: calc(4px - var(--reader-space-6));
+  width: calc(var(--reader-space-3) + var(--reader-space-6));
+}
+
+.reader-scope .reader-series-hub .levels li::after {
+  content: "";
+  position: absolute;
+  top: calc(0.6em - 3px);
+  left: calc(4px + var(--reader-space-3) - 3px);
+  width: 7px;
+  height: 7px;
+  border-radius: var(--reader-radius-full);
+  background: var(--reader-green);
+}
+
+.reader-scope .reader-series-hub .levels li:first-child::after {
+  background: var(--reader-amber);
+}
+
+.reader-scope .reader-series-hub .levels b {
+  display: block;
+  color: var(--reader-ink);
+  font-weight: 650;
+}
+
+.reader-scope .reader-series-hub .levels span {
+  color: var(--reader-muted);
+}
+
+/* ---------- Catalog ---------- */
+
+.reader-scope .reader-series-hub .catalog {
+  padding: var(--reader-space-7) 0 var(--reader-space-8);
+  background: var(--reader-paper);
+}
+
+.reader-scope .reader-series-hub .catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--reader-space-2) var(--reader-space-5);
+  padding-bottom: var(--reader-space-4);
+  border-bottom: 2px solid var(--reader-ink);
+}
+
+.reader-scope .reader-series-hub .catalog-head h2 {
+  font-size: var(--reader-text-3xl);
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.reader-scope .reader-series-hub .catalog-order {
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+}
+
+/*
+ * One row: the A–Z letter, the Series, its update date and an arrow. A new
+ * letter starts under a stronger rule, so the index reads in groups.
+ */
+.reader-scope .reader-series-hub .series-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 9rem 44px;
+  gap: var(--reader-space-5);
+  align-items: start;
+  padding: var(--reader-space-6) var(--reader-space-4) var(--reader-space-6) 0;
+  border-top: 1px solid var(--reader-line);
+  transition: background-color 0.16s ease;
+}
+
+.reader-scope .reader-series-hub .series-item:first-child {
+  border-top: 0;
+}
+
+.reader-scope .reader-series-hub .series-item.starts-letter:not(:first-child) {
+  border-top-color: var(--reader-line-strong);
+}
+
+/* The amber "you are here" line: short at rest, full height on hover and focus. */
+.reader-scope .reader-series-hub .series-item::before {
+  content: "";
+  position: absolute;
+  top: var(--reader-space-6);
   left: 0;
-  width: 2px;
-  background: #ceaa60;
-  opacity: 0;
-  transition: opacity .2s ease;
+  width: 3px;
+  height: 0;
+  background: var(--reader-amber);
+  transition: height 0.2s ease, top 0.2s ease;
 }
 
-.reader-scope .reader-series-hub .series-item:hover {
-  background: rgba(251, 250, 245, .58);
+.reader-scope .reader-series-hub .series-item:is(:hover, :has(h3 a:focus-visible)) {
+  background: var(--reader-paper-deep);
 }
 
-.reader-scope .reader-series-hub .series-item:hover:before {
-  opacity: 1;
+.reader-scope .reader-series-hub .series-item:is(:hover, :has(h3 a:focus-visible))::before {
+  top: 0;
+  height: 100%;
 }
 
-.reader-scope .reader-series-hub .ordinal {
-  color: #a8aa9f;
-  font: 650 26px/1 var(--sans);
-  letter-spacing: -.055em;
-  padding: 8px 0 0 13px;
-  font-variant-numeric: tabular-nums;
+.reader-scope .reader-series-hub .series-item:has(h3 a:focus-visible) {
+  outline: 2px solid var(--reader-focus);
+  outline-offset: 2px;
 }
 
-.reader-scope .reader-series-hub .series-content {
+.reader-scope .reader-series-hub .letter {
+  padding-left: var(--reader-space-5);
+  color: var(--reader-green);
+  font-size: var(--reader-text-5xl);
+  font-weight: 300;
+  line-height: 1;
+  opacity: 0.4;
+}
+
+.reader-scope .reader-series-hub .series-body {
   min-width: 0;
 }
 
-.reader-scope .reader-series-hub .series-topline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font: 700 10px/1.5 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .035em;
+.reader-scope .reader-series-hub .series-body h3 {
+  font-size: var(--reader-text-2xl);
+  font-weight: 620;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
 }
 
-.reader-scope .reader-series-hub .content-kind {
-  color: #859294;
-  font-weight: 500;
+.reader-scope .reader-series-hub .series-body h3 a {
+  color: var(--reader-ink);
+  text-decoration: none;
 }
 
-/* The mockup uses h2 here; the page uses h3 under the catalog h2. */
-.reader-scope .reader-series-hub .series-content h3 {
-  margin: 10px 0 11px;
-  font-size: clamp(19px, 2.1vw, 23px);
-  line-height: 1.44;
-  letter-spacing: -.017em;
-  font-weight: 625;
+/* The title link covers the whole row. */
+.reader-scope .reader-series-hub .series-body h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-.reader-scope .reader-series-hub .series-content h3 a:hover {
-  color: var(--green);
+.reader-scope .reader-series-hub .series-body h3 a:focus-visible {
+  outline: none;
 }
 
-.reader-scope .reader-series-hub .title-arrow {
-  margin-left: 9px;
-  color: #a5b3ac;
-  display: inline-block;
-  font-size: 15px;
-  vertical-align: 4px;
-  transition: transform .15s ease;
+.reader-scope .reader-series-hub .series-item:hover h3 a {
+  color: var(--reader-green);
 }
 
-.reader-scope .reader-series-hub .series-content h3 a:hover .title-arrow {
-  transform: translate(2px, -2px);
-  color: var(--green);
+.reader-scope .reader-series-hub .series-summary {
+  max-width: 62ch;
+  margin-top: var(--reader-space-2);
+  color: var(--reader-muted);
 }
 
-.reader-scope .reader-series-hub .series-content p {
-  max-width: 760px;
-  margin: 0;
-  color: #647276;
-  font-size: 13px;
-  line-height: 1.78;
-}
-
-/* Topics are links to their Topic Home, in the chip style of the mockup. */
+/* Topic links sit above the row link, so each keeps its own target. */
 .reader-scope .reader-series-hub .topics {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 7px;
   flex-wrap: wrap;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
+  gap: var(--reader-space-3) var(--reader-space-2);
+  margin-top: var(--reader-space-4);
 }
 
-.reader-scope .reader-series-hub .topic {
+.reader-scope .reader-series-hub .topics a {
+  position: relative;
   display: inline-flex;
-  border: 1px solid #d8d3c7;
-  padding: 3px 8px;
-  border-radius: 999px;
-  color: #617577;
-  font-size: 10px;
-  line-height: 1.5;
-  background: #f8f6ef;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--reader-space-3);
+  background: var(--reader-paper);
+  border: 1px solid var(--reader-line-strong);
+  border-radius: var(--reader-radius-full);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-sm);
+  text-decoration: none;
 }
 
-.reader-scope .reader-series-hub a.topic:hover {
-  border-color: var(--green);
-  color: var(--green);
+/* A 44px hit area around a 32px chip. */
+.reader-scope .reader-series-hub .topics a::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
-.reader-scope .reader-series-hub .series-aside {
-  padding-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-end;
+.reader-scope .reader-series-hub .topics a:hover {
+  border-color: var(--reader-green);
+  color: var(--reader-green);
 }
 
-.reader-scope .reader-series-hub .aside-label {
-  color: #939d9e;
-  font: 700 10px/1 var(--mono);
-  letter-spacing: .07em;
-  text-transform: uppercase;
+.reader-scope .reader-series-hub .series-meta {
+  padding-top: var(--reader-space-1);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  text-align: right;
 }
 
-.reader-scope .reader-series-hub .series-aside time {
-  color: #67787c;
-  font: 600 12px/1.5 var(--mono);
+.reader-scope .reader-series-hub .series-meta time {
+  display: block;
+  color: var(--reader-ink-soft);
+  font-variant-numeric: tabular-nums;
 }
 
-.reader-scope .reader-series-hub .aside-line {
-  margin-top: 3px;
-  width: 23px;
-  height: 1px;
-  background: #b4bbaf;
+.reader-scope .reader-series-hub .series-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--reader-green);
+  border-radius: var(--reader-radius-full);
+  color: var(--reader-green);
+  pointer-events: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.reader-scope .reader-series-hub .series-go svg {
+  transition: transform 0.16s ease;
+}
+
+.reader-scope .reader-series-hub .series-item:is(:hover, :has(h3 a:focus-visible)) .series-go {
+  background: var(--reader-green);
+  color: var(--reader-paper);
+}
+
+.reader-scope .reader-series-hub .series-item:hover .series-go svg {
+  transform: translateX(2px);
 }
 
 /* Loading, failure, empty list and pagination sit where the rows would be. */
 .reader-scope .reader-series-hub .catalog-state {
-  padding: 24px 0 0;
+  padding-top: var(--reader-space-5);
 }
 
-.reader-scope .reader-series-hub .catalog-end {
-  padding: 24px 0 0;
+.reader-scope .reader-series-hub .series-list {
+  border-bottom: 1px solid var(--reader-line-strong);
 }
 
-.reader-scope .reader-series-hub .catalog-end:empty {
-  display: none;
+.reader-scope .reader-series-hub .catalog-end:not(:empty) {
+  padding-top: var(--reader-space-5);
 }
 
-.reader-scope .reader-series-hub .outro {
-  border-top: 1px solid var(--line);
-  padding: 29px 0 34px;
-  display: flex;
-  justify-content: space-between;
-  gap: 25px;
-  color: #6c787b;
-  font-size: 13px;
+.reader-scope .reader-series-hub .reader-pagination {
+  margin-top: 0;
 }
 
-.reader-scope .reader-series-hub .outro b {
-  color: #3e565a;
-  font-weight: 650;
+/* ---------- Two other ways in ---------- */
+
+.reader-scope .reader-series-hub .after-catalog {
+  padding: var(--reader-space-7) 0;
+  background: var(--reader-band);
 }
 
-.reader-scope .reader-series-hub .outro a {
-  color: #315f66;
-  border-bottom: 1px solid #a5b6b2;
-  font-weight: 700;
+.reader-scope .reader-series-hub .after-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--reader-space-6);
 }
 
-@media (max-width: 900px) {
+.reader-scope .reader-series-hub .after-path {
+  padding-left: var(--reader-space-5);
+  border-left: 1px solid var(--reader-line-strong);
+}
+
+.reader-scope .reader-series-hub .after-path h2 {
+  font-size: var(--reader-text-xl);
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.reader-scope .reader-series-hub .after-path p {
+  max-width: 44ch;
+  margin-top: var(--reader-space-2);
+  color: var(--reader-muted);
+}
+
+.reader-scope .reader-series-hub .after-path a {
+  margin-top: var(--reader-space-2);
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 840px) {
+  .reader-scope .reader-series-hub .intro {
+    padding: var(--reader-space-7) 0 var(--reader-space-6);
+  }
+
   .reader-scope .reader-series-hub .intro-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .reader-scope .reader-series-hub .intro-side {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 15px 0 0;
-  }
-
-  .reader-scope .reader-series-hub .intro-side p {
-    max-width: none;
-  }
-
-  .reader-scope .reader-series-hub .series-item {
-    grid-template-columns: 48px minmax(0, 1fr) 115px;
-    gap: 16px;
-  }
-}
-
-@media (max-width: 640px) {
-  .reader-scope .reader-series-hub .shell {
-    width: calc(100% - 28px);
-  }
-
-  .reader-scope .reader-series-hub .intro {
-    padding: 30px 0 26px;
+    gap: var(--reader-space-6);
   }
 
   .reader-scope .reader-series-hub .intro h1 {
-    font-size: 39px;
-    margin: 15px 0 13px;
-    line-height: 1.18;
-  }
-
-  .reader-scope .reader-series-hub .intro-lead {
-    font-size: 14px;
-  }
-
-  .reader-scope .reader-series-hub .intro-side {
-    padding-top: 13px;
-  }
-
-  .reader-scope .reader-series-hub .catalog {
-    padding: 28px 0 55px;
-  }
-
-  .reader-scope .reader-series-hub .catalog-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 17px;
-  }
-
-  .reader-scope .reader-series-hub .catalog h2.catalog-heading {
-    font-size: 22px;
+    font-size: var(--reader-text-4xl);
   }
 
   .reader-scope .reader-series-hub .series-item {
-    grid-template-columns: 31px minmax(0, 1fr);
-    gap: 12px;
-    padding: 24px 0 26px;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 44px;
+    gap: var(--reader-space-4);
   }
 
-  .reader-scope .reader-series-hub .ordinal {
-    font-size: 17px;
-    padding: 7px 0 0 2px;
+  .reader-scope .reader-series-hub .letter {
+    padding-left: var(--reader-space-4);
+    font-size: var(--reader-text-4xl);
   }
 
-  .reader-scope .reader-series-hub .series-content h3 {
-    font-size: 20px;
-    line-height: 1.46;
-  }
-
-  .reader-scope .reader-series-hub .series-content p {
-    font-size: 12.5px;
-  }
-
-  .reader-scope .reader-series-hub .series-aside {
+  /* The date moves under the Topics, in the Series column. */
+  .reader-scope .reader-series-hub .series-meta {
     grid-column: 2;
+    grid-row: 2;
     padding-top: 0;
-    align-items: flex-start;
-    gap: 2px;
+    text-align: left;
   }
 
-  .reader-scope .reader-series-hub .series-aside .aside-label,
-  .reader-scope .reader-series-hub .aside-line {
+  .reader-scope .reader-series-hub .series-meta time {
+    display: inline;
+  }
+
+  .reader-scope .reader-series-hub .series-go {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 600px) {
+  .reader-scope .reader-series-hub .shell {
+    width: calc(100% - 2rem);
+  }
+
+  .reader-scope .reader-series-hub .intro-lead {
+    font-size: var(--reader-text-md);
+  }
+
+  .reader-scope .reader-series-hub .catalog {
+    padding: var(--reader-space-6) 0 var(--reader-space-7);
+  }
+
+  .reader-scope .reader-series-hub .catalog-head h2 {
+    font-size: var(--reader-text-2xl);
+  }
+
+  .reader-scope .reader-series-hub .series-item {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: var(--reader-space-3);
+    padding: var(--reader-space-5) 0;
+  }
+
+  .reader-scope .reader-series-hub .letter {
+    padding-left: var(--reader-space-3);
+    font-size: var(--reader-text-2xl);
+  }
+
+  .reader-scope .reader-series-hub .series-body h3 {
+    font-size: var(--reader-text-xl);
+  }
+
+  .reader-scope .reader-series-hub .series-go {
     display: none;
   }
 
-  .reader-scope .reader-series-hub .series-aside time {
-    font-size: 10px;
-    color: #849193;
-  }
-
-  .reader-scope .reader-series-hub .outro {
-    flex-direction: column;
-    gap: 8px;
+  .reader-scope .reader-series-hub .after-grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-series-hub *,
-  .reader-scope .reader-series-hub *::before {
+  .reader-scope .reader-series-hub :is(*, *::before) {
     transition: none !important;
   }
 }

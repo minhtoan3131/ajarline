@@ -198,7 +198,7 @@ describe('SeriesIndexPage', () => {
     renderAppRoute('/series')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Series' })).toBeInTheDocument()
-    expect(screen.getByText(/^Một chủ đề, một mạch học có thứ tự/)).toBeInTheDocument()
+    expect(screen.getByText(/^Mỗi Series là một mạch học có thứ tự/)).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Đang tải danh sách Series…')
   })
 
@@ -228,19 +228,28 @@ describe('SeriesIndexPage', () => {
     expect(list.querySelector('time')).toHaveAttribute('datetime', '2026-11-20T02:00:00Z')
   })
 
-  it('render_ShouldNumberSeriesInApiOrder_WhenFirstPageIsOpen', async () => {
+  it('render_ShouldShowEachLetterOnceInApiOrder_WhenTitlesShareALetter', async () => {
+    // Given: the server sorts by title, so Series with the same first letter are neighbours
+    const springBoot = seriesSummary({ id: '5b1c2d3e-4f50-4a61-8b72-c3d4e5f60718', slug: 'spring-boot', title: 'Spring Boot', topics: [] })
     new StubApiServer()
-      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary(), SECOND_SERIES])))
+      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary(), springBoot, SECOND_SERIES])))
       .install()
 
+    // When
     renderAppRoute('/series')
 
+    // Then
     const list = await screen.findByRole('list', { name: 'Các Series' })
-    expect(within(list).getByText('01')).toBeInTheDocument()
-    expect(within(list).getByText('02')).toBeInTheDocument()
+    const letters = [...list.querySelectorAll(':scope > li > .letter')].map((letter) => letter.textContent)
+    expect(letters).toEqual(['J', 'S', ''])
+    expect(within(list).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'Java Concurrency',
+      'Spring Boot',
+      'Spring Security',
+    ])
   })
 
-  it('render_ShouldContinueOrderNumbers_WhenPageIsNotTheFirst', async () => {
+  it('render_ShouldShowLetterOfFirstSeries_WhenPageIsNotTheFirst', async () => {
     new StubApiServer()
       .on('GET', seriesCollectionApiPath(1), jsonResponse(200, seriesCollectionResponse([SECOND_SERIES], { page: 1 })))
       .install()
@@ -248,8 +257,8 @@ describe('SeriesIndexPage', () => {
     renderAppRoute('/series?page=1')
 
     const list = await screen.findByRole('list', { name: 'Các Series' })
-    expect(within(list).getByText('21')).toBeInTheDocument()
-    expect(within(list).queryByText('01')).toBeNull()
+    expect(list.querySelector('.letter')).toHaveTextContent('S')
+    expect(list.querySelector('.letter')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('render_ShouldShowNoCount_WhenSeriesExist', async () => {
@@ -263,25 +272,30 @@ describe('SeriesIndexPage', () => {
     expect(screen.getByRole('main')).not.toHaveTextContent(/\d+\s+(Series|mục|kết quả)/)
   })
 
-  it('render_ShouldLinkToSearch_WhenListIsShown', async () => {
+  it('render_ShouldLinkToSearchAndTopics_WhenListIsShown', async () => {
     new StubApiServer()
       .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary()])))
       .install()
 
     renderAppRoute('/series')
 
-    expect(await screen.findByRole('link', { name: 'Tìm nội dung trực tiếp ↗' })).toHaveAttribute('href', '/search')
+    expect(await screen.findByRole('link', { name: 'Tìm nội dung trực tiếp' })).toHaveAttribute('href', '/search')
+    expect(screen.getByRole('link', { name: 'Xem các chủ đề' })).toHaveAttribute('href', '/topics')
   })
 
-  it('render_ShouldExplainSeriesBesideIntro_WhenPageOpens', () => {
+  it('render_ShouldExplainTheThreeLevelsBesideIntro_WhenPageOpens', () => {
     new StubApiServer()
       .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary()])))
       .install()
 
     renderAppRoute('/series')
 
-    const aside = screen.getByRole('complementary', { name: 'Series là gì?' })
-    expect(aside).toHaveTextContent('Series→Module→Bài viết')
+    const aside = screen.getByRole('complementary', { name: 'Một Series gồm những gì?' })
+    expect(within(aside).getAllByRole('listitem').map((item) => item.querySelector('b')?.textContent)).toEqual([
+      'Series',
+      'Module',
+      'Bài viết',
+    ])
     expect(screen.getByRole('heading', { level: 2, name: 'Các Series hiện có' })).toBeInTheDocument()
   })
 
