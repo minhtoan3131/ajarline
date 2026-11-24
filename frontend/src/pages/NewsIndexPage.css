@@ -168,61 +168,6 @@
   color: var(--reader-muted);
 }
 
-/* The kicker above a title: a colored square and the Topic name. */
-.reader-scope .reader-news-home .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--reader-space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Above the link that covers its block, so a tag opens its own Topic. */
-.reader-scope .reader-news-home .tags a {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--reader-space-2);
-  min-height: 28px;
-  color: var(--reader-ink-soft);
-  font-size: var(--reader-text-sm);
-  font-weight: 620;
-  text-decoration: none;
-}
-
-.reader-scope .reader-news-home .tags a::before {
-  content: "";
-  flex: none;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 2px;
-  background: var(--swatch);
-}
-
-/* A 44px hit area around a 28px line. */
-.reader-scope .reader-news-home .tags a::after {
-  content: "";
-  position: absolute;
-  inset: -8px -4px;
-}
-
-.reader-scope .reader-news-home .tags a:hover {
-  color: var(--reader-green);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.reader-scope .reader-news-home .tags .swatch-1 { --swatch: var(--reader-swatch-1); }
-.reader-scope .reader-news-home .tags .swatch-2 { --swatch: var(--reader-swatch-2); }
-.reader-scope .reader-news-home .tags .swatch-3 { --swatch: var(--reader-swatch-3); }
-.reader-scope .reader-news-home .tags .swatch-4 { --swatch: var(--reader-swatch-4); }
-.reader-scope .reader-news-home .tags .swatch-5 { --swatch: var(--reader-swatch-5); }
-.reader-scope .reader-news-home .tags .swatch-6 { --swatch: var(--reader-swatch-6); }
-.reader-scope .reader-news-home .tags .swatch-7 { --swatch: var(--reader-swatch-7); }
-.reader-scope .reader-news-home .tags .swatch-8 { --swatch: var(--reader-swatch-8); }
-
 /* Each item is one block: its title link covers it, the focus ring wraps it. */
 .reader-scope .reader-news-home :is(.lead-story, .brief, .row) {
   position: relative;

@@ -1,12 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
+import { NewsTopicTags } from '../features/news-reading/components/NewsTopicTags'
 import type { NewsCollectionPage, NewsSummary } from '../features/news-reading/model/newsCollection'
 import { newsIndexPath, newsPath } from '../features/news-reading/newsRoutes'
 import { useNewsIndex, type NewsIndexState } from '../features/news-reading/useNewsIndex'
 import { searchParamsOf } from '../features/search/model/searchQuery'
-import { topicSwatchOf } from '../features/topic-browsing/model/topicSwatch'
-import { topicHomePath } from '../features/topic-browsing/topicRoutes'
 import { formatReaderShortDate, readerDateParts } from '../shared/lib/formatReaderDate'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
 import { Pagination } from '../shared/ui/Pagination'
@@ -270,26 +269,8 @@ function DateLine({ iso }: { iso: string }) {
   )
 }
 
-/**
- * The Topics of an item, as the kicker above its title: a colored square and
- * the name, each a link to its Topic Home. The color stands in for a picture:
- * the eye finds "a Java item" before it reads. It is never the only signal.
- */
 function TopicTags({ news }: { news: NewsSummary }) {
-  if (news.topics.length === 0) {
-    return null
-  }
-  return (
-    <ul aria-label={`Chủ đề của ${news.title}`} className="tags">
-      {news.topics.map((topic) => (
-        <li key={topic.id}>
-          <Link className={`swatch-${topicSwatchOf(topic.slug)}`} to={topicHomePath(topic.slug)}>
-            {topic.name}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
+  return <NewsTopicTags topics={news.topics} label={`Chủ đề của ${news.title}`} />
 }
 
 interface MonthGroup {

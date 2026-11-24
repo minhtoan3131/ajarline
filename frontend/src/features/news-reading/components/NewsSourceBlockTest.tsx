@@ -43,7 +43,7 @@ describe('NewsSourceBlock', () => {
   it('render_ShouldShowSourceDate_WhenSourceHasPublishedAt', () => {
     render(<NewsSourceBlock source={source()} />)
 
-    expect(sourceRegion()).toHaveTextContent(/Nguồn đăng\s+3 tháng 11/)
+    expect(sourceRegion()).toHaveTextContent(/Nguồn đăng ngày\s+3 tháng 11/)
   })
 
   it('render_ShouldShowNoSourceDate_WhenSourcePublishedAtIsNull', () => {
