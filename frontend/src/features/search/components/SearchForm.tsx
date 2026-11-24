@@ -57,8 +57,8 @@ export function SearchForm({ query, failure, onSearch }: SearchFormProps) {
       <div className="search-row">
         <div className="search-input-wrap">
           <svg aria-hidden="true" className="search-icon" fill="none" height="20" viewBox="0 0 24 24" width="20">
-            <circle cx="10.5" cy="10.5" r="7.2" stroke="currentColor" strokeWidth="1.6" />
-            <path d="m16 16 5 5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+            <circle cx="10.5" cy="10.5" r="7.2" stroke="currentColor" strokeWidth="1.8" />
+            <path d="m16 16 5 5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
           </svg>
           <input
             ref={inputRef}
@@ -67,22 +67,24 @@ export function SearchForm({ query, failure, onSearch }: SearchFormProps) {
             name="q"
             className="search-input"
             aria-label="Từ khóa tìm kiếm"
-            placeholder="Tìm kiến thức, chủ đề hoặc vấn đề…"
+            placeholder="Ví dụ: Java memory visibility"
             autoComplete="off"
             maxLength={MAX_QUERY_LENGTH}
             value={text}
             onChange={(event) => setText(event.target.value)}
             aria-invalid={failure === 'query'}
-            aria-describedby={failure === 'query' ? 'search-query-error' : undefined}
+            aria-describedby={failure === 'query' ? 'search-query-error search-hint' : 'search-hint'}
           />
           {text !== '' && (
             <button aria-label="Xóa từ khóa" className="clear-query" type="button" onClick={clearText}>
-              ×
+              <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 16 16" width="16">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+              </svg>
             </button>
           )}
         </div>
         <button className="search-submit" type="submit">
-          Tìm kiếm <span aria-hidden="true">↗</span>
+          Tìm kiếm
         </button>
       </div>
       {failure === 'query' && (
@@ -90,36 +92,30 @@ export function SearchForm({ query, failure, onSearch }: SearchFormProps) {
           Từ khóa cần có từ 1 đến 300 ký tự. Hãy sửa lại rồi tìm tiếp.
         </p>
       )}
-      <div className="search-helper">
-        <span>Có thể tìm bằng tiếng Việt có dấu hoặc không dấu, hoặc bằng thuật ngữ tiếng Anh.</span>
-        <span>Nhấn Enter để tìm</span>
-      </div>
+      <p id="search-hint" className="search-hint">
+        Gõ câu tự nhiên, tiếng Việt có dấu hay không dấu, hoặc thuật ngữ tiếng Anh đều được.
+      </p>
       <div className="filter-area">
-        <div className="filter-heading" id="search-filter-heading">
-          Loại nội dung
+        <div aria-labelledby="search-filter-heading" className="filter-controls" role="group">
+          <span className="filter-heading" id="search-filter-heading">
+            Loại nội dung
+          </span>
+          <FilterChip label="Tất cả" pressed={selected.length === 0} onPress={() => setSelected([])} />
+          {SEARCH_TYPE_OPTIONS.map((option) => (
+            <FilterChip
+              key={option.token}
+              label={option.label}
+              pressed={selected.includes(option.token)}
+              onPress={() => toggle(option.token)}
+            />
+          ))}
         </div>
-        <div className="filters-body">
-          <div aria-labelledby="search-filter-heading" className="filter-controls" role="group">
-            <FilterChip label="Tất cả" pressed={selected.length === 0} onPress={() => setSelected([])} />
-            {SEARCH_TYPE_OPTIONS.map((option) => (
-              <FilterChip
-                key={option.token}
-                label={option.label}
-                pressed={selected.includes(option.token)}
-                onPress={() => toggle(option.token)}
-              />
-            ))}
-          </div>
-          {failure === 'types' && (
-            <p className="search-error" role="alert">
-              Bộ lọc loại nội dung chưa hợp lệ. Hãy chọn lại bộ lọc rồi tìm tiếp.
-            </p>
-          )}
-          <p className="filter-note">
-            Không chọn loại cụ thể nghĩa là tìm trong toàn bộ nội dung công khai. Có thể chọn nhiều loại cùng lúc; bộ
-            lọc có hiệu lực khi bạn bấm Tìm kiếm.
+        {failure === 'types' && (
+          <p className="search-error" role="alert">
+            Bộ lọc loại nội dung chưa hợp lệ. Hãy chọn lại bộ lọc rồi tìm tiếp.
           </p>
-        </div>
+        )}
+        <p className="filter-note">Chọn được nhiều loại. Bộ lọc áp dụng khi bạn bấm Tìm kiếm.</p>
       </div>
     </form>
   )
@@ -127,7 +123,10 @@ export function SearchForm({ query, failure, onSearch }: SearchFormProps) {
 
 function FilterChip({ label, pressed, onPress }: { label: string; pressed: boolean; onPress: () => void }) {
   return (
-    <button aria-pressed={pressed} className={pressed ? 'filter is-selected' : 'filter'} type="button" onClick={onPress}>
+    <button aria-pressed={pressed} className="filter" type="button" onClick={onPress}>
+      <svg aria-hidden="true" className="filter-check" fill="none" height="14" viewBox="0 0 14 14" width="14">
+        <path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+      </svg>
       {label}
     </button>
   )

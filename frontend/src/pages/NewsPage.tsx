@@ -2,7 +2,6 @@ import { Link, useParams } from 'react-router'
 
 import { MarkdownRenderer } from '../features/content-rendering/MarkdownRenderer'
 import { NewsSourceBlock } from '../features/news-reading/components/NewsSourceBlock'
-import { NewsTopicTags } from '../features/news-reading/components/NewsTopicTags'
 import type { NewsSummary } from '../features/news-reading/model/newsCollection'
 import type { PublicNews } from '../features/news-reading/model/publicNews'
 import { newsIndexPath, newsPath } from '../features/news-reading/newsRoutes'
@@ -10,6 +9,7 @@ import { useNewsIndex } from '../features/news-reading/useNewsIndex'
 import { usePublicNews } from '../features/news-reading/usePublicNews'
 import { EDITORIAL_PROFILE } from '../shared/content/editorialProfile'
 import { formatReaderDate, formatReaderShortDate, readerDateParts } from '../shared/lib/formatReaderDate'
+import { TopicTags } from '../features/topic-browsing/components/TopicTags'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
@@ -91,7 +91,7 @@ function NewsHeader({ news }: { news: PublicNews }) {
           <DayMark iso={news.publishedAt} />
         </div>
         <div className="news-main">
-          <NewsTopicTags topics={news.topics} label="Chủ đề của tin" />
+          <TopicTags topics={news.topics} label="Chủ đề của tin" />
           <h1 id="news-title">{news.title}</h1>
           <p className="news-lead">{news.summary}</p>
           <p className="byline">
@@ -154,7 +154,7 @@ function OtherNews({ currentId }: { currentId: string }) {
           <ul aria-label="Các tin mới khác" className="other-list">
             {others.map((item) => (
               <li key={item.id} className="other">
-                <NewsTopicTags topics={item.topics} label={`Chủ đề của ${item.title}`} />
+                <TopicTags topics={item.topics} label={`Chủ đề của ${item.title}`} />
                 <h3>
                   <Link to={newsPath(item.slug)}>{item.title}</Link>
                 </h3>

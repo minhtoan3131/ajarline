@@ -4,10 +4,20 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { renderAppRoute } from '../app/testsupport/renderAppRoute'
 import { searchApiPath, searchResponse } from '../features/search/fixture/searchFixture'
-import { contentItem, JAVA_TOPIC_REF } from '../features/topic-browsing/fixture/publicTopicFixture'
+import {
+  contentItem,
+  JAVA_TOPIC_REF,
+  topicDiscovery,
+  TOPICS_PATH,
+} from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
 const SEARCHBOX = { name: 'Từ khóa tìm kiếm' }
+
+/** The search requests a fetch spy saw. The page may also ask for the Topics to browse. */
+function searchCalls(fetchSpy: ReturnType<typeof vi.fn>): string[] {
+  return fetchSpy.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('/search'))
+}
 
 describe('SearchPage', () => {
   it('render_ShouldShowTheFormAndSendNothing_WhenThereIsNoQuery', () => {
@@ -18,7 +28,7 @@ describe('SearchPage', () => {
 
     expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveValue('')
     expect(screen.queryByText('Chưa tìm thấy kết quả phù hợp.')).toBeNull()
-    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(searchCalls(fetchSpy)).toEqual([])
   })
 
   it('render_ShouldNotSearch_WhenTheQueryIsOnlySpaces', () => {
@@ -28,7 +38,7 @@ describe('SearchPage', () => {
     renderAppRoute('/search?q=%20%20')
 
     expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveValue('')
-    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(searchCalls(fetchSpy)).toEqual([])
   })
 
   it('render_ShouldShowResultsWithTypeContextAndTopics_WhenTheServerFindsItems', async () => {
@@ -90,7 +100,8 @@ describe('SearchPage', () => {
     expect(await screen.findByRole('heading', { level: 3, name: 'Chưa tìm thấy kết quả phù hợp.' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Bỏ bộ lọc' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Khám phá Series' })).toHaveAttribute('href', '/series')
+    expect(screen.getByRole('link', { name: 'Xem các Series' })).toHaveAttribute('href', '/series')
+    expect(screen.getByRole('link', { name: 'Duyệt theo chủ đề' })).toHaveAttribute('href', '/topics')
   })
 
   it('click_ShouldClearQueryAndFilter_WhenResetIsPressedAfterNoResult', async () => {
@@ -102,7 +113,7 @@ describe('SearchPage', () => {
 
     expect(screen.getByTestId('search').textContent).toBe('')
     expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveValue('')
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 2, name: /Kết quả cho/ })).toBeNull()
   })
 
   it('click_ShouldEmptyTheBoxAndKeepTheUrl_WhenClearIsPressed', async () => {
@@ -215,7 +226,9 @@ describe('SearchPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Thread cơ bản' })).toHaveAttribute('href', '/modules/thread-co-ban')
     expect(screen.getByTestId('search')).toHaveTextContent('?q=java+spring&types=module')
-    expect(api.requests.map((request) => request.path)).toEqual([searchApiPath('java spring', { types: 'module' })])
+    expect(api.requests.map((request) => request.path).filter((path) => path.includes('/search'))).toEqual([
+      searchApiPath('java spring', { types: 'module' }),
+    ])
   })
 
   it('submit_ShouldNotSearch_WhenTheBoxIsBlank', async () => {
@@ -227,7 +240,7 @@ describe('SearchPage', () => {
     await user.type(screen.getByRole('searchbox', SEARCHBOX), '   ')
     await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
 
-    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(searchCalls(fetchSpy)).toEqual([])
     expect(screen.getByTestId('search').textContent).toBe('')
   })
 
@@ -285,5 +298,47 @@ describe('SearchPage', () => {
     expect(screen.getByRole('link', { name: 'Bài A' })).toBeInTheDocument()
     expect(screen.queryByText('Chưa tìm thấy kết quả phù hợp.')).toBeNull()
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+  })
+
+  it('render_ShouldOfferTopicsAndBrowsePages_WhenThereIsNoQuery', async () => {
+    new StubApiServer().on('GET', TOPICS_PATH, jsonResponse(200, topicDiscovery(JAVA_TOPIC_REF))).install()
+
+    renderAppRoute('/search')
+
+    const browse = screen.getByRole('region', { name: 'Chưa biết gõ gì?' })
+    const topics = await within(browse).findByRole('list', { name: 'Các chủ đề công khai' })
+    expect(within(topics).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
+    expect(within(browse).getByRole('link', { name: 'Các Series học theo lộ trình' })).toHaveAttribute('href', '/series')
+    expect(within(browse).getByRole('link', { name: 'Tin công nghệ mới đăng' })).toHaveAttribute('href', '/news')
+  })
+
+  it('render_ShouldSayWhichTypesTheResultsAreLimitedTo_WhenTheUrlHasAFilter', async () => {
+    new StubApiServer()
+      .on('GET', searchApiPath('java', { types: 'article,news' }), jsonResponse(200, searchResponse([contentItem()])))
+      .install()
+
+    renderAppRoute('/search?q=java&types=article,news')
+
+    expect(await screen.findByText('Chỉ trong: Bài viết, Tin công nghệ')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Chưa biết gõ gì?' })).toBeNull()
+  })
+
+  it('click_ShouldEmptyTheResultsAndGoBackToTheStart_WhenStartOverIsPressed', async () => {
+    new StubApiServer()
+      .on('GET', searchApiPath('java', { types: 'news' }), jsonResponse(200, searchResponse([contentItem()])))
+      .on('GET', TOPICS_PATH, jsonResponse(200, topicDiscovery(JAVA_TOPIC_REF)))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/search?q=java&types=news')
+    await screen.findByRole('list', { name: 'Kết quả tìm kiếm' })
+
+    await user.click(screen.getByRole('button', { name: 'Tìm với từ khóa khác' }))
+
+    expect(screen.getByTestId('search').textContent).toBe('')
+    expect(screen.queryByRole('list', { name: 'Kết quả tìm kiếm' })).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Tìm trong Ajarline' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveValue('')
+    expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'true')
   })
 })

@@ -26,17 +26,12 @@ export function SearchResults({ items, hasMore, more, onLoadMore }: SearchResult
       )}
       {hasMore ? (
         <div className="results-more">
-          <button type="button" className="reset" disabled={more === 'loading'} onClick={onLoadMore}>
+          <button type="button" className="secondary-button" disabled={more === 'loading'} onClick={onLoadMore}>
             {more === 'loading' ? 'Đang tải…' : more === 'failed' ? 'Thử lại' : 'Xem thêm'}
           </button>
         </div>
       ) : (
-        <div className="results-end">
-          <span>Đã hiển thị tất cả kết quả phù hợp.</span>
-          <a href="#search-input">
-            Tìm với từ khóa khác <span aria-hidden="true">↑</span>
-          </a>
-        </div>
+        <p className="results-end">Đã hiển thị tất cả kết quả phù hợp.</p>
       )}
     </>
   )

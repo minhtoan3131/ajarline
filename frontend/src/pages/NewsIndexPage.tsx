@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
-import { NewsTopicTags } from '../features/news-reading/components/NewsTopicTags'
 import type { NewsCollectionPage, NewsSummary } from '../features/news-reading/model/newsCollection'
 import { newsIndexPath, newsPath } from '../features/news-reading/newsRoutes'
 import { useNewsIndex, type NewsIndexState } from '../features/news-reading/useNewsIndex'
@@ -9,6 +8,7 @@ import { searchParamsOf } from '../features/search/model/searchQuery'
 import { formatReaderShortDate, readerDateParts } from '../shared/lib/formatReaderDate'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
 import { Pagination } from '../shared/ui/Pagination'
+import { TopicTags } from '../features/topic-browsing/components/TopicTags'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import './NewsIndexPage.css'
@@ -184,7 +184,7 @@ function LatestBand({ lead, briefs }: { lead: NewsSummary; briefs: NewsSummary[]
         </h2>
         <article className="lead-story">
           <div className="lead-main">
-            <TopicTags news={lead} />
+            <NewsTags news={lead} />
             <h3>
               <Link to={newsPath(lead.slug)}>{lead.title}</Link>
             </h3>
@@ -198,7 +198,7 @@ function LatestBand({ lead, briefs }: { lead: NewsSummary; briefs: NewsSummary[]
           <ul aria-label="Các tin mới khác" className="briefs">
             {briefs.map((news) => (
               <li key={news.id} className="brief">
-                <TopicTags news={news} />
+                <NewsTags news={news} />
                 <h3>
                   <Link to={newsPath(news.slug)}>{news.title}</Link>
                 </h3>
@@ -247,7 +247,7 @@ function NewsRow({ news }: { news: NewsSummary }) {
         <span className="row-weekday">{capitalize(weekday)}</span>
       </time>
       <div className="row-copy">
-        <TopicTags news={news} />
+        <NewsTags news={news} />
         <h4>
           <Link to={newsPath(news.slug)}>{news.title}</Link>
         </h4>
@@ -269,8 +269,8 @@ function DateLine({ iso }: { iso: string }) {
   )
 }
 
-function TopicTags({ news }: { news: NewsSummary }) {
-  return <NewsTopicTags topics={news.topics} label={`Chủ đề của ${news.title}`} />
+function NewsTags({ news }: { news: NewsSummary }) {
+  return <TopicTags topics={news.topics} label={`Chủ đề của ${news.title}`} />
 }
 
 interface MonthGroup {

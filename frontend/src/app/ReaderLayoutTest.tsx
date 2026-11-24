@@ -202,7 +202,7 @@ describe('ReaderLayout', () => {
 
     await user.click(within(mainNavigation()).getByRole('link', { name: 'Tìm kiếm' }))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Bạn đang muốn tìm hiểu điều gì?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Tìm trong Ajarline' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/search')
   })
 })

@@ -25,11 +25,11 @@ export function SearchStateMessage({ state, onRetry, onClearFilter, onReset }: S
     case 'failed':
       // A wrong query or type is reported at its own field.
       return state.failure === 'general' ? (
-        <div className="empty" role="alert">
+        <div className="empty is-error" role="alert">
           <h3>Search hiện không thể hoàn thành.</h3>
           <p>Có thể do lỗi kết nối hoặc máy chủ. Từ khóa và bộ lọc vẫn được giữ nguyên.</p>
           <div className="empty-actions">
-            <button type="button" className="reset" onClick={onRetry}>
+            <button type="button" className="secondary-button" onClick={onRetry}>
               Thử lại
             </button>
           </div>
@@ -65,20 +65,17 @@ function LoadedMessage({
           </p>
           <div className="empty-actions">
             {view.filtered ? (
-              <button type="button" className="reset" onClick={onClearFilter}>
+              <button type="button" className="secondary-button" onClick={onClearFilter}>
                 Bỏ bộ lọc
               </button>
             ) : (
-              <button type="button" className="reset" onClick={onReset}>
+              <button type="button" className="secondary-button" onClick={onReset}>
                 Đặt lại tìm kiếm
               </button>
             )}
-            <Link to={seriesIndexPath()}>
-              Khám phá Series <span aria-hidden="true">↗</span>
-            </Link>
-            <Link to={newsIndexPath()}>
-              Xem Tin công nghệ <span aria-hidden="true">↗</span>
-            </Link>
+            <Link to="/topics">Duyệt theo chủ đề</Link>
+            <Link to={seriesIndexPath()}>Xem các Series</Link>
+            <Link to={newsIndexPath()}>Xem tin công nghệ</Link>
           </div>
         </div>
       )
@@ -88,7 +85,7 @@ function LoadedMessage({
           <h3>Không còn kết quả ở trang này.</h3>
           <p>Nội dung có thể đã thay đổi trong lúc bạn xem. Hãy tìm lại từ đầu.</p>
           <div className="empty-actions">
-            <button type="button" className="reset" onClick={onRetry}>
+            <button type="button" className="secondary-button" onClick={onRetry}>
               Tìm lại
             </button>
           </div>

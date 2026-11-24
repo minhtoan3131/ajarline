@@ -65,6 +65,8 @@ body {
   --reader-swatch-6: #8a6420;
   --reader-swatch-7: #9a4a6b;
   --reader-swatch-8: #5d7a3a;
+  /* Errors a Reader can fix (a query, a filter). Text on paper, above 4.5:1. */
+  --reader-error: #a2462f;
   --reader-canvas: #ffffff;
   --reader-code: #eef2ee;
   --reader-code-line: #dbe2db;
