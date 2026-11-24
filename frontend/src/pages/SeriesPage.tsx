@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 
+import { articlePath } from '../features/article-reading/articleRoutes'
 import { MarkdownRenderer } from '../features/content-rendering/MarkdownRenderer'
 import { SeriesModuleAccordion } from '../features/learning-navigation/components/SeriesModuleAccordion'
 import { seriesIndexPath } from '../features/learning-navigation/learningRoutes'
@@ -42,65 +43,82 @@ export function SeriesPage() {
   }
 }
 
-/** Series Home: intro, overview, the Module accordion, then a way back to the Series list. */
+/**
+ * Series Home: the Series head with a way to start, the overview, then the
+ * Modules as stations on one route that ends with ways to go on.
+ */
 function SeriesHome({ series }: { series: PublicSeries }) {
-  const moduleCount = `${String(series.modules.length).padStart(2, '0')} Module`
+  const firstModule = series.modules[0]
+  const firstArticle = firstModule.articles[0]
+  const articleCount = series.modules.reduce((sum, item) => sum + item.articles.length, 0)
 
   return (
     <div className="reader-series-home">
       <title>{`${series.title} · Ajarline`}</title>
-      <div className="shell">
-        <nav aria-label="Đường dẫn điều hướng" className="breadcrumb">
-          <Link to="/">Trang chủ</Link>
-          <span aria-hidden="true" className="separator">
-            /
-          </span>
-          <Link to={seriesIndexPath()}>Series</Link>
-          <span aria-hidden="true" className="separator">
-            /
-          </span>
-          <span aria-current="page">{series.title}</span>
-        </nav>
-        <section aria-labelledby="series-title" className="intro">
-          <div className="intro-grid">
-            <div className="intro-main">
-              <span className="eyebrow">Series / Lộ trình học</span>
+      <header className="series-head">
+        <div className="shell">
+          <nav aria-label="Đường dẫn điều hướng" className="breadcrumbs">
+            <Link to="/">Trang chủ</Link>
+            <span aria-hidden="true">/</span>
+            <Link to={seriesIndexPath()}>Series</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{series.title}</span>
+          </nav>
+          <div className="head-grid">
+            <div className="head-main">
               <h1 id="series-title">{series.title}</h1>
-              <p className="intro-description">{series.summary}</p>
+              <p className="lead">{series.summary}</p>
               {series.topics.length > 0 && (
-                <ul className="intro-topics" aria-label="Chủ đề của Series">
+                <ul className="topics" aria-label="Chủ đề của Series">
                   {series.topics.map((topic) => (
                     <li key={topic.id}>
-                      <Link className="topic" to={topicHomePath(topic.slug)}>
-                        {topic.name}
-                      </Link>
+                      <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
                     </li>
                   ))}
                 </ul>
               )}
               <SeriesDates publishedAt={series.publishedAt} updatedAt={series.updatedAt} />
             </div>
-            <aside aria-label="Tổng quan lộ trình" className="intro-note">
-              <span className="eyebrow-small">Trong Series này</span>
-              <strong>{moduleCount}</strong>
-              <p>{NOTE_TEXT}</p>
-              <a href="#modules">
-                Xem mục lục Series <span aria-hidden="true">↓</span>
+            <aside aria-labelledby="series-start-title" className="start-panel">
+              <h2 id="series-start-title">Bắt đầu Series</h2>
+              <p className="start-count">
+                {series.modules.length} Module · {articleCount} bài viết
+              </p>
+              <p className="start-note">{NOTE_TEXT}</p>
+              <Link
+                className="start-button"
+                to={articlePath(firstArticle.slug)}
+                aria-label={`Đọc bài đầu tiên: ${firstArticle.title}`}
+              >
+                <span>Đọc bài đầu tiên</span>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path
+                    d="M3 9h12M10 4l5 5-5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+              <p className="start-hint">
+                {firstArticle.title}, trong {firstModule.title}
+              </p>
+              <a className="start-route" href="#modules">
+                Xem các Module
               </a>
             </aside>
           </div>
-        </section>
-        <section aria-label="Giới thiệu Series" className="overview">
-          <MarkdownRenderer markdown={series.overviewMarkdown} linkBehavior="navigate" />
-        </section>
-        <SeriesModuleAccordion modules={series.modules} moduleCount={moduleCount} />
-      </div>
-      <aside aria-label="Quay lại thư viện" className="back-strip">
-        <div className="shell back-strip-inner">
-          <p>Muốn khám phá một lộ trình khác? Thư viện Series tập hợp các Series đang công khai.</p>
-          <Link to={seriesIndexPath()}>Trở lại thư viện Series ↗</Link>
         </div>
-      </aside>
+      </header>
+      <div className="series-body">
+        <div className="shell">
+          <section aria-label="Giới thiệu Series" className="overview">
+            <MarkdownRenderer markdown={series.overviewMarkdown} linkBehavior="navigate" />
+          </section>
+          <SeriesModuleAccordion modules={series.modules} />
+        </div>
+      </div>
     </div>
   )
 }
@@ -111,21 +129,15 @@ function SeriesDates({ publishedAt, updatedAt }: { publishedAt: string; updatedA
   const updated = formatReaderShortDate(updatedAt)
 
   return (
-    <div className="intro-meta">
+    <p className="dates">
       <span>
-        Xuất bản{' '}
-        <b>
-          <time dateTime={publishedAt}>{published}</time>
-        </b>
+        Xuất bản <time dateTime={publishedAt}>{published}</time>
       </span>
       {updated !== published && (
         <span>
-          Cập nhật{' '}
-          <b>
-            <time dateTime={updatedAt}>{updated}</time>
-          </b>
+          Cập nhật <time dateTime={updatedAt}>{updated}</time>
         </span>
       )}
-    </div>
+    </p>
   )
 }

@@ -1,782 +1,665 @@
 /*
- * Series Home. Selectors are scoped to this page so they never reach another
- * page. Site chrome (header, footer) stays in app.css. Values are the final
- * ones of the reference page after all its passes.
+ * Series Home: the head with a way to start, the overview, then the Modules
+ * as stations on one route (ux/design.md §5, §6). The route line is the shape
+ * of the suggested order, not a decoration; amber marks only where it starts.
+ * Every value comes from the Reader tokens in app.css. Breakpoints: 840 and 600.
  */
 .reader-scope .reader-series-home {
-  --paper: #fffdf8;
-  --ink: #19272b;
-  --line: #d8d4c8;
-  --green: #315f58;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Width of the route column: one station mark and its gap. */
+  --route-mark: 44px;
+  --route-gutter: calc(var(--route-mark) + var(--reader-space-5));
 
-  color: var(--ink);
-  font-family: var(--sans);
-  line-height: 1.68;
+  color: var(--reader-ink);
+  font-size: var(--reader-text-md);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-.reader-scope .reader-series-home .shell {
-  width: min(1180px, calc(100% - 40px));
-  margin-inline: auto;
-}
-
-/* Hierarchy: we are inside one Series, no longer at the Series library. */
-.reader-scope .reader-series-home .breadcrumb {
-  padding-top: 31px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  font-size: 12px;
-  line-height: 1.7;
-  color: #7d8989;
-}
-
-.reader-scope .reader-series-home .breadcrumb a {
-  color: #46635f;
-  font-weight: 580;
-  text-decoration: none;
-}
-
-.reader-scope .reader-series-home .breadcrumb .separator {
-  color: #bbb6a9;
-}
-
-.reader-scope .reader-series-home .breadcrumb [aria-current="page"] {
-  color: #738082;
-}
-
-.reader-scope .reader-series-home .intro {
-  padding: 43px 0 41px;
-  border-bottom: 1px solid var(--line);
-}
-
-.reader-scope .reader-series-home .intro-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 275px;
-  gap: 75px;
-  align-items: end;
-}
-
-.reader-scope .reader-series-home .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #876831;
-  font: 620 11px/1.3 var(--mono);
-  letter-spacing: .075em;
-  text-transform: uppercase;
-}
-
-.reader-scope .reader-series-home .eyebrow:before {
-  content: "";
-  width: 26px;
-  height: 1px;
-  background: #b89554;
-}
-
-.reader-scope .reader-series-home .intro h1 {
-  font-size: clamp(35px, 4vw, 52px);
-  line-height: 1.18;
-  letter-spacing: -.037em;
-  font-weight: 620;
-  max-width: 850px;
-  margin: 18px 0 20px;
-}
-
-.reader-scope .reader-series-home .intro-description {
-  color: #637174;
-  font-size: 15px;
-  line-height: 1.84;
+.reader-scope .reader-series-home :is(h1, h2, h3, p, ol, ul) {
   margin: 0;
-  max-width: 740px;
 }
 
-/* Topics are links to their Topic Home, in the chip style of the reference. */
-.reader-scope .reader-series-home .intro-topics {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-  margin: 20px 0 0;
+.reader-scope .reader-series-home :is(.series-head, .curriculum) :is(ol, ul) {
   padding: 0;
   list-style: none;
 }
 
-.reader-scope .reader-series-home .topic {
+.reader-scope .reader-series-home .shell {
+  width: min(1180px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+/* A link that stands alone in a block: green, underlined, 44px tall. */
+.reader-scope .reader-series-home :is(.start-route, .route-end-links a) {
   display: inline-flex;
-  font-size: 11px;
-  line-height: 1.4;
-  color: #516968;
-  padding: 5px 9px;
-  border: 1px solid #d6d0c3;
-  border-radius: 999px;
-  background: #f8f6ef;
-  text-decoration: none;
+  align-items: center;
+  min-height: 44px;
+  color: var(--reader-green);
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.reader-scope .reader-series-home a.topic:hover {
-  border-color: var(--green);
-  color: var(--green);
+.reader-scope .reader-series-home :is(.start-route, .route-end-links a):hover {
+  color: var(--reader-green-hover);
 }
 
-.reader-scope .reader-series-home .intro-meta {
+/* ---------- Head: the Series on the left, how to start on the right ---------- */
+
+.reader-scope .reader-series-home .series-head {
+  padding: var(--reader-space-5) 0 var(--reader-space-8);
+  background: var(--reader-bg);
+  border-bottom: 1px solid var(--reader-line);
+}
+
+.reader-scope .reader-series-home .breadcrumbs {
   display: flex;
-  gap: 20px;
   flex-wrap: wrap;
-  color: #788587;
-  font-size: 11px;
-  line-height: 1.6;
-  margin-top: 20px;
+  align-items: center;
+  gap: var(--reader-space-2);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
 }
 
-.reader-scope .reader-series-home .intro-meta b {
-  font-weight: 580;
-  color: #476064;
-}
-
-.reader-scope .reader-series-home .intro-note {
-  margin: 0;
-  border-left: 1px solid #b7a778;
-  padding: 0 0 1px 19px;
-}
-
-.reader-scope .reader-series-home .intro-note .eyebrow-small {
-  font: 620 10px/1.5 var(--mono);
-  color: #808d8e;
-  letter-spacing: .085em;
-  text-transform: uppercase;
-}
-
-.reader-scope .reader-series-home .intro-note strong {
-  display: block;
-  font-size: 24px;
-  line-height: 1.2;
-  font-weight: 620;
-  letter-spacing: -.03em;
-  margin: 12px 0 10px;
-}
-
-.reader-scope .reader-series-home .intro-note p {
-  margin: 0;
-  color: #6c7b7d;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.reader-scope .reader-series-home .intro-note a {
+.reader-scope .reader-series-home .breadcrumbs a {
   display: inline-flex;
-  color: var(--green);
+  align-items: center;
+  min-height: 44px;
+  color: var(--reader-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--reader-line-strong);
+  text-underline-offset: 4px;
+}
+
+.reader-scope .reader-series-home .breadcrumbs a:hover {
+  color: var(--reader-green);
+  text-decoration-color: currentColor;
+}
+
+.reader-scope .reader-series-home .breadcrumbs [aria-current] {
+  color: var(--reader-ink);
   font-weight: 620;
-  font-size: 12px;
-  margin-top: 14px;
-  gap: 8px;
-  border-bottom: 1px solid #b5c1b8;
-  padding-bottom: 2px;
+}
+
+.reader-scope .reader-series-home .head-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: var(--reader-space-8);
+  align-items: end;
+  margin-top: var(--reader-space-6);
+}
+
+.reader-scope .reader-series-home .head-main h1 {
+  max-width: 22ch;
+  font-size: var(--reader-text-5xl);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.reader-scope .reader-series-home .lead {
+  max-width: 56ch;
+  margin-top: var(--reader-space-4);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-lg);
+  line-height: 1.6;
+}
+
+.reader-scope .reader-series-home .topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--reader-space-3) var(--reader-space-2);
+  margin-top: var(--reader-space-5);
+}
+
+.reader-scope .reader-series-home .topics a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--reader-space-3);
+  background: var(--reader-paper);
+  border: 1px solid var(--reader-line-strong);
+  border-radius: var(--reader-radius-full);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-sm);
   text-decoration: none;
 }
 
-/* The Series overview is not in the reference; it sits between intro and Modules. */
+/* A 44px hit area around a 32px chip. */
+.reader-scope .reader-series-home .topics a::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.reader-scope .reader-series-home .topics a:hover {
+  border-color: var(--reader-green);
+  color: var(--reader-green);
+}
+
+.reader-scope .reader-series-home .dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--reader-space-1) var(--reader-space-5);
+  margin-top: var(--reader-space-5);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+}
+
+.reader-scope .reader-series-home .dates time {
+  color: var(--reader-ink-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one panel of the page: what the Series holds and the first step. */
+.reader-scope .reader-series-home .start-panel {
+  padding: var(--reader-space-5);
+  background: var(--reader-paper);
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-control);
+}
+
+.reader-scope .reader-series-home .start-panel h2 {
+  font-size: var(--reader-text-lg);
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.reader-scope .reader-series-home .start-count {
+  margin-top: var(--reader-space-1);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-text-sm);
+  font-weight: 600;
+}
+
+.reader-scope .reader-series-home .start-note {
+  margin-top: var(--reader-space-3);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  line-height: 1.55;
+}
+
+/* The one filled button of the page: reading the first Article is the main way in. */
+.reader-scope .reader-series-home .start-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--reader-space-3);
+  min-height: 48px;
+  margin-top: var(--reader-space-5);
+  padding: 0 var(--reader-space-4);
+  background: var(--reader-green);
+  border-radius: var(--reader-radius-control);
+  color: var(--reader-paper);
+  font-weight: 620;
+  text-decoration: none;
+  transition: background-color 0.16s ease;
+}
+
+.reader-scope .reader-series-home .start-button:hover {
+  background: var(--reader-green-hover);
+}
+
+.reader-scope .reader-series-home .start-button svg {
+  flex: none;
+  transition: transform 0.16s ease;
+}
+
+.reader-scope .reader-series-home .start-button:hover svg {
+  transform: translateX(2px);
+}
+
+.reader-scope .reader-series-home .start-hint {
+  margin-top: var(--reader-space-2);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  line-height: 1.5;
+}
+
+.reader-scope .reader-series-home .start-route {
+  margin-top: var(--reader-space-2);
+  font-size: var(--reader-text-sm);
+}
+
+/* ---------- Body: overview, then the route ---------- */
+
+.reader-scope .reader-series-home .series-body {
+  padding: var(--reader-space-8) 0 var(--reader-space-9);
+  background: var(--reader-paper);
+}
+
+/* The overview reads in the same column as the Module titles below it. */
 .reader-scope .reader-series-home .overview {
-  padding: 38px 0 4px;
-  border-bottom: 1px solid var(--line);
+  margin-left: var(--route-gutter);
+  padding-bottom: var(--reader-space-7);
+  border-bottom: 1px solid var(--reader-line);
 }
 
 .reader-scope .reader-series-home .overview .md-content {
-  max-width: 760px;
+  max-width: 68ch;
 }
 
-/* The module table of contents takes the main real estate. */
+.reader-scope .reader-series-home .overview .md-content > :first-child {
+  margin-top: 0;
+}
+
+.reader-scope .reader-series-home .overview .md-content > :last-child {
+  margin-bottom: 0;
+}
+
 .reader-scope .reader-series-home .curriculum {
-  padding: 43px 0 87px;
+  margin-top: var(--reader-space-7);
+  /* The anchor from "Xem các Module" lands below the sticky header. */
+  scroll-margin-top: var(--reader-space-9);
 }
 
 .reader-scope .reader-series-home .curriculum-head {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  align-items: end;
-  gap: 24px;
-  margin-bottom: 27px;
+  gap: var(--reader-space-4) var(--reader-space-6);
+  max-width: 54rem;
+  margin-left: var(--route-gutter);
 }
 
-.reader-scope .reader-series-home .section-label {
-  color: #8b9592;
-  font: 630 10px/1.5 var(--mono);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  margin-bottom: 9px;
-}
-
-.reader-scope .reader-series-home .curriculum-head h2 {
-  margin: 0;
-  font-size: 25px;
-  font-weight: 630;
-  letter-spacing: -.025em;
-  line-height: 1.3;
-}
-
-.reader-scope .reader-series-home .curriculum-head p {
-  max-width: 710px;
-  color: #6c797c;
-  font-size: 13px;
-  margin: 10px 0 0;
-  line-height: 1.79;
-}
-
-.reader-scope .reader-series-home .expand-all {
-  flex-shrink: 0;
-  border: 1px solid #d1cabe;
-  border-radius: 7px;
-  background: var(--paper);
-  color: #415e5d;
-  font: 610 12px/1.6 var(--sans);
-  padding: 9px 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-}
-
-.reader-scope .reader-series-home .expand-all:hover {
-  border-color: #9db2a8;
-  background: #f9f8f4;
-}
-
-.reader-scope .reader-series-home .expand-all .icon {
-  font-size: 15px;
-  line-height: 1;
-}
-
-/* Two layers: distinct Module bands, purposeful Article rows. */
-.reader-scope .reader-series-home .modules {
-  display: grid;
-  gap: 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reader-scope .reader-series-home .module {
-  position: relative;
-  overflow: hidden;
-  border-top: 1px solid #dbe2d9;
-  border-bottom: 1px solid #dbe2d9;
-  background: #fafaf6;
-  transition: border-color .16s ease;
-}
-
-.reader-scope .reader-series-home .module:before {
-  content: "";
+.reader-scope .reader-series-home .visually-hidden {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: #8ca89b;
-  opacity: .52;
-  transition: opacity .18s ease;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.reader-scope .reader-series-home .module:hover {
-  border-color: #cbd8cc;
+/* A usage hint, not part of the Series text: small and muted, unlike the overview above. */
+.reader-scope .reader-series-home .curriculum-hint {
+  max-width: 56ch;
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  line-height: 1.5;
 }
 
-.reader-scope .reader-series-home .module.is-open {
-  border-color: #bfcfc4;
-}
-
-.reader-scope .reader-series-home .module.is-open:before {
-  opacity: 1;
-  background: #46766c;
-}
-
-.reader-scope .reader-series-home .module-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 138px;
-  gap: 16px;
-  align-items: center;
-  padding: 0 23px 0 17px;
-  background: #fafaf6;
-}
-
-.reader-scope .reader-series-home .module.is-open .module-head {
-  background: #edf3ed;
-}
-
-.reader-scope .reader-series-home .module-toggle {
-  display: grid;
-  grid-template-columns: 55px minmax(0, 1fr);
-  gap: 19px;
-  align-items: start;
-  padding: 29px 0 27px 10px;
-  min-width: 0;
-}
-
-.reader-scope .reader-series-home .module-index {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #d2dcd4;
-  border-radius: 50%;
-  background: #fffefa;
-  color: #657e73;
-  font-size: 15px;
-  font-weight: 620;
-  line-height: 1.1;
-  letter-spacing: -.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.reader-scope .reader-series-home .module.is-open .module-index {
-  color: #315f58;
-  background: #dfece4;
-  border-color: #bdd2c4;
-}
-
-.reader-scope .reader-series-home .module-copy {
-  min-width: 0;
-}
-
-.reader-scope .reader-series-home .module-type {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #658079;
-  font: 620 10px/1.3 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .055em;
-  margin-bottom: 10px;
-}
-
-.reader-scope .reader-series-home .module-title {
-  margin: 0;
-  font-size: clamp(19px, 1.85vw, 22px);
-  font-weight: 625;
-  line-height: 1.43;
-  letter-spacing: -.018em;
-  color: #294245;
-  overflow-wrap: anywhere;
-}
-
-.reader-scope .reader-series-home .module-title a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.reader-scope .reader-series-home .module-title a:hover {
-  color: var(--green);
-}
-
-.reader-scope .reader-series-home .module-description {
-  margin: 9px 0 0;
-  max-width: 720px;
-  color: #6d7d7f;
-  font-size: 13px;
-  line-height: 1.78;
-}
-
-.reader-scope .reader-series-home .module-meta {
+/* A Module toggle: outlined, 44px, the chevron turns with the state. */
+.reader-scope .reader-series-home .station-toggle {
   display: inline-flex;
   align-items: center;
-  margin-top: 15px;
-  padding: 5px 8px;
-  color: #48675e;
-  border: 1px solid #d5dfd5;
-  background: #f9fcf8;
-  border-radius: 6px;
-  font: 590 10px/1.2 var(--mono);
-  letter-spacing: .005em;
-}
-
-.reader-scope .reader-series-home .module-aside {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 15px;
-  padding: 22px 0;
-}
-
-.reader-scope .reader-series-home .module-chevron {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: 9px;
-  line-height: 0;
+  gap: var(--reader-space-2);
+  min-height: 44px;
+  padding: 0 var(--reader-space-3) 0 var(--reader-space-4);
+  background: var(--reader-paper);
+  border: 1px solid var(--reader-control-border);
+  border-radius: var(--reader-radius-control);
+  color: var(--reader-ink-soft);
+  font: inherit;
+  font-size: var(--reader-text-sm);
+  font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.reader-scope .reader-series-home .station-toggle:hover {
+  border-color: var(--reader-green);
+  color: var(--reader-green);
 }
 
 .reader-scope .reader-series-home .chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+
+.reader-scope .reader-series-home .station-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+/*
+ * The action for every Module: a quiet text button with two chevrons, so it
+ * looks unlike the Module toggles and unlike a link to a page.
+ */
+.reader-scope .reader-series-home .expand-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--reader-space-2);
+  min-height: 44px;
+  padding: 0 var(--reader-space-2);
+  margin-right: calc(-1 * var(--reader-space-2));
+  background: none;
+  border: 0;
+  border-radius: var(--reader-radius-control);
+  color: var(--reader-green);
+  font: inherit;
+  font-size: var(--reader-text-sm);
+  font-weight: 620;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.reader-scope .reader-series-home .expand-all:hover {
+  background: var(--reader-paper-deep);
+  color: var(--reader-green-hover);
+}
+
+/*
+ * The route: one amber line through the station marks, the brand's "line of
+ * light" drawn as the suggested order. It is decorative: the order is in the
+ * <ol> and the numbers, so it needs no 3:1 contrast.
+ */
+.reader-scope .reader-series-home .route {
+  position: relative;
+  margin-top: var(--reader-space-6);
+  padding-top: var(--reader-space-6);
+}
+
+.reader-scope .reader-series-home .route::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--route-mark) / 2 - 1px);
+  width: 2px;
+  height: var(--reader-space-6);
+  background: var(--reader-amber);
+}
+
+.reader-scope .reader-series-home .station,
+.reader-scope .reader-series-home .route-end {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--route-mark) minmax(0, 54rem);
+  column-gap: var(--reader-space-5);
+}
+
+/* The line runs from the top of each station to the top of the next one. */
+.reader-scope .reader-series-home .station::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--route-mark) / 2 - 1px);
+  width: 2px;
+  background: var(--reader-amber);
+}
+
+.reader-scope .reader-series-home .station-mark {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 37px;
-  height: 37px;
-  border: 1px solid #d1dbd2;
-  border-radius: 7px;
-  background: #fffdf9;
-  color: #436961;
-  font-size: 19px;
-  font-weight: 450;
-  transition: transform .18s ease;
+  width: var(--route-mark);
+  height: var(--route-mark);
+  background: var(--reader-green);
+  border-radius: var(--reader-radius-full);
+  color: var(--reader-paper);
+  font-family: var(--reader-mono);
+  font-size: var(--reader-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.reader-scope .reader-series-home .module.is-open .chevron {
-  transform: rotate(180deg);
-  background: #e6f0e9;
-  color: #315f58;
-  border-color: #bed2c5;
+/*
+ * Every mark and the whole line look the same: the page tracks no progress,
+ * so no Module may look "reached". The open state lives on the toggle:
+ * the chevron turns and the border and text go green.
+ */
+.reader-scope .reader-series-home .station-toggle[aria-expanded="true"] {
+  border-color: var(--reader-green);
+  color: var(--reader-green);
 }
 
-.reader-scope .reader-series-home .module-open {
-  display: inline-flex;
-  gap: 5px;
-  color: #315f58;
-  font-size: 12px;
-  font-weight: 610;
-  padding-bottom: 2px;
-  border-bottom: 1px solid #a6bbb2;
-  white-space: nowrap;
+.reader-scope .reader-series-home .station-body {
+  min-width: 0;
+  padding-bottom: var(--reader-space-7);
+}
+
+.reader-scope .reader-series-home .station-title {
+  margin-top: -3px;
+  font-size: var(--reader-text-2xl);
+  font-weight: 620;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+/* Padding takes the 30px title line to a 44px target. */
+.reader-scope .reader-series-home .station-title a {
+  display: inline-block;
+  padding-block: 7px;
+  color: var(--reader-ink);
   text-decoration: none;
 }
 
-.reader-scope .reader-series-home .module-open:hover {
-  border-color: #315f58;
+.reader-scope .reader-series-home .station-title-text {
+  text-decoration: underline;
+  text-decoration-color: var(--reader-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 
-/* Expanded Module: its Articles as a continuous outline. */
-.reader-scope .reader-series-home .module-panel {
-  border-top: 1px solid #d4ddd4;
-  margin: 0;
-  padding: 24px 36px 31px 104px;
-  background: #fffefa;
+/* The arrow follows the last word, so it never sits alone on a line. */
+.reader-scope .reader-series-home .station-arrow {
+  margin-left: var(--reader-space-2);
+  color: var(--reader-green);
+  vertical-align: -1px;
+  transition: transform 0.16s ease;
 }
 
-.reader-scope .reader-series-home .module-panel[hidden] {
-  display: none;
+.reader-scope .reader-series-home .station-title a:hover {
+  color: var(--reader-green);
 }
 
-.reader-scope .reader-series-home .module-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin: 0 0 15px;
+.reader-scope .reader-series-home .station-title a:hover .station-title-text {
+  text-decoration-color: currentColor;
 }
 
-.reader-scope .reader-series-home .module-panel-header span {
-  font: 620 10px/1.5 var(--mono);
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: #506e68;
-}
-
-.reader-scope .reader-series-home .module-panel-header small {
-  font-size: 11px;
-  color: #82918c;
-}
-
-.reader-scope .reader-series-home .article-list {
-  list-style: none;
-  counter-reset: articles;
-  margin: 0;
-  padding: 0;
-}
-
-.reader-scope .reader-series-home .article-list li {
-  counter-increment: articles;
-  border-bottom: 1px solid #e7e7e0;
-}
-
-.reader-scope .reader-series-home .article-list li:first-child {
-  border-top: 1px solid #e7e7e0;
-}
-
-.reader-scope .reader-series-home .article-list a {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 34px;
-  gap: 13px;
-  align-items: center;
-  padding: 18px 8px 18px 5px;
-  color: #233b3d;
-  text-decoration: none;
-  transition: background .15s ease, padding-left .15s ease;
-}
-
-.reader-scope .reader-series-home .article-list a:before {
-  content: counter(articles, decimal-leading-zero);
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border: 1px solid #e4dac7;
-  border-radius: 7px;
-  background: #f7f1e6;
-  color: #8d754e;
-  font: 600 10px/1 var(--mono);
-}
-
-.reader-scope .reader-series-home .article-list .article-title {
-  font-size: 14px;
-  font-weight: 615;
-  line-height: 1.62;
-  letter-spacing: -.008em;
-}
-
-.reader-scope .reader-series-home .article-list .article-arrow {
-  display: grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  border: 1px solid #e1e5de;
-  border-radius: 7px;
-  background: #f7f9f5;
-  color: #52716a;
-  font-size: 16px;
-  transition: background .15s ease, color .15s ease, transform .15s ease;
-}
-
-.reader-scope .reader-series-home .article-list a:hover,
-.reader-scope .reader-series-home .article-list a:focus-visible {
-  background: #f3f7f2;
-  padding-left: 10px;
-}
-
-.reader-scope .reader-series-home .article-list a:hover .article-title,
-.reader-scope .reader-series-home .article-list a:focus-visible .article-title {
-  color: #27675e;
-}
-
-.reader-scope .reader-series-home .article-list a:hover .article-arrow {
-  background: #315f58;
-  border-color: #315f58;
-  color: #fff;
+.reader-scope .reader-series-home .station-title a:hover .station-arrow {
   transform: translate(2px, -2px);
 }
 
-.reader-scope .reader-series-home .modules-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 24px;
-  color: #7f8b8b;
-  font-size: 12px;
-  line-height: 1.7;
+.reader-scope .reader-series-home .station-summary {
+  max-width: 62ch;
+  margin-top: var(--reader-space-2);
+  color: var(--reader-muted);
 }
 
-.reader-scope .reader-series-home .modules-footer strong {
+.reader-scope .reader-series-home .station-toggle {
+  margin-top: var(--reader-space-4);
+}
+
+/* Articles are one level down: smaller, numbered "Module.Article", no mark on the line. */
+.reader-scope .reader-series-home .lessons-panel {
+  margin-top: var(--reader-space-4);
+  border-top: 1px solid var(--reader-line);
+}
+
+.reader-scope .reader-series-home .lessons-panel[hidden] {
+  display: none;
+}
+
+.reader-scope .reader-series-home .lesson {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: var(--reader-space-3);
+  padding: var(--reader-space-4) var(--reader-space-3) var(--reader-space-4) 0;
+  border-bottom: 1px solid var(--reader-line);
+  transition: background-color 0.16s ease;
+}
+
+.reader-scope .reader-series-home .lesson:is(:hover, :has(a:focus-visible)) {
+  background: var(--reader-paper-deep);
+}
+
+.reader-scope .reader-series-home .lesson:has(a:focus-visible) {
+  outline: 2px solid var(--reader-focus);
+  outline-offset: 2px;
+}
+
+.reader-scope .reader-series-home .lesson-no {
+  padding-left: var(--reader-space-3);
+  color: var(--reader-muted);
+  font-family: var(--reader-mono);
+  font-size: var(--reader-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.reader-scope .reader-series-home .lesson-body a {
+  color: var(--reader-ink);
   font-weight: 600;
-  color: #47615f;
+  text-decoration: underline;
+  text-decoration-color: var(--reader-line-strong);
+  text-underline-offset: 4px;
 }
 
-/* Quiet way back to the library, no secondary landing section. */
-.reader-scope .reader-series-home .back-strip {
-  border-top: 1px solid var(--line);
-  padding: 27px 0 34px;
+/* The Article title link covers its row. */
+.reader-scope .reader-series-home .lesson-body a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-.reader-scope .reader-series-home .back-strip-inner {
+.reader-scope .reader-series-home .lesson-body a:focus-visible {
+  outline: none;
+}
+
+.reader-scope .reader-series-home .lesson:hover .lesson-body a {
+  color: var(--reader-green);
+  text-decoration-color: currentColor;
+}
+
+.reader-scope .reader-series-home .lesson-body p {
+  max-width: 62ch;
+  margin-top: var(--reader-space-1);
+  color: var(--reader-muted);
+  font-size: var(--reader-text-sm);
+  line-height: 1.55;
+}
+
+/* The end of the route: a small hollow mark, then ways to go on. */
+.reader-scope .reader-series-home .route-end::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--route-mark) / 2 - 1px);
+  width: 2px;
+  height: var(--reader-space-3);
+  background: var(--reader-amber);
+}
+
+.reader-scope .reader-series-home .route-end-mark {
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  margin-top: var(--reader-space-3);
+  border: 2px solid var(--reader-amber);
+  border-radius: var(--reader-radius-full);
+  background: var(--reader-paper);
+}
+
+.reader-scope .reader-series-home .route-end-body {
+  padding-top: var(--reader-space-2);
+}
+
+.reader-scope .reader-series-home .route-end-title {
+  font-size: var(--reader-text-lg);
+  font-weight: 620;
+}
+
+.reader-scope .reader-series-home .route-end-body > p:not(.route-end-title) {
+  max-width: 56ch;
+  margin-top: var(--reader-space-1);
+  color: var(--reader-muted);
+}
+
+.reader-scope .reader-series-home .route-end-links {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 0 var(--reader-space-6);
+  margin-top: var(--reader-space-2);
 }
 
-.reader-scope .reader-series-home .back-strip p {
-  color: #748183;
-  font-size: 12px;
-  line-height: 1.72;
-  margin: 0;
-}
+/* ---------- Tablet ---------- */
 
-.reader-scope .reader-series-home .back-strip a {
-  color: #315f58;
-  font-size: 12px;
-  font-weight: 610;
-  border-bottom: 1px solid #adbdb7;
-  padding-bottom: 2px;
-  text-decoration: none;
-}
+@media (max-width: 840px) {
+  .reader-scope .reader-series-home .series-head {
+    padding-bottom: var(--reader-space-7);
+  }
 
-@media (max-width: 900px) {
-  .reader-scope .reader-series-home .intro-grid {
+  .reader-scope .reader-series-home .head-grid {
     grid-template-columns: 1fr;
-    gap: 22px;
+    gap: var(--reader-space-6);
+    margin-top: var(--reader-space-5);
   }
 
-  .reader-scope .reader-series-home .intro-note {
-    max-width: 760px;
-  }
-}
-
-@media (max-width: 720px) {
-  .reader-scope .reader-series-home .intro {
-    padding: 32px 0 31px;
+  .reader-scope .reader-series-home .head-main h1 {
+    font-size: var(--reader-text-4xl);
   }
 
-  .reader-scope .reader-series-home .curriculum {
-    padding: 35px 0 65px;
+  .reader-scope .reader-series-home .start-panel {
+    max-width: 28rem;
   }
 
-  .reader-scope .reader-series-home .curriculum-head {
-    margin-bottom: 21px;
-  }
-
-  .reader-scope .reader-series-home .curriculum-head h2 {
-    font-size: 23px;
-    line-height: 1.32;
-  }
-
-  .reader-scope .reader-series-home .modules {
-    gap: 13px;
-  }
-
-  .reader-scope .reader-series-home .module-head {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: 0 17px 0 10px;
-  }
-
-  .reader-scope .reader-series-home .module-toggle {
-    grid-template-columns: 43px minmax(0, 1fr);
-    gap: 12px;
-    padding: 22px 0 15px 6px;
-  }
-
-  .reader-scope .reader-series-home .module-index {
-    width: 36px;
-    height: 36px;
-    font-size: 14px;
-  }
-
-  .reader-scope .reader-series-home .module-title {
-    font-size: 19px;
-    line-height: 1.44;
-  }
-
-  .reader-scope .reader-series-home .module-description {
-    font-size: 12px;
-    line-height: 1.73;
-  }
-
-  .reader-scope .reader-series-home .module-aside {
-    padding: 4px 0 18px 61px;
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .reader-scope .reader-series-home .chevron {
-    width: 33px;
-    height: 33px;
-  }
-
-  .reader-scope .reader-series-home .module-panel {
-    padding: 21px 15px 25px;
-  }
-
-  .reader-scope .reader-series-home .module-panel-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-  }
-
-  .reader-scope .reader-series-home .article-list a {
-    grid-template-columns: 33px minmax(0, 1fr) 27px;
-    gap: 8px;
-    padding: 14px 0;
-  }
-
-  .reader-scope .reader-series-home .article-list a:before {
-    width: 29px;
-    height: 29px;
-    font-size: 9px;
-  }
-
-  .reader-scope .reader-series-home .article-list .article-title {
-    font-size: 13px;
-    font-weight: 610;
-    line-height: 1.57;
-  }
-
-  .reader-scope .reader-series-home .article-list .article-arrow {
-    width: 27px;
-    height: 27px;
-    font-size: 13px;
+  .reader-scope .reader-series-home .series-body {
+    padding: var(--reader-space-7) 0 var(--reader-space-8);
   }
 }
 
-@media (max-width: 640px) {
+/* ---------- Phone: the route keeps its line, text uses the full width ---------- */
+
+@media (max-width: 600px) {
+  .reader-scope .reader-series-home {
+    --route-mark: 36px;
+    --route-gutter: 0px;
+  }
+
   .reader-scope .reader-series-home .shell {
-    width: calc(100% - 28px);
+    width: calc(100% - 2rem);
   }
 
-  .reader-scope .reader-series-home .breadcrumb {
-    padding-top: 19px;
-    font-size: 11px;
-    gap: 6px;
-  }
-
-  .reader-scope .reader-series-home .intro h1 {
-    font-size: clamp(31px, 7.7vw, 39px);
+  .reader-scope .reader-series-home .head-main h1 {
+    font-size: var(--reader-text-3xl);
     line-height: 1.2;
-    margin: 15px 0 17px;
   }
 
-  .reader-scope .reader-series-home .intro-description {
-    font-size: 14px;
-    line-height: 1.8;
+  .reader-scope .reader-series-home .lead {
+    font-size: var(--reader-text-md);
   }
 
-  .reader-scope .reader-series-home .intro-meta {
-    gap: 6px 15px;
+  .reader-scope .reader-series-home .start-panel {
+    max-width: none;
   }
 
-  .reader-scope .reader-series-home .intro-note strong {
-    font-size: 22px;
+
+  .reader-scope .reader-series-home .station,
+  .reader-scope .reader-series-home .route-end {
+    column-gap: var(--reader-space-3);
   }
 
-  .reader-scope .reader-series-home .overview {
-    padding-top: 28px;
+  .reader-scope .reader-series-home .station-mark {
+    font-size: var(--reader-text-xs);
   }
 
-  .reader-scope .reader-series-home .curriculum-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
+  .reader-scope .reader-series-home .station-title a {
+    padding-block: 9px;
   }
 
-  .reader-scope .reader-series-home .curriculum-head p {
-    font-size: 12px;
-    line-height: 1.75;
+  .reader-scope .reader-series-home .station-title {
+    margin-top: -6px;
+    font-size: var(--reader-text-xl);
   }
 
-  .reader-scope .reader-series-home .module-title {
-    font-size: 18px;
+  .reader-scope .reader-series-home .lesson {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--reader-space-2);
   }
 
-  .reader-scope .reader-series-home .module-panel-header small {
-    line-height: 1.6;
-  }
-
-  .reader-scope .reader-series-home .modules-footer,
-  .reader-scope .reader-series-home .back-strip-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+  .reader-scope .reader-series-home .lesson-no {
+    padding-left: var(--reader-space-2);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-series-home *,
-  .reader-scope .reader-series-home *::before {
+  .reader-scope .reader-series-home :is(*, *::before) {
     transition: none !important;
   }
 }

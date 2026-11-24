@@ -33,7 +33,7 @@ const TWO_MODULES = publicSeries({
 })
 
 function moduleToggle(title: string): HTMLElement {
-  return screen.getByRole('button', { name: `Mở hoặc thu gọn các bài trong ${title}` })
+  return screen.getByRole('button', { name: new RegExp(`bài viết trong ${title}$`) })
 }
 
 describe('SeriesPage', () => {
@@ -55,13 +55,12 @@ describe('SeriesPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Mục tiêu' })).toBeInTheDocument()
     const topics = screen.getByRole('list', { name: 'Chủ đề của Series' })
     expect(within(topics).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
-    expect(screen.getByRole('link', { name: 'Trở lại thư viện Series ↗' })).toHaveAttribute('href', '/series')
+    expect(screen.getByRole('link', { name: 'Xem các Series khác' })).toHaveAttribute('href', '/series')
+    expect(screen.getByRole('link', { name: 'Xem các chủ đề' })).toHaveAttribute('href', '/topics')
     expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
       'Thread cơ bản',
       'Executor',
     ])
-    expect(screen.getByText('Module 01')).toBeInTheDocument()
-    expect(screen.getByText('Module 02')).toBeInTheDocument()
   })
 
   it('render_ShouldLinkModulesAndArticles_WhenSeriesIsPublic', async () => {
@@ -153,7 +152,7 @@ describe('SeriesPage', () => {
     renderAppRoute('/series/java-concurrency')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được Series')
-    expect(screen.queryByRole('heading', { level: 2, name: 'Lộ trình Module' })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Các Module của Series' })).toBeNull()
   })
 
   it('navigate_ShouldOpenModule_WhenModuleIsClicked', async () => {
@@ -217,7 +216,7 @@ describe('SeriesPage', () => {
     renderAppRoute('/series/java-concurrency')
     await screen.findByRole('heading', { level: 1, name: 'Java Concurrency' })
 
-    expect(screen.queryByRole('button', { name: 'Mở tất cả' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Hiện tất cả bài viết' })).toBeNull()
   })
 
   it('toggleAll_ShouldOpenAndCloseEveryModule_WhenSeriesHasTwoModules', async () => {
@@ -226,13 +225,13 @@ describe('SeriesPage', () => {
     renderAppRoute('/series/java-concurrency')
     const titles = ['Thread cơ bản', 'Executor']
 
-    await user.click(await screen.findByRole('button', { name: 'Mở tất cả' }))
+    await user.click(await screen.findByRole('button', { name: 'Hiện tất cả bài viết' }))
 
     for (const title of titles) {
       expect(moduleToggle(title)).toHaveAttribute('aria-expanded', 'true')
     }
 
-    await user.click(screen.getByRole('button', { name: 'Thu gọn tất cả' }))
+    await user.click(screen.getByRole('button', { name: 'Ẩn tất cả bài viết' }))
 
     for (const title of titles) {
       expect(moduleToggle(title)).toHaveAttribute('aria-expanded', 'false')
@@ -249,11 +248,11 @@ describe('SeriesPage', () => {
     expect(within(path).getByRole('link', { name: 'Trang chủ' })).toHaveAttribute('href', '/')
     expect(within(path).getByRole('link', { name: 'Series' })).toHaveAttribute('href', '/series')
     expect(within(path).getByText('Java Concurrency')).toHaveAttribute('aria-current', 'page')
-    const overview = screen.getByRole('complementary', { name: 'Tổng quan lộ trình' })
-    expect(within(overview).getByText('02 Module')).toBeInTheDocument()
-    expect(within(overview).getByRole('link', { name: 'Xem mục lục Series' })).toHaveAttribute('href', '#modules')
-    expect(screen.getByText('02 bài viết')).toBeInTheDocument()
-    expect(screen.getByText('01 bài viết')).toBeInTheDocument()
+    const start = screen.getByRole('complementary', { name: 'Bắt đầu Series' })
+    expect(within(start).getByText('2 Module · 3 bài viết')).toBeInTheDocument()
+    expect(within(start).getByRole('link', { name: 'Xem các Module' })).toHaveAttribute('href', '#modules')
+    expect(screen.getByRole('button', { name: '2 bài viết trong Thread cơ bản' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '1 bài viết trong Executor' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent(/Xuất bản\s*01\.11\.2026/)
     expect(screen.getByRole('main')).not.toHaveTextContent('Cập nhật')
   })
@@ -269,15 +268,37 @@ describe('SeriesPage', () => {
     expect(screen.getByRole('main')).toHaveTextContent(/Cập nhật\s*10\.11\.2026/)
   })
 
-  it('render_ShouldOfferModuleHomeLinkBesideToggle_WhenSeriesIsPublic', async () => {
+  it('render_ShouldLinkEachModuleHomeOnce_WhenSeriesIsPublic', async () => {
+    new StubApiServer().on('GET', SERIES_API, jsonResponse(200, TWO_MODULES)).install()
+
+    renderAppRoute('/series/java-concurrency')
+    await screen.findByRole('heading', { level: 1, name: 'Java Concurrency' })
+
+    const moduleLinks = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('/modules/'))
+    expect(moduleLinks.map((link) => link.textContent)).toEqual(['Thread cơ bản', 'Executor'])
+    expect(screen.queryByText(/Nền tảng|minh họa/i)).toBeNull()
+  })
+
+  it('render_ShouldOfferFirstArticleAsStart_WhenSeriesIsPublic', async () => {
     new StubApiServer().on('GET', SERIES_API, jsonResponse(200, TWO_MODULES)).install()
 
     renderAppRoute('/series/java-concurrency')
 
-    const open = await screen.findByRole('link', { name: 'Mở trang Module Executor' })
-    expect(open).toHaveAttribute('href', '/modules/executor')
-    expect(open.closest('button')).toBeNull()
-    expect(screen.queryByText(/Nền tảng|minh họa/i)).toBeNull()
+    const start = await screen.findByRole('link', { name: 'Đọc bài đầu tiên: Tạo Thread' })
+    expect(start).toHaveAttribute('href', '/articles/tao-thread')
+    expect(screen.getByText('Tạo Thread, trong Thread cơ bản')).toBeInTheDocument()
+  })
+
+  it('render_ShouldShowArticleSummaries_WhenModuleIsOpen', async () => {
+    new StubApiServer().on('GET', SERIES_API, jsonResponse(200, TWO_MODULES)).install()
+
+    renderAppRoute('/series/java-concurrency')
+
+    const firstArticles = await screen.findByRole('list', { name: 'Các bài viết trong Thread cơ bản' })
+    expect(within(firstArticles).getByText('Cách tạo và chạy một Thread.')).toBeInTheDocument()
+    expect(within(firstArticles).getByText('Dùng synchronized và lock.')).toBeInTheDocument()
   })
 
   it('render_ShouldUseFullWidth_WhenSeriesFinishesLoading', async () => {
