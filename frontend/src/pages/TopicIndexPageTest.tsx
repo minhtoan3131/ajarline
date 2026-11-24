@@ -58,10 +58,8 @@ describe('TopicIndexPage', () => {
     await screen.findByRole('list', { name: 'Các chủ đề' })
     expect(topicNames()).toEqual(['Spring Boot', 'Java'])
     expect(screen.getByRole('link', { name: 'Spring Boot' })).toHaveAttribute('href', '/topics/spring-boot')
-    expect(screen.getByRole('link', { name: 'Mở chủ đề Java' })).toHaveAttribute('href', '/topics/java')
-    expect(screen.getByText('01 / Chủ đề')).toBeInTheDocument()
-    expect(screen.getByText('02 / Chủ đề')).toBeInTheDocument()
-    expect(screen.getByText('chủ đề', { selector: '.directory-count' })).toHaveTextContent('02 chủ đề')
+    expect(screen.getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
+    expect(screen.getByText('2 chủ đề, xếp theo A–Z')).toBeInTheDocument()
     expect(api.requests.map((request) => request.path)).toEqual([TOPICS_PATH])
   })
 
@@ -87,13 +85,16 @@ describe('TopicIndexPage', () => {
     renderAppRoute('/topics')
     const search = await screen.findByRole('searchbox', { name: 'Tìm tên chủ đề' })
 
+    const items = () => within(screen.getByRole('list', { name: 'Các chủ đề' })).getAllByRole('listitem')
+    expect(items().map((item) => item.className.match(/is-(wide|narrow|full)/)?.[1])).toEqual(['wide', 'narrow', 'full'])
+
     // When
     await user.type(search, 'dong goi')
 
-    // Then
+    // Then: the only match takes the full row
     expect(topicNames()).toEqual(['Đóng gói'])
-    expect(screen.getByText('chủ đề', { selector: '.directory-count' })).toHaveTextContent('01 chủ đề')
-    expect(screen.getByRole('list', { name: 'Các chủ đề' })).toHaveClass('is-single')
+    expect(screen.getByText('1 chủ đề, xếp theo A–Z')).toBeInTheDocument()
+    expect(items()[0]).toHaveClass('is-full')
   })
 
   it('filter_ShouldOfferReset_WhenNoTopicMatches', async () => {
@@ -154,6 +155,6 @@ describe('TopicIndexPage', () => {
 
     renderAppRoute('/topics')
 
-    expect(screen.getByRole('link', { name: 'Đi đến Tìm kiếm ↗' })).toHaveAttribute('href', '/search')
+    expect(screen.getByRole('link', { name: 'Tìm theo từ khóa' })).toHaveAttribute('href', '/search')
   })
 })

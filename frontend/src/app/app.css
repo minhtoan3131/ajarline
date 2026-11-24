@@ -49,6 +49,12 @@ body {
   --reader-night-deep: #102328;
   --reader-aqua: #e4f3f2;
   --reader-band: #eeeadf;
+  /* Flat fills for hub tiles (Topic Hub). Ink, ink-soft and muted all stay 4.5:1 or more on each. */
+  --reader-sage: #e8f1e9;
+  --reader-sand: #f4eee2;
+  --reader-stone: #f2f0e8;
+  /* Accent of the aqua fill; decorative lines only, never text. */
+  --reader-teal: #2f7775;
   --reader-on-night: #f8f6ed;
   --reader-on-night-soft: #c4d0cc;
   --reader-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
