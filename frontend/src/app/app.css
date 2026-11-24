@@ -56,6 +56,15 @@ body {
   /* Accent of the aqua fill; decorative lines only, never text. */
   --reader-teal: #2f7775;
   /* The white reading canvas of an Article, and its code surface (ux/design.md §8). */
+  /* Topic swatches: a small square before a Topic name, never text. topicSwatch.ts picks one by slug. */
+  --reader-swatch-1: #315f58;
+  --reader-swatch-2: #2f7775;
+  --reader-swatch-3: #6b5b95;
+  --reader-swatch-4: #3f6487;
+  --reader-swatch-5: #a0523d;
+  --reader-swatch-6: #8a6420;
+  --reader-swatch-7: #9a4a6b;
+  --reader-swatch-8: #5d7a3a;
   --reader-canvas: #ffffff;
   --reader-code: #eef2ee;
   --reader-code-line: #dbe2db;

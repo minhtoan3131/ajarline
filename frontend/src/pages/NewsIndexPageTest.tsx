@@ -8,6 +8,7 @@ import {
   newsCollectionResponse,
   newsSummary,
 } from '../features/news-reading/fixture/publicNewsFixture'
+import { topicSwatchOf } from '../features/topic-browsing/model/topicSwatch'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
 const FIRST = newsSummary({ topics: [{ id: '3b1e7c52-8f4a-4d2b-9c61-0a5e2f7d8b94', slug: 'java', name: 'Java' }] })
@@ -19,6 +20,26 @@ const SECOND = newsSummary({
   topics: [],
   publishedAt: '2026-11-02T02:00:00Z',
 })
+/** Nine items: seven for the front, then one in November and one in October. */
+const NINE = [
+  '2026-11-21',
+  '2026-11-20',
+  '2026-11-19',
+  '2026-11-18',
+  '2026-11-16',
+  '2026-11-14',
+  '2026-11-12',
+  '2026-11-03',
+  '2026-10-28',
+].map((day, index) =>
+  newsSummary({
+    id: `0000000${index}-0000-4000-8000-000000000000`,
+    slug: `tin-so-${index + 1}`,
+    title: `Tin số ${index + 1}`,
+    topics: [],
+    publishedAt: `${day}T03:00:00Z`,
+  }),
+)
 
 describe('NewsIndexPage', () => {
   it('render_ShouldShowLoadingFirst_WhenIndexIsRequested', () => {
@@ -50,16 +71,44 @@ describe('NewsIndexPage', () => {
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
   })
 
-  it('render_ShouldShowEveryNewsAsCardInGrid_WhenNewsExist', async () => {
+  it('render_ShouldPutNewestLargeAndNextSixInColumns_WhenFirstPageIsShown', async () => {
     new StubApiServer()
-      .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST, SECOND])))
+      .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse(NINE)))
       .install()
 
     renderAppRoute('/news')
 
-    const list = await screen.findByRole('list', { name: 'Các tin' })
-    expect(list).toHaveClass('news-list')
-    expect(list.children).toHaveLength(2)
+    const band = await screen.findByRole('region', { name: 'Mới đăng' })
+    const lead = within(band).getByRole('article')
+    expect(within(lead).getByRole('heading', { level: 3 })).toHaveTextContent('Tin số 1')
+    expect(lead).toHaveTextContent('Thứ Bảy, 21.11.2026')
+    const aside = within(band).getByRole('list', { name: 'Các tin mới khác' })
+    expect(within(aside).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'Tin số 2',
+      'Tin số 3',
+      'Tin số 4',
+      'Tin số 5',
+      'Tin số 6',
+      'Tin số 7',
+    ])
+    expect(screen.queryByText(/Nổi bật|Đề xuất|Nóng/)).toBeNull()
+    expect(screen.queryByText(/^\d+ (bản )?tin$/)).toBeNull()
+  })
+
+  it('render_ShouldGroupTheRestByMonthWithTheirDay_WhenFirstPageHasMoreThanSeven', async () => {
+    new StubApiServer()
+      .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse(NINE)))
+      .install()
+
+    renderAppRoute('/news')
+
+    const river = await screen.findByRole('region', { name: 'Tin trước đó' })
+    const months = within(river).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+    expect(months).toEqual(['Tháng 11, 2026', 'Tháng 10, 2026'])
+    const october = within(river).getByRole('list', { name: 'Các tin tháng 10, 2026' })
+    expect(within(october).getByRole('heading', { level: 4 })).toHaveTextContent('Tin số 9')
+    expect(october).toHaveTextContent('28.10')
+    expect(october).toHaveTextContent('Thứ Tư')
   })
 
   it('render_ShouldKeepServerOrderAndLinkEachNews_WhenNewsExist', async () => {
@@ -69,73 +118,52 @@ describe('NewsIndexPage', () => {
 
     renderAppRoute('/news')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tin công nghệ' })).toBeInTheDocument()
-    const list = screen.getByRole('list', { name: 'Các tin' })
-    expect(within(list).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+    const band = await screen.findByRole('region', { name: 'Mới đăng' })
+    expect(within(band).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
       'Spring Boot 4.1 ra mắt',
       'Java 26 ra mắt',
     ])
-    expect(within(list).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute(
+    expect(within(band).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute(
       'href',
       '/news/spring-boot-4-1',
     )
-    expect(within(list).getByRole('link', { name: 'Java 26 ra mắt' })).toHaveAttribute('href', '/news/java-26-ra-mat')
-    expect(within(list).getByText('Các thay đổi chính của bản mới.')).toBeInTheDocument()
-    expect(list).toHaveTextContent('04.11.2026')
-    expect(list).toHaveTextContent('02.11.2026')
-    expect(within(list).getByRole('link', { name: 'Đọc bản tin Java 26 ra mắt' })).toHaveAttribute(
-      'href',
-      '/news/java-26-ra-mat',
-    )
-    const chips = within(list).getByRole('list', { name: 'Chủ đề của Spring Boot 4.1 ra mắt' })
+    expect(within(band).getByRole('link', { name: 'Java 26 ra mắt' })).toHaveAttribute('href', '/news/java-26-ra-mat')
+    expect(within(band).getByText('Các thay đổi chính của bản mới.')).toBeInTheDocument()
+    expect(band).toHaveTextContent('04.11.2026')
+    expect(band).toHaveTextContent('02.11.2026')
+    const chips = within(band).getByRole('list', { name: 'Chủ đề của Spring Boot 4.1 ra mắt' })
     expect(within(chips).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
-    expect(within(list).queryByRole('list', { name: 'Chủ đề của Java 26 ra mắt' })).toBeNull()
+    expect(within(chips).getByRole('link', { name: 'Java' })).toHaveClass(`swatch-${topicSwatchOf('java')}`)
+    expect(within(band).queryByRole('list', { name: 'Chủ đề của Java 26 ra mắt' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Tin trước đó' })).toBeNull()
     expect(screen.queryByRole('navigation', { name: 'Phân trang' })).toBeNull()
     expect(api.requests.map((request) => request.path)).toEqual([newsCollectionApiPath(0)])
   })
 
-  it('render_ShouldLabelEveryCardWithTypeAndTopics_WhenNewsExist', async () => {
+  it('render_ShouldSayWhenNewestItemWasPublished_WhenFirstPageIsShown', async () => {
     new StubApiServer()
       .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST, SECOND])))
       .install()
 
     renderAppRoute('/news')
 
-    await screen.findByRole('list', { name: 'Các tin' })
-    expect(screen.getByText('Tin / Java')).toBeInTheDocument()
-    expect(screen.getByText('Tin')).toBeInTheDocument()
+    expect(await screen.findByText(/Tin mới nhất đăng ngày/)).toHaveTextContent('Tin mới nhất đăng ngày 04.11.2026')
   })
 
-  it('render_ShouldOpenWithLargeCardAndEditorialNoteWithoutLabelOrCount_WhenFirstPageIsShown', async () => {
-    new StubApiServer()
-      .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST, SECOND])))
-      .install()
-
-    renderAppRoute('/news')
-
-    const list = await screen.findByRole('list', { name: 'Các tin' })
-    expect(list.children[0]).toHaveClass('featured')
-    expect(list.children[1]).toHaveClass('full')
-    const note = screen.getByRole('complementary', { name: 'Ghi chú biên tập' })
-    const newest = within(note).getByRole('list', { name: 'Tin mới nhất' })
-    expect(within(newest).getAllByRole('listitem').map((row) => row.textContent)).toEqual([
-      '04.11Spring Boot 4.1 ra mắt',
-      '02.11Java 26 ra mắt',
-    ])
-    expect(screen.queryByText(/Nổi bật|Đề xuất/)).toBeNull()
-    expect(screen.queryByText(/^\d+ bản tin$/)).toBeNull()
-  })
-
-  it('render_ShouldUseEvenCardsWithoutEditorialNote_WhenLaterPageIsShown', async () => {
+  it('render_ShouldListEveryItemByMonthWithoutBand_WhenLaterPageIsShown', async () => {
     new StubApiServer()
       .on('GET', newsCollectionApiPath(1), jsonResponse(200, newsCollectionResponse([FIRST, SECOND], { page: 1 })))
       .install()
 
     renderAppRoute('/news?page=1')
 
-    const list = await screen.findByRole('list', { name: 'Các tin' })
-    expect([...list.children].map((card) => card.className)).toEqual(['card wide', 'card wide'])
-    expect(screen.queryByRole('complementary', { name: 'Ghi chú biên tập' })).toBeNull()
+    const river = await screen.findByRole('region', { name: 'Tin trước đó' })
+    expect(within(river).getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)).toEqual([
+      'Spring Boot 4.1 ra mắt',
+      'Java 26 ra mắt',
+    ])
+    expect(screen.queryByRole('region', { name: 'Mới đăng' })).toBeNull()
+    expect(screen.queryByText(/Tin mới nhất đăng ngày/)).toBeNull()
   })
 
   it('render_ShouldSayThereAreNoNews_WhenFirstPageIsEmpty', async () => {
@@ -213,11 +241,19 @@ describe('NewsIndexPage', () => {
     expect(api.requestsTo('GET', newsCollectionApiPath(0))).toHaveLength(1)
   })
 
-  it('render_ShouldLinkToSearch_WhenListIsShown', async () => {
+  it('search_ShouldOpenSearchFilteredToNews_WhenWordsAreSubmitted', async () => {
     new StubApiServer().on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse([FIRST]))).install()
-
+    const user = userEvent.setup()
     renderAppRoute('/news')
+    const form = screen.getByRole('search', { name: 'Tìm trong tin công nghệ' })
 
-    expect(await screen.findByRole('link', { name: 'Tìm trong toàn bộ nội dung' })).toHaveAttribute('href', '/search')
+    await user.click(within(form).getByRole('button', { name: 'Tìm tin' }))
+    expect(screen.getByTestId('location')).toHaveTextContent('/news')
+
+    await user.type(within(form).getByRole('searchbox', { name: 'Tìm một tin cũ hơn' }), '  Spring Boot ')
+    await user.click(within(form).getByRole('button', { name: 'Tìm tin' }))
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/search')
+    expect(screen.getByTestId('search')).toHaveTextContent('?q=Spring+Boot&types=news')
   })
 })
