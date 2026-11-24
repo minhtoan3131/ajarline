@@ -63,13 +63,13 @@ describe('AboutView', () => {
     ).toBeInTheDocument()
   })
 
-  it('render_ShouldShowSectionsInReferenceOrder_WhenAboutIsRendered', () => {
+  it('render_ShouldShowChaptersFromNameToClosing_WhenAboutIsRendered', () => {
     renderAbout()
 
     const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
     expect(headings).toEqual([
-      'Học công nghệ không nhất thiết phải giống theo dõi một feed.',
       'Ajar + line.',
+      'Học công nghệ không nhất thiết phải giống theo dõi một feed.',
       'Không phải mọi nội dung đều cần được tổ chức theo cùng một cách.',
       'Niềm tin không đến từ việc tự nói mình đáng tin.',
       'Độc lập, nhỏ gọn và không giả vờ là một tổ chức lớn.',
@@ -86,13 +86,14 @@ describe('AboutView', () => {
     expect(within(section).getByText(EDITORIAL_PROFILE.shortBio)).toBeInTheDocument()
   })
 
-  it('render_ShouldLinkClosingButtonsToSeriesAndNewsInSameTab_WhenAboutIsRendered', () => {
+  it('render_ShouldLinkClosingToSeriesNewsAndSearchInSameTab_WhenAboutIsRendered', () => {
     renderAbout()
 
     const next = within(screen.getByRole('navigation', { name: 'Đi tiếp' }))
     const expected = [
-      ['Mở Học', '/series'],
-      ['Xem Tin công nghệ', '/news'],
+      ['Xem các Series', '/series'],
+      ['Đọc tin công nghệ', '/news'],
+      ['Tìm kiếm', '/search'],
     ]
     expect(next.getAllByRole('link')).toHaveLength(expected.length)
     for (const [name, href] of expected) {
@@ -106,6 +107,23 @@ describe('AboutView', () => {
     renderAbout()
 
     expect(screen.queryByText(/Tin chọn lọc/)).toBeNull()
+  })
+
+  it('render_ShouldNeverOfferALearningDestination_WhenAboutIsRendered', () => {
+    renderAbout()
+
+    // ux/ia-screens.md: there is no public "Học" destination.
+    expect(screen.queryByRole('link', { name: /Mở Học|^Học$/ })).toBeNull()
+  })
+
+  it('render_ShouldLinkEachWayOfContentToItsBrowsePage_WhenAboutIsRendered', () => {
+    renderAbout()
+
+    const ways = within(screen.getByRole('list', { name: 'Bốn cách tổ chức nội dung' }))
+    expect(ways.getAllByRole('listitem')).toHaveLength(4)
+    expect(ways.getByRole('link', { name: 'Xem các Series' })).toHaveAttribute('href', '/series')
+    expect(ways.getByRole('link', { name: 'Xem các bài độc lập' })).toHaveAttribute('href', '/articles?standalone=true')
+    expect(ways.getByRole('link', { name: 'Xem tin công nghệ' })).toHaveAttribute('href', '/news')
   })
 
   it('render_ShouldSetTabTitle_WhenAboutIsRendered', () => {

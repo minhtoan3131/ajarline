@@ -85,6 +85,8 @@ body {
   --reader-text-4xl: 2.25rem;
   --reader-text-5xl: 3rem;
   --reader-text-6xl: 3.75rem;
+  /* One display size for the brand moments (About), larger than any heading. */
+  --reader-text-display: clamp(3.75rem, 9vw, 7.5rem);
 
   /* Spacing (px): 4 8 12 16 24 32 48 64 96 */
   --reader-space-1: 0.25rem;
