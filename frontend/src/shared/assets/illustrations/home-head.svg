@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 624" aria-hidden="true" focusable="false">
+<!--
+  home-head v2 · Hero Home (rộng) · CHỐT 2026-11-27
+  v2 (chủ dự án): bỏ đôi dép; dịch cả cụm hình (tranh, bàn, chậu cây, cửa, túi) sang phải 164 đơn vị để mép phải giá treo túi
+  ở x 1690, trùng lề phải của khung trang khi khung 1320px (cảnh rộng khung + 184px, khung bắt đầu ở 92px); chữ và hình cách xa hơn.
+  Mép mờ hai bên thu còn 100 đơn vị để giá treo không chìm vào mép.
+  Từ v1: · viewBox 1800×624 · nền đặt lên: hero #13252a, dải sàn #0c1a1e
+  Cảnh: như hero-door v6 (chốt), nới thành một hành lang đêm trải hết bề ngang hero, để Home có hero rộng như About và Search.
+  Giữ nguyên nghĩa: người xem đứng NGOÀI cửa, chỉ thấy mẩu góc phòng qua khe 10 đơn vị; bốn góc của căn phòng là thứ gặp
+  khi "bước vào" ở thân trang. Không vẽ toàn cảnh căn phòng vì muốn thấy cả phòng thì cửa phải mở rộng, mất nghĩa "hé".
+  - Phần cửa, góc phòng qua khe, quầng, vệt hắt ra sàn, tranh con đường, bàn nhỏ, chậu cây: chép từ hero-door v6,
+    phóng 1.2 lần, đặt khe ở x≈1330 (v2: x≈1494) (sàn y 542.4).
+  - Hành lang nới ra hai bên: tường, ô ốp tường, gờ, chân tường, sàn theo công thức L0. Nửa trái là tường trống cho chữ và ô tìm.
+  - Thêm dấu vết người học ở bên phải cửa (không vẽ người): túi vải treo trên móc, đôi dép để ngoài cửa, bắt ánh viền từ khe.
+  - Hai mép tự mờ về màu nền (tường về #13252a, sàn về #0c1a1e), để trang kéo dài tường và sàn ra ngoài cảnh.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439 #203f45 #244850
+    giấy     #fffdf8 #f6efe2
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <radialGradient id="home-room" cx="406" cy="262" r="180" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff2cf"/><stop offset=".22" stop-color="#ffd88a"/><stop offset=".75" stop-color="#f2b84b"/>
+  </radialGradient>
+  <radialGradient id="home-halo">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="home-spill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".82"/><stop offset="1" stop-color="#f2b84b" stop-opacity=".22"/>
+  </linearGradient>
+  <linearGradient id="home-cone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".7"/><stop offset="1" stop-color="#fff2cf" stop-opacity=".05"/>
+  </linearGradient>
+  <linearGradient id="home-falloff" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a5714a" stop-opacity=".42"/><stop offset=".42" stop-color="#a5714a" stop-opacity="0"/><stop offset=".72" stop-color="#a5714a" stop-opacity="0"/><stop offset="1" stop-color="#a5714a" stop-opacity=".3"/>
+  </linearGradient>
+  <filter id="home-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="home-blur-s" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+  <!-- Grain chung: hạt tối + hạt sáng, áp lên lớp riêng phủ cả cảnh -->
+  <filter id="home-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+  <clipPath id="home-opening"><rect x="288" y="118" width="128" height="334"/></clipPath>
+  <clipPath id="home-picture"><rect x="158" y="176" width="66" height="88"/></clipPath>
+</defs>
+<defs>
+  <linearGradient id="home-edge-wall-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#13252a"/><stop offset=".5" stop-color="#13252a" stop-opacity=".55"/><stop offset="1" stop-color="#13252a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="home-edge-wall-r" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#13252a"/><stop offset=".5" stop-color="#13252a" stop-opacity=".55"/><stop offset="1" stop-color="#13252a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="home-edge-floor-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c1a1e"/><stop offset="1" stop-color="#0c1a1e" stop-opacity="0"/></linearGradient>
+  <linearGradient id="home-edge-floor-r" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0c1a1e"/><stop offset="1" stop-color="#0c1a1e" stop-opacity="0"/></linearGradient>
+</defs>
+
+<!-- L0 · hành lang: tường, gờ, ô ốp, chân tường, sàn -->
+<rect width="1800" height="542.4" fill="#13252a"/>
+<rect x="0" y="386.4" width="1800" height="4.8" fill="#1b3439"/>
+<g fill="#1b3439" opacity=".55">
+  <rect x="24" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="172" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="320" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="468" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="616" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="764" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="912" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="1060" y="405.6" width="130" height="108" rx="3"/>
+  <rect x="1652" y="405.6" width="130" height="108" rx="3"/>
+</g>
+<rect x="0" y="525.6" width="1800" height="16.8" fill="#1b3439"/>
+<rect x="0" y="542.4" width="1800" height="81.6" fill="#0c1a1e"/>
+<path d="M0 542.4 H1800" stroke="#1b3439" stroke-width="2.4"/>
+
+<!-- Cửa hé và những gì quanh nó: hero-door v6, phóng 1.2 -->
+<g transform="translate(1009 0) scale(1.2)">
+<!-- L1 · khung cửa -->
+<rect x="270" y="100" width="164" height="352" rx="3" fill="#1b3439"/>
+<rect x="282" y="112" width="140" height="340" fill="#0c1a1e"/>
+
+<!-- quầng sáng quanh khe, phủ tường và khung -->
+<ellipse cx="404" cy="292" rx="200" ry="262" fill="url(#home-halo)"/>
+<ellipse cx="404" cy="290" rx="58" ry="190" fill="#f2b84b" opacity=".16" filter="url(#home-blur-l)"/>
+
+<!-- Góc phòng nhìn qua khe -->
+<g clip-path="url(#home-opening)">
+  <rect x="288" y="118" width="128" height="334" fill="url(#home-room)"/>
+  <rect x="288" y="118" width="128" height="334" fill="url(#home-falloff)"/>
+  <!-- kệ trên tường: hai gáy sách lộ qua khe -->
+  <rect x="390" y="180" width="26" height="5" rx="1" fill="#a5714a"/>
+  <rect x="403.5" y="156" width="4.5" height="24" rx="1.5" fill="#2f7775"/>
+  <rect x="408.5" y="152" width="5" height="28" rx="1.5" fill="#c79a6b"/>
+  <rect x="403" y="202" width="8" height="13" rx="1" fill="#fffdf8" transform="rotate(-4 407 209)"/>
+  <circle cx="407" cy="204" r="1.5" fill="#2f7775"/>
+  <!-- quầng đèn bàn -->
+  <circle cx="410" cy="270" r="24" fill="#fff2cf" opacity=".6" filter="url(#home-blur-l)"/>
+  <!-- chùm sáng xuống bàn -->
+  <path d="M404 266 L414 262 L418 346 L400 346Z" fill="url(#home-cone)"/>
+  <!-- đèn bàn: chao nhô ra sau mép cửa, cần khuất sau khung -->
+  <path d="M414 345 L416 300 L412 264" fill="none" stroke="#13252a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="413" cy="345" rx="8" ry="2.6" fill="#13252a"/>
+  <path d="M402.5 262 L410 246 Q415 242 417 250 L416 262Z" fill="#203f45"/>
+  <path d="M403.5 263 L415 261" stroke="#fff2cf" stroke-width="3" stroke-linecap="round"/>
+  <!-- mặt bàn và gầm bàn -->
+  <rect x="288" y="346" width="128" height="5" fill="#c79a6b"/>
+  <rect x="288" y="351" width="128" height="12" fill="#a5714a"/>
+  <rect x="288" y="363" width="128" height="89" fill="#a5714a" opacity=".38"/>
+  <rect x="407" y="363" width="4" height="89" fill="#a5714a"/>
+  <rect x="288" y="432" width="128" height="20" fill="#c79a6b" opacity=".55"/>
+  <!-- chồng sách, cốc trà còn bốc hơi -->
+  <rect x="402" y="337" width="7" height="9" rx="1.5" fill="#2f7775"/>
+  <rect x="402.5" y="331" width="6" height="6" rx="1.5" fill="#f6efe2"/>
+  <rect x="403" y="326" width="5" height="5" rx="1.5" fill="#c79a6b"/>
+  <rect x="409" y="335" width="4.5" height="11" rx="1.5" fill="#2f7775"/>
+  <path d="M410.5 330 c-2 -4 2 -6 0 -10" fill="none" stroke="#fffdf8" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+  <!-- má trong của khung bên phải bắt sáng -->
+  <rect x="412" y="118" width="4" height="334" fill="#f2b84b" opacity=".85"/>
+</g>
+
+<!-- ngưỡng cửa sáng -->
+<rect x="391" y="448" width="25" height="4" fill="#ffd88a"/>
+
+<!-- L1 · cánh cửa hé vào trong (mặt hướng hành lang, trong bóng) -->
+<path d="M288 118 L402 125 L402 445 L288 452Z" fill="#203f45"/>
+<path d="M288 118 L296 118.5 L296 451.5 L288 452Z" fill="#1b3439"/>
+<path d="M304 146 L388 151 L388 272 L304 270Z M304 300 L388 300 L388 414 L304 418Z" fill="#1b3439"/>
+<path d="M388 151 L388 272 L304 270 M388 300 L388 414 L304 418" fill="none" stroke="#244850" stroke-width="2" stroke-linejoin="round"/>
+<rect x="389" y="284" width="7" height="20" rx="2" fill="#1b3439"/>
+<circle cx="392.5" cy="294" r="3.6" fill="#f2b84b"/>
+
+<!-- khe sáng ở mép cánh cửa -->
+<rect x="396" y="125" width="9" height="320" fill="#fff2cf" opacity=".6" filter="url(#home-blur-s)"/>
+<rect x="401" y="125" width="3" height="320" fill="#fffdf8"/>
+
+<!-- vệt hắt ra sàn: lớp mềm rồi lớp chính, chạm mép dưới -->
+<path d="M395 452 L428 452 L540 520 L348 520Z" fill="#ffd88a" opacity=".28" filter="url(#home-blur-s)"/>
+<path d="M402 452 L416 452 L511 520 L368 520Z" fill="url(#home-spill)"/>
+<path d="M403 452 L415 452 L421 461 L398 461Z" fill="#fff2cf" opacity=".5"/>
+
+<!-- L2 · tranh treo: con đường sáng tới ngôi nhà xa -->
+<rect x="150" y="168" width="82" height="104" rx="3" fill="#1b3439"/>
+<g clip-path="url(#home-picture)">
+  <rect x="158" y="176" width="66" height="88" fill="#0c1a1e"/>
+  <circle cx="174" cy="194" r="6" fill="#ffd88a" opacity=".85"/>
+  <path d="M158 234 C176 224 198 230 224 220 V264 H158Z" fill="#1b3439"/>
+  <path d="M158 248 C180 240 202 250 224 242 V264 H158Z" fill="#244850"/>
+  <path d="M202 226 h12 v-8 l-6 -6 l-6 6z" fill="#203f45"/>
+  <rect x="206" y="219" width="3" height="3" fill="#f2b84b"/>
+  <g fill="#ffd88a"><circle cx="166" cy="260" r="1.4"/><circle cx="174" cy="254" r="1.3"/><circle cx="183" cy="248" r="1.2"/><circle cx="192" cy="241" r="1.1"/><circle cx="200" cy="234" r="1"/></g>
+</g>
+<rect x="230" y="168" width="2" height="104" fill="#f2b84b" opacity=".35"/>
+
+<!-- L2 · bàn nhỏ, chồng sách -->
+<ellipse cx="180" cy="452" rx="62" ry="4" fill="#0c1a1e"/>
+<path d="M137 380 h6 l-1.5 70 h-3z M217 380 h6 l-1.5 70 h-3z" fill="#a5714a"/>
+<rect x="134" y="379" width="92" height="14" fill="#a5714a"/>
+<rect x="134" y="379" width="92" height="14" fill="#0c1a1e" opacity=".3"/>
+<rect x="170" y="384" width="20" height="3" rx="1.5" fill="#c79a6b"/>
+<rect x="128" y="372" width="104" height="7" rx="2" fill="#a5714a"/>
+<rect x="142" y="358" width="46" height="14" rx="2" fill="#2f7775"/>
+<rect x="146" y="348" width="38" height="10" rx="2" fill="#e9d3bd"/>
+<rect x="150" y="341" width="30" height="7" rx="2" fill="#c79a6b"/>
+<path d="M146 365 H184" stroke="#244850" stroke-width="1.2"/>
+<g fill="#ffd88a" opacity=".55">
+  <rect x="230" y="372" width="2" height="7"/><rect x="186" y="358" width="2" height="14"/><rect x="182" y="348" width="2" height="10"/><rect x="178" y="341" width="2" height="7"/>
+</g>
+
+<!-- L3 · chậu cây sát khung cửa, bắt sáng mạnh nhất -->
+<ellipse cx="250" cy="452" rx="20" ry="3" fill="#0c1a1e"/>
+<path d="M236 412 H264 L260 452 H240Z" fill="#c79a6b"/>
+<path d="M236 412 H264 V418 H236Z" fill="#a5714a"/>
+<path d="M260 412 H264 L260 452 H257Z" fill="#ffd88a" opacity=".45"/>
+<g fill="#244850">
+  <path d="M248 412 C236 392 222 380 214 352 C232 362 246 382 248 412Z"/>
+  <path d="M252 412 C252 386 244 360 252 322 C262 350 260 386 252 412Z"/>
+</g>
+<g fill="#2f7775">
+  <path d="M250 412 C240 386 236 366 232 336 C246 352 254 380 250 412Z"/>
+  <path d="M254 412 C260 388 272 372 282 346 C284 372 270 394 254 412Z"/>
+  <path d="M252 412 C264 396 268 386 290 376 C284 396 270 408 252 412Z"/>
+</g>
+<g fill="none" stroke="#3a8a87" stroke-width="1.6" stroke-linecap="round">
+  <path d="M282 348 C280 370 270 392 256 408"/><path d="M289 378 C282 394 272 404 256 410"/>
+</g>
+<path d="M282 346 C283 356 281 366 277 376" fill="none" stroke="#ffd88a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+
+<!-- bụi sáng bay ra từ khe -->
+<g fill="#ffd88a">
+  <circle cx="404" cy="214" r="1.8" opacity=".8"/><circle cx="430" cy="248" r="1.4" opacity=".6"/>
+  <circle cx="420" cy="322" r="1.6" opacity=".7"/><circle cx="446" cy="292" r="1.1" opacity=".5"/>
+  <circle cx="436" cy="476" r="1.3" opacity=".6"/><circle cx="398" cy="492" r="1" opacity=".5"/>
+</g>
+
+</g>
+
+<!-- Dấu vết người học, bên phải cửa: móc treo và túi vải (v2 dịch phải 164) -->
+<g transform="translate(164 0)">
+<rect x="1452" y="262" width="74" height="7" rx="2" fill="#1b3439"/>
+<rect x="1452" y="262" width="74" height="2" fill="#f2b84b" opacity=".3"/>
+<circle cx="1470" cy="272" r="3" fill="#203f45"/><circle cx="1508" cy="272" r="3" fill="#203f45"/>
+<path d="M1464 272 C1458 290 1458 300 1462 312" fill="none" stroke="#244850" stroke-width="3" stroke-linecap="round"/>
+<path d="M1476 272 C1484 288 1486 300 1484 312" fill="none" stroke="#244850" stroke-width="3" stroke-linecap="round"/>
+<path d="M1452 308 H1496 L1500 372 Q1474 380 1448 372Z" fill="#2f7775"/>
+<path d="M1452 308 H1496 L1500 372 Q1474 380 1448 372Z" fill="#0c1a1e" opacity=".3"/>
+<rect x="1458" y="322" width="28" height="3" rx="1.5" fill="#244850"/>
+<path d="M1452 310 L1448 372" stroke="#ffd88a" stroke-width="2.4" opacity=".45"/>
+<!-- một quyển sổ ló khỏi miệng túi -->
+<rect x="1478" y="296" width="12" height="16" rx="1" fill="#f6efe2" transform="rotate(8 1484 304)"/>
+</g>
+
+<!-- grain phủ cả cảnh -->
+<rect width="1800" height="624" filter="url(#home-grain)" opacity=".36"/>
+
+<!-- hai mép mờ về màu nền: tường về #13252a, sàn về #0c1a1e -->
+<rect x="0" y="0" width="100" height="542.4" fill="url(#home-edge-wall-l)"/>
+<rect x="1700" y="0" width="100" height="542.4" fill="url(#home-edge-wall-r)"/>
+<rect x="0" y="542.4" width="100" height="81.6" fill="url(#home-edge-floor-l)"/>
+<rect x="1700" y="542.4" width="100" height="81.6" fill="url(#home-edge-floor-r)"/>
+</svg>

@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" aria-hidden="true" focusable="false">
+<!--
+  about-dawn-b v6 · trang About, chương "Trời sáng" · ĐỀ XUẤT 2026-11-26 · viewBox 640×400 · tự có nền
+  v3 (chủ dự án): cánh cửa chính chỉ mở khoảng một nửa, gần như hé; nắng lọt qua khe vào căn phòng còn tối.
+  Đây là hình ajarline đảo chiều: đêm thì ánh đèn trong phòng lọt ra ngoài qua khe cửa (hero), trời sáng thì ánh nắng
+  bên ngoài lọt vào trong qua khe cửa. Ý: cho đi suốt một chặng dài rồi cũng được nhận lại.
+  Cửa mở vào trong, bản lề bên trái (x 104); mép tự do gần người xem nên cao hơn, mép dày bắt nắng; khe sáng x 154–184.
+  Một luồng nắng xiên từ khe xuống sàn, vệt nắng hình nêm loe dần về phía người xem; bụi bay chỉ trong luồng nắng.
+  Kệ sách, bàn học có đèn bàn đã tắt, ghế gỗ chìm trong tối; chồng sách nằm trong vệt nắng.
+  v4 (chủ dự án): bỏ chồng sách dưới sàn; đèn chụp trên bàn đổi thành đèn học tay gập (như các hình khác); thêm nêm gỗ chặn
+  cửa; lấp chỗ trống trên kệ sách (chậu cây, hộp, sách nằm, khung ảnh, giỏ ở tầng dưới); trên tường thêm tranh, đồng hồ, kệ treo
+  có cây, móc treo áo và túi, tờ lịch.
+  v5 (chủ dự án): bỏ tờ lịch dưới móc áo; đèn học đứng cân (đế rộng, khuỷu nằm trên đế), chụp đèn quay về phía ghế.
+  v6 (chủ dự án): bỏ nêm gỗ chặn cửa dưới chân cánh cửa.
+  Màu đã dùng (ux/illustration.md §3): ánh đèn #f2b84b #ffd88a #fff2cf · đêm #13252a #0c1a1e #1b3439 #203f45 #244850
+    · giấy #fffdf8 #f6efe2 · teal #2f7775 #3a8a87 · gỗ #a5714a #c79a6b #e9d3bd · bình minh #cfe0e2 #f6e2bd #f6c47a
+-->
+<defs>
+  <linearGradient id="db-room" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#203f45"/><stop offset=".45" stop-color="#1b3439"/><stop offset="1" stop-color="#13252a"/></linearGradient>
+  <linearGradient id="db-out" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0e2"/><stop offset=".5" stop-color="#f6e2bd"/><stop offset="1" stop-color="#f6c47a"/></linearGradient>
+  <clipPath id="db-doorway"><rect x="104" y="40" width="80" height="282"/></clipPath>
+  <linearGradient id="db-beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd88a" stop-opacity=".55"/><stop offset="1" stop-color="#f2b84b" stop-opacity="0"/></linearGradient>
+  <linearGradient id="db-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#203f45"/><stop offset="1" stop-color="#0c1a1e"/></linearGradient>
+  <filter id="db-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+  <filter id="db-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="db-blur-m" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="db-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+
+<!-- tường, sàn còn tối; quầng ấm nhẹ quanh khe cửa -->
+<rect width="640" height="400" fill="url(#db-room)"/>
+<rect width="640" height="400" fill="#a5714a" opacity=".24"/>
+<ellipse cx="200" cy="230" rx="170" ry="150" fill="#f2b84b" opacity=".13" filter="url(#db-blur-l)"/>
+<rect x="0" y="322" width="640" height="78" fill="url(#db-floor)"/>
+<g stroke="#0c1a1e" stroke-width="1.4" opacity=".6"><path d="M0 336 H640 M0 354 H640 M0 376 H640 M120 322 L80 400 M300 322 L290 400 M480 322 L500 400"/></g>
+
+<!-- kệ sách chìm trong bóng, tường sau bên phải -->
+<rect x="466" y="70" width="174" height="252" fill="#13252a"/>
+<g fill="#0c1a1e"><rect x="466" y="120" width="174" height="4"/><rect x="466" y="168" width="174" height="4"/><rect x="466" y="216" width="174" height="4"/><rect x="466" y="264" width="174" height="4"/></g>
+<g>
+  <rect x="474.0" y="88.6" width="5" height="29.4" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="479.6" y="86.4" width="6" height="31.6" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="479.6" y="90.4" width="6" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="486.2" y="84.0" width="4" height="34.0" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="490.8" y="89.1" width="4" height="28.9" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="495.4" y="90.4" width="5" height="27.6" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="501.0" y="82.3" width="7" height="35.7" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="522.6" y="88.5" width="5" height="29.5" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="528.2" y="80.7" width="4" height="37.3" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="532.8" y="81.2" width="5" height="36.8" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="538.4" y="85.1" width="5" height="32.9" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="544.0" y="87.6" width="6" height="30.4" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="560.6" y="85.3" width="5" height="32.7" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="566.2" y="83.7" width="7" height="34.3" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="573.8" y="80.3" width="5" height="37.7" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="579.4" y="81.4" width="7" height="36.6" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="587.0" y="90.4" width="7" height="27.6" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="594.6" y="85.4" width="4" height="32.6" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="599.2" y="86.9" width="4" height="31.1" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="603.8" y="84.3" width="7" height="33.7" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="611.4" y="87.5" width="5" height="30.5" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="611.4" y="91.5" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="617.0" y="85.2" width="5" height="32.8" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="622.6" y="91.8" width="5" height="26.2" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="622.6" y="95.8" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="628.2" y="88.5" width="5" height="29.5" rx="1" fill="#1b3439" opacity=".8"/>
+<rect x="474.0" y="137.8" width="6" height="28.2" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="480.6" y="136.5" width="5" height="29.5" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="486.2" y="139.2" width="5" height="26.8" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="486.2" y="143.2" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="491.8" y="129.3" width="4" height="36.7" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="496.4" y="139.7" width="5" height="26.3" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="502.0" y="136.4" width="6" height="29.6" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="508.6" y="128.3" width="6" height="37.7" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="515.2" y="130.6" width="5" height="35.4" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="515.2" y="134.6" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="520.8" y="139.3" width="5" height="26.7" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="526.4" y="129.8" width="4" height="36.2" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="531.0" y="134.4" width="4" height="31.6" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="545.6" y="134.9" width="5" height="31.1" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="545.6" y="138.9" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="551.2" y="138.8" width="6" height="27.2" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="557.8" y="139.6" width="6" height="26.4" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="564.4" y="130.0" width="5" height="36.0" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="564.4" y="134.0" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="570.0" y="131.5" width="4" height="34.5" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="574.6" y="131.1" width="4" height="34.9" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="579.2" y="129.9" width="5" height="36.1" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="579.2" y="133.9" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="594.8" y="138.2" width="6" height="27.8" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="601.4" y="129.8" width="4" height="36.2" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="606.0" y="138.5" width="4" height="27.5" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="606.0" y="142.5" width="4" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="610.6" y="137.2" width="6" height="28.8" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="617.2" y="130.6" width="6" height="35.4" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="623.8" y="129.6" width="5" height="36.4" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="623.8" y="133.6" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+<rect x="474.0" y="185.9" width="7" height="28.1" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="481.6" y="177.2" width="5" height="36.8" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="481.6" y="181.2" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="487.2" y="176.5" width="4" height="37.5" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="491.8" y="182.3" width="4" height="31.7" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="496.4" y="176.6" width="5" height="37.4" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="502.0" y="184.1" width="4" height="29.9" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="506.6" y="177.2" width="5" height="36.8" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="512.2" y="177.6" width="5" height="36.4" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="517.8" y="185.9" width="5" height="28.1" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="523.4" y="185.6" width="7" height="28.4" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="531.0" y="180.2" width="4" height="33.8" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="535.6" y="183.6" width="5" height="30.4" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="541.2" y="181.5" width="6" height="32.5" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="541.2" y="185.5" width="6" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="553.8" y="186.6" width="6" height="27.4" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="560.4" y="183.9" width="5" height="30.1" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="566.0" y="180.1" width="4" height="33.9" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="566.0" y="184.1" width="4" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="570.6" y="176.4" width="5" height="37.6" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="576.2" y="183.1" width="4" height="30.9" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="580.8" y="183.2" width="5" height="30.8" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="586.4" y="186.0" width="5" height="28.0" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="592.0" y="178.6" width="5" height="35.4" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="592.0" y="182.6" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="597.6" y="179.8" width="5" height="34.2" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="603.2" y="185.1" width="7" height="28.9" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="610.8" y="184.3" width="7" height="29.7" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="618.4" y="179.1" width="5" height="34.9" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="624.0" y="181.7" width="5" height="32.3" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="624.0" y="185.7" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="629.6" y="183.0" width="5" height="31.0" rx="1" fill="#244850" opacity=".8"/>
+<rect x="474.0" y="230.7" width="6" height="31.3" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="474.0" y="234.7" width="6" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="480.6" y="235.1" width="4" height="26.9" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="485.2" y="225.9" width="5" height="36.1" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="490.8" y="232.1" width="5" height="29.9" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="490.8" y="236.1" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="496.4" y="225.0" width="4" height="37.0" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="501.0" y="229.3" width="7" height="32.7" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="501.0" y="233.3" width="7" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="524.6" y="235.9" width="7" height="26.1" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="524.6" y="239.9" width="7" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="532.2" y="231.6" width="4" height="30.4" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="532.2" y="235.6" width="4" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="536.8" y="227.9" width="7" height="34.1" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="544.4" y="229.1" width="5" height="32.9" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="544.4" y="233.1" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="550.0" y="226.4" width="4" height="35.6" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="554.6" y="227.8" width="5" height="34.2" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="560.2" y="224.9" width="4" height="37.1" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="560.2" y="228.9" width="4" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="564.8" y="232.3" width="5" height="29.7" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="564.8" y="236.3" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="570.4" y="226.4" width="5" height="35.6" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="586.0" y="227.5" width="7" height="34.5" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="586.0" y="231.5" width="7" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="593.6" y="228.7" width="7" height="33.3" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="601.2" y="228.0" width="5" height="34.0" rx="1" fill="#203f45" opacity=".8"/>
+  <rect x="601.2" y="232.0" width="5" height="1.4" fill="#fffdf8" opacity=".35"/>
+  <rect x="606.8" y="228.9" width="5" height="33.1" rx="1" fill="#244850" opacity=".8"/>
+  <rect x="612.4" y="232.4" width="6" height="29.6" rx="1" fill="#1b3439" opacity=".8"/>
+  <rect x="619.0" y="229.4" width="4" height="32.6" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="623.6" y="225.6" width="6" height="36.4" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="623.6" y="229.6" width="6" height="1.4" fill="#fffdf8" opacity=".35"/>
+</g>
+
+<!-- kệ sách: lấp chỗ trống -->
+<g>
+  <path d="M553 118 C553 108 558 104 562 104 C566 104 570 108 570 118Z" fill="#c79a6b" opacity=".75"/>
+  <path d="M557 104 C552 96 548 94 544 92 M561 104 C562 94 566 90 570 88 M564 105 C570 100 574 100 578 102" stroke="#3a8a87" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+  <rect x="509" y="104" width="12" height="14" rx="1" fill="#244850"/><rect x="509" y="104" width="12" height="2" fill="#2f7775"/>
+  <rect x="535" y="160" width="26" height="6" rx="1" fill="#a5714a" opacity=".8"/><rect x="537" y="154" width="22" height="6" rx="1" fill="#244850"/>
+  <rect x="585" y="140" width="18" height="26" rx="1.5" fill="#c79a6b" opacity=".8"/><rect x="588" y="143" width="12" height="16" fill="#f6e2bd" opacity=".55"/>
+  <circle cx="551" cy="202" r="9" fill="#2f7775" opacity=".8"/><path d="M544 198 C548 200 552 196 558 199 M546 206 C550 204 554 208 558 205" stroke="#244850" stroke-width="1.4" fill="none"/><rect x="549" y="211" width="4" height="3" fill="#a5714a"/>
+  <path d="M508 262 L512 236 L518 237 L514 262Z" fill="#a5714a" opacity=".8"/><path d="M515 262 L520 238 L525 239 L521 262Z" fill="#244850"/>
+  <rect x="576" y="244" width="10" height="18" rx="1" fill="#e9d3bd" opacity=".6"/>
+  <rect x="476" y="276" width="70" height="40" rx="3" fill="#a5714a" opacity=".55"/><rect x="556" y="276" width="70" height="40" rx="3" fill="#244850"/>
+  <path d="M476 288 H546 M476 300 H546 M556 288 H626 M556 300 H626" stroke="#0c1a1e" stroke-width="1.2" opacity=".5"/>
+  <rect x="480" y="56" width="24" height="14" rx="1.5" fill="#244850"/><rect x="480" y="56" width="24" height="2" fill="#2f7775"/>
+  <path d="M600 70 C600 58 606 54 612 54 C618 54 624 58 624 70Z" fill="#c79a6b" opacity=".7"/>
+  <path d="M606 56 C600 46 594 44 588 44 M612 54 C612 42 618 38 624 36 M618 56 C626 50 632 52 636 56" stroke="#3a8a87" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/>
+</g>
+
+<!-- trên tường: tranh, đồng hồ, kệ treo có cây, móc áo -->
+<g>
+  <rect x="282" y="70" width="58" height="44" rx="2" fill="#a5714a"/><rect x="287" y="75" width="48" height="34" fill="#203f45"/>
+  <path d="M287 109 L302 92 L312 101 L322 88 L335 109Z" fill="#2f7775"/><circle cx="326" cy="83" r="3.4" fill="#f6e2bd" opacity=".8"/>
+  <rect x="352" y="80" width="30" height="40" rx="2" fill="#c79a6b" opacity=".85"/><rect x="356" y="84" width="22" height="32" fill="#f6efe2" opacity=".7"/>
+  <path d="M360 92 H374 M360 98 H372 M360 104 H374" stroke="#a5714a" stroke-width="1.2" opacity=".6"/>
+  <circle cx="420" cy="96" r="17" fill="#c79a6b"/><circle cx="420" cy="96" r="14" fill="#f6efe2" opacity=".85"/>
+  <path d="M420 96 V86 M420 96 L428 100" stroke="#13252a" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="368" y="196" width="88" height="5" rx="1" fill="#a5714a"/><path d="M376 201 L382 212 M448 201 L442 212" stroke="#a5714a" stroke-width="2.4"/>
+  <path d="M380 196 L382 180 H396 L398 196Z" fill="#c79a6b" opacity=".85"/>
+  <path d="M389 181 C384 170 378 168 372 168 M389 181 C390 168 396 164 402 162 M389 182 C396 176 402 178 406 182" stroke="#3a8a87" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <rect x="412" y="178" width="7" height="18" rx="1" fill="#244850"/><rect x="420" y="182" width="6" height="14" rx="1" fill="#a5714a" opacity=".8"/>
+  <rect x="432" y="186" width="14" height="10" rx="2" fill="#e9d3bd" opacity=".7"/>
+  <rect x="14" y="120" width="40" height="4" rx="1" fill="#a5714a"/><circle cx="22" cy="126" r="2.2" fill="#c79a6b"/><circle cx="44" cy="126" r="2.2" fill="#c79a6b"/>
+  <path d="M22 126 C14 140 10 170 12 214 H34 C34 176 30 142 22 126Z" fill="#2f7775" opacity=".8"/>
+  <path d="M22 126 C26 150 28 180 30 214" stroke="#244850" stroke-width="1.4" fill="none"/>
+  <path d="M44 126 L36 170 H54 Z" fill="none" stroke="#a5714a" stroke-width="1.4"/><rect x="34" y="166" width="22" height="22" rx="3" fill="#a5714a"/><rect x="34" y="166" width="22" height="5" rx="2" fill="#c79a6b"/>
+</g>
+
+<!-- cửa chính bên trái: khung gỗ, ngoài cửa là trời vừa sáng -->
+<rect x="96" y="32" width="96" height="292" rx="3" fill="#a5714a"/>
+<g clip-path="url(#db-doorway)">
+  <rect x="104" y="40" width="80" height="282" fill="url(#db-out)"/>
+  <circle cx="172" cy="226" r="56" fill="#fff2cf" opacity=".95" filter="url(#db-blur-l)"/>
+  <circle cx="172" cy="226" r="11" fill="#fffdf8"/>
+  <path d="M104 262 C130 252 150 254 168 248 C178 245 184 248 184 248 V322 H104Z" fill="#e9d3bd" opacity=".85"/>
+  <path d="M104 280 C134 272 162 274 184 268 V322 H104Z" fill="#c79a6b" opacity=".7"/>
+  <g fill="#3a8a87" opacity=".7"><circle cx="180" cy="256" r="8"/><circle cx="174" cy="260" r="5"/><path d="M158 266 L162 250 L166 266Z"/></g>
+  <path d="M160 322 C162 306 166 294 170 282 L174 282 C174 294 176 308 182 322Z" fill="#f6efe2"/>
+  <path d="M162 150 C164 148 166 148 167 150 C168 148 170 148 172 150" fill="none" stroke="#a5714a" stroke-width="1.1" opacity=".55"/>
+  <rect x="104" y="40" width="80" height="282" fill="#fff2cf" opacity=".18" filter="url(#db-blur-m)"/>
+</g>
+<!-- ngưỡng cửa bắt nắng -->
+<rect x="92" y="320" width="104" height="5" rx="1.5" fill="#c79a6b"/>
+<rect x="154" y="320" width="30" height="1.8" fill="#fff2cf"/>
+<!-- cánh cửa mở vào trong khoảng một nửa, bản lề bên trái: mép tự do gần người xem nên cao hơn, mép dày bắt nắng -->
+<path d="M104 40 L150 31 L150 333 L104 322Z" fill="#a5714a"/>
+<path d="M110 54 L144 47 L144 172 L110 175Z M110 189 L144 188 L144 318 L110 309Z" fill="#c79a6b" opacity=".5"/>
+<path d="M104 40 L150 31 L150 333 L104 322Z" fill="#0c1a1e" opacity=".5"/>
+<rect x="150" y="31" width="4.4" height="302" fill="#c79a6b"/>
+<rect x="152.6" y="31" width="1.8" height="302" fill="#ffd88a"/>
+<rect x="154.4" y="40" width="1.4" height="282" fill="#fffdf8" opacity=".9"/>
+<circle cx="143" cy="186" r="2.4" fill="#f2b84b" opacity=".8"/>
+<path d="M104 322 L150 333 L150 336 L100 326Z" fill="#0c1a1e" opacity=".45"/>
+
+<!-- luồng nắng xiên lọt qua khe cửa -->
+<g filter="url(#db-blur-m)">
+  <path d="M155 48 L184 44 L590 400 L318 400Z" fill="url(#db-beam)" opacity=".5"/>
+  <path d="M158 120 L184 116 L520 400 L360 400Z" fill="url(#db-beam)" opacity=".4"/>
+</g>
+
+<!-- vệt nắng trên sàn: hình nêm từ ngưỡng cửa loe về phía người xem -->
+<path d="M154 323 L186 323 L610 400 L322 400Z" fill="#ffd88a" opacity=".6" filter="url(#db-blur-s)"/>
+<path d="M160 326 L182 326 L520 400 L350 400Z" fill="#fff2cf" opacity=".55" filter="url(#db-blur-s)"/>
+
+<!-- bàn bên phải: đèn bàn đã tắt, sổ -->
+<rect x="480" y="276" width="160" height="7" rx="1.5" fill="#a5714a"/>
+<rect x="480" y="276" width="160" height="2" fill="#ffd88a" opacity=".3"/>
+<rect x="492" y="283" width="6" height="64" fill="#a5714a"/><rect x="620" y="283" width="6" height="64" fill="#a5714a"/>
+<!-- đèn học tay gập, đã tắt -->
+<ellipse cx="600" cy="275" rx="14" ry="3" fill="#2f7775"/>
+<rect x="590" y="271" width="20" height="4" rx="2" fill="#2f7775"/>
+<path d="M600 272 L612 240 L592 222" fill="none" stroke="#2f7775" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="612" cy="240" r="2.6" fill="#3a8a87"/><circle cx="592" cy="222" r="2.4" fill="#3a8a87"/>
+<path d="M588 214 L597 223 L580 244 L564 230Z" fill="#3a8a87"/>
+<path d="M564 230 L580 244" stroke="#244850" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M588 214 L564 230" stroke="#ffd88a" stroke-width="1.2" opacity=".35"/>
+<!-- sổ và cốc -->
+<rect x="490" y="270" width="30" height="6" rx="1.5" fill="#f6efe2" opacity=".85"/><rect x="492" y="265" width="26" height="5" rx="1.5" fill="#2f7775"/>
+<rect x="626" y="264" width="9" height="12" rx="1.5" fill="#e9d3bd" opacity=".8"/>
+
+<!-- ghế gỗ kéo sát bàn học, lưng ghế quay ra -->
+<ellipse cx="552" cy="346" rx="34" ry="4" fill="#0c1a1e" opacity=".45"/>
+<rect x="528" y="246" width="5" height="98" rx="1.5" fill="#a5714a"/><rect x="571" y="246" width="5" height="98" rx="1.5" fill="#a5714a"/>
+<rect x="525" y="244" width="54" height="8" rx="2" fill="#c79a6b"/>
+<rect x="542" y="252" width="4" height="44" fill="#c79a6b"/><rect x="558" y="252" width="4" height="44" fill="#c79a6b"/>
+<rect x="522" y="296" width="60" height="8" rx="2" fill="#c79a6b"/>
+<rect x="526" y="320" width="52" height="3.4" fill="#a5714a"/>
+<path d="M525 244 H579 M522 296 H582" stroke="#ffd88a" stroke-width="1.4" opacity=".3"/>
+<rect x="528" y="246" width="1.6" height="98" fill="#ffd88a" opacity=".3"/>
+
+<!-- bụi bay trong luồng nắng -->
+<g fill="#fff2cf"><circle cx="353" cy="243" r="1.2" opacity="0.65"/><circle cx="392" cy="357" r="1.6" opacity="0.47"/><circle cx="235" cy="133" r="1" opacity="0.80"/><circle cx="296" cy="253" r="1" opacity="0.68"/><circle cx="253" cy="149" r="1" opacity="0.70"/><circle cx="198" cy="87" r="1.2" opacity="0.62"/><circle cx="203" cy="135" r="1" opacity="0.45"/><circle cx="359" cy="217" r="1.6" opacity="0.70"/><circle cx="327" cy="344" r="1.6" opacity="0.71"/><circle cx="424" cy="336" r="1.2" opacity="0.48"/><circle cx="259" cy="257" r="1.2" opacity="0.73"/><circle cx="323" cy="266" r="1.2" opacity="0.86"/><circle cx="196" cy="63" r="1.2" opacity="0.56"/><circle cx="252" cy="242" r="1.6" opacity="0.73"/><circle cx="271" cy="203" r="1" opacity="0.47"/><circle cx="276" cy="233" r="1" opacity="0.49"/><circle cx="298" cy="302" r="1.6" opacity="0.71"/><circle cx="465" cy="382" r="1" opacity="0.72"/><circle cx="183" cy="73" r="1.2" opacity="0.59"/><circle cx="395" cy="304" r="1.6" opacity="0.78"/><circle cx="535" cy="375" r="1" opacity="0.84"/><circle cx="407" cy="265" r="1.2" opacity="0.62"/><circle cx="190" cy="89" r="1.2" opacity="0.85"/><circle cx="348" cy="339" r="1" opacity="0.68"/><circle cx="189" cy="57" r="1.6" opacity="0.50"/><circle cx="368" cy="359" r="1.2" opacity="0.59"/><circle cx="343" cy="328" r="1" opacity="0.85"/><circle cx="322" cy="251" r="1.2" opacity="0.54"/><circle cx="362" cy="369" r="1.2" opacity="0.62"/><circle cx="383" cy="281" r="1.6" opacity="0.83"/><circle cx="183" cy="60" r="1.6" opacity="0.47"/><circle cx="289" cy="323" r="1" opacity="0.74"/><circle cx="471" cy="310" r="1.6" opacity="0.77"/><circle cx="230" cy="143" r="1.2" opacity="0.69"/><circle cx="250" cy="191" r="1.6" opacity="0.62"/><circle cx="397" cy="275" r="1.6" opacity="0.81"/><circle cx="474" cy="332" r="1.6" opacity="0.87"/><circle cx="205" cy="133" r="1.2" opacity="0.89"/><circle cx="348" cy="239" r="1.2" opacity="0.67"/><circle cx="227" cy="165" r="1" opacity="0.66"/></g>
+
+<rect width="640" height="400" filter="url(#db-grain)" opacity=".36"/>
+</svg>

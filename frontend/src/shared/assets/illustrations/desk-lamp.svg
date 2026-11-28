@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" aria-hidden="true" focusable="false">
+<!--
+  desk-lamp v1 · Lối bài độc lập trên Home; Standalone Index · CHỐT 2026-11-26 · viewBox 520×250 · nền đặt lên: mảng vàng nhạt (nền trong suốt)
+  Cảnh: góc bàn dưới đèn bàn; cuốn sổ mở có một câu hỏi, bút chì, cốc trà còn bốc hơi, chồng sách.
+  Nguồn sáng chính: bóng đèn ở trái trên (quầng, chùm sáng xuống bàn theo ux/illustration.md §4). Ánh viền ở phía các đồ vật quay về đèn;
+  bóng đổ in xuống mặt bàn về phía phải, xa đèn. Mặt bàn mờ dần ở hai đầu để hòa vào mảng màu.
+  Grain chỉ phủ lên hình đã vẽ (feComposite với SourceAlpha), không phủ ra nền trang.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #203f45 #244850
+    giấy     #fffdf8 #f6efe2
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <linearGradient id="desk-cone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".7"/><stop offset="1" stop-color="#fff2cf" stop-opacity=".05"/>
+  </linearGradient>
+  <radialGradient id="desk-pool" cx="196" cy="212" r="150" gradientTransform="matrix(1 0 0 .16 0 178)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".85"/><stop offset=".5" stop-color="#ffd88a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="desk-ends" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".04" stop-color="#fff"/><stop offset=".96" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="desk-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="520" height="250"><rect width="520" height="250" fill="url(#desk-ends)"/></mask>
+  <filter id="desk-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="desk-blur-s" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <!-- Grain chung (ux/illustration.md §4), chỉ giữ hạt nằm trên hình đã vẽ -->
+  <filter id="desk-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="520" height="250">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+
+<g filter="url(#desk-grain)">
+  <!-- quầng đèn -->
+  <circle cx="160" cy="104" r="34" fill="#fff2cf" opacity=".6" filter="url(#desk-blur-l)"/>
+
+  <!-- mặt bàn: mặt trên, cạnh trước; hai đầu mờ dần -->
+  <g mask="url(#desk-fade)">
+    <rect x="0" y="198" width="520" height="22" fill="#c79a6b"/>
+    <rect x="0" y="198" width="520" height="22" fill="url(#desk-pool)"/>
+    <rect x="0" y="220" width="520" height="14" rx="2" fill="#a5714a"/>
+    <rect x="0" y="220" width="520" height="2" fill="#e9d3bd" opacity=".6"/>
+    <rect x="0" y="234" width="520" height="6" fill="#a5714a" opacity=".3"/>
+  </g>
+
+  <!-- chùm sáng xuống bàn -->
+  <path d="M132 118 L180 82 L300 214 L100 214Z" fill="url(#desk-cone)"/>
+
+  <!-- bóng đổ trên mặt bàn, lệch về phải -->
+  <g fill="#a5714a" opacity=".45" filter="url(#desk-blur-s)">
+    <ellipse cx="92" cy="213" rx="34" ry="4"/>
+    <path d="M150 212 L352 210 L372 216 L160 218Z"/>
+    <ellipse cx="414" cy="212" rx="34" ry="4"/>
+    <ellipse cx="476" cy="212" rx="34" ry="4"/>
+  </g>
+
+  <!-- L2 · đèn bàn: đế, cần hai khúc, chao -->
+  <ellipse cx="80" cy="210" rx="30" ry="6" fill="#203f45"/>
+  <rect x="50" y="204" width="60" height="6" rx="2" fill="#203f45"/>
+  <path d="M80 206 L62 132 L110 62" fill="none" stroke="#203f45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="62" cy="132" r="5" fill="#244850"/>
+  <path d="M66 132 L80 204" stroke="#ffd88a" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+  <path d="M104 68 Q102 52 118 50 L180 82 L132 118Z" fill="#203f45"/>
+  <path d="M118 50 Q126 50 134 56 L180 82 L172 86Z" fill="#244850"/>
+  <ellipse cx="156" cy="100" rx="29" ry="7" transform="rotate(-36 156 100)" fill="#fff2cf"/>
+  <ellipse cx="156" cy="100" rx="29" ry="7" transform="rotate(-36 156 100)" fill="none" stroke="#203f45" stroke-width="2"/>
+  <path d="M104 210 h6" stroke="#ffd88a" stroke-width="2" opacity=".5"/>
+
+  <!-- L3 · sổ mở dưới đèn: một câu hỏi -->
+  <path d="M152 206 L250 194 L250 212 L152 216Z" fill="#fffdf8"/>
+  <path d="M250 194 L348 204 L348 216 L250 212Z" fill="#f6efe2"/>
+  <path d="M152 206 L250 194 L348 204 L348 207 L250 197 L152 209Z" fill="#e9d3bd"/>
+  <path d="M248 194 H252 V212 H248Z" fill="#c79a6b" opacity=".6"/>
+  <g stroke="#13252a" stroke-opacity=".3" stroke-width="2" stroke-linecap="round">
+    <path d="M166 208 L232 200"/><path d="M166 213 L214 207.5"/>
+  </g>
+  <path d="M286 199 q2 -6 9 -5 q7 1.5 5 7 q-1.5 3 -6 4.5 l-1 3" fill="none" stroke="#a5714a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="292.6" cy="212.2" r="1.5" fill="#a5714a"/>
+  <!-- bút chì nằm chéo -->
+  <g transform="rotate(-9 330 206)">
+    <rect x="300" y="203" width="52" height="5" rx="1.2" fill="#f2b84b"/>
+    <rect x="300" y="203" width="52" height="1.6" fill="#ffd88a"/>
+    <rect x="352" y="203" width="5" height="5" rx="1" fill="#2f7775"/>
+    <path d="M300 203 L292 205.5 L300 208Z" fill="#e9d3bd"/>
+    <path d="M294.6 204.7 L292 205.5 L294.6 206.3Z" fill="#13252a"/>
+  </g>
+
+  <g transform="translate(-14 0)">
+  <!-- L2 · cốc trà trên đĩa, còn bốc hơi -->
+  <ellipse cx="414" cy="212" rx="30" ry="4.5" fill="#e9d3bd"/>
+  <path d="M396 170 H432 V194 Q432 210 416 210 H412 Q396 210 396 194Z" fill="#2f7775"/>
+  <path d="M432 178 h5 a8 8 0 0 1 0 16 h-5" fill="none" stroke="#2f7775" stroke-width="4.5"/>
+  <ellipse cx="414" cy="170" rx="18" ry="3.2" fill="#3a8a87"/>
+  <ellipse cx="414" cy="170.6" rx="14" ry="2" fill="#a5714a"/>
+  <path d="M396 172 V194 Q396 204 402 208" fill="none" stroke="#ffd88a" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <g fill="none" stroke="#c79a6b" stroke-width="1.6" stroke-linecap="round" opacity=".85">
+    <path d="M406 162 c-4 -6 4 -9 0 -16 c-3 -5 2 -8 1 -12"/><path d="M420 160 c-4 -6 4 -9 0 -15"/>
+  </g>
+
+  </g>
+  <!-- L2 · chồng sách -->
+  <g transform="translate(-14 0)">
+  <rect x="458" y="198" width="62" height="14" rx="2" fill="#203f45"/>
+  <rect x="461" y="201" width="59" height="2" fill="#f6efe2" opacity=".55"/>
+  <rect x="464" y="186" width="54" height="12" rx="2" fill="#c79a6b"/>
+  <rect x="467" y="190" width="51" height="1.6" fill="#fffdf8" opacity=".6"/>
+  <rect x="460" y="174" width="58" height="12" rx="2" fill="#2f7775"/>
+  <rect x="463" y="178" width="55" height="1.6" fill="#fffdf8" opacity=".5"/>
+  <g fill="#ffd88a" opacity=".5"><rect x="458" y="198" width="2" height="14"/><rect x="464" y="186" width="2" height="12"/><rect x="460" y="174" width="2" height="12"/></g>
+  </g>
+</g>
+</svg>

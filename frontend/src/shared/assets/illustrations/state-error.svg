@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+<!--
+  state-error v2 · ErrorState, SearchUnavailable (503, có thử lại) · viewBox 360×240 · nền đặt lên: nền sáng của trang (nền trong suốt)
+  v2 (chủ dự án, 2026-11-27): đặt trên nền trắng của trang: bỏ mọi ánh đèn, ánh nến, quầng, chùm, vệt hắt; ánh viền màu đèn đổi thành viền sáng giấy #fffdf8.
+  v2: nến chưa thắp (bấc đen), đèn bàn tắt vì tuột phích; nghĩa "cắm lại là sáng" nằm ở phích và ổ điện.
+  Cảnh (v1): đèn bàn tắt vì phích cắm tuột khỏi ổ điện, nằm cách ổ một đoạn ngắn; cây nến trên đĩa vẫn cháy giữ hơi ấm.
+  "Tạm mất điện, cắm lại là sáng": hợp với nút thử lại, không bi thảm.
+  Nguồn sáng chính: ngọn nến (quầng nhỏ, vũng sáng trên bàn). Đèn bàn không có chùm sáng, lòng chao tối, bóng đèn xám đục.
+  Grain chỉ phủ lên hình đã vẽ. Mặt bàn mờ dần ở hai đầu.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #1b3439 #203f45 #244850
+    giấy     #fffdf8 #f6efe2
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <linearGradient id="serr-ends" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff"/><stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="serr-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="240"><rect width="360" height="240" fill="url(#serr-ends)"/></mask>
+  <radialGradient id="serr-pool" cx="176" cy="204" r="90" gradientTransform="matrix(1 0 0 .16 0 171.4)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".8"/><stop offset=".5" stop-color="#ffd88a" stop-opacity=".3"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="serr-halo">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#ffd88a" stop-opacity=".16"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="serr-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="serr-blur-s" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="serr-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="240">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+
+<g filter="url(#serr-grain)">
+
+  <!-- mặt bàn -->
+  <g mask="url(#serr-fade)">
+    <rect x="0" y="196" width="360" height="20" fill="#c79a6b"/>
+    <rect x="0" y="216" width="360" height="13" rx="2" fill="#a5714a"/>
+    <rect x="0" y="216" width="360" height="2" fill="#e9d3bd" opacity=".6"/>
+    <rect x="0" y="229" width="360" height="5" fill="#a5714a" opacity=".3"/>
+  </g>
+
+  <!-- bóng đổ: xa nến, lệch ra hai bên -->
+  <g fill="#a5714a" opacity=".42" filter="url(#serr-blur-s)">
+    <ellipse cx="66" cy="206" rx="30" ry="3"/><ellipse cx="292" cy="208" rx="36" ry="3"/><ellipse cx="186" cy="206" rx="20" ry="2.4"/>
+  </g>
+
+  <!-- L2 · đèn bàn đã tắt -->
+  <ellipse cx="60" cy="204" rx="24" ry="5" fill="#203f45"/>
+  <rect x="36" y="198" width="48" height="6" rx="2" fill="#203f45"/>
+  <path d="M60 200 L46 142 L84 90" fill="none" stroke="#203f45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46" cy="142" r="4.4" fill="#244850"/>
+  <path d="M78 96 Q76 82 90 80 L138 106 L102 134Z" fill="#203f45"/>
+  <path d="M90 80 Q97 80 104 85 L138 106 L132 109Z" fill="#244850"/>
+  <ellipse cx="120" cy="120" rx="22" ry="5.4" transform="rotate(-38 120 120)" fill="#1b3439"/>
+  <circle cx="118" cy="122" r="5" fill="#c79a6b" opacity=".7"/>
+  <ellipse cx="120" cy="120" rx="22" ry="5.4" transform="rotate(-38 120 120)" fill="none" stroke="#203f45" stroke-width="2"/>
+
+  <!-- dây điện bò trên bàn, phích cắm tuột ra -->
+  <path d="M74 204 C104 214 136 214 164 212 C200 210 214 204 232 206" fill="none" stroke="#13252a" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="232" y="201.6" width="14" height="9" rx="1.5" fill="#203f45"/>
+  <rect x="232" y="201.6" width="14" height="1.6" fill="#fffdf8" opacity=".35"/>
+  <g fill="#c79a6b"><rect x="246" y="203.4" width="6" height="1.6"/><rect x="246" y="207.2" width="6" height="1.6"/></g>
+
+  <!-- ổ điện nằm trên bàn -->
+  <rect x="266" y="200" width="60" height="10" rx="2" fill="#203f45"/>
+  <rect x="266" y="200" width="60" height="3" rx="1.5" fill="#244850"/>
+  <g fill="#13252a"><rect x="272" y="203.6" width="8" height="4" rx="1"/><rect x="286" y="203.6" width="8" height="4" rx="1"/><rect x="300" y="203.6" width="8" height="4" rx="1"/></g>
+  <circle cx="318" cy="205.6" r="1.6" fill="#1b3439"/>
+
+  <!-- L3 · nến trên đĩa -->
+  <ellipse cx="176" cy="204" rx="18" ry="3.6" fill="#a5714a"/>
+  <ellipse cx="176" cy="202.6" rx="16" ry="2.6" fill="#c79a6b"/>
+  <rect x="169" y="166" width="14" height="36" rx="1.5" fill="#fffdf8"/>
+  <rect x="179" y="166" width="4" height="36" fill="#f6efe2"/>
+  <ellipse cx="176" cy="166" rx="7" ry="1.8" fill="#f6efe2"/>
+  <path d="M170 166 Q169 172 171 176 Q172.6 172 172 166Z" fill="#fffdf8"/>
+  <path d="M176 166 V160" stroke="#13252a" stroke-width="1.2" stroke-linecap="round"/>
+</g>
+</svg>

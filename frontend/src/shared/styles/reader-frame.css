@@ -1,0 +1,530 @@
+/*
+ * Reader frame: shell, header, footer, buttons, state blocks and the reveal
+ * effect shared by every Reader page (ux/reader-foundation.md §7).
+ */
+.reader-shell {
+  width: var(--reader-shell);
+  margin-inline: auto;
+}
+
+/* ---------- Header ---------- */
+.reader-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  border-bottom: 1px solid var(--reader-line);
+  background: var(--reader-page);
+}
+
+.reader-header-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--reader-space-5);
+  height: var(--reader-header-h);
+}
+
+.reader-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  color: var(--reader-ink);
+  font-size: var(--reader-fs-text);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The brand mark is the symbol itself: a narrow door with light in its slit. */
+.reader-brand-mark {
+  position: relative;
+  flex: none;
+  width: 15px;
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: var(--reader-surface);
+}
+
+.reader-brand-mark::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 3px;
+  height: 20px;
+  background: var(--reader-lamp);
+  box-shadow: 0 0 16px rgba(242, 184, 75, 0.7);
+}
+
+.reader-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.reader-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--reader-space-2) var(--reader-space-3);
+  border-radius: var(--reader-radius-xs);
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-small);
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--reader-dur-fast) ease, color var(--reader-dur-fast) ease;
+}
+
+.reader-nav-link:hover {
+  background: #f1eadb;
+  color: var(--reader-link);
+}
+
+/* "You are here": weight, ink and a lamp line, so the mark never rests on colour alone. */
+.reader-nav-link[aria-current="page"] {
+  color: var(--reader-ink);
+  font-weight: 650;
+}
+
+.reader-nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: var(--reader-space-3);
+  bottom: 6px;
+  left: var(--reader-space-3);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--reader-lamp);
+}
+
+.reader-menu-toggle {
+  display: none;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--reader-control-border);
+  border-radius: var(--reader-radius-xs);
+  background: transparent;
+  color: var(--reader-ink);
+  cursor: pointer;
+}
+
+.reader-menu-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--reader-dur-base) ease;
+}
+
+.reader-menu-toggle[aria-expanded="true"] span:first-child {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+.reader-menu-toggle[aria-expanded="true"] span:last-child {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+@media (max-width: 900px) {
+  .reader-menu-toggle {
+    display: flex;
+  }
+
+  .reader-nav {
+    position: absolute;
+    top: 100%;
+    right: calc((100vw - 100%) / -2);
+    left: calc((100vw - 100%) / -2);
+    z-index: 60;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: var(--reader-space-2) var(--reader-space-4) var(--reader-space-4);
+    border-bottom: 1px solid var(--reader-line);
+    background: var(--reader-page);
+    box-shadow: var(--reader-shadow-menu);
+  }
+
+  .reader-nav.is-open {
+    display: flex;
+  }
+
+  .reader-nav-link[aria-current="page"]::after {
+    right: auto;
+    width: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .reader-page-reading {
+    width: calc(100% - 32px);
+  }
+}
+
+/* ---------- Footer: the night room again, with the slit as its first line ---------- */
+.reader-footer {
+  position: relative;
+  padding: var(--reader-space-6) 0;
+  background: var(--reader-footer);
+  color: var(--reader-footer-ink);
+}
+
+.reader-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--reader-space-20);
+}
+
+.reader-footer .reader-brand {
+  color: var(--reader-on-night);
+}
+
+.reader-footer small {
+  color: var(--reader-footer-muted);
+  font-size: var(--reader-fs-small);
+}
+
+.reader-footer-links {
+  display: flex;
+  gap: var(--reader-space-3);
+  font-size: var(--reader-fs-small);
+}
+
+.reader-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--reader-space-2);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(202, 210, 208, 0.45);
+  text-underline-offset: 4px;
+}
+
+.reader-footer-links a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 900px) {
+  .reader-footer-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+  }
+}
+
+/* ---------- Buttons ---------- */
+.reader-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 var(--reader-space-20);
+  border: 1px solid var(--reader-control-border);
+  border-radius: var(--reader-radius-sm);
+  background: var(--reader-card);
+  color: var(--reader-ink);
+  font: inherit;
+  font-size: var(--reader-fs-ui);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--reader-dur-fast) ease, border-color var(--reader-dur-fast) ease;
+}
+
+.reader-button:hover {
+  border-color: var(--reader-lamp);
+  background: var(--reader-lamp-wash);
+}
+
+/* The one call to action of a page: lamp on a light page, as in the hero search. */
+.reader-button-lamp {
+  border-color: transparent;
+  background: var(--reader-lamp);
+  color: var(--reader-night);
+  font-weight: 650;
+}
+
+.reader-button-lamp:hover {
+  border-color: transparent;
+  background: var(--reader-lamp-soft);
+}
+
+/* The primary button on a light page: night navy with white text. */
+.reader-button-night {
+  border-color: var(--reader-ink);
+  border-radius: var(--reader-radius-sm);
+  background: var(--reader-ink);
+  color: #fffdf8;
+}
+
+.reader-button-night:hover {
+  border-color: var(--reader-ink);
+  background: #24383d;
+}
+
+/* A text link with a lamp underline and an arrow that slides on hover. */
+.reader-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--reader-space-2);
+  min-height: 44px;
+  width: fit-content;
+  border-bottom: 2px solid var(--reader-lamp);
+  color: var(--reader-ink);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.reader-more::after {
+  content: "→";
+  transition: transform var(--reader-dur-base) ease;
+}
+
+.reader-more:hover {
+  color: var(--reader-link);
+}
+
+.reader-more:hover::after {
+  transform: translateX(4px);
+}
+
+/* ---------- State blocks ---------- */
+.reader-state {
+  padding: var(--reader-space-7) 0;
+}
+
+.reader-state-loading {
+  margin: 0;
+  color: var(--reader-muted);
+}
+
+/* One section of a page failed or is empty: a note with a slit on its left edge. */
+.reader-state-compact {
+  position: relative;
+  padding: var(--reader-space-5) var(--reader-space-5) var(--reader-space-5) var(--reader-space-6);
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-md);
+  background: var(--reader-card);
+}
+
+.reader-state-compact::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: -1px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--reader-line-strong);
+}
+
+.reader-state-compact[role="alert"]::before {
+  background: var(--reader-lamp);
+  box-shadow: 0 0 8px rgba(242, 184, 75, 0.5);
+}
+
+.reader-state-compact p {
+  margin: 0 0 var(--reader-space-3);
+  color: var(--reader-ink-soft);
+}
+
+.reader-state-compact .reader-state-actions {
+  margin-top: 0;
+}
+
+/* A state that fills the page body, with a scene of its own. The scene is decoration. */
+.reader-state-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: var(--reader-space-6) clamp(40px, 6vw, 96px);
+  align-items: center;
+  padding: var(--reader-space-72) 0 var(--reader-space-88);
+}
+
+.reader-state-copy {
+  max-width: 540px;
+}
+
+.reader-state-copy h1 {
+  margin: 0;
+  font-size: var(--reader-fs-h1);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.reader-state-copy p {
+  margin: var(--reader-space-5) 0 0;
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-lead);
+  line-height: 1.6;
+}
+
+.reader-state-copy h1 + p {
+  margin-top: var(--reader-space-20);
+}
+
+.reader-state-copy .reader-state-sub {
+  margin-top: 10px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-text);
+}
+
+.reader-state-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--reader-lamp-ink);
+  font: 600 var(--reader-fs-meta) var(--reader-mono);
+  letter-spacing: 0.04em;
+}
+
+.reader-state-copy .reader-state-kicker {
+  margin-top: 0;
+  color: var(--reader-lamp-ink);
+  font-size: var(--reader-fs-meta);
+}
+
+.reader-state-kicker i {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--reader-line-strong);
+}
+
+.reader-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  align-items: center;
+  margin-top: var(--reader-space-6);
+}
+
+/* The scene sits on a warm plate with a lamp glow, so it reads on the white page. */
+.reader-state-art {
+  justify-self: end;
+  width: 100%;
+  max-width: 640px;
+  margin: 0;
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 2.5vw, 32px) clamp(12px, 2vw, 20px);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 34% 40% at 47% 78%, rgba(255, 216, 138, 0.55), rgba(242, 184, 75, 0.16) 55%, rgba(242, 184, 75, 0) 80%),
+    linear-gradient(to bottom, #fdf8ec, #f6ecd6);
+}
+
+.reader-state-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .reader-state-scene {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--reader-space-40) 0 var(--reader-space-72);
+  }
+
+  .reader-state-art {
+    justify-self: start;
+    max-width: 520px;
+  }
+}
+
+/* A plain text link: underlined, in the link colour. */
+.reader-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--reader-link);
+  font-size: var(--reader-fs-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.reader-text-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Fallback cover (shared/ui/FallbackCover) ----------
+   The Topic picture sits against the right edge; the wall and floor go on to
+   the left in the same proportions, with the same grain. The selectors are
+   specific enough to win over a page's own cover rules. */
+.reader-scope .cover.cover--fallback {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 400 / 220;
+  background: linear-gradient(var(--reader-night) 0 77.5%, #1b3439 77.5% 80%, var(--reader-night-deep) 80%);
+}
+
+/* The grain tile carries its own opacity. */
+.reader-scope .cover.cover--fallback::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/night-grain.svg") top left repeat;
+}
+
+.reader-scope .cover.cover--fallback img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%);
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+
+/* No zoom on hover: it would pull the picture's floor out of line with the CSS one. */
+.reader-scope .scard:hover .cover.cover--fallback img {
+  transform: none;
+}
+
+/* ---------- Reveal: a block appears once when it enters the view ----------
+   useRevealOnScroll adds the hidden class only when it can also remove it, so
+   with no script or no IntersectionObserver nothing is ever hidden. */
+[data-reveal] {
+  transition:
+    opacity var(--reader-dur-enter) cubic-bezier(0, 0, 0, 1),
+    transform var(--reader-dur-enter) cubic-bezier(0, 0, 0, 1);
+}
+
+.reader-reveal-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transition: none;
+  }
+
+  .reader-reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+<!--
+  topic-java v2 · CHỐT 2026-11-26 · Thẻ, danh sách, Topic Hub, Topic Home · viewBox 120×120 · tự có nền đêm
+  Đồ vật: tách cà phê còn bốc hơi trên đĩa (Java gợi cà phê; người học vừa pha xong).
+  Khuôn chung các hình Chủ đề (topic-template-v2.svg): góc phòng đêm, tường phẳng; đèn nằm ngoài khung ở phải trên,
+  quầng sáng trên tường và chùm sáng chéo xuống một bàn con ở giữa; đồ vật biểu trưng đứng trên mặt bàn (y 84), tâm x 54,
+  cao tối đa 50; ánh viền ở phía phải (quay về đèn); bóng đổ về trái. Không có khe cửa: khe dành cho hero, About, đầu con đường.
+  Mép trái chỉ có tường và sàn phẳng, để ghép vào khung bìa rộng khi Series chưa có bìa riêng (ux/illustration.md §4).
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439
+    giấy     #fffdf8
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <radialGradient id="topic-java-halo">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="topic-java-beam" x1="1" y1="0" x2=".3" y2="1">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".42"/><stop offset=".55" stop-color="#a5714a" stop-opacity=".18"/><stop offset="1" stop-color="#f2b84b" stop-opacity=".04"/>
+  </linearGradient>
+  <filter id="topic-java-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>
+  <filter id="topic-java-blur-m" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="topic-java-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="topic-java-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+</defs>
+
+<!-- L0 · tường phẳng, quầng đèn (đèn ngoài khung, phải trên), chân tường, sàn -->
+<rect width="120" height="120" fill="#13252a"/>
+<ellipse cx="112" cy="6" rx="96" ry="92" fill="url(#topic-java-halo)"/>
+<circle cx="118" cy="0" r="16" fill="#fff2cf" opacity=".55" filter="url(#topic-java-blur-l)"/>
+<rect x="0" y="96" width="120" height="24" fill="#0c1a1e"/>
+<rect x="0" y="93" width="120" height="3" fill="#1b3439"/>
+<ellipse cx="66" cy="104" rx="34" ry="5" fill="#ffd88a" opacity=".16" filter="url(#topic-java-blur-s)"/>
+
+<!-- chùm sáng chéo xuống bàn -->
+<path d="M100 0 L120 0 L120 8 L90 84 L36 84Z" fill="url(#topic-java-beam)" filter="url(#topic-java-blur-m)"/>
+
+<!-- L2 · bàn con; bóng đổ về trái, xa đèn -->
+<ellipse cx="46" cy="100" rx="30" ry="2.6" fill="#0c1a1e" opacity=".9"/>
+<rect x="28" y="88" width="4" height="12" fill="#a5714a"/>
+<rect x="28" y="88" width="4" height="12" fill="#0c1a1e" opacity=".3"/>
+<rect x="76" y="88" width="4" height="12" fill="#a5714a"/>
+<rect x="24" y="84" width="60" height="5" rx="1.5" fill="#a5714a"/>
+<rect x="24" y="84" width="60" height="1.4" fill="#e9d3bd"/>
+<rect x="82" y="84" width="2" height="5" fill="#ffd88a" opacity=".55"/>
+
+<!-- L3 · đồ vật biểu trưng -->
+<ellipse cx="54" cy="83" rx="24" ry="3.4" fill="#e9d3bd"/>
+<ellipse cx="54" cy="83.6" rx="15" ry="1.6" fill="#c79a6b"/>
+<path d="M37 62 h-4 a8 8 0 0 0 0 16 h5" fill="none" stroke="#2f7775" stroke-width="4"/>
+<path d="M36 56 H72 V70 Q72 82 60 82 H48 Q36 82 36 70Z" fill="#2f7775"/>
+<ellipse cx="54" cy="56" rx="18" ry="3.4" fill="#3a8a87"/>
+<ellipse cx="54" cy="56.6" rx="14" ry="2" fill="#a5714a"/>
+<path d="M72 58 V70 Q72 79 64 81.4" fill="none" stroke="#ffd88a" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+<g fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round" opacity=".55">
+  <path d="M46 49 c-4 -5 4 -8 0 -13 c-3 -4 2 -7 1 -10"/><path d="M57 48 c-4 -5 4 -8 0 -14"/><path d="M66 49 c-3 -4 3 -6 0 -10"/>
+</g>
+
+<!-- grain phủ cả cảnh -->
+<rect width="120" height="120" filter="url(#topic-java-grain)" opacity=".36"/>
+</svg>

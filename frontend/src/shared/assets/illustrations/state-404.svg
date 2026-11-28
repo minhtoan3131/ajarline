@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+<!--
+  state-404 v2 · NotFoundState (không có trang, hoặc nội dung chưa công khai) · viewBox 360×240 · nền đặt lên: nền sáng của trang (nền trong suốt)
+  v2 (chủ dự án, 2026-11-27): đặt trên nền trắng của trang: bỏ mọi ánh đèn, ánh nến, quầng, chùm, vệt hắt; ánh viền màu đèn đổi thành viền sáng giấy #fffdf8.
+  v2: cửa đóng, không còn vệt sáng dưới chân cửa.
+  Cảnh (v1): một cánh cửa đóng trên sàn gỗ; sau cửa vẫn có đèn, chỉ lọt ra một vệt mờ dưới chân cửa và một đường rất mảnh ở mép then.
+  Chậu cây bên trái, chồng sách bên phải: nơi này có người ở, chỉ là cánh cửa này không mở.
+  Nguồn sáng chính: sau cánh cửa (khe dưới chân cửa, vệt hắt ra thảm và sàn). Không quầng: cảnh tĩnh, nhẹ.
+  Grain chỉ phủ lên hình đã vẽ. Sàn mờ dần ở hai đầu để hòa vào nền trang.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #0c1a1e #1b3439 #203f45 #244850
+    giấy     #fffdf8 #f6efe2
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <linearGradient id="s404-ends" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="s404-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="240"><rect width="360" height="240" fill="url(#s404-ends)"/></mask>
+  <linearGradient id="s404-spill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="s404-blur-s" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="s404-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="240">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+
+<g filter="url(#s404-grain)">
+  <!-- sàn gỗ, mờ dần hai đầu -->
+  <g mask="url(#s404-fade)">
+    <rect x="0" y="204" width="360" height="22" fill="#e9d3bd"/>
+    <rect x="0" y="213" width="360" height="1.2" fill="#c79a6b" opacity=".6"/>
+    <rect x="0" y="226" width="360" height="5" fill="#c79a6b" opacity=".45"/>
+  </g>
+  <!-- bóng của khung cửa, chậu, chồng sách -->
+  <g fill="#a5714a" opacity=".4" filter="url(#s404-blur-s)">
+    <ellipse cx="180" cy="206" rx="52" ry="3"/><ellipse cx="106" cy="206" rx="16" ry="2.4"/><ellipse cx="266" cy="206" rx="28" ry="2.6"/>
+  </g>
+
+  <!-- L1 · khung cửa, cánh cửa đóng -->
+  <rect x="134" y="34" width="92" height="172" rx="3" fill="#1b3439"/>
+  <rect x="142" y="42" width="76" height="162" fill="#0c1a1e"/>
+  <rect x="144" y="44" width="72" height="160" fill="#203f45"/>
+  <g fill="#1b3439"><rect x="153" y="56" width="54" height="58" rx="1.5"/><rect x="153" y="126" width="54" height="66" rx="1.5"/></g>
+  <g fill="none" stroke="#244850" stroke-width="1.4"><path d="M153 114 V56 H207"/><path d="M153 192 V126 H207"/></g>
+  <circle cx="208" cy="122" r="3.2" fill="#f2b84b"/><circle cx="207.2" cy="121.2" r="1.2" fill="#ffd88a"/>
+
+
+  <!-- thảm chùi chân, vệt hắt ra sàn -->
+  <rect x="150" y="209" width="60" height="9" rx="2" fill="#a5714a"/>
+  <rect x="150" y="209" width="60" height="1.6" fill="#c79a6b"/>
+
+  <!-- L2 · chậu cây bên trái -->
+  <path d="M96 180 H116 L113 205 H99Z" fill="#c79a6b"/>
+  <path d="M96 180 H116 V184 H96Z" fill="#a5714a"/>
+  <path d="M105 180 C98 168 88 164 84 152 C94 156 102 166 105 180Z" fill="#244850"/>
+  <path d="M106 180 C104 164 108 150 114 140 C118 154 114 168 106 180Z" fill="#2f7775"/>
+  <path d="M107 180 C112 168 120 160 128 158 C126 170 118 176 107 180Z" fill="#3a8a87"/>
+
+  <!-- L2 · chồng sách bên phải -->
+  <rect x="240" y="192" width="54" height="13" rx="2" fill="#203f45"/>
+  <rect x="243" y="195" width="51" height="1.6" fill="#f6efe2" opacity=".5"/>
+  <rect x="246" y="181" width="44" height="11" rx="2" fill="#2f7775"/>
+  <rect x="249" y="184.6" width="41" height="1.6" fill="#fffdf8" opacity=".5"/>
+  <rect x="242" y="171" width="48" height="10" rx="2" fill="#c79a6b"/>
+  <rect x="245" y="174.4" width="45" height="1.6" fill="#fffdf8" opacity=".6"/>
+</g>
+</svg>

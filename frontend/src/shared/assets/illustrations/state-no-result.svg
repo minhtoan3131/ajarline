@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+<!--
+  state-no-result v2 · SearchNoResult (tìm không thấy; không phải lỗi) · viewBox 360×240 · nền đặt lên: nền sáng của trang (nền trong suốt)
+  Cảnh: góc bàn dưới đèn treo đang sáng; cuốn sổ mở còn trắng, kính lúp nằm trên trang, xấp phiếu trắng, bút chì.
+  Đèn vẫn sáng vì tìm không thấy không phải lỗi (ux/design.md §7); trang trắng là chỗ cho một lần tìm khác.
+  Nguồn sáng chính: đèn treo ở giữa trên (quầng, chùm sáng xuống bàn). Bóng đổ ngắn ngay dưới đồ vật.
+  Grain chỉ phủ lên hình đã vẽ. Mặt bàn mờ dần ở hai đầu.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #203f45 #244850
+    giấy     #fffdf8 #f6efe2
+    teal     #2f7775
+    gỗ       #a5714a #c79a6b #e9d3bd
+  v2 (chủ dự án, 2026-11-27): đặt trên nền trắng: đèn treo tắt (miệng chao tối), bỏ quầng, chùm sáng, vũng sáng trên bàn.
+-->
+<defs>
+  <linearGradient id="snr-ends" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff"/><stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="snr-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="240"><rect width="360" height="240" fill="url(#snr-ends)"/></mask>
+  <linearGradient id="snr-cone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".75"/><stop offset="1" stop-color="#fff2cf" stop-opacity=".08"/>
+  </linearGradient>
+  <radialGradient id="snr-pool" cx="170" cy="204" r="120" gradientTransform="matrix(1 0 0 .14 0 175.4)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".85"/><stop offset=".5" stop-color="#ffd88a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="snr-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="snr-blur-s" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="snr-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="240">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+
+<g filter="url(#snr-grain)">
+
+  <!-- mặt bàn -->
+  <g mask="url(#snr-fade)">
+    <rect x="0" y="196" width="360" height="20" fill="#c79a6b"/>
+    <rect x="0" y="216" width="360" height="13" rx="2" fill="#a5714a"/>
+    <rect x="0" y="216" width="360" height="2" fill="#e9d3bd" opacity=".6"/>
+    <rect x="0" y="229" width="360" height="5" fill="#a5714a" opacity=".3"/>
+  </g>
+
+
+  <!-- L2 · đèn treo: dây, chao, miệng chao sáng -->
+  <path d="M170 0 V46" stroke="#203f45" stroke-width="2"/>
+  <rect x="165" y="42" width="10" height="8" rx="1.5" fill="#203f45"/>
+  <path d="M146 72 Q148 50 170 48 Q192 50 194 72Z" fill="#203f45"/>
+  <path d="M170 48 Q188 50 192 68 L186 70 Q184 54 170 50Z" fill="#244850"/>
+  <ellipse cx="170" cy="72" rx="24" ry="4.4" fill="#1b3439"/>
+  <ellipse cx="170" cy="72" rx="24" ry="4.4" fill="none" stroke="#203f45" stroke-width="1.6"/>
+
+  <!-- bóng đổ ngắn -->
+  <g fill="#a5714a" opacity=".42" filter="url(#snr-blur-s)">
+    <path d="M100 207 L240 205 L244 210 L104 212Z"/><ellipse cx="292" cy="207" rx="28" ry="3"/><ellipse cx="58" cy="208" rx="26" ry="2.4"/>
+  </g>
+
+  <!-- L3 · sổ mở, trang còn trắng -->
+  <path d="M104 202 L170 192 L170 208 L104 211Z" fill="#fffdf8"/>
+  <path d="M170 192 L236 200 L236 210 L170 208Z" fill="#f6efe2"/>
+  <path d="M104 202 L170 192 L236 200 L236 203 L170 195 L104 205Z" fill="#e9d3bd"/>
+  <path d="M168 192 H172 V208 H168Z" fill="#c79a6b" opacity=".6"/>
+  <g stroke="#c79a6b" stroke-opacity=".4" stroke-width="1.2"><path d="M112 205 L164 197.6"/><path d="M112 209 L164 202.4"/><path d="M176 197.6 L230 204.2"/></g>
+
+  <!-- L3 · kính lúp nằm trên trang: chỉ phóng to giấy trắng -->
+  <ellipse cx="202" cy="200" rx="16" ry="5.6" fill="#fffdf8"/>
+  <ellipse cx="200" cy="199" rx="9" ry="2.4" fill="#e9d3bd" opacity=".7"/>
+  <ellipse cx="202" cy="200" rx="16" ry="5.6" fill="none" stroke="#203f45" stroke-width="3"/>
+  <path d="M202 194.4 Q212 194.6 217 198" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+  <path d="M217 203 L246 211" stroke="#a5714a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M219 202 L245 209.2" stroke="#c79a6b" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- L2 · xấp phiếu trắng -->
+  <path d="M266 204 L314 202 L320 208 L272 210Z" fill="#f6efe2"/>
+  <path d="M268 201 L316 199 L322 205 L274 207Z" fill="#e9d3bd"/>
+  <path d="M270 198 L318 196 L324 202 L276 204Z" fill="#fffdf8"/>
+  <path d="M270 198 L318 196 L319 197.2 L271 199.2Z" fill="#e9d3bd" opacity=".8"/>
+
+  <!-- L2 · bút chì -->
+  <g transform="rotate(4 58 205)">
+    <rect x="34" y="203" width="48" height="5" rx="1.2" fill="#f2b84b"/>
+    <rect x="34" y="203" width="48" height="1.6" fill="#ffd88a"/>
+    <rect x="82" y="203" width="5" height="5" rx="1" fill="#2f7775"/>
+    <path d="M34 203 L26 205.5 L34 208Z" fill="#e9d3bd"/>
+    <path d="M28.6 204.7 L26 205.5 L28.6 206.3Z" fill="#13252a"/>
+  </g>
+</g>
+</svg>

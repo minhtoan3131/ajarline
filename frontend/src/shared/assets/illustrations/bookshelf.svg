@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" aria-hidden="true" focusable="false">
+<!--
+  bookshelf v1 · Lối Chủ đề trên Home; Topic Hub · CHỐT 2026-11-26 · viewBox 400×230 · nền đặt lên: mảng gỗ nhạt (nền trong suốt)
+  Cảnh: kệ sách hai tầng trên tường; giấy ghim; đèn tường nhỏ ở phải trên. Mỗi Chủ đề là một ngăn kệ, hiện như gáy sách.
+  Nguồn sáng chính: đèn tường (quầng, chùm sáng xuống tầng trên). Ánh viền ở mép phải các gáy sách gần đèn; bóng kệ in lên tường.
+  Grain chỉ phủ lên hình đã vẽ (feComposite với SourceAlpha).
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #203f45 #244850
+    giấy     #fffdf8 #f6efe2
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <linearGradient id="shelf-cone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".7"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="shelf-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="shelf-blur-s" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="shelf-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="230">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+
+<g filter="url(#shelf-grain)">
+  <!-- quầng đèn tường, chùm sáng xuống tầng trên -->
+  <circle cx="330" cy="46" r="26" fill="#fff2cf" opacity=".65" filter="url(#shelf-blur-l)"/>
+  <path d="M318 44 L342 44 L392 150 L250 150Z" fill="url(#shelf-cone)" opacity=".8"/>
+
+  <!-- giấy ghim trên tường -->
+  <g transform="rotate(-5 64 40)">
+    <rect x="36" y="18" width="56" height="44" rx="1.5" fill="#fffdf8"/>
+    <g stroke="#13252a" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"><path d="M45 32 h30"/><path d="M45 41 h38"/><path d="M45 50 h22"/></g>
+  </g>
+  <circle cx="63" cy="20" r="3.2" fill="#2f7775"/>
+  <g transform="rotate(4 128 44)">
+    <rect x="104" y="26" width="48" height="38" rx="1.5" fill="#f6efe2"/>
+    <rect x="112" y="36" width="12" height="12" rx="1" fill="none" stroke="#a5714a" stroke-width="1.6"/>
+    <path d="M124 42 h10 m0 -6 h8 v12 h-8 z" fill="none" stroke="#a5714a" stroke-width="1.6"/>
+  </g>
+  <circle cx="128" cy="27" r="3.2" fill="#f2b84b"/>
+
+  <!-- L2 · đèn tường: đế, cần, chao -->
+  <rect x="352" y="14" width="8" height="16" rx="1.5" fill="#203f45"/>
+  <path d="M352 22 Q336 18 332 30" fill="none" stroke="#203f45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M320 44 L324 30 Q330 26 336 30 L340 44Z" fill="#203f45"/>
+  <path d="M332 28 Q336 28 338 32 L340 44 L337 44Z" fill="#244850"/>
+  <path d="M320 44 H340" stroke="#fff2cf" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- tầng trên: gáy sách (Chủ đề), sách nghiêng, chồng nằm -->
+  <g>
+    <rect x="30" y="88" width="20" height="62" rx="1.5" fill="#203f45"/>
+    <rect x="52" y="98" width="16" height="52" rx="1.5" fill="#c79a6b"/>
+    <rect x="70" y="82" width="24" height="68" rx="1.5" fill="#2f7775"/>
+    <rect x="96" y="94" width="15" height="56" rx="1.5" fill="#e9d3bd"/>
+    <rect x="113" y="90" width="18" height="60" rx="1.5" fill="#203f45"/>
+    <rect x="140" y="96" width="20" height="56" rx="1.5" fill="#a5714a" transform="rotate(14 150 152)"/>
+    <rect x="184" y="86" width="22" height="64" rx="1.5" fill="#3a8a87"/>
+    <rect x="208" y="100" width="16" height="50" rx="1.5" fill="#f2b84b"/>
+    <rect x="226" y="92" width="20" height="58" rx="1.5" fill="#13252a"/>
+    <g fill="#fffdf8" opacity=".55">
+      <rect x="30" y="100" width="20" height="2"/><rect x="30" y="134" width="20" height="2"/>
+      <rect x="70" y="94" width="24" height="2"/><rect x="70" y="98" width="24" height="1.2"/>
+      <rect x="113" y="104" width="18" height="2"/><rect x="184" y="100" width="22" height="2"/>
+      <rect x="226" y="106" width="20" height="2"/><rect x="226" y="136" width="20" height="2"/>
+    </g>
+    <g fill="#13252a" opacity=".3"><rect x="52" y="110" width="16" height="2"/><rect x="96" y="106" width="15" height="2"/><rect x="208" y="112" width="16" height="2"/></g>
+    <!-- ánh viền phía đèn -->
+    <g fill="#ffd88a" opacity=".5">
+      <rect x="204" y="86" width="2" height="64"/><rect x="222" y="100" width="2" height="50"/><rect x="244" y="92" width="2" height="58"/>
+    </g>
+    <!-- chồng sách nằm, đồng hồ cát nhỏ dưới đèn -->
+    <rect x="290" y="138" width="64" height="12" rx="2" fill="#2f7775"/>
+    <rect x="294" y="126" width="56" height="12" rx="2" fill="#e9d3bd"/>
+    <rect x="292" y="142" width="62" height="1.6" fill="#fffdf8" opacity=".55"/>
+    <rect x="352" y="138" width="2" height="12" fill="#ffd88a" opacity=".6"/><rect x="348" y="126" width="2" height="12" fill="#ffd88a" opacity=".6"/>
+    <rect x="312" y="104" width="16" height="3" rx="1" fill="#a5714a"/><rect x="312" y="123" width="16" height="3" rx="1" fill="#a5714a"/>
+    <path d="M314 107 H326 L320 115 L326 123 H314 L320 115Z" fill="#fffdf8" opacity=".85"/>
+    <path d="M317 121 H323 L320 117Z" fill="#c79a6b"/>
+  </g>
+  <!-- ván kệ trên, bóng in lên tường -->
+  <rect x="20" y="158" width="360" height="7" fill="#a5714a" opacity=".22" filter="url(#shelf-blur-s)"/>
+  <rect x="18" y="150" width="364" height="9" rx="2" fill="#a5714a"/>
+  <rect x="18" y="150" width="364" height="2.4" fill="#c79a6b"/>
+  <path d="M40 159 h12 l-12 14z M348 159 h12 v14z" fill="#a5714a"/>
+
+  <!-- tầng dưới -->
+  <g>
+    <rect x="36" y="172" width="20" height="52" rx="1.5" fill="#2f7775"/>
+    <rect x="58" y="164" width="24" height="60" rx="1.5" fill="#e9d3bd"/>
+    <rect x="84" y="176" width="16" height="48" rx="1.5" fill="#203f45"/>
+    <rect x="102" y="170" width="18" height="54" rx="1.5" fill="#c79a6b"/>
+    <g fill="#fffdf8" opacity=".55"><rect x="36" y="184" width="20" height="2"/><rect x="84" y="188" width="16" height="2"/></g>
+    <g fill="#13252a" opacity=".3"><rect x="58" y="178" width="24" height="2"/><rect x="102" y="182" width="18" height="2"/></g>
+    <!-- chậu cây -->
+    <path d="M150 196 H184 L180 224 H154Z" fill="#c79a6b"/>
+    <path d="M150 196 H184 V201 H150Z" fill="#a5714a"/>
+    <path d="M167 196 C158 186 146 184 140 172 C152 172 162 180 167 196Z" fill="#2f7775"/>
+    <path d="M167 196 C170 180 180 170 192 166 C190 180 180 190 167 196Z" fill="#3a8a87"/>
+    <path d="M167 196 C164 184 166 172 170 160 C176 172 174 186 167 196Z" fill="#244850"/>
+    <path d="M192 166 C190 176 186 184 180 190" fill="none" stroke="#ffd88a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+    <rect x="226" y="170" width="20" height="54" rx="1.5" fill="#f2b84b"/>
+    <rect x="248" y="162" width="22" height="62" rx="1.5" fill="#203f45"/>
+    <rect x="272" y="174" width="16" height="50" rx="1.5" fill="#2f7775"/>
+    <g fill="#fffdf8" opacity=".55"><rect x="248" y="176" width="22" height="2"/><rect x="272" y="186" width="16" height="2"/></g>
+    <rect x="226" y="182" width="20" height="2" fill="#a5714a" opacity=".6"/>
+    <!-- bìa hồ sơ dựng nghiêng -->
+    <path d="M298 224 L328 178 L344 186 L316 224Z" fill="#e9d3bd"/>
+    <path d="M328 178 L344 186 L342 189 L327 181Z" fill="#c79a6b"/>
+  </g>
+  <!-- ván kệ dưới -->
+  <rect x="18" y="224" width="364" height="6" rx="2" fill="#a5714a"/>
+  <rect x="18" y="224" width="364" height="2" fill="#c79a6b"/>
+</g>
+</svg>

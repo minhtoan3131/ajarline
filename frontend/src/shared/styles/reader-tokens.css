@@ -1,0 +1,137 @@
+/*
+ * Reader tokens: the single source of colour, type, layout, shape and motion
+ * for the Reader (ajarline-kb ux/reader-foundation.md §2 to §5). Admin never
+ * uses these. app.css keeps the older V06D names as aliases of this set, so
+ * pages that have not been rebuilt yet follow the new values until they are.
+ */
+.reader-scope {
+  /* Page, surfaces and text */
+  --reader-page: #fbf7ef;
+  --reader-surface: #ffffff;
+  --reader-card: #fffdf8;
+  --reader-ink: #19272b;
+  --reader-ink-soft: #334649;
+  --reader-muted: #56636a;
+  --reader-line: #e4dccb;
+  --reader-line-strong: #c9bfa9;
+  --reader-hair: #ece6da;
+  --reader-control-border: #7a847f;
+  --reader-link: #315f58;
+  --reader-link-hover: #254b4d;
+  --reader-focus: #8a6420;
+  --reader-error: #a2462f;
+
+  /* Lamp yellow: light, glow and fills. Never text on a light surface; use lamp-ink. */
+  --reader-lamp: #f2b84b;
+  --reader-lamp-soft: #ffd88a;
+  --reader-lamp-core: #fff2cf;
+  --reader-lamp-ink: #8a6420;
+  --reader-lamp-wash: #fdf3dc;
+
+  /* Night navy */
+  --reader-night: #13252a;
+  --reader-night-deep: #0c1a1e;
+  --reader-night-raise: #1b3439;
+  --reader-on-night: #f6f1e6;
+  --reader-on-night-soft: #c9d3d1;
+  --reader-on-night-muted: #a3b2b2;
+  --reader-footer: #17272c;
+  --reader-footer-ink: #cad2d0;
+  --reader-footer-muted: #a9b7b8;
+
+  /* Objects in the room */
+  --reader-teal: #2f7775;
+  --reader-teal-ink: #24605e;
+  --reader-teal-wash: #e7f0ee;
+  --reader-wood: #a5714a;
+  --reader-wood-ink: #7c5232;
+  --reader-wood-light: #c79a6b;
+  --reader-wood-pale: #e9d3bd;
+  --reader-wood-wash: #f7efe4;
+  --reader-desk-wash: #f8edd3;
+  --reader-dawn-wash: #eaf1ee;
+  --reader-mist: #f4f6f5;
+
+  /* Code (IDE light theme) */
+  --reader-code-bg: #f8f9fb;
+  --reader-code-head: #f1f3f6;
+  --reader-code-line: #e3e6ea;
+  --reader-code-ink: #1f2328;
+  --reader-syntax-keyword: #0b4dad;
+  --reader-syntax-annotation: #a3530a;
+  --reader-syntax-string: #0a7a2f;
+  --reader-syntax-type: #00727a;
+  --reader-syntax-number: #c2410c;
+  --reader-syntax-comment: #6b7280;
+
+  /* Type */
+  --reader-font:
+    "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --reader-font-display: "Be Vietnam Pro", var(--reader-font);
+  --reader-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --reader-fs-label: 0.75rem;
+  --reader-fs-meta: 0.8125rem;
+  --reader-fs-small: 0.875rem;
+  --reader-fs-ui: 0.9375rem;
+  --reader-fs-text: 1rem;
+  --reader-fs-body: 1.0625rem;
+  --reader-fs-lead: 1.1875rem;
+  --reader-fs-h3-lg: 1.375rem;
+  --reader-fs-h2: clamp(1.625rem, 1.2rem + 1.2vw, 2.125rem);
+  --reader-fs-h1: clamp(2.125rem, 1.2rem + 3vw, 3.5rem);
+  --reader-fs-display: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+
+  /* Layout. Breakpoints are 600, 900 and 1180 (media queries cannot read tokens). */
+  --reader-shell: min(1320px, 100% - 48px);
+  --reader-rail: 360px;
+  --reader-header-h: 68px;
+
+  /* Space beyond the older 1 to 9 steps; the suffix is the size in px. */
+  --reader-space-20: 1.25rem;
+  --reader-space-40: 2.5rem;
+  --reader-space-56: 3.5rem;
+  --reader-space-72: 4.5rem;
+  --reader-space-88: 5.5rem;
+
+  /* Shape */
+  --reader-radius-xs: 4px;
+  --reader-radius-sm: 6px;
+  --reader-radius-md: 10px;
+  --reader-radius-lg: 16px;
+  --reader-radius-xl: 22px;
+
+  /* Depth and emitted light */
+  --reader-shadow-lift: 0 28px 50px -32px rgba(19, 37, 42, 0.55);
+  --reader-shadow-card: 0 1px 0 rgba(165, 113, 74, 0.12), 0 16px 30px -22px rgba(19, 37, 42, 0.35);
+  --reader-shadow-menu: 0 12px 24px rgba(25, 39, 43, 0.08);
+  --reader-glow-slit: 0 0 0 1px rgba(242, 184, 75, 0.7), 0 0 10px 3px rgba(242, 184, 75, 0.75);
+  --reader-glow-dot: 0 0 0 3px rgba(242, 184, 75, 0.28), 0 0 14px 2px rgba(242, 184, 75, 0.85);
+  --reader-glow-field:
+    0 0 0 4px rgba(242, 184, 75, 0.35), 0 0 48px 4px rgba(242, 184, 75, 0.22), 0 20px 44px -24px rgba(0, 0, 0, 0.8);
+
+  /* Motion */
+  --reader-dur-fast: 150ms;
+  --reader-dur-base: 200ms;
+  --reader-dur-glow: 250ms;
+  --reader-dur-enter: 500ms;
+  --reader-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Moving light stands still for readers who ask for it. */
+@media (prefers-reduced-motion: reduce) {
+  .reader-scope {
+    --reader-dur-fast: 0ms;
+    --reader-dur-base: 0ms;
+    --reader-dur-glow: 0ms;
+    --reader-dur-enter: 0ms;
+  }
+}
+
+/* On a phone the page frame has a 16px margin and the header is lower. */
+@media (max-width: 600px) {
+  .reader-scope {
+    --reader-shell: calc(100% - 32px);
+    --reader-header-h: 62px;
+  }
+}

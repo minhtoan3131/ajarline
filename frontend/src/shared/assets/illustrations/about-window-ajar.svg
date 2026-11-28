@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" aria-hidden="true" focusable="false">
+<!--
+  about-window-ajar v4 · trang About, chương "Người bên đèn" · ĐỀ XUẤT 2026-11-26 · viewBox 720×520 (tỉ lệ khung 360/260) · tự có nền đêm
+  v4 (chủ dự án): khép cánh hé lại một nửa: khe còn 67 (v3: 134). Đồ trong phòng dời sang trái 28 để người và màn hình
+  vẫn nằm trong khe; đèn bàn gần như bị cánh che, chỉ còn quầng.
+  v3 (chủ dự án): cửa gỗ CÙNG HỆ MÀU VỚI NGÔI NHÀ (xanh đêm, không nâu); quay lại góc nhìn TỪ PHÍA SAU nhưng thấy cả dáng ngồi:
+  người ngồi trên ghế gỗ (thấy lưng ghế có nan, mặt ghế, chân ghế), hai tay đưa lên bàn phím; laptop MÀN HÌNH ĐEN có các dòng màu
+  tượng trưng cho code, nhìn thấy qua vai. Không vẽ mặt (ux/illustration.md §4).
+  Cảnh: nhìn gần ô cửa sổ gỗ hai cánh ban đêm từ bên ngoài; cánh trái đóng, cánh phải hé ra ngoài (bản lề bên phải, mép tự do chìa
+  về phía người xem nên cao hơn). Qua khe: bàn sát tường sau, laptop, cốc còn bốc hơi, đèn bàn bên phải, kệ sách, giấy ghim.
+  Nguồn sáng chính: đèn bàn bên phải (quầng, chùm xuống bàn); màn hình là nguồn phụ rất nhẹ. Khe sáng ở mép cánh trái; ánh từ khe
+  rơi xuống bậu và tường dưới.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439 #203f45 #244850
+    giấy     #fffdf8
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd (đồ trong phòng, chậu)
+-->
+<defs>
+  <radialGradient id="aw-halo">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="aw-room" cx="470" cy="220" r="220" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff2cf"/><stop offset=".22" stop-color="#ffd88a"/><stop offset=".75" stop-color="#f2b84b"/>
+  </radialGradient>
+  <linearGradient id="aw-falloff" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a5714a" stop-opacity=".42"/><stop offset=".42" stop-color="#a5714a" stop-opacity="0"/><stop offset=".72" stop-color="#a5714a" stop-opacity="0"/><stop offset="1" stop-color="#a5714a" stop-opacity=".3"/>
+  </linearGradient>
+  <linearGradient id="aw-cone" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2cf" stop-opacity=".6"/><stop offset="1" stop-color="#fff2cf" stop-opacity=".05"/>
+  </linearGradient>
+  <linearGradient id="aw-spill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".55"/><stop offset="1" stop-color="#f2b84b" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="aw-gap"><rect x="350" y="86" width="67" height="318"/></clipPath>
+  <filter id="aw-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="aw-blur-m" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="aw-blur-s" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="aw-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+</defs>
+
+<!-- L0 · tường ván ngoài nhà, ban đêm -->
+<rect width="720" height="520" fill="#13252a"/>
+<g stroke="#0c1a1e" stroke-width="1.6" opacity=".45">
+  <path d="M0 30 H720 M0 62 H720 M0 94 H720 M0 126 H720 M0 158 H720 M0 190 H720 M0 222 H720 M0 254 H720 M0 286 H720 M0 318 H720 M0 350 H720 M0 382 H720 M0 414 H720 M0 446 H720 M0 478 H720 M0 510 H720"/>
+</g>
+<ellipse cx="384" cy="250" rx="300" ry="260" fill="url(#aw-halo)"/>
+<ellipse cx="384" cy="250" rx="30" ry="170" fill="#f2b84b" opacity=".16" filter="url(#aw-blur-l)"/>
+
+<!-- L1 · khung cửa sổ, lòng khung tối -->
+<rect x="170" y="70" width="380" height="350" rx="3" fill="#1b3439"/>
+<rect x="180" y="80" width="360" height="330" fill="#0c1a1e"/>
+
+<!-- phòng sáng: chỉ thấy qua khe -->
+<g clip-path="url(#aw-gap)">
+  <rect x="350" y="86" width="134" height="318" fill="url(#aw-room)"/>
+  <rect x="350" y="86" width="134" height="318" fill="url(#aw-falloff)"/>
+  <g transform="translate(-28 0)">
+
+  <!-- kệ sách, giấy ghim trên tường sau -->
+  <rect x="350" y="150" width="134" height="5" rx="2" fill="#a5714a"/>
+  <rect x="360" y="118" width="9" height="32" rx="1.5" fill="#2f7775"/><rect x="370" y="124" width="8" height="26" rx="1.5" fill="#c79a6b"/>
+  <rect x="379" y="114" width="10" height="36" rx="1.5" fill="#244850"/><rect x="390" y="122" width="7" height="28" rx="1.5" fill="#e9d3bd"/>
+  <path d="M400 150 L412 122 L419 125 L407 152Z" fill="#a5714a"/>
+  <rect x="438" y="142" width="28" height="4" rx="1.5" fill="#c79a6b"/><rect x="440" y="138" width="24" height="4" rx="1.5" fill="#2f7775"/>
+  <rect x="436" y="170" width="22" height="28" rx="1" fill="#fffdf8" transform="rotate(4 447 184)"/>
+  <path d="M440 178 H454 M440 184 H452" stroke="#a5714a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+
+  <!-- sàn -->
+  <rect x="350" y="382" width="134" height="22" fill="#a5714a" opacity=".55"/>
+  <rect x="350" y="382" width="134" height="2" fill="#c79a6b" opacity=".6"/>
+
+  <!-- bàn sát tường sau: mặt bàn, yếm bàn, chân bàn -->
+  <rect x="350" y="272" width="134" height="7" fill="#c79a6b"/>
+  <rect x="350" y="272" width="134" height="2" fill="#e9d3bd" opacity=".7"/>
+  <rect x="350" y="279" width="134" height="12" fill="#a5714a"/>
+  <rect x="356" y="291" width="6" height="92" fill="#a5714a"/><rect x="472" y="291" width="6" height="92" fill="#a5714a"/>
+  <rect x="350" y="291" width="134" height="92" fill="#a5714a" opacity=".18"/>
+
+  <!-- đèn bàn bên phải: quầng, chùm sáng -->
+  <circle cx="462" cy="222" r="30" fill="#fff2cf" opacity=".55" filter="url(#aw-blur-l)"/>
+  <path d="M452 218 L474 210 L490 272 L420 272Z" fill="url(#aw-cone)"/>
+  <ellipse cx="474" cy="272" rx="10" ry="2" fill="#13252a"/>
+  <path d="M474 270 L482 238 L466 212" fill="none" stroke="#13252a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M450 206 L466 200 L474 216 L454 222Z" fill="#13252a"/>
+  <path d="M454 222 L474 216" stroke="#fff2cf" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- cốc bên trái bàn, còn bốc hơi -->
+<g transform="translate(-8 0)">
+  <rect x="362" y="260" width="11" height="12" rx="1.5" fill="#3a8a87"/>
+  <path d="M362 263 C357 263 357 270 362 270" fill="none" stroke="#3a8a87" stroke-width="2"/>
+  <path d="M366 256 C364 251 368 248 366 243 M370 256 C368 251 372 248 370 243" fill="none" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+  </g>
+
+  <!-- laptop: màn hình đen, các dòng màu tượng trưng cho code -->
+  <rect x="398" y="218" width="62" height="50" rx="2" fill="#13252a"/>
+  <rect x="401" y="221" width="56" height="44" fill="#0c1a1e"/>
+  <g stroke-linecap="round" stroke-width="2">
+    <path d="M405 227 H415" stroke="#3a8a87"/><path d="M418 227 H432" stroke="#ffd88a"/>
+    <path d="M409 233 H421" stroke="#fffdf8" opacity=".75"/><path d="M424 233 H446" stroke="#c79a6b"/>
+    <path d="M409 239 H417" stroke="#f2b84b"/><path d="M420 239 H436" stroke="#3a8a87"/><path d="M439 239 H450" stroke="#e9d3bd" opacity=".7"/>
+    <path d="M413 245 H431" stroke="#fffdf8" opacity=".75"/><path d="M434 245 H442" stroke="#ffd88a"/>
+    <path d="M413 251 H423" stroke="#c79a6b"/><path d="M426 251 H448" stroke="#3a8a87"/>
+    <path d="M409 257 H427" stroke="#2f7775"/>
+    <path d="M405 262 H411" stroke="#f2b84b"/>
+  </g>
+  <rect x="429" y="255" width="1.8" height="5" fill="#fffdf8"/>
+  <path d="M392 268 L466 268 L470 273 L388 273Z" fill="#244850"/>
+
+  <!-- ghế gỗ (sau lưng người): chân sau thấp thoáng -->
+  <rect x="384" y="336" width="5" height="48" fill="#a5714a"/><rect x="418" y="336" width="5" height="48" fill="#a5714a"/>
+
+  <!-- người ngồi, nhìn từ phía sau: thân áo teal -->
+  <path d="M382 336 L377 292 C373 278 371 268 375 260 C381 253 391 251 400 251 C409 251 419 253 425 260 C429 268 427 278 423 292 L418 336Z" fill="#2f7775"/>
+  <path d="M400 256 V330" stroke="#244850" stroke-width="1.2" opacity=".5"/>
+  <!-- hai tay đưa lên bàn phím -->
+  <path d="M377 262 C366 272 365 284 374 289 L396 271" fill="none" stroke="#2f7775" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M423 262 C434 272 435 284 426 289 L406 271" fill="none" stroke="#2f7775" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- cổ, tai, gáy tóc -->
+  <rect x="394" y="244" width="12" height="10" rx="2" fill="#c79a6b"/>
+  <ellipse cx="386" cy="236" rx="2.8" ry="4.6" fill="#c79a6b"/><ellipse cx="414" cy="236" rx="2.8" ry="4.6" fill="#c79a6b"/>
+  <ellipse cx="400" cy="234" rx="14" ry="16" fill="#13252a"/>
+  <!-- càng kính vắt qua tai -->
+  <path d="M385 232 L387.6 233.6 M415 232 L412.4 233.6" stroke="#13252a" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- ánh viền phía đèn: mép phải tóc, vai, tay phải -->
+  <path d="M409 222 C413 226 415 232 414 240" fill="none" stroke="#ffd88a" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+  <path d="M414 253 C421 256 426 262 426 270" fill="none" stroke="#ffd88a" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <path d="M433 272 C434 280 432 286 428 289" fill="none" stroke="#ffd88a" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+
+  <!-- lưng ghế đứng trước thân người: hai cột, thanh trên, ba nan; mặt ghế; chân trước -->
+  <rect x="378" y="284" width="5" height="54" rx="1.5" fill="#a5714a"/><rect x="417" y="284" width="5" height="54" rx="1.5" fill="#a5714a"/>
+  <rect x="375" y="282" width="50" height="7" rx="2" fill="#c79a6b"/>
+  <rect x="392" y="289" width="3" height="44" fill="#c79a6b"/><rect x="405" y="289" width="3" height="44" fill="#c79a6b"/>
+  <rect x="372" y="334" width="56" height="7" rx="2" fill="#c79a6b"/>
+  <rect x="372" y="334" width="56" height="2" fill="#e9d3bd" opacity=".7"/>
+  <rect x="374" y="341" width="5" height="44" fill="#a5714a"/><rect x="421" y="341" width="5" height="44" fill="#a5714a"/>
+  <rect x="379" y="362" width="42" height="3.4" fill="#a5714a"/>
+  <rect x="422" y="282" width="2" height="56" fill="#ffd88a" opacity=".45"/>
+  <ellipse cx="400" cy="386" rx="34" ry="3" fill="#0c1a1e" opacity=".22"/>
+  </g>
+</g>
+
+<!-- cánh trái: gỗ cùng màu nhà, đóng; pa-nô -->
+<rect x="186" y="86" width="164" height="318" fill="#244850"/>
+<rect x="200" y="102" width="136" height="128" rx="2" fill="#1b3439" opacity=".8"/>
+<rect x="200" y="250" width="136" height="138" rx="2" fill="#1b3439" opacity=".8"/>
+<path d="M200 102 H336 M200 250 H336" stroke="#2f7775" stroke-width="1.6" opacity=".45"/>
+<!-- tay nắm -->
+<rect x="332" y="232" width="5" height="22" rx="2" fill="#0c1a1e"/>
+<rect x="335.6" y="234" width="1.4" height="18" fill="#ffd88a" opacity=".6"/>
+<!-- má cánh trái đối diện khe: bắt sáng; vạch khe sáng -->
+<rect x="346" y="86" width="4" height="318" fill="#f2b84b" opacity=".85"/>
+<rect x="348" y="86" width="9" height="318" fill="#fff2cf" opacity=".4" filter="url(#aw-blur-s)"/>
+<rect x="350" y="86" width="2.4" height="318" fill="#fffdf8" opacity=".9"/>
+
+<!-- bóng cánh hé đổ lên tường bên phải khung -->
+<path d="M550 82 L566 90 L566 420 L550 416Z" fill="#0c1a1e" opacity=".3"/>
+<!-- cánh phải: gỗ cùng màu nhà, hé ra ngoài; mép tự do gần người xem hơn -->
+<path d="M421 78 L536 84 L536 406 L421 412Z" fill="#244850"/>
+<path d="M435 96 L522 100 L522 226 L435 225Z M435 247 L522 247 L522 390 L435 394Z" fill="#1b3439" opacity=".8"/>
+<path d="M421 78 L536 84 L536 406 L421 412Z" fill="#0c1a1e" opacity=".2"/>
+<!-- bề dày cánh ở mép tự do, bắt sáng từ trong phòng -->
+<path d="M417 78 L421 78 L421 412 L417 412Z" fill="#2f7775"/>
+<rect x="417" y="78" width="1.6" height="334" fill="#ffd88a" opacity=".6"/>
+<!-- bản lề -->
+<rect x="536" y="120" width="8" height="18" rx="1.5" fill="#0c1a1e"/><rect x="536" y="352" width="8" height="18" rx="1.5" fill="#0c1a1e"/>
+
+<!-- bậu cửa sổ, bắt sáng dưới khe -->
+<rect x="156" y="420" width="410" height="14" rx="2" fill="#1b3439"/>
+<rect x="156" y="420" width="410" height="2.4" fill="#244850"/>
+<rect x="350" y="420" width="67" height="2.4" fill="#ffd88a" opacity=".75"/>
+<rect x="156" y="434" width="410" height="6" fill="#0c1a1e" opacity=".5"/>
+<!-- chậu cây trên bậu, bên trái -->
+<ellipse cx="226" cy="421" rx="18" ry="2" fill="#0c1a1e" opacity=".5"/>
+<path d="M212 392 H240 L237 420 H215Z" fill="#c79a6b"/>
+<path d="M212 392 H240 V396 H212Z" fill="#a5714a"/>
+<path d="M225 392 C215 380 204 376 198 362 C212 366 222 378 225 392Z" fill="#2f7775"/>
+<path d="M227 392 C225 374 230 360 238 350 C242 366 238 380 227 392Z" fill="#3a8a87"/>
+<path d="M228 392 C236 382 246 378 256 378 C252 388 242 392 228 392Z" fill="#244850"/>
+
+<!-- ánh sáng từ khe rơi xuống tường dưới bậu -->
+<path d="M354 440 L414 440 L446 520 L322 520Z" fill="url(#aw-spill)" opacity=".55" filter="url(#aw-blur-m)"/>
+
+<!-- bụi sáng ngoài khe -->
+<g fill="#ffd88a"><circle cx="500" cy="140" r="1.4" opacity=".6"/><circle cx="430" cy="456" r="1.2" opacity=".5"/><circle cx="600" cy="220" r="1.2" opacity=".4"/><circle cx="320" cy="180" r="1.2" opacity=".4"/></g>
+
+<!-- grain phủ cả cảnh -->
+<rect width="720" height="520" filter="url(#aw-grain)" opacity=".36"/>
+</svg>

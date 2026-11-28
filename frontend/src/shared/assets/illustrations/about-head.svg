@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 640" aria-hidden="true" focusable="false">
+<!--
+  about-head v8 · hero trang About, TRẢI HẾT BỀ NGANG HERO · ĐỀ XUẤT 2026-11-27 · viewBox 1800×640 · tự có nền đêm, đặt trên hero #13252a
+  v7 (chủ dự án): đổi vùng núi của v6 (hẻo lánh quá) thành MỘT LÀNG QUÊ VỀ ĐÊM: có nhà cửa, cây cối, trăng, cột điện, nhưng nhà thấp,
+  thưa, không san sát. Ngôi nhà của v5 giữ nguyên (cửa chính đóng, cửa sổ gỗ hé, đèn treo, chậu cây, hàng rào, đường sáng), phóng 1.2
+  và đặt sát trái (dịch 20, 64); bỏ cây lớn sau nhà và hàng thông, thay bằng cây cau, cây chuối cạnh nhà.
+  KHOẢNG GIỮA trống một cách tự nhiên: là cánh đồng lúa và bầu trời mở. Hàng cây xa (lũy tre làng) thấp dần rồi tắt hẳn ở giữa,
+  đồ vật thưa dần từ hai bên vào; ở giữa (x khoảng 640–1140) chỉ còn trời không sao và mặt ruộng tối có vài bờ ruộng rất mờ ở dưới đáy.
+  Bên phải: xóm nhỏ thưa: nhà cấp bốn mái ngói, một nhà hai tầng nhỏ có ban công, tường rào thấp, cây bàng, cau, chuối, bụi tre,
+  ao có bóng trăng, đường làng, ba cột điện có dây (dây chỉ ở bên phải, không băng qua chỗ chữ), trăng có quầng ở góc phải trên.
+  Ô cửa nhà hàng xóm là đốm nhỏ, không thành nguồn sáng thứ hai; nguồn chính vẫn là khe cửa sổ của ngôi nhà.
+  Đường sáng ra mép dưới ở x 164 (= 9.1% bề ngang). Dải đất đáy y 600–640 là #0c1a1e để trang kéo dài bằng CSS.
+  v8 (chủ dự án: sai luật xa gần): v7 đặt chân xóm (y 548) thấp hơn chân ngôi nhà (y 434) mà nhà xóm lại nhỏ hơn nhiều, và đường chân trời
+  (y 500) nằm dưới nền nhà. v8: chân trời nâng lên y 392 (ngôi nhà đứng gần, chân nhà dưới chân trời); xóm lùi ra xa, chân nhà sát chân
+  trời (y 410), nhỏ khoảng một phần ba ngôi nhà; đường làng thu hẹp từ tiền cảnh vào xóm; ba cột điện dọc đường thấp và cao dần theo
+  khoảng cách (gần thì cao, chân thấp); tầm giữa có một nhà cấp bốn, cây bàng, bụi tre; ao có bóng trăng thẳng dưới trăng (x 1500);
+  tiền cảnh phải có cây cau, cây chuối lớn khung mép phải.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439 #203f45 #244850
+    giấy     #fffdf8
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b (bậu, chậu, đồ trong phòng, khung ô cửa)
+-->
+<defs>
+  <linearGradient id="ah-haze" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#13252a"/><stop offset=".45" stop-color="#13252a"/><stop offset=".62" stop-color="#1b3439" stop-opacity=".7"/><stop offset="1" stop-color="#1b3439" stop-opacity=".2"/>
+  </linearGradient>
+  <radialGradient id="ah-halo">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="ah-moon">
+    <stop offset="0" stop-color="#fffdf8" stop-opacity=".35"/><stop offset=".4" stop-color="#244850" stop-opacity=".25"/><stop offset="1" stop-color="#244850" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ah-mist" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#244850" stop-opacity="0"/><stop offset=".5" stop-color="#244850" stop-opacity=".35"/><stop offset="1" stop-color="#244850" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="ah-room" cx="188" cy="250" r="40" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff2cf"/><stop offset=".3" stop-color="#ffd88a"/><stop offset="1" stop-color="#f2b84b"/>
+  </radialGradient>
+  <linearGradient id="ah-spill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".82"/><stop offset="1" stop-color="#f2b84b" stop-opacity=".22"/>
+  </linearGradient>
+  <linearGradient id="ah-line" x1="0" y1="330" x2="0" y2="480" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff2cf"/><stop offset=".35" stop-color="#ffd88a"/><stop offset="1" stop-color="#f2b84b"/>
+  </linearGradient>
+  <linearGradient id="ah-fade-l" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#13252a"/><stop offset=".5" stop-color="#13252a" stop-opacity=".55"/><stop offset="1" stop-color="#13252a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ah-fade-r" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#13252a" stop-opacity="0"/><stop offset=".5" stop-color="#13252a" stop-opacity=".55"/><stop offset="1" stop-color="#13252a"/>
+  </linearGradient>
+  <linearGradient id="ah-fade-t" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#13252a"/><stop offset="1" stop-color="#13252a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ah-fade-ground" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0c1a1e" stop-opacity="0"/><stop offset="1" stop-color="#0c1a1e"/>
+  </linearGradient>
+  <filter id="ah-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="ah-blur-m" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="ah-blur-s" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="ah-blur-far" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  <filter id="ah-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+  <clipPath id="ah-wall"><rect x="132" y="210" width="196" height="98"/></clipPath>
+  <clipPath id="ah-gap"><rect x="181" y="232" width="7" height="46"/></clipPath>
+</defs>
+<defs>
+  <linearGradient id="ah-sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#13252a"/><stop offset=".55" stop-color="#13252a"/><stop offset=".8" stop-color="#1b3439" stop-opacity=".7"/><stop offset="1" stop-color="#1b3439" stop-opacity=".25"/>
+  </linearGradient>
+  <linearGradient id="ah-field" x1="0" y1="392" x2="0" y2="640" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#1b3439"/><stop offset=".25" stop-color="#1b3439"/><stop offset=".6" stop-color="#13252a"/><stop offset="1" stop-color="#0c1a1e"/>
+  </linearGradient>
+  <clipPath id="ah-frame"><rect width="1800" height="640"/></clipPath>
+  <linearGradient id="ah-road" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#203f45" stop-opacity=".5"/><stop offset="1" stop-color="#203f45" stop-opacity=".9"/>
+  </linearGradient>
+  <linearGradient id="ah-glint" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fffdf8" stop-opacity=".35"/><stop offset="1" stop-color="#fffdf8" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+
+<!-- L0 · trời; sao chỉ ở hai bên, giữa để trống cho chữ; trăng góc phải trên -->
+<rect width="1800" height="640" fill="#13252a"/>
+<rect width="1800" height="560" fill="url(#ah-sky)"/>
+<g fill="#fffdf8"><circle cx="270" cy="124" r="1" opacity="0.37"/><circle cx="385" cy="114" r="1.4" opacity="0.61"/><circle cx="63" cy="175" r="1" opacity="0.55"/><circle cx="111" cy="284" r="1.4" opacity="0.36"/><circle cx="148" cy="51" r="1" opacity="0.57"/><circle cx="227" cy="228" r="1" opacity="0.62"/><circle cx="130" cy="82" r="1.4" opacity="0.61"/><circle cx="437" cy="275" r="1.4" opacity="0.40"/><circle cx="457" cy="75" r="1" opacity="0.61"/><circle cx="49" cy="126" r="1.4" opacity="0.35"/><circle cx="1352" cy="226" r="1" opacity="0.64"/><circle cx="1222" cy="234" r="1" opacity="0.61"/><circle cx="1333" cy="22" r="1" opacity="0.35"/><circle cx="1733" cy="160" r="1.4" opacity="0.49"/><circle cx="1330" cy="39" r="1" opacity="0.52"/><circle cx="1272" cy="182" r="1" opacity="0.63"/><circle cx="1622" cy="31" r="1.2" opacity="0.49"/><circle cx="1559" cy="61" r="1.2" opacity="0.56"/><circle cx="1542" cy="29" r="1.4" opacity="0.63"/><circle cx="1352" cy="191" r="1" opacity="0.56"/><circle cx="1693" cy="166" r="1" opacity="0.60"/><circle cx="1281" cy="266" r="1.2" opacity="0.46"/><circle cx="1445" cy="296" r="1" opacity="0.43"/><circle cx="1560" cy="20" r="1" opacity="0.37"/><circle cx="1468" cy="110" r="1" opacity="0.41"/><circle cx="1379" cy="164" r="1" opacity="0.31"/></g>
+<circle cx="1500" cy="112" r="90" fill="url(#ah-moon)"/>
+<circle cx="1500" cy="112" r="17" fill="#fffdf8" opacity=".85"/>
+<circle cx="1506" cy="107" r="14.5" fill="#13252a" opacity=".2"/>
+
+<!-- L0 · hàng cây xa (lũy tre làng): cao ở hai bên, thấp dần rồi tắt ở giữa -->
+<g filter="url(#ah-blur-far)">
+  <path d="M0 392 Q10.9 359.0 21.8 379.7 Q35.6 357.7 49.5 382.4 Q58.6 354.2 67.7 380.7 Q78.6 351.6 89.4 378.8 Q105.1 360.1 120.8 377.2 Q131.0 357.5 141.2 375.2 Q154.4 355.8 167.6 377.0 Q177.1 355.5 186.6 377.7 Q198.0 367.5 209.4 375.2 Q222.2 356.1 235.0 375.1 Q249.7 352.8 264.4 379.4 Q279.8 360.7 295.2 374.6 Q311.3 366.4 327.3 381.8 Q338.0 352.1 348.8 379.1 Q362.8 363.0 376.8 378.4 Q388.9 362.2 401.0 377.7 Q414.7 353.1 428.3 376.9 Q444.8 353.9 461.2 374.1 Q475.6 365.3 489.9 375.3 Q506.6 353.1 523.4 377.9 Q538.1 368.1 552.8 377.6 Q566.4 372.8 580.0 385.6 Q595.8 373.5 611.6 387.5 Q627.0 384.8 642.4 389.6 Q653.8 390.4 665.1 391.3 L683.8 392 L702.6 392 L725.9 392 L759.5 392 L793.5 392 L812.8 392 L831.3 392 L855.8 392 L876.3 392 L908.2 392 L941.5 392 L965.6 392 L991.9 392 L1019.4 392 L1047.3 392 L1073.4 392 L1103.0 392 L1125.8 392 Q1138.9 387.6 1152.1 390.8 Q1164.4 381.4 1176.8 389.1 Q1190.7 374.8 1204.6 387.2 Q1218.6 369.9 1232.7 381.4 Q1244.5 360.6 1256.3 378.2 Q1265.5 366.2 1274.6 376.5 Q1291.4 360.1 1308.1 377.1 Q1321.8 358.8 1335.5 378.1 Q1347.0 357.9 1358.5 375.7 Q1369.9 357.7 1381.4 373.9 Q1390.6 354.2 1399.8 374.3 Q1411.3 360.6 1422.7 373.6 Q1433.7 361.3 1444.6 377.4 Q1459.1 362.9 1473.7 378.5 Q1485.4 349.2 1497.1 377.3 Q1512.9 361.6 1528.8 378.4 Q1543.0 348.3 1557.2 377.2 Q1568.0 362.5 1578.8 376.4 Q1589.3 349.7 1599.8 373.2 Q1610.3 359.6 1620.8 373.6 Q1634.9 349.7 1649.0 378.3 Q1659.1 359.3 1669.1 373.7 Q1680.3 358.3 1691.4 377.5 Q1703.8 357.1 1716.2 372.4 Q1726.4 364.7 1736.7 372.2 Q1752.7 346.3 1768.7 377.4 Q1785.3 347.5 1801.9 379.5 L1800 392 V640 H0Z" fill="#1b3439" opacity=".55"/>
+</g>
+<g fill="#1b3439" opacity=".8">
+  <rect x="1290" y="378" width="16" height="10"/><path d="M1287 379 L1298 371 L1309 379Z"/>
+  <rect x="440" y="378" width="16" height="10"/><path d="M437 379 L448 371 L459 379Z"/>
+</g>
+<rect x="1294" y="381" width="3.4" height="3.4" fill="#ffd88a" opacity=".55"/>
+<rect x="445" y="381" width="3.2" height="3.2" fill="#ffd88a" opacity=".5"/>
+<rect x="0" y="368" width="1800" height="30" fill="url(#ah-mist)" opacity=".8"/>
+
+<!-- mặt ruộng: trải hết bề ngang, tối dần về đáy; bờ ruộng rất mờ chỉ ở nửa dưới -->
+<rect x="0" y="392" width="1800" height="248" fill="url(#ah-field)"/>
+<g fill="none" stroke="#1b3439" stroke-width="1.4" opacity=".8"><path d="M560 600 Q620 556 700 520"/><path d="M680 600 Q746 556 832 520"/><path d="M800 600 Q872 556 964 520"/><path d="M920 600 Q998 556 1096 520"/><path d="M1040 600 Q1124 556 1228 520"/><path d="M1160 600 Q1250 556 1360 520"/><path d="M520 548 C700 540 1000 538 1240 544"/><path d="M460 574 C700 566 1000 566 1300 572"/></g>
+
+<!-- L1 · bên trái: gò đất có ngôi nhà, thoải dần ra đồng -->
+<path d="M0 462 C130 440 230 432 330 434 C430 436 500 448 560 470 C620 490 700 500 820 506 C900 510 960 510 1000 510 V640 H0Z" fill="url(#ah-field)"/>
+<path d="M52 470 Q55.0 395.0 61.0 320.0" stroke="#0c1a1e" stroke-width="4.5" fill="none" stroke-linecap="round"/><g stroke="#0c1a1e" stroke-width="5.3" fill="none" stroke-linecap="round"><path d="M61.0 320.0 Q46.9 312.5 32.8 324.9"/><path d="M61.0 320.0 Q51.4 312.5 41.7 317.9"/><path d="M61.0 320.0 Q58.4 312.5 55.8 314.3"/><path d="M61.0 320.0 Q66.1 312.5 71.3 315.0"/><path d="M61.0 320.0 Q72.5 312.5 84.0 319.9"/><path d="M61.0 320.0 Q75.5 312.5 90.0 326.2"/><path d="M61.0 320.0 Q75.5 312.5 90.0 334.8"/></g>
+<path d="M86 466 Q88.4 407.0 93.1 348.0" stroke="#0c1a1e" stroke-width="3.5" fill="none" stroke-linecap="round"/><g stroke="#0c1a1e" stroke-width="4.1" fill="none" stroke-linecap="round"><path d="M93.1 348.0 Q82.0 342.1 70.9 351.8"/><path d="M93.1 348.0 Q85.5 342.1 77.9 346.3"/><path d="M93.1 348.0 Q91.0 342.1 89.0 343.5"/><path d="M93.1 348.0 Q97.1 342.1 101.2 344.1"/><path d="M93.1 348.0 Q102.1 342.1 111.2 347.9"/><path d="M93.1 348.0 Q104.5 342.1 115.9 352.9"/><path d="M93.1 348.0 Q104.5 342.1 115.9 359.6"/></g>
+<rect x="421.4" y="431.7" width="5.3" height="36.3" rx="2" fill="#0c1a1e"/><g fill="#0c1a1e"><ellipse cx="408.3" cy="422.6" rx="18.2" ry="4.6" transform="rotate(-150 408.3 422.6)"/><ellipse cx="414.1" cy="414.6" rx="19.8" ry="4.6" transform="rotate(-120 414.1 414.6)"/><ellipse cx="429.3" cy="411.9" rx="20.5" ry="4.6" transform="rotate(-75 429.3 411.9)"/><ellipse cx="439.7" cy="420.7" rx="19.1" ry="4.6" transform="rotate(-35 439.7 420.7)"/><ellipse cx="440.2" cy="428.8" rx="16.5" ry="4.6" transform="rotate(-10 440.2 428.8)"/><ellipse cx="408.2" cy="433.1" rx="15.8" ry="4.6" transform="rotate(175 408.2 433.1)"/></g>
+<g fill="#13252a"><ellipse cx="500.0" cy="463.8" rx="6.7" ry="25.6" transform="rotate(-20.7 500.0 492)"/><ellipse cx="500.0" cy="465.5" rx="6.1" ry="24.1" transform="rotate(-15.0 500.0 492)"/><ellipse cx="500.0" cy="469.1" rx="6.7" ry="20.8" transform="rotate(-2.7 500.0 492)"/><ellipse cx="500.0" cy="471.8" rx="6.0" ry="18.3" transform="rotate(6.2 500.0 492)"/><ellipse cx="500.0" cy="469.5" rx="7.8" ry="20.5" transform="rotate(12.9 500.0 492)"/><ellipse cx="500.0" cy="468.1" rx="5.9" ry="21.7" transform="rotate(19.9 500.0 492)"/></g>
+
+<!-- L1 · ngôi nhà (giữ nguyên v5, phóng 1.2, dịch 20, 64) -->
+<g transform="translate(20 64) scale(1.2)">
+<!-- L1 · ngôi nhà: mái, ống khói, tường ván -->
+<path d="M118 214 L230 156 L342 214Z" fill="#0c1a1e"/>
+<path d="M118 214 L230 156 L342 214" fill="none" stroke="#1b3439" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="300" y="164" width="16" height="34" rx="1.5" fill="#0c1a1e"/>
+<rect x="298" y="162" width="20" height="5" rx="1.5" fill="#1b3439"/>
+<path d="M306 158 C302 150 310 146 306 138 C303 132 309 128 307 122" fill="none" stroke="#244850" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+<rect x="132" y="210" width="196" height="98" fill="#203f45"/>
+<g stroke="#13252a" stroke-width="1.2" opacity=".5">
+  <path d="M132 224 H328 M132 238 H328 M132 252 H328 M132 266 H328 M132 280 H328 M132 294 H328"/>
+</g>
+<rect x="132" y="210" width="196" height="5" fill="#0c1a1e" opacity=".55"/>
+
+<!-- quầng trên tường: quanh khe cửa sổ, quanh đèn treo -->
+<g clip-path="url(#ah-wall)">
+  <ellipse cx="188" cy="258" rx="58" ry="56" fill="url(#ah-halo)"/>
+  <ellipse cx="300" cy="256" rx="62" ry="62" fill="url(#ah-halo)" opacity=".85"/>
+</g>
+<ellipse cx="188" cy="258" rx="8" ry="30" fill="#f2b84b" opacity=".16" filter="url(#ah-blur-l)"/>
+
+<!-- ô cửa sổ: khung, mẩu phòng sáng chỉ thấy qua khe -->
+<rect x="146" y="228" width="68" height="54" rx="3" fill="#1b3439"/>
+<rect x="150" y="232" width="60" height="46" fill="#0c1a1e"/>
+<g clip-path="url(#ah-gap)">
+  <rect x="181" y="232" width="14" height="46" fill="url(#ah-room)"/>
+  <rect x="181" y="268" width="14" height="2.4" fill="#a5714a"/>
+  <rect x="181" y="270.4" width="14" height="8" fill="#a5714a" opacity=".35"/>
+  <rect x="183" y="261" width="3" height="7" rx="1" fill="#2f7775"/><rect x="186.4" y="259" width="3.4" height="9" rx="1" fill="#c79a6b"/>
+  <rect x="191" y="263" width="3.6" height="5" rx="1" fill="#3a8a87"/>
+  <rect x="181" y="238" width="14" height="1.6" fill="#a5714a" opacity=".5"/>
+</g>
+<!-- cánh trái: gỗ đặc, đóng; hai ô pa-nô; phần chìm trong bóng -->
+<rect x="150" y="232" width="31" height="46" fill="#244850"/>
+<rect x="154" y="236" width="23" height="17" rx="1" fill="#1b3439" opacity=".8"/>
+<rect x="154" y="257" width="23" height="17" rx="1" fill="#1b3439" opacity=".8"/>
+<path d="M154 236 H177 M154 257 H177" stroke="#2f7775" stroke-width="1" opacity=".5"/>
+<circle cx="177" cy="255" r="1.2" fill="#0c1a1e"/>
+<!-- má cánh trái đối diện khe: bắt sáng -->
+<rect x="179" y="232" width="2.2" height="46" fill="#f2b84b" opacity=".85"/>
+<!-- cánh phải: gỗ, hé ra ngoài; bản lề bên phải, mép tự do gần người xem hơn -->
+<path d="M210 232 L216 236 L216 280 L210 278Z" fill="#0c1a1e" opacity=".35"/>
+<path d="M188 229 L210 232 L210 278 L188 281Z" fill="#244850"/>
+<path d="M191 234 L207 235.6 L207 253 L191 253Z M191 258 L207 257.4 L207 275 L191 276.6Z" fill="#1b3439" opacity=".85"/>
+<path d="M188 229 L210 232 L210 278 L188 281Z" fill="#0c1a1e" opacity=".2"/>
+<!-- mép tự do (bề dày cánh) bắt sáng từ khe -->
+<path d="M186 229 L188.6 229 L188.6 281 L186 281Z" fill="#2f7775"/>
+<!-- khe sáng -->
+<rect x="181.6" y="231" width="5" height="48" fill="#fff2cf" opacity=".6" filter="url(#ah-blur-s)"/>
+<rect x="183.2" y="231" width="1.7" height="48" fill="#fffdf8"/>
+<rect x="185.6" y="229" width="1.2" height="52" fill="#ffd88a" opacity=".8"/>
+
+<!-- bậu cửa sổ, bắt sáng dưới khe -->
+<rect x="142" y="282" width="76" height="4" rx="1.5" fill="#244850"/>
+<rect x="179" y="282" width="11" height="1.4" fill="#ffd88a" opacity=".7"/>
+<path d="M180 286 L190 286 L197 308 L174 308Z" fill="#ffd88a" opacity=".16" filter="url(#ah-blur-s)"/>
+
+<!-- cửa chính: ĐÓNG, gỗ cùng màu nhà, có đèn treo soi -->
+<rect x="252" y="240" width="42" height="68" rx="3" fill="#1b3439"/>
+<rect x="256" y="244" width="34" height="64" fill="#244850"/>
+<path d="M260 250 H286 V272 H260Z M260 280 H286 V302 H260Z" fill="#1b3439" opacity=".8"/>
+<path d="M260 250 H286 M260 280 H286" stroke="#2f7775" stroke-width="1" opacity=".5"/>
+<rect x="286.6" y="244" width="3.4" height="64" fill="#ffd88a" opacity=".22"/>
+<circle cx="260" cy="277" r="1.6" fill="#f2b84b"/>
+
+<!-- đèn treo trước cửa: tay đèn gắn tường, lồng đèn, quầng -->
+<path d="M300 228 H316 V234" fill="none" stroke="#0c1a1e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="298" y="224" width="4" height="8" rx="1" fill="#0c1a1e"/>
+<circle cx="316" cy="246" r="26" fill="#fff2cf" opacity=".32" filter="url(#ah-blur-l)"/>
+<path d="M310 236 H322 L320 239 H312Z" fill="#0c1a1e"/>
+<rect x="311" y="239" width="10" height="13" rx="1" fill="#fff2cf"/>
+<rect x="311" y="239" width="10" height="13" rx="1" fill="none" stroke="#0c1a1e" stroke-width="1.4"/>
+<path d="M316 239 V252" stroke="#0c1a1e" stroke-width="1"/>
+<path d="M310 252 H322 L319 255 H313Z" fill="#0c1a1e"/>
+
+<!-- bụi cây chân tường (chừa chỗ sáng dưới cửa sổ) -->
+<g fill="#13252a">
+  <path d="M132 308 C129 300 136 294 142 297 C145 291 154 293 155 300 C160 300 162 305 160 308Z"/>
+  <path d="M300 308 C296 299 306 292 314 297 C319 289 329 292 329 300 C336 299 340 305 338 308Z"/>
+</g>
+<path d="M154 300 C156 302 158 305 158 308" fill="none" stroke="#ffd88a" stroke-width="1.2" opacity=".35"/>
+<path d="M306 296 C310 292 314 292 316 295" fill="none" stroke="#ffd88a" stroke-width="1.2" opacity=".4"/>
+
+<!-- bậc cửa chính, mặt trên bắt đèn treo -->
+<rect x="246" y="308" width="54" height="6" rx="2" fill="#244850"/>
+<rect x="262" y="308" width="38" height="1.6" fill="#ffd88a" opacity=".45"/>
+</g>
+
+<!-- L1 · bên phải: xóm nhỏ, thưa dần về phía giữa (phóng 1.35 quanh mép phải) -->
+<g clip-path="url(#ah-frame)"><g transform="translate(1800 404) scale(.62) translate(-1800 -516)">
+<path d="M1180 514 C1260 508 1340 502 1420 502 C1560 502 1680 500 1900 498 V524 H1180Z" fill="#1b3439"/>
+<g fill="#13252a"><ellipse cx="1258.0" cy="481.1" rx="6.4" ry="22.6" transform="rotate(-20.2 1258.0 506)"/><ellipse cx="1258.0" cy="487.0" rx="7.8" ry="17.2" transform="rotate(-7.1 1258.0 506)"/><ellipse cx="1258.0" cy="485.7" rx="6.2" ry="18.4" transform="rotate(0.5 1258.0 506)"/><ellipse cx="1258.0" cy="482.9" rx="5.6" ry="21.0" transform="rotate(6.5 1258.0 506)"/><ellipse cx="1258.0" cy="483.7" rx="5.9" ry="20.3" transform="rotate(20.4 1258.0 506)"/></g>
+<path d="M1356 506 L1356 479.0" stroke="#13252a" stroke-width="4.8" stroke-linecap="round"/><g fill="#13252a"><circle cx="1335.1" cy="478.1" r="15.5"/><circle cx="1342.9" cy="457.5" r="22.4"/><circle cx="1340.1" cy="474.1" r="16.3"/><circle cx="1359.4" cy="458.5" r="21.7"/><circle cx="1377.2" cy="457.7" r="18.5"/><circle cx="1343.3" cy="461.7" r="20.6"/><circle cx="1358.0" cy="470.4" r="22.0"/></g><path d="M1347.0 447.5 C1362.0 441.5 1377.0 447.5 1384.5 459.5" fill="none" stroke="#244850" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>
+<rect x="1392" y="472" width="92" height="40" fill="#203f45"/><path d="M1384.6 473.0 L1403.0 447.2 L1473.0 447.2 L1491.4 473.0Z" fill="#0c1a1e"/><path d="M1403.0 447.2 H1473.0" stroke="#244850" stroke-width="1.4" opacity=".7"/><rect x="1430.6" y="483.2" width="14.7" height="28.8" fill="#13252a"/><circle cx="1412.2" cy="491.2" r="20.6" fill="#ffd88a" opacity=".16" filter="url(#ah-blur-m)"/><rect x="1404.9" y="484.8" width="14.7" height="12.8" fill="#ffd88a" opacity=".78"/><path d="M1412.2 484.8 V497.6" stroke="#a5714a" stroke-width="1" opacity=".6"/><rect x="1456.4" y="484.8" width="14.7" height="12.8" fill="#13252a"/>
+<path d="M1500 512 Q1502.4 452.0 1507.2 392.0" stroke="#0c1a1e" stroke-width="3.6" fill="none" stroke-linecap="round"/><g stroke="#0c1a1e" stroke-width="4.2" fill="none" stroke-linecap="round"><path d="M1507.2 392.0 Q1495.9 386.0 1484.6 395.9"/><path d="M1507.2 392.0 Q1499.5 386.0 1491.8 390.3"/><path d="M1507.2 392.0 Q1505.1 386.0 1503.0 387.4"/><path d="M1507.2 392.0 Q1511.3 386.0 1515.4 388.0"/><path d="M1507.2 392.0 Q1516.4 386.0 1525.6 391.9"/><path d="M1507.2 392.0 Q1518.8 386.0 1530.4 397.0"/><path d="M1507.2 392.0 Q1518.8 386.0 1530.4 403.8"/></g>
+<rect x="1536" y="430" width="70" height="82" fill="#203f45"/><path d="M1530 431 L1550.0 407.0 L1592.0 407.0 L1612 431Z" fill="#0c1a1e"/><rect x="1533" y="469.4" width="76" height="3" fill="#1b3439"/><path d="M1536 460.4 H1606" stroke="#1b3439" stroke-width="1.4"/><path d="M1536.0 460.4 V469.4" stroke="#1b3439" stroke-width="1.2"/><path d="M1547.7 460.4 V469.4" stroke="#1b3439" stroke-width="1.2"/><path d="M1559.3 460.4 V469.4" stroke="#1b3439" stroke-width="1.2"/><path d="M1571.0 460.4 V469.4" stroke="#1b3439" stroke-width="1.2"/><path d="M1582.7 460.4 V469.4" stroke="#1b3439" stroke-width="1.2"/><path d="M1594.3 460.4 V469.4" stroke="#1b3439" stroke-width="1.2"/><path d="M1606.0 460.4 V469.4" stroke="#1b3439" stroke-width="1.2"/><rect x="1561.2" y="480.8" width="19.6" height="31.2" fill="#13252a"/><circle cx="1571.0" cy="448.9" r="28.0" fill="#ffd88a" opacity=".14" filter="url(#ah-blur-m)"/><rect x="1557.0" y="438.2" width="28.0" height="21.3" fill="#ffd88a" opacity=".7"/><path d="M1571.0 438.2 V459.5" stroke="#a5714a" stroke-width="1.2" opacity=".6"/>
+<path d="M1650 510 L1650 474.0" stroke="#0c1a1e" stroke-width="6.4" stroke-linecap="round"/><g fill="#0c1a1e"><circle cx="1629.6" cy="456.7" r="27.2"/><circle cx="1654.9" cy="466.9" r="23.2"/><circle cx="1618.9" cy="443.6" r="26.9"/><circle cx="1655.1" cy="447.2" r="19.7"/><circle cx="1651.6" cy="462.8" r="29.7"/><circle cx="1655.8" cy="441.9" r="29.0"/><circle cx="1641.0" cy="460.3" r="26.5"/></g><path d="M1638.0 432.0 C1658.0 424.0 1678.0 432.0 1688.0 448.0" fill="none" stroke="#244850" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>
+<rect x="1690" y="478" width="86" height="38" fill="#203f45"/><path d="M1683.1 479.0 L1700.3 454.4 L1765.7 454.4 L1782.9 479.0Z" fill="#0c1a1e"/><path d="M1700.3 454.4 H1765.7" stroke="#244850" stroke-width="1.4" opacity=".7"/><rect x="1726.1" y="488.6" width="13.8" height="27.4" fill="#13252a"/><rect x="1702.0" y="490.2" width="13.8" height="12.2" fill="#13252a"/><circle cx="1757.1" cy="496.2" r="19.3" fill="#ffd88a" opacity=".16" filter="url(#ah-blur-m)"/><rect x="1750.2" y="490.2" width="13.8" height="12.2" fill="#ffd88a" opacity=".78"/><path d="M1757.1 490.2 V502.3" stroke="#a5714a" stroke-width="1" opacity=".6"/>
+<rect x="1789.7" y="486.1" width="4.6" height="31.9" rx="2" fill="#0c1a1e"/><g fill="#0c1a1e"><ellipse cx="1778.2" cy="478.1" rx="16.0" ry="4.1" transform="rotate(-150 1778.2 478.1)"/><ellipse cx="1783.3" cy="471.0" rx="17.4" ry="4.1" transform="rotate(-120 1783.3 471.0)"/><ellipse cx="1796.7" cy="468.7" rx="18.0" ry="4.1" transform="rotate(-75 1796.7 468.7)"/><ellipse cx="1805.8" cy="476.5" rx="16.8" ry="4.1" transform="rotate(-35 1805.8 476.5)"/><ellipse cx="1806.3" cy="483.6" rx="14.5" ry="4.1" transform="rotate(-10 1806.3 483.6)"/><ellipse cx="1778.1" cy="487.3" rx="13.9" ry="4.1" transform="rotate(175 1778.1 487.3)"/></g>
+<!-- tường rào thấp, cổng -->
+<g fill="#13252a"><rect x="1380" y="510" width="230" height="10"/><rect x="1610" y="500" width="8" height="22"/><rect x="1640" y="500" width="8" height="22"/><rect x="1648" y="510" width="152" height="10"/></g>
+
+</g></g>
+
+<!-- tầm giữa: một nhà cấp bốn, cây bàng, bụi tre (lớn hơn xóm xa, nhỏ hơn ngôi nhà gần) -->
+<path d="M1206 474 L1206 447.0" stroke="#0c1a1e" stroke-width="4.8" stroke-linecap="round"/><g fill="#0c1a1e"><circle cx="1181.2" cy="449.8" r="13.7"/><circle cx="1224.9" cy="440.0" r="19.6"/><circle cx="1209.0" cy="448.3" r="14.1"/><circle cx="1197.1" cy="420.6" r="13.7"/><circle cx="1186.7" cy="436.9" r="19.5"/><circle cx="1191.8" cy="440.8" r="14.7"/><circle cx="1214.2" cy="423.4" r="21.6"/></g><path d="M1197.0 415.5 C1212.0 409.5 1227.0 415.5 1234.5 427.5" fill="none" stroke="#244850" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>
+<rect x="1236" y="420" width="132" height="54" fill="#203f45"/><path d="M1225.4 421.0 L1251.8 386.5 L1352.2 386.5 L1378.6 421.0Z" fill="#0c1a1e"/><path d="M1251.8 386.5 H1352.2" stroke="#244850" stroke-width="1.4" opacity=".7"/><rect x="1291.4" y="435.1" width="21.1" height="38.9" fill="#13252a"/><circle cx="1265.0" cy="445.9" r="29.6" fill="#ffd88a" opacity=".16" filter="url(#ah-blur-m)"/><rect x="1254.5" y="437.3" width="21.1" height="17.3" fill="#ffd88a" opacity=".78"/><path d="M1265.0 437.3 V454.6" stroke="#a5714a" stroke-width="1" opacity=".6"/><rect x="1328.4" y="437.3" width="21.1" height="17.3" fill="#13252a"/>
+<g fill="#0c1a1e"><ellipse cx="1396.0" cy="440.4" rx="7.7" ry="34.1" transform="rotate(-29.6 1396.0 478)"/><ellipse cx="1396.0" cy="443.3" rx="6.3" ry="31.5" transform="rotate(-19.5 1396.0 478)"/><ellipse cx="1396.0" cy="438.5" rx="7.6" ry="35.9" transform="rotate(-11.2 1396.0 478)"/><ellipse cx="1396.0" cy="439.5" rx="5.3" ry="35.0" transform="rotate(2.5 1396.0 478)"/><ellipse cx="1396.0" cy="446.2" rx="7.0" ry="28.9" transform="rotate(11.7 1396.0 478)"/><ellipse cx="1396.0" cy="446.6" rx="5.3" ry="28.5" transform="rotate(19.4 1396.0 478)"/><ellipse cx="1396.0" cy="439.9" rx="7.1" ry="34.7" transform="rotate(29.1 1396.0 478)"/></g>
+
+<!-- ao ở tầm giữa, bóng trăng thẳng dưới trăng -->
+<path d="M1430 494 C1470 486 1570 484 1600 490 C1622 494 1616 502 1590 505 C1530 512 1460 511 1436 505 C1420 501 1420 497 1430 494Z" fill="#203f45" opacity=".8"/>
+<rect x="1492" y="488" width="16" height="20" fill="url(#ah-glint)"/>
+<path d="M1486 492 H1514 M1490 498 H1510 M1495 503 H1505" stroke="#fffdf8" stroke-width="1.2" opacity=".35" stroke-linecap="round"/>
+
+<!-- đường làng: rộng ở tiền cảnh, thu hẹp dần vào cổng xóm -->
+<path d="M1622 414 C1614 450 1580 520 1500 640 L1640 640 C1650 540 1640 460 1634 414Z" fill="url(#ah-road)"/>
+
+<!-- cột điện dọc đường: gần thì cao, chân thấp; xa thì thấp, chân sát chân trời -->
+<g><path d="M1676 608 V278.0" stroke="#0c1a1e" stroke-width="4.0" stroke-linecap="round"/><path d="M1661.0 290.0 H1691.0" stroke="#0c1a1e" stroke-width="2.8" stroke-linecap="round"/><path d="M1662 470 V350.8" stroke="#0c1a1e" stroke-width="1.4" stroke-linecap="round"/><path d="M1656.6 355.2 H1667.4" stroke="#0c1a1e" stroke-width="1.0" stroke-linecap="round"/><path d="M1652 430 V371.9" stroke="#0c1a1e" stroke-width="1.2" stroke-linecap="round"/><path d="M1649.0 374.1 H1655.0" stroke="#0c1a1e" stroke-width="1.0" stroke-linecap="round"/></g><g fill="none" stroke="#0c1a1e" stroke-width="1.1"><path d="M1661.0 290.0 Q1658.8 332.6 1656.6 355.2"/><path d="M1691.0 290.0 Q1679.2 332.6 1667.4 355.2"/><path d="M1656.6 355.2 Q1652.8 374.6 1649.0 374.1"/><path d="M1667.4 355.2 Q1661.2 374.6 1655.0 374.1"/><path d="M1649.0 374.1 Q1638.0 378.1 1622.0 380.1"/><path d="M1655.0 374.1 Q1672.0 378.1 1692.0 382.1"/><path d="M1661.0 290.0 Q1716.0 350.0 1800 330.0"/><path d="M1691.0 290.0 Q1736.0 340.0 1800 316.0"/></g>
+
+<!-- L2 · đất gần: trái như v5, kéo phẳng sang phải -->
+<path d="M0 534 L20 534 C128 520 224 530 320 549 C428 570 584 582 884 586 C1200 588 1440 590 1600 584 C1700 580 1760 576 1800 574 V640 H0Z" fill="#0c1a1e"/>
+<rect x="0" y="600" width="1800" height="40" fill="#0c1a1e"/>
+<!-- tiền cảnh phải: cau và chuối gần người xem, khung mép phải -->
+<path d="M1772 640 Q1778.6 475.0 1791.8 310.0" stroke="#0c1a1e" stroke-width="9.9" fill="none" stroke-linecap="round"/><g stroke="#0c1a1e" stroke-width="11.6" fill="none" stroke-linecap="round"><path d="M1791.8 310.0 Q1760.8 293.5 1729.8 320.7"/><path d="M1791.8 310.0 Q1770.6 293.5 1749.4 305.3"/><path d="M1791.8 310.0 Q1786.1 293.5 1780.3 297.4"/><path d="M1791.8 310.0 Q1803.1 293.5 1814.4 299.0"/><path d="M1791.8 310.0 Q1817.1 293.5 1842.4 309.8"/><path d="M1791.8 310.0 Q1823.7 293.5 1855.6 323.7"/><path d="M1791.8 310.0 Q1823.7 293.5 1855.6 342.5"/></g>
+<rect x="1710.8" y="568.5" width="10.4" height="71.5" rx="2" fill="#0c1a1e"/><g fill="#0c1a1e"><ellipse cx="1685.0" cy="550.6" rx="35.8" ry="9.1" transform="rotate(-150 1685.0 550.6)"/><ellipse cx="1696.5" cy="534.7" rx="39.0" ry="9.1" transform="rotate(-120 1696.5 534.7)"/><ellipse cx="1726.4" cy="529.6" rx="40.3" ry="9.1" transform="rotate(-75 1726.4 529.6)"/><ellipse cx="1746.9" cy="546.9" rx="37.7" ry="9.1" transform="rotate(-35 1746.9 546.9)"/><ellipse cx="1748.0" cy="562.9" rx="32.5" ry="9.1" transform="rotate(-10 1748.0 562.9)"/><ellipse cx="1684.9" cy="571.2" rx="31.2" ry="9.1" transform="rotate(175 1684.9 571.2)"/></g>
+<g fill="#13252a"><path d="M1180 596 C1182 584 1186 578 1188 572 C1189 580 1190 588 1192 596Z M1194 596 C1197 586 1202 581 1206 577 C1204 584 1202 590 1202 596Z"/><path d="M1330 598 C1332 586 1336 580 1338 574 C1339 582 1340 590 1342 598Z M1344 598 C1347 588 1352 583 1356 579 C1354 586 1352 592 1352 598Z"/><path d="M1600 594 C1602 582 1606 576 1608 570 C1609 578 1610 586 1612 594Z M1614 594 C1617 584 1622 579 1626 575 C1624 582 1622 588 1622 594Z"/><path d="M1730 590 C1732 578 1736 572 1738 566 C1739 574 1740 582 1742 590Z M1744 590 C1747 580 1752 575 1756 571 C1754 578 1752 584 1752 590Z"/></g>
+
+<!-- phía trước nhà (giữ nguyên v5, phóng 1.2, dịch 20, 64) -->
+<g transform="translate(20 64) scale(1.2)">
+<!-- vũng sáng đèn treo trên đất trước cửa -->
+<ellipse cx="290" cy="322" rx="46" ry="9" fill="#ffd88a" opacity=".16" filter="url(#ah-blur-m)"/>
+
+<!-- hàng rào gỗ trên sườn dốc, bên trái -->
+<g fill="#244850">
+  <rect x="18" y="330" width="4" height="26" rx="1"/><rect x="44" y="326" width="4" height="26" rx="1"/><rect x="70" y="324" width="4" height="25" rx="1"/>
+  <rect x="96" y="324" width="4" height="24" rx="1"/>
+  <path d="M14 336 L104 328 L104 331 L14 339Z M14 346 L104 339 L104 342 L14 349Z"/>
+</g>
+
+<!-- mảng sáng trên đất trước cửa sổ: vệt hắt ra -->
+<path d="M174 309 L204 309 L228 344 L150 344Z" fill="#ffd88a" opacity=".26" filter="url(#ah-blur-m)"/>
+<path d="M180 309 L198 309 L210 336 L168 336Z" fill="url(#ah-spill)" opacity=".7" filter="url(#ah-blur-s)"/>
+
+<!-- đường sáng: từ mảng sáng xuôi dốc ra mép dưới ở x 120 -->
+<path d="M189 334 C191 358 170 374 152 390 C136 406 124 428 121 452 C120 462 120 472 120 480" fill="none" stroke="#f2b84b" stroke-width="22" stroke-linecap="round" opacity=".14" filter="url(#ah-blur-l)"/>
+<path d="M189 334 C191 358 170 374 152 390 C136 406 124 428 121 452 C120 462 120 472 120 480" fill="none" stroke="#fff2cf" stroke-width="7" stroke-linecap="round" opacity=".5" filter="url(#ah-blur-s)"/>
+<path d="M189 334 C191 358 170 374 152 390 C136 406 124 428 121 452 C120 462 120 472 120 480" fill="none" stroke="url(#ah-line)" stroke-width="3" stroke-linecap="round"/>
+
+<!-- đá lát dọc đường, mặt trên bắt sáng -->
+<g fill="#244850">
+  <ellipse cx="206" cy="354" rx="9" ry="2.6"/><ellipse cx="170" cy="368" rx="10" ry="3"/><ellipse cx="128" cy="400" rx="12" ry="3.4"/>
+  <ellipse cx="98" cy="438" rx="13" ry="3.6"/><ellipse cx="142" cy="458" rx="12" ry="3.4"/>
+</g>
+<g fill="#ffd88a" opacity=".5">
+  <ellipse cx="204" cy="352.8" rx="7" ry="1.4"/><ellipse cx="172" cy="366.6" rx="8" ry="1.6"/><ellipse cx="130" cy="398.4" rx="9" ry="1.8"/>
+  <ellipse cx="102" cy="436.4" rx="9" ry="1.8"/><ellipse cx="138" cy="456.4" rx="8" ry="1.8"/>
+</g>
+
+<!-- L3 · chậu cây cạnh cửa chính, bên trái, bắt sáng đèn treo -->
+<ellipse cx="238" cy="315" rx="10" ry="1.6" fill="#0c1a1e"/>
+<path d="M230 297 H246 L244 315 H232Z" fill="#c79a6b"/>
+<path d="M230 297 H246 V300 H230Z" fill="#a5714a"/>
+<path d="M244 297 H246 L244 315 H242.4Z" fill="#ffd88a" opacity=".45"/>
+<path d="M237 297 C231 288 224 285 221 276 C229 279 235 287 237 297Z" fill="#244850"/>
+<path d="M238 297 C236 285 239 275 244 267 C247 278 244 288 238 297Z" fill="#2f7775"/>
+<path d="M239 297 C243 288 249 282 257 281 C254 290 248 294 239 297Z" fill="#3a8a87"/>
+<path d="M244 267 C245.5 275 245 282 242 288 M257 281 C254 287 249 292 244 295" fill="none" stroke="#ffd88a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+
+<!-- cỏ gần, tối, hai bên đường -->
+<g fill="#13252a">
+  <path d="M38 420 C40 408 44 402 46 396 C47 404 48 412 50 420Z M52 420 C55 410 60 404 64 400 C62 408 60 414 60 420Z"/>
+  <path d="M250 430 C252 418 256 412 259 406 C260 414 261 422 262 430Z M264 430 C267 421 272 416 276 412 C274 419 272 425 272 430Z"/>
+  <path d="M186 446 C188 436 191 430 194 426 C194 433 195 440 196 446Z"/>
+</g>
+<path d="M60 400 C61 408 60 414 60 420 M259 406 C260 414 261 422 262 430" fill="none" stroke="#ffd88a" stroke-width="1.2" opacity=".18"/>
+
+<!-- bụi sáng quanh khe và đèn treo -->
+<g fill="#ffd88a"><circle cx="222" cy="256" r="1.2" opacity=".7"/><circle cx="330" cy="262" r="1" opacity=".55"/><circle cx="178" cy="352" r="1" opacity=".5"/><circle cx="134" cy="418" r="1" opacity=".45"/></g>
+</g>
+
+<!-- mép mờ: trái, trên -->
+<rect x="0" y="0" width="60" height="588" fill="url(#ah-fade-l)"/>
+<rect x="0" y="0" width="1800" height="70" fill="url(#ah-fade-t)"/>
+
+<rect width="1800" height="640" filter="url(#ah-grain)" opacity=".36"/>
+</svg>

@@ -26,37 +26,25 @@ body {
   text-transform: uppercase;
 }
 
-/* Reader scope: tokens of the Reader design. Admin styles never use these. */
+/* Reader scope: the tokens live in shared/styles/reader-tokens.css (ux/reader-foundation.md).
+   Below are the older V06D names, kept as aliases of that set for pages not rebuilt yet,
+   plus the scales the old pages still use. Admin styles never use these. */
 .reader-scope {
-  --reader-bg: #f8f4ec;
-  --reader-paper: #fffdf8;
+  --reader-bg: var(--reader-page);
+  --reader-paper: var(--reader-card);
   --reader-paper-deep: #f8f5ee;
-  --reader-ink: #19272b;
-  --reader-ink-soft: #334649;
-  /* Text: three colours (ink, ink-soft, muted), each 4.5:1 or more on the bg and on the bands. */
-  --reader-muted: #5a676b;
-  --reader-line: #d8d4c8;
-  --reader-line-strong: #b8b3a7;
-  /* Border of an input or a control: 3:1 or more, unlike the decorative lines above. */
-  --reader-control-border: #7a847f;
-  /* Focus ring and amber text on light bands. The lighter --reader-amber stays for fills and for dark bands. */
-  --reader-focus: #8a6420;
-  --reader-amber-ink: #8a6420;
-  --reader-green: #315f58;
-  --reader-green-hover: #254b4d;
-  --reader-amber: #d8a94f;
-  --reader-night: #13252a;
-  --reader-night-deep: #102328;
-  --reader-aqua: #e4f3f2;
+  --reader-canvas: var(--reader-surface);
+  --reader-green: var(--reader-link);
+  --reader-green-hover: var(--reader-link-hover);
+  --reader-amber: var(--reader-lamp);
+  --reader-amber-ink: var(--reader-lamp-ink);
+  --reader-aqua: var(--reader-teal-wash);
   --reader-band: #eeeadf;
-  /* Flat fills for hub tiles (Topic Hub). Ink, ink-soft and muted all stay 4.5:1 or more on each. */
   --reader-sage: #e8f1e9;
-  --reader-sand: #f4eee2;
+  --reader-sand: var(--reader-wood-wash);
   --reader-stone: #f2f0e8;
-  /* Accent of the aqua fill; decorative lines only, never text. */
-  --reader-teal: #2f7775;
-  /* The white reading canvas of an Article, and its code surface (ux/design.md §8). */
-  /* Topic swatches: a small square before a Topic name, never text. topicSwatch.ts picks one by slug. */
+  --reader-code: var(--reader-code-bg);
+  /* Topic swatches stay until Topic Index and Topic Home are rebuilt (UC4). */
   --reader-swatch-1: #315f58;
   --reader-swatch-2: #2f7775;
   --reader-swatch-3: #6b5b95;
@@ -65,14 +53,6 @@ body {
   --reader-swatch-6: #8a6420;
   --reader-swatch-7: #9a4a6b;
   --reader-swatch-8: #5d7a3a;
-  /* Errors a Reader can fix (a query, a filter). Text on paper, above 4.5:1. */
-  --reader-error: #a2462f;
-  --reader-canvas: #ffffff;
-  --reader-code: #eef2ee;
-  --reader-code-line: #dbe2db;
-  --reader-on-night: #f8f6ed;
-  --reader-on-night-soft: #c4d0cc;
-  --reader-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Type scale (px): 12 14 16 18 20 24 30 36 48 60 */
   --reader-text-xs: 0.75rem;
@@ -85,9 +65,7 @@ body {
   --reader-text-4xl: 2.25rem;
   --reader-text-5xl: 3rem;
   --reader-text-6xl: 3.75rem;
-  /* The Home title: larger than a page title, smaller than the About display. */
   --reader-text-hero: clamp(2.75rem, 6.4vw, 5.75rem);
-  /* One display size for the brand moments (About), larger than any heading. */
   --reader-text-display: clamp(3.75rem, 9vw, 7.5rem);
 
   /* Spacing (px): 4 8 12 16 24 32 48 64 96 */
@@ -101,15 +79,15 @@ body {
   --reader-space-8: 4rem;
   --reader-space-9: 6rem;
 
-  /* Radius (px): one step for controls, one for chips. Cards and bands stay square. */
-  --reader-radius-control: 4px;
+  --reader-radius-control: var(--reader-radius-xs);
   --reader-radius-full: 9999px;
 
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: var(--reader-bg);
+  background: var(--reader-page);
   color: var(--reader-ink);
+  font-family: var(--reader-font);
 }
 
 .reader-scope :focus-visible {
@@ -144,130 +122,6 @@ body {
   outline: none;
 }
 
-.reader-shell {
-  width: min(1180px, 100% - 40px);
-  margin-inline: auto;
-}
-
-.reader-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  border-bottom: 1px solid var(--reader-line);
-  background: var(--reader-bg);
-}
-
-.reader-header-bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: 68px;
-}
-
-.reader-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 44px;
-  color: var(--reader-ink);
-  font-size: var(--reader-text-md);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.reader-brand-mark {
-  position: relative;
-  flex: none;
-  width: 15px;
-  height: 26px;
-  overflow: hidden;
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  background: var(--reader-paper);
-}
-
-.reader-brand-mark::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 3px;
-  height: 20px;
-  background: var(--reader-amber);
-  box-shadow: 0 0 16px rgba(216, 169, 79, 0.7);
-}
-
-.reader-nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.reader-nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: var(--reader-space-2) var(--reader-space-3);
-  border-bottom: 2px solid transparent;
-  border-radius: var(--reader-radius-control);
-  color: var(--reader-ink-soft);
-  font-size: var(--reader-text-sm);
-  font-weight: 500;
-  line-height: 1.4;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.reader-nav-link:hover {
-  background: #e9ede6;
-  color: var(--reader-green);
-}
-
-/* "You are here": weight, colour and an amber line, so the mark never rests on colour alone. */
-.reader-nav-link[aria-current="page"] {
-  border-bottom-color: var(--reader-amber-ink);
-  color: var(--reader-green);
-  font-weight: 700;
-}
-
-.reader-menu-toggle {
-  display: none;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--reader-control-border);
-  border-radius: var(--reader-radius-control);
-  background: var(--reader-paper);
-  color: var(--reader-ink-soft);
-  cursor: pointer;
-}
-
-.reader-menu-toggle span {
-  display: block;
-  width: 17px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 0.18s ease;
-}
-
-.reader-menu-toggle[aria-expanded="true"] span:first-child {
-  transform: translateY(3.25px) rotate(45deg);
-}
-
-.reader-menu-toggle[aria-expanded="true"] span:last-child {
-  transform: translateY(-3.25px) rotate(-45deg);
-}
-
 .reader-main {
   flex: 1 0 auto;
   padding: 40px 0 64px;
@@ -284,66 +138,13 @@ body {
 
 .reader-page-hub,
 .reader-page-article {
-  width: min(1180px, 100% - 40px);
+  width: var(--reader-shell);
 }
 
 /* Home draws its own bands and columns, from the header to the footer. */
 .reader-page-full {
   width: 100%;
   margin: -40px 0 -64px;
-}
-
-.reader-footer {
-  padding: var(--reader-space-6) 0;
-  background: #17272c;
-  color: #cad2d0;
-}
-
-.reader-footer-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.reader-footer .reader-brand {
-  color: #f8f5ee;
-}
-
-.reader-footer small {
-  color: #a9b7b8;
-  font-size: var(--reader-text-sm);
-}
-
-.reader-footer-links {
-  display: flex;
-  gap: var(--reader-space-3);
-  font-size: var(--reader-text-sm);
-}
-
-.reader-footer-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--reader-space-2);
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(202, 210, 208, 0.45);
-  text-underline-offset: 4px;
-}
-
-.reader-footer-links a:hover {
-  text-decoration-color: currentColor;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reader-menu-toggle span {
-    transition: none;
-  }
-}
-
-.reader-state {
-  padding: 48px 0;
 }
 
 .reader-button {
@@ -444,63 +245,11 @@ body {
   font-size: 0.875rem;
 }
 
-@media (max-width: 840px) {
-  .reader-header-bar {
-    height: 62px;
-  }
-
-  .reader-menu-toggle {
-    display: flex;
-  }
-
-  .reader-nav {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    z-index: 60;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 9px 12px 14px;
-    border: 1px solid var(--reader-line);
-    border-top: 0;
-    background: var(--reader-bg);
-    box-shadow: 0 12px 24px rgba(25, 39, 43, 0.09);
-  }
-
-  .reader-nav.is-open {
-    display: flex;
-  }
-
-  .reader-nav-link {
-    min-height: 44px;
-    padding: var(--reader-space-3) var(--reader-space-2);
-    border-radius: 0;
-    box-shadow: 0 -1px 0 var(--reader-line) inset;
-  }
-
-  /* In the open menu the "here" mark is a bar on the left, since the bottom edge is a divider. */
-  .reader-nav-link[aria-current="page"] {
-    border-bottom-color: transparent;
-    box-shadow: 3px 0 0 var(--reader-amber-ink) inset;
-    padding-inline-start: var(--reader-space-3);
-  }
-}
-
 @media (max-width: 600px) {
-  .reader-shell,
   .reader-page-reading,
   .reader-page-hub,
   .reader-page-article {
-    width: calc(100% - 28px);
-  }
-
-  .reader-footer-bar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 9px;
+    width: calc(100% - 32px);
   }
 }
 
@@ -1951,11 +1700,6 @@ body.scroll-locked {
   width: 27px;
   height: 1px;
   background: var(--reader-amber);
-}
-
-/* Compact state block: an error inside one Home block. */
-.reader-state-compact {
-  padding: 16px 0;
 }
 
 /* Page header, Series and Module pages. */
