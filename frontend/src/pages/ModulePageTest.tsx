@@ -31,8 +31,8 @@ describe('ModulePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })).toBeInTheDocument()
     expect(screen.getByText('Làm quen với Thread.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Nội dung' })).toBeInTheDocument()
-    expect(screen.getByText('01')).toBeInTheDocument()
-    expect(screen.getByText('02')).toBeInTheDocument()
+    expect(screen.getByText('Bài 01')).toBeInTheDocument()
+    expect(screen.getByText('Bài 02')).toBeInTheDocument()
     const articles = screen.getByRole('region', { name: 'Các bài viết trong Module' })
     const links = within(within(articles).getByRole('list')).getAllByRole('link')
     expect(links).toHaveLength(2)
@@ -49,7 +49,7 @@ describe('ModulePage', () => {
 
     renderAppRoute('/modules/thread-co-ban')
 
-    expect(await screen.findByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
+    expect(within(await screen.findByRole('navigation', { name: 'Đường dẫn điều hướng' })).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
       'href',
       '/series/java-concurrency',
     )
@@ -94,7 +94,7 @@ describe('ModulePage', () => {
     renderAppRoute('/modules/thread-co-ban')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Java Concurrency' })).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Đường dẫn điều hướng' })).getByRole('link', { name: 'Java Concurrency' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tạo Thread' })).toBeInTheDocument()
     expect(api.requests.map((request) => request.path)).toEqual([MODULE_API])
   })
@@ -138,7 +138,7 @@ describe('ModulePage', () => {
     const user = userEvent.setup()
     renderAppRoute('/modules/thread-co-ban')
 
-    await user.click(await screen.findByRole('link', { name: 'Java Concurrency' }))
+    await user.click(within(await screen.findByRole('navigation', { name: 'Đường dẫn điều hướng' })).getByRole('link', { name: 'Java Concurrency' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Java Concurrency' })).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/series/java-concurrency')

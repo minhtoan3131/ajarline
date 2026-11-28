@@ -5,8 +5,11 @@ import { MarkdownRenderer } from '../features/content-rendering/MarkdownRenderer
 import { seriesIndexPath, seriesPath } from '../features/learning-navigation/learningRoutes'
 import type { ModuleArticleItem, PublicModule } from '../features/learning-navigation/model/publicModule'
 import { usePublicModule } from '../features/learning-navigation/usePublicModule'
-import { topicHomePath } from '../features/topic-browsing/topicRoutes'
-import { formatReaderShortDate } from '../shared/lib/formatReaderDate'
+import { TopicChips } from '../features/topic-browsing/components/TopicChips'
+import { illustrations } from '../shared/assets/illustrations'
+import { ArrowRightIcon } from '../shared/ui/ArrowRightIcon'
+import { Breadcrumbs } from '../shared/ui/Breadcrumbs'
+import { PublishDates } from '../shared/ui/PublishDates'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
@@ -45,41 +48,45 @@ export function ModulePage() {
 }
 
 /**
- * Module Home: the head, then two columns: the Module overview on the left
- * (its context) and the Articles on the right (what to read). The path and the
- * way back show only when the Series is public: a hidden Series leaves no trace.
- * The response has no position of the Module itself, so there is no
- * "Module 01" and no "next Module" (reference gap B1, Q7).
+ * Module Home: the head with the record slip that starts the Module, then the
+ * Articles (what to read) beside the overview (its context). The path, the
+ * Series line and the way on show only when the Series is public: a hidden
+ * Series leaves no trace. The response has no position of the Module itself,
+ * so there is no "Module 01" and no "next Module" (reference gap B1, Q7).
+ * The styles are in ModulePage.css.
  */
 function ModuleHome({ module }: { module: PublicModule }) {
   const series = module.series
 
   return (
-    <div className="reader-module-home">
+    <div className="reader-learning reader-module-home">
       <title>{`${module.title} · Ajarline`}</title>
-      <header className="module-head">
-        <div className="shell">
-          {series !== null && (
-            <nav aria-label="Đường dẫn điều hướng" className="breadcrumbs">
-              <Link to="/">Trang chủ</Link>
-              <span aria-hidden="true">/</span>
-              <Link to={seriesIndexPath()}>Series</Link>
-              <span aria-hidden="true">/</span>
-              <Link to={seriesPath(series.slug)}>{series.title}</Link>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">{module.title}</span>
-            </nav>
-          )}
-          <h1 id="module-title">{module.title}</h1>
-          <p className="lead">{module.summary}</p>
-          <ModuleMeta module={module} />
+      <header className="module-head lamp-head">
+        <div className="shell side-grid">
+          <div>
+            <p className="kicker">
+              <img alt="" decoding="async" height="40" src={illustrations.spotModule} width="40" />
+              {series === null ? 'Module' : 'Module trong Series'}
+            </p>
+            {series !== null && (
+              <Breadcrumbs
+                items={[
+                  { label: 'Trang chủ', to: '/' },
+                  { label: 'Series', to: seriesIndexPath() },
+                  { label: series.title, to: seriesPath(series.slug) },
+                  { label: module.title },
+                ]}
+              />
+            )}
+            <h1 id="module-title">{module.title}</h1>
+            <p className="lead">{module.summary}</p>
+          </div>
+          <ModuleSlip module={module} />
         </div>
       </header>
       <div className="module-body">
-        <div className="shell body-grid">
-          <section aria-label="Giới thiệu Module" className="overview">
-            <MarkdownRenderer markdown={module.overviewMarkdown} linkBehavior="navigate" />
-          </section>
+        {/* The Articles come first in the DOM, so a narrow window offers them right after the slip. */}
+        <div className="shell side-grid body-grid">
           <section aria-labelledby="readings-heading" className="readings" id="articles">
             <div className="readings-head">
               <h2 id="readings-heading">Các bài viết trong Module</h2>
@@ -87,77 +94,139 @@ function ModuleHome({ module }: { module: PublicModule }) {
                 {module.articles.length} bài, xếp theo thứ tự đọc đề xuất. Bạn có thể mở thẳng bài mình cần.
               </p>
             </div>
-            <ol className="article-list">
+            <ol className="lessons">
               {module.articles.map((article) => (
                 <ArticleRow key={article.id} article={article} />
               ))}
             </ol>
-            {series !== null && (
-              <div className="readings-end">
-                <p>Các Module khác của Series này nằm trong mục lục Series.</p>
-                <Link to={seriesPath(series.slug)}>Xem các Module khác</Link>
-              </div>
-            )}
+          </section>
+          <section aria-labelledby="module-overview-title" className="overview">
+            <p className="section-label" id="module-overview-title">
+              Giới thiệu Module
+            </p>
+            <MarkdownRenderer markdown={module.overviewMarkdown} linkBehavior="navigate" />
           </section>
         </div>
       </div>
+      {series !== null && (
+        <section aria-labelledby="onward-title" className="onward">
+          <div className="shell">
+            <div className="onward-box">
+              <div>
+                <div className="onward-top">
+                  <img alt="" decoding="async" height="48" loading="lazy" src={illustrations.spotModule} width="48" />
+                  <div>
+                    <span className="onward-label">Đi tiếp trong Series</span>
+                    <h2 id="onward-title">{series.title}</h2>
+                  </div>
+                </div>
+                <p>
+                  Module này là một trạm trong lộ trình của Series. Các Module khác, theo thứ tự đề xuất, nằm ở trang
+                  Series.
+                </p>
+                <Link className="button-line" to={seriesPath(series.slug)}>
+                  Xem các Module khác
+                  <ArrowRightIcon />
+                </Link>
+              </div>
+              <img
+                alt=""
+                className="onward-scene"
+                decoding="async"
+                height="200"
+                loading="lazy"
+                src={illustrations.seriesHomeHead}
+                width="720"
+              />
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   )
 }
 
-/** Topics as links to their Topic Home, then the publish date and, when it is another day, the update date. */
-function ModuleMeta({ module }: { module: PublicModule }) {
-  const published = formatReaderShortDate(module.publishedAt)
-  const updated = formatReaderShortDate(module.updatedAt)
+/** The record slip: the Series, Topics and dates of the Module, and the way to its first Article. */
+function ModuleSlip({ module }: { module: PublicModule }) {
+  const first = module.articles[0]
 
   return (
-    <div className="meta">
-      {module.topics.length > 0 && (
-        <ul className="topics" aria-label="Chủ đề của Module">
-          {module.topics.map((topic) => (
-            <li key={topic.id}>
-              <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="dates">
-        <span>
-          Xuất bản <time dateTime={module.publishedAt}>{published}</time>
-        </span>
-        {updated !== published && (
-          <span>
-            Cập nhật <time dateTime={module.updatedAt}>{updated}</time>
-          </span>
-        )}
-      </p>
-    </div>
+    <aside aria-labelledby="module-slip-title" className="desk">
+      <img
+        alt=""
+        className="desk-scene"
+        decoding="async"
+        fetchPriority="high"
+        height="140"
+        src={illustrations.moduleHead}
+        width="560"
+      />
+      <div className="slip">
+        <h2 className="slip-title" id="module-slip-title">
+          Phiếu Module
+        </h2>
+        <dl>
+          {module.series !== null && (
+            <>
+              <dt>Thuộc Series</dt>
+              <dd>
+                <Link to={seriesPath(module.series.slug)}>{module.series.title}</Link>
+              </dd>
+            </>
+          )}
+          {module.topics.length > 0 && (
+            <>
+              <dt>Chủ đề</dt>
+              <dd>
+                <TopicChips label="Chủ đề của Module" topics={module.topics} />
+              </dd>
+            </>
+          )}
+          <dt>Ngày</dt>
+          <dd>
+            <PublishDates publishedAt={module.publishedAt} updatedAt={module.updatedAt} />
+          </dd>
+        </dl>
+        <Link
+          aria-label={`Bắt đầu từ bài ${twoDigits(first.position)}: ${first.title}`}
+          className="start-button"
+          to={articlePath(first.slug)}
+        >
+          <span>Bắt đầu từ bài {twoDigits(first.position)}</span>
+          <ArrowRightIcon />
+        </Link>
+        <p className="start-hint">
+          Bài đầu trong {module.articles.length} bài: <b>{first.title}</b>
+        </p>
+      </div>
+    </aside>
   )
 }
 
 /**
- * One Article of the Module. The title is the link and covers the row; the
- * summary describes it. The arrow says the row opens a page.
+ * One Article of the Module. The whole row is the link; its name is the title
+ * and the summary describes it.
  */
 function ArticleRow({ article }: { article: ModuleArticleItem }) {
+  const titleId = `module-article-${article.id}-title`
   const summaryId = `module-article-${article.id}-summary`
 
   return (
-    <li className="article">
-      <span aria-hidden="true" className="article-index">
-        {twoDigits(article.position)}
-      </span>
-      <div className="article-copy">
-        <h3>
-          <Link to={articlePath(article.slug)} aria-describedby={summaryId}>
+    <li className="lesson">
+      <Link aria-describedby={summaryId} aria-labelledby={titleId} to={articlePath(article.slug)}>
+        <span aria-hidden="true" className="lesson-icon">
+          <img alt="" decoding="async" height="44" loading="lazy" src={illustrations.spotArticle} width="44" />
+        </span>
+        <span>
+          <span className="lesson-no">Bài {twoDigits(article.position)}</span>
+          <span className="lesson-title" id={titleId}>
             {article.title}
-          </Link>
-        </h3>
-        <p id={summaryId}>{article.summary}</p>
-      </div>
-      <svg aria-hidden="true" className="article-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none">
-        <path d="M5 13L13 5M6.5 5H13v6.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+          </span>
+          <span className="lesson-summary" id={summaryId}>
+            {article.summary}
+          </span>
+        </span>
+      </Link>
     </li>
   )
 }

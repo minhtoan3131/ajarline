@@ -152,7 +152,7 @@ describe('SeriesPage', () => {
     renderAppRoute('/series/java-concurrency')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được Series')
-    expect(screen.queryByRole('heading', { level: 2, name: 'Các Module của Series' })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Lộ trình các Module' })).toBeNull()
   })
 
   it('navigate_ShouldOpenModule_WhenModuleIsClicked', async () => {
@@ -250,7 +250,7 @@ describe('SeriesPage', () => {
     expect(within(path).getByText('Java Concurrency')).toHaveAttribute('aria-current', 'page')
     const start = screen.getByRole('complementary', { name: 'Bắt đầu Series' })
     expect(within(start).getByText('2 Module · 3 bài viết')).toBeInTheDocument()
-    expect(within(start).getByRole('link', { name: 'Xem các Module' })).toHaveAttribute('href', '#modules')
+    expect(within(start).getByRole('link', { name: 'Xem lộ trình các Module' })).toHaveAttribute('href', '#modules')
     expect(screen.getByRole('button', { name: '2 bài viết trong Thread cơ bản' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '1 bài viết trong Executor' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent(/Xuất bản\s*01\.11\.2026/)
@@ -288,7 +288,7 @@ describe('SeriesPage', () => {
 
     const start = await screen.findByRole('link', { name: 'Đọc bài đầu tiên: Tạo Thread' })
     expect(start).toHaveAttribute('href', '/articles/tao-thread')
-    expect(screen.getByText('Tạo Thread, trong Thread cơ bản')).toBeInTheDocument()
+    expect(document.querySelector('.start-hint')).toHaveTextContent('Bài 1.1 · Tạo Thread, trong Thread cơ bản')
   })
 
   it('render_ShouldShowArticleSummaries_WhenModuleIsOpen', async () => {

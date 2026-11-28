@@ -57,12 +57,12 @@
   --reader-code-head: #f1f3f6;
   --reader-code-line: #e3e6ea;
   --reader-code-ink: #1f2328;
-  --reader-syntax-keyword: #0b4dad;
-  --reader-syntax-annotation: #a3530a;
-  --reader-syntax-string: #0a7a2f;
-  --reader-syntax-type: #00727a;
-  --reader-syntax-number: #c2410c;
-  --reader-syntax-comment: #6b7280;
+  --reader-syntax-keyword: #0047ff;
+  --reader-syntax-annotation: #c24e00;
+  --reader-syntax-string: #00822e;
+  --reader-syntax-type: #9013d9;
+  --reader-syntax-number: #d6004c;
+  --reader-syntax-comment: #5f6b7d;
 
   /* Type */
   --reader-font:

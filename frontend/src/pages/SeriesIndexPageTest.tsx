@@ -9,6 +9,7 @@ import {
   seriesSummary,
 } from '../features/learning-navigation/fixture/publicLearningFixture'
 import { JAVA_TOPIC_REF, SPRING_TOPIC_REF } from '../features/topic-browsing/fixture/publicTopicFixture'
+import { topicPicture } from '../shared/assets/illustrations'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
 const SECOND_SERIES = seriesSummary({
@@ -228,8 +229,8 @@ describe('SeriesIndexPage', () => {
     expect(list.querySelector('time')).toHaveAttribute('datetime', '2026-11-20T02:00:00Z')
   })
 
-  it('render_ShouldShowEachLetterOnceInApiOrder_WhenTitlesShareALetter', async () => {
-    // Given: the server sorts by title, so Series with the same first letter are neighbours
+  it('render_ShouldKeepTheApiOrder_WhenSeriesExist', async () => {
+    // Given: the server sorts by title
     const springBoot = seriesSummary({ id: '5b1c2d3e-4f50-4a61-8b72-c3d4e5f60718', slug: 'spring-boot', title: 'Spring Boot', topics: [] })
     new StubApiServer()
       .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary(), springBoot, SECOND_SERIES])))
@@ -240,8 +241,6 @@ describe('SeriesIndexPage', () => {
 
     // Then
     const list = await screen.findByRole('list', { name: 'Các Series' })
-    const letters = [...list.querySelectorAll(':scope > li > .letter')].map((letter) => letter.textContent)
-    expect(letters).toEqual(['J', 'S', ''])
     expect(within(list).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
       'Java Concurrency',
       'Spring Boot',
@@ -249,16 +248,15 @@ describe('SeriesIndexPage', () => {
     ])
   })
 
-  it('render_ShouldShowLetterOfFirstSeries_WhenPageIsNotTheFirst', async () => {
+  it('render_ShouldCoverEachSeriesWithThePictureOfItsFirstTopic_WhenApiHasNoCover', async () => {
     new StubApiServer()
-      .on('GET', seriesCollectionApiPath(1), jsonResponse(200, seriesCollectionResponse([SECOND_SERIES], { page: 1 })))
+      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary({ topics: [JAVA_TOPIC_REF] })])))
       .install()
 
-    renderAppRoute('/series?page=1')
+    renderAppRoute('/series')
 
     const list = await screen.findByRole('list', { name: 'Các Series' })
-    expect(list.querySelector('.letter')).toHaveTextContent('S')
-    expect(list.querySelector('.letter')).toHaveAttribute('aria-hidden', 'true')
+    expect(list.querySelector('.cover img')).toHaveAttribute('src', topicPicture('java'))
   })
 
   it('render_ShouldShowNoCount_WhenSeriesExist', async () => {

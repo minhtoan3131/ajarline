@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 import { articleOutlineOf, type OutlineItem } from '../model/articleOutline'
 
@@ -11,9 +11,9 @@ interface ArticleTocProps {
 
 /**
  * A heading counts as "being read" once its top passes this line, in px from
- * the top of the window: the sticky header plus some air.
+ * the top of the window: the sticky header, the reading bar and some air.
  */
-const READING_LINE = 120
+const READING_LINE = 140
 
 /**
  * Table of contents of an Article, "Trong bài này". It reads the headings
@@ -22,14 +22,15 @@ const READING_LINE = 120
  * when it reads. It draws nothing when the body has no h2 or h3.
  *
  * It marks the section being read (`aria-current="location"`), so a long
- * Article always answers "where am I". On a narrow window the list folds
- * behind a button, so the text starts near the top; on a wide one the button
- * is hidden and the list is always shown (ArticlePage.css).
+ * Article always answers "where am I". On a narrower window it is a bar that
+ * names that section and opens the list; on a wide one the bar is hidden and
+ * the list is always shown (ArticlePage.css).
  */
 export function ArticleToc({ bodyRef, bodyMarkdown }: ArticleTocProps) {
   const [outline, setOutline] = useState<OutlineItem[]>([])
   const [currentId, setCurrentId] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
 
   useLayoutEffect(() => {
     const body = bodyRef.current
@@ -69,31 +70,54 @@ export function ArticleToc({ bodyRef, bodyMarkdown }: ArticleTocProps) {
     }
   }, [outline])
 
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [open])
+
   if (outline.length === 0) {
     return null
   }
+  // Before the first heading is reached, the bar names the first section.
+  const reading = outline.find((item) => item.id === currentId) ?? outline[0]
   return (
     <nav aria-label="Mục lục bài viết" className="toc">
       <p aria-hidden="true" className="side-title toc-title">
         Trong bài này
       </p>
       <button
+        ref={toggleRef}
         type="button"
         className="toc-toggle"
         aria-expanded={open}
         aria-controls="toc-list"
         onClick={() => setOpen((value) => !value)}
       >
-        <span>Trong bài này</span>
-        <span className="toc-count">{outline.length} mục</span>
+        <span aria-hidden="true" className="toc-dot" />
+        <span className="toc-label">Đang đọc</span>
+        <span className="toc-current">{reading.text}</span>
         <svg aria-hidden="true" className="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
+        <span className="visually-hidden">. Mục lục bài viết</span>
       </button>
       <ol className={open ? 'toc-list is-open' : 'toc-list'} id="toc-list">
         {outline.map((item) => (
           <li key={item.id} className={item.level === 3 ? 'toc-sub' : undefined}>
-            <a href={`#${item.id}`} aria-current={item.id === currentId ? 'location' : undefined}>
+            <a
+              href={`#${item.id}`}
+              aria-current={item.id === currentId ? 'location' : undefined}
+              onClick={() => setOpen(false)}
+            >
               {item.text}
             </a>
           </li>

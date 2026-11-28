@@ -6,10 +6,15 @@
 import aboutDawn from './about-dawn-b.svg'
 import aboutHead from './about-head.svg'
 import aboutWindowAjar from './about-window-ajar.svg'
+import articleHead from './article-head.svg'
 import bookshelf from './bookshelf.svg'
 import deskLamp from './desk-lamp.svg'
 import homeHead from './home-head.svg'
+import moduleHead from './module-head.svg'
 import pathNight from './path-night.svg'
+import seriesHomeHead from './series-home-head.svg'
+import spotArticle from './spot-article.svg'
+import spotModule from './spot-module.svg'
 import state404 from './state-404.svg'
 import stateEmpty from './state-empty.svg'
 import stateError from './state-error.svg'
@@ -25,10 +30,15 @@ export const illustrations = {
   aboutDawn,
   aboutHead,
   aboutWindowAjar,
+  articleHead,
   bookshelf,
   deskLamp,
   homeHead,
+  moduleHead,
   pathNight,
+  seriesHomeHead,
+  spotArticle,
+  spotModule,
   state404,
   stateEmpty,
   stateError,

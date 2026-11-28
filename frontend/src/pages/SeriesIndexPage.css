@@ -1,511 +1,472 @@
 /*
- * Series Hub: a short intro, then an editorial catalog in rows (ux/design.md §6).
- * Every value comes from the Reader tokens in app.css. Site chrome (header,
- * footer, focus ring) stays in app.css. Breakpoints: 840 and 600.
+ * Series Index (ajarline-kb ux/settled series-list.html): the night path head
+ * on a pale teal band, cards of equal size on white, then a fork of two other
+ * ways. Shared pieces come from reader-learning.css.
  */
-.reader-scope .reader-series-hub {
-  color: var(--reader-ink);
-  font-size: var(--reader-text-md);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+.reader-series-hub {
+  background: var(--reader-surface);
 }
 
-.reader-scope .reader-series-hub :is(h1, h2, h3, p, ol, ul) {
-  margin: 0;
+/* ---------- Head ---------- */
+.reader-series-hub .intro {
+  position: relative;
+  isolation: isolate;
+  padding: var(--reader-space-56) 0 64px;
+  border-bottom: 1px solid #d5e2df;
+  background: var(--reader-teal-wash);
 }
 
-.reader-scope .reader-series-hub :is(ol, ul) {
-  padding: 0;
-  list-style: none;
+.reader-series-hub .intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("../shared/assets/paper-grain.svg");
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
-.reader-scope .reader-series-hub .shell {
-  width: min(1180px, calc(100% - 2.5rem));
-  margin-inline: auto;
-}
-
-/* A link that stands alone in a block: green, underlined, 44px tall. */
-.reader-scope .reader-series-hub :is(.after-path a, .reader-pagination-link, .reader-state a) {
-  display: inline-flex;
+.reader-series-hub .intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--reader-space-40) var(--reader-space-56);
   align-items: center;
-  min-height: 44px;
-  color: var(--reader-green);
-  font-weight: 620;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
-.reader-scope .reader-series-hub :is(.after-path a, .reader-pagination-link, .reader-state a):hover {
-  color: var(--reader-green-hover);
-}
-
-/* ---------- Intro: title on the left, the three levels on the right ---------- */
-
-.reader-scope .reader-series-hub .intro {
-  padding: var(--reader-space-8) 0 var(--reader-space-7);
-  background: var(--reader-bg);
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-series-hub .intro-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 22rem;
-  gap: var(--reader-space-8);
-  align-items: end;
-}
-
-/* The brand mark at "Vừa" level: one short amber line above the page title. */
-.reader-scope .reader-series-hub .intro-main::before {
+/* The slit of light before the words of the head. */
+.reader-series-hub .kicker.slit::before {
   content: "";
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--reader-lamp-core);
+  box-shadow: var(--reader-glow-slit);
+}
+
+.reader-series-hub h1 {
+  font-size: var(--reader-fs-display);
+  line-height: 1.04;
+}
+
+.reader-series-hub .lead {
+  max-width: 560px;
+}
+
+.reader-series-hub .levels {
+  max-width: 560px;
+  margin-top: 30px;
+  padding: 18px 20px 6px;
+  border: 1px solid #d3e0dc;
+  border-radius: var(--reader-radius-lg);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.reader-series-hub .levels h2 {
+  margin-bottom: 6px;
+  font-size: var(--reader-fs-ui);
+  letter-spacing: 0;
+}
+
+.reader-series-hub .levels ol {
+  position: relative;
+}
+
+.reader-series-hub .levels ol::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  left: 19px;
+  border-left: 2px dotted rgba(138, 100, 32, 0.5);
+}
+
+.reader-series-hub .levels li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.reader-series-hub .level-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.reader-series-hub .level-slit {
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--reader-card);
+  box-shadow: var(--reader-glow-slit);
+}
+
+.reader-series-hub .levels b {
   display: block;
-  width: var(--reader-space-7);
-  height: 3px;
-  margin-bottom: var(--reader-space-5);
-  background: var(--reader-amber);
-}
-
-.reader-scope .reader-series-hub .intro h1 {
-  font-size: var(--reader-text-5xl);
-  font-weight: 620;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.reader-scope .reader-series-hub .intro-lead {
-  max-width: 48ch;
-  margin-top: var(--reader-space-4);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-lg);
-  line-height: 1.6;
-}
-
-.reader-scope .reader-series-hub .intro-aside h2 {
-  font-size: var(--reader-text-sm);
   font-weight: 650;
 }
 
-/*
- * The levels step inward, joined by one thin line: the shape of the content
- * tree, not a decoration.
- */
-.reader-scope .reader-series-hub .levels {
-  position: relative;
-  display: grid;
-  gap: var(--reader-space-3);
-  margin-top: var(--reader-space-4);
-  font-size: var(--reader-text-sm);
-  line-height: 1.5;
-}
-
-.reader-scope .reader-series-hub .levels::before {
-  content: "";
-  position: absolute;
-  top: 0.6em;
-  /* Ends at the branch of the last level, whose text takes two lines. */
-  bottom: 2.4em;
-  left: 4px;
-  width: 1px;
-  background: var(--reader-line-strong);
-}
-
-.reader-scope .reader-series-hub .levels li {
-  position: relative;
-  padding-left: var(--reader-space-5);
-}
-
-.reader-scope .reader-series-hub .levels li:nth-child(2) {
-  margin-left: var(--reader-space-4);
-}
-
-.reader-scope .reader-series-hub .levels li:nth-child(3) {
-  margin-left: var(--reader-space-6);
-}
-
-/* A short branch from the line to each level. */
-.reader-scope .reader-series-hub .levels li::before {
-  content: "";
-  position: absolute;
-  top: 0.6em;
-  left: 4px;
-  width: var(--reader-space-3);
-  height: 1px;
-  background: var(--reader-line-strong);
-}
-
-.reader-scope .reader-series-hub .levels li:nth-child(2)::before {
-  left: calc(4px - var(--reader-space-4));
-  width: calc(var(--reader-space-3) + var(--reader-space-4));
-}
-
-.reader-scope .reader-series-hub .levels li:nth-child(3)::before {
-  left: calc(4px - var(--reader-space-6));
-  width: calc(var(--reader-space-3) + var(--reader-space-6));
-}
-
-.reader-scope .reader-series-hub .levels li::after {
-  content: "";
-  position: absolute;
-  top: calc(0.6em - 3px);
-  left: calc(4px + var(--reader-space-3) - 3px);
-  width: 7px;
-  height: 7px;
-  border-radius: var(--reader-radius-full);
-  background: var(--reader-green);
-}
-
-.reader-scope .reader-series-hub .levels li:first-child::after {
-  background: var(--reader-amber);
-}
-
-.reader-scope .reader-series-hub .levels b {
+.reader-series-hub .level-text {
   display: block;
-  color: var(--reader-ink);
-  font-weight: 650;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-ui);
+  line-height: 1.45;
 }
 
-.reader-scope .reader-series-hub .levels span {
-  color: var(--reader-muted);
+.reader-series-hub .intro-scene {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--reader-radius-xl);
+  background: var(--reader-night);
+  box-shadow: var(--reader-shadow-lift);
+}
+
+.reader-series-hub .intro-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ---------- Catalog ---------- */
-
-.reader-scope .reader-series-hub .catalog {
-  padding: var(--reader-space-7) 0 var(--reader-space-8);
-  background: var(--reader-paper);
+.reader-series-hub .catalog {
+  padding: 64px 0 80px;
 }
 
-.reader-scope .reader-series-hub .catalog-head {
+.reader-series-hub .catalog-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--reader-space-2) var(--reader-space-5);
-  padding-bottom: var(--reader-space-4);
-  border-bottom: 2px solid var(--reader-ink);
+  gap: 8px 24px;
+  margin-bottom: 28px;
 }
 
-.reader-scope .reader-series-hub .catalog-head h2 {
-  font-size: var(--reader-text-3xl);
-  font-weight: 620;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-}
-
-.reader-scope .reader-series-hub .catalog-order {
+.reader-series-hub .catalog-order {
   color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
+  font-size: var(--reader-fs-ui);
 }
 
-/*
- * One row: the A–Z letter, the Series, its update date and an arrow. A new
- * letter starts under a stronger rule, so the index reads in groups.
- */
-.reader-scope .reader-series-hub .series-item {
-  position: relative;
+.reader-series-hub .series-grid {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) 9rem 44px;
-  gap: var(--reader-space-5);
-  align-items: start;
-  padding: var(--reader-space-6) var(--reader-space-4) var(--reader-space-6) 0;
-  border-top: 1px solid var(--reader-line);
-  transition: background-color 0.16s ease;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
 }
 
-.reader-scope .reader-series-hub .series-item:first-child {
-  border-top: 0;
+.reader-series-hub .scard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-lg);
+  background: var(--reader-surface);
+  transition:
+    transform var(--reader-dur-glow),
+    box-shadow var(--reader-dur-glow),
+    border-color var(--reader-dur-glow);
 }
 
-.reader-scope .reader-series-hub .series-item.starts-letter:not(:first-child) {
-  border-top-color: var(--reader-line-strong);
+.reader-series-hub .scard:is(:hover, :focus-within) {
+  border-color: var(--reader-line-strong);
+  box-shadow: var(--reader-shadow-lift);
+  transform: translateY(-4px);
 }
 
-/* The amber "you are here" line: short at rest, full height on hover and focus. */
-.reader-scope .reader-series-hub .series-item::before {
+/* The threshold of light under the cover. */
+.reader-series-hub .cover::after {
   content: "";
   position: absolute;
-  top: var(--reader-space-6);
-  left: 0;
-  width: 3px;
-  height: 0;
-  background: var(--reader-amber);
-  transition: height 0.2s ease, top 0.2s ease;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--reader-lamp-soft) 20%,
+    var(--reader-lamp-core) 50%,
+    var(--reader-lamp-soft) 80%,
+    transparent
+  );
+  box-shadow: 0 0 16px 3px rgba(242, 184, 75, 0.65);
+  opacity: 0;
+  transition: opacity var(--reader-dur-glow);
 }
 
-.reader-scope .reader-series-hub .series-item:is(:hover, :has(h3 a:focus-visible)) {
-  background: var(--reader-paper-deep);
+.reader-series-hub .scard:is(:hover, :focus-within) .cover::after {
+  opacity: 1;
 }
 
-.reader-scope .reader-series-hub .series-item:is(:hover, :has(h3 a:focus-visible))::before {
-  top: 0;
-  height: 100%;
+.reader-series-hub .cover .reader-topic-chips {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 2;
 }
 
-.reader-scope .reader-series-hub .series-item:has(h3 a:focus-visible) {
-  outline: 2px solid var(--reader-focus);
-  outline-offset: 2px;
+.reader-series-hub .cover .reader-topic-chip {
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(12, 26, 30, 0.25);
 }
 
-.reader-scope .reader-series-hub .letter {
-  padding-left: var(--reader-space-5);
-  color: var(--reader-green);
-  font-size: var(--reader-text-5xl);
-  font-weight: 300;
-  line-height: 1;
-  opacity: 0.4;
+.reader-series-hub .scard-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 22px 0;
 }
 
-.reader-scope .reader-series-hub .series-body {
-  min-width: 0;
-}
-
-.reader-scope .reader-series-hub .series-body h3 {
-  font-size: var(--reader-text-2xl);
-  font-weight: 620;
+.reader-series-hub .scard h3 {
+  font-size: var(--reader-fs-h3-lg);
   letter-spacing: -0.012em;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.reader-scope .reader-series-hub .series-body h3 a {
+.reader-series-hub .scard h3 a {
   color: var(--reader-ink);
-  text-decoration: none;
+  text-decoration-color: rgba(25, 39, 43, 0.2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 
-/* The title link covers the whole row. */
-.reader-scope .reader-series-hub .series-body h3 a::after {
+/* The title link covers the whole card. */
+.reader-series-hub .scard h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
-}
-
-.reader-scope .reader-series-hub .series-body h3 a:focus-visible {
-  outline: none;
-}
-
-.reader-scope .reader-series-hub .series-item:hover h3 a {
-  color: var(--reader-green);
-}
-
-.reader-scope .reader-series-hub .series-summary {
-  max-width: 62ch;
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
-}
-
-/* Topic links sit above the row link, so each keeps its own target. */
-.reader-scope .reader-series-hub .topics {
-  position: relative;
   z-index: 1;
+}
+
+.reader-series-hub .scard:hover h3 a {
+  color: var(--reader-link);
+  text-decoration-color: currentColor;
+}
+
+.reader-series-hub .scard-summary {
+  margin: 8px 0 18px;
+  color: var(--reader-ink-soft);
+}
+
+.reader-series-hub .scard-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--reader-space-3) var(--reader-space-2);
-  margin-top: var(--reader-space-4);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 0 18px;
+  border-top: 1px dotted var(--reader-line-strong);
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
 }
 
-.reader-scope .reader-series-hub .topics a {
-  position: relative;
+.reader-series-hub .scard-go {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding: 0 var(--reader-space-3);
-  background: var(--reader-paper);
-  border: 1px solid var(--reader-line-strong);
-  border-radius: var(--reader-radius-full);
-  color: var(--reader-ink-soft);
-  font-size: var(--reader-text-sm);
-  text-decoration: none;
+  gap: 6px;
+  color: var(--reader-link);
+  font-size: var(--reader-fs-small);
+  font-weight: 600;
 }
 
-/* A 44px hit area around a 32px chip. */
-.reader-scope .reader-series-hub .topics a::after {
+.reader-series-hub .scard:hover .arrow-right {
+  transform: translateX(3px);
+}
+
+.reader-series-hub .catalog-end {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--reader-space-40);
+}
+
+/* ---------- Loading cards ---------- */
+.reader-series-hub .skeleton-card {
+  overflow: hidden;
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-lg);
+}
+
+.reader-series-hub .skeleton-body {
+  padding: 20px 22px 22px;
+}
+
+.reader-series-hub .skeleton {
+  border-radius: var(--reader-radius-sm);
+  background: var(--reader-wood-wash);
+}
+
+.reader-series-hub .skeleton-cover {
+  aspect-ratio: 400 / 220;
+  border-radius: 0;
+}
+
+.reader-series-hub .skeleton-title {
+  width: 70%;
+  height: 22px;
+}
+
+.reader-series-hub .skeleton-line {
+  height: 14px;
+  margin-top: 12px;
+}
+
+/* ---------- The fork of other ways ---------- */
+.reader-series-hub .after-catalog {
+  padding: var(--reader-space-56) 0 var(--reader-space-72);
+  border-top: 1px solid var(--reader-line);
+  background: var(--reader-page);
+}
+
+.reader-series-hub .fork {
+  position: relative;
+  display: grid;
+  grid-template-columns: 120px repeat(2, minmax(0, 1fr));
+  gap: 0 var(--reader-space-40);
+}
+
+.reader-series-hub .fork::before {
   content: "";
   position: absolute;
-  inset: -6px 0;
+  top: 19px;
+  right: 0;
+  left: 20px;
+  border-top: 2px dotted rgba(138, 100, 32, 0.55);
 }
 
-.reader-scope .reader-series-hub .topics a:hover {
-  border-color: var(--reader-green);
-  color: var(--reader-green);
+.reader-series-hub .fork li {
+  position: relative;
+  padding-top: 52px;
 }
 
-.reader-scope .reader-series-hub .series-meta {
-  padding-top: var(--reader-space-1);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-  text-align: right;
+.reader-series-hub .fork .fork-start {
+  padding-top: 0;
 }
 
-.reader-scope .reader-series-hub .series-meta time {
+.reader-series-hub .fork-start span {
+  position: relative;
   display: block;
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--reader-card);
+  box-shadow: var(--reader-glow-slit);
+}
+
+.reader-series-hub .fork-dot {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--reader-lamp);
+  border-radius: 50%;
+  background: var(--reader-lamp-core);
+  box-shadow: var(--reader-glow-dot);
+}
+
+.reader-series-hub .fork h2 {
+  font-size: var(--reader-fs-h3-lg);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.reader-series-hub .fork p {
+  max-width: 460px;
+  margin: 8px 0 14px;
   color: var(--reader-ink-soft);
-  font-variant-numeric: tabular-nums;
 }
 
-.reader-scope .reader-series-hub .series-go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--reader-green);
-  border-radius: var(--reader-radius-full);
-  color: var(--reader-green);
-  pointer-events: none;
-  transition: background-color 0.16s ease, color 0.16s ease;
-}
-
-.reader-scope .reader-series-hub .series-go svg {
-  transition: transform 0.16s ease;
-}
-
-.reader-scope .reader-series-hub .series-item:is(:hover, :has(h3 a:focus-visible)) .series-go {
-  background: var(--reader-green);
-  color: var(--reader-paper);
-}
-
-.reader-scope .reader-series-hub .series-item:hover .series-go svg {
-  transform: translateX(2px);
-}
-
-/* Loading, failure, empty list and pagination sit where the rows would be. */
-.reader-scope .reader-series-hub .catalog-state {
-  padding-top: var(--reader-space-5);
-}
-
-.reader-scope .reader-series-hub .series-list {
-  border-bottom: 1px solid var(--reader-line-strong);
-}
-
-.reader-scope .reader-series-hub .catalog-end:not(:empty) {
-  padding-top: var(--reader-space-5);
-}
-
-.reader-scope .reader-series-hub .reader-pagination {
-  margin-top: 0;
-}
-
-/* ---------- Two other ways in ---------- */
-
-.reader-scope .reader-series-hub .after-catalog {
-  padding: var(--reader-space-7) 0;
-  background: var(--reader-band);
-}
-
-.reader-scope .reader-series-hub .after-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--reader-space-6);
-}
-
-.reader-scope .reader-series-hub .after-path {
-  padding-left: var(--reader-space-5);
-  border-left: 1px solid var(--reader-line-strong);
-}
-
-.reader-scope .reader-series-hub .after-path h2 {
-  font-size: var(--reader-text-xl);
-  font-weight: 620;
-  line-height: 1.35;
-}
-
-.reader-scope .reader-series-hub .after-path p {
-  max-width: 44ch;
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-series-hub .after-path a {
-  margin-top: var(--reader-space-2);
-}
-
-/* ---------- Tablet ---------- */
-
-@media (max-width: 840px) {
-  .reader-scope .reader-series-hub .intro {
-    padding: var(--reader-space-7) 0 var(--reader-space-6);
+@media (max-width: 1180px) {
+  .reader-series-hub .series-grid {
+    gap: 22px;
   }
 
-  .reader-scope .reader-series-hub .intro-grid {
-    grid-template-columns: 1fr;
-    gap: var(--reader-space-6);
-  }
-
-  .reader-scope .reader-series-hub .intro h1 {
-    font-size: var(--reader-text-4xl);
-  }
-
-  .reader-scope .reader-series-hub .series-item {
-    grid-template-columns: 3.5rem minmax(0, 1fr) 44px;
-    gap: var(--reader-space-4);
-  }
-
-  .reader-scope .reader-series-hub .letter {
-    padding-left: var(--reader-space-4);
-    font-size: var(--reader-text-4xl);
-  }
-
-  /* The date moves under the Topics, in the Series column. */
-  .reader-scope .reader-series-hub .series-meta {
-    grid-column: 2;
-    grid-row: 2;
-    padding-top: 0;
-    text-align: left;
-  }
-
-  .reader-scope .reader-series-hub .series-meta time {
-    display: inline;
-  }
-
-  .reader-scope .reader-series-hub .series-go {
-    grid-column: 3;
-    grid-row: 1;
+  .reader-series-hub .fork {
+    grid-template-columns: 64px repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
   }
 }
 
-/* ---------- Phone ---------- */
+@media (max-width: 900px) {
+  .reader-series-hub .intro {
+    padding: 36px 0 44px;
+  }
 
+  .reader-series-hub .intro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-series-hub .intro-scene {
+    max-width: 640px;
+  }
+
+  .reader-series-hub :is(.levels, .lead) {
+    max-width: none;
+  }
+
+  .reader-series-hub .series-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On a phone the fork runs down: one dotted path with two stops. */
 @media (max-width: 600px) {
-  .reader-scope .reader-series-hub .shell {
-    width: calc(100% - 2rem);
+  .reader-series-hub .series-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
-  .reader-scope .reader-series-hub .intro-lead {
-    font-size: var(--reader-text-md);
+  .reader-series-hub .catalog {
+    padding: 44px 0 64px;
   }
 
-  .reader-scope .reader-series-hub .catalog {
-    padding: var(--reader-space-6) 0 var(--reader-space-7);
+  .reader-series-hub .levels {
+    padding: 14px 14px 4px;
   }
 
-  .reader-scope .reader-series-hub .catalog-head h2 {
-    font-size: var(--reader-text-2xl);
+  .reader-series-hub .scard-body {
+    padding: 18px 18px 0;
   }
 
-  .reader-scope .reader-series-hub .series-item {
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    gap: var(--reader-space-3);
-    padding: var(--reader-space-5) 0;
+  .reader-series-hub .fork {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 44px;
   }
 
-  .reader-scope .reader-series-hub .letter {
-    padding-left: var(--reader-space-3);
-    font-size: var(--reader-text-2xl);
+  .reader-series-hub .fork::before {
+    top: 44px;
+    right: auto;
+    bottom: 30px;
+    left: 11px;
+    border-top: 0;
+    border-left: 2px dotted rgba(138, 100, 32, 0.55);
   }
 
-  .reader-scope .reader-series-hub .series-body h3 {
-    font-size: var(--reader-text-xl);
+  .reader-series-hub .fork li + li {
+    padding-top: 28px;
   }
 
-  .reader-scope .reader-series-hub .series-go {
-    display: none;
+  .reader-series-hub .fork li:nth-child(2) {
+    padding-top: 52px;
   }
 
-  .reader-scope .reader-series-hub .after-grid {
-    grid-template-columns: 1fr;
+  .reader-series-hub .fork-dot {
+    top: 52px;
+    left: -42px;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-series-hub :is(*, *::before) {
-    transition: none !important;
+  .reader-series-hub .fork li:nth-child(3) .fork-dot {
+    top: 28px;
+  }
+
+  .reader-series-hub .fork .fork-start {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    padding: 0;
   }
 }

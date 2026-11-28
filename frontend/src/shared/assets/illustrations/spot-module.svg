@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<!--
+  spot-module v1 · trạm Module trên con đường của Series (Series Home, mục lục Module) · CHỐT 2026-11-26 · viewBox 48×48 · nền sáng (nền trong suốt)
+  Cột đèn trạm như ở path-night: thân, hộp đèn có ô sáng, mái nhọn; quầng quanh hộp đèn, vũng sáng dưới chân.
+  Cỡ dùng 24–48px.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #1b3439
+-->
+<defs>
+  <radialGradient id="spm-glow"><stop offset="0" stop-color="#ffd88a" stop-opacity=".8"/><stop offset=".45" stop-color="#ffd88a" stop-opacity=".28"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></radialGradient>
+  <filter id="spm-blur-s" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  <filter id="spm-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+<g filter="url(#spm-grain)">
+  <circle cx="24" cy="16" r="16" fill="url(#spm-glow)"/>
+  <ellipse cx="24" cy="43" rx="11" ry="2.4" fill="#f2b84b" opacity=".45" filter="url(#spm-blur-s)"/>
+  <rect x="22.4" y="21" width="3.2" height="22" rx="1" fill="#1b3439"/>
+  <rect x="17" y="9" width="14" height="14" rx="2" fill="#1b3439"/>
+  <rect x="19.6" y="11.6" width="8.8" height="8.8" rx="1" fill="#ffd88a"/>
+  <rect x="20.6" y="12.6" width="3.4" height="3.4" rx=".6" fill="#fff2cf"/>
+  <path d="M15 9.4 L24 3 L33 9.4Z" fill="#1b3439"/>
+  <rect x="26" y="23" width="1.2" height="19" fill="#f2b84b" opacity=".5"/>
+</g>
+</svg>

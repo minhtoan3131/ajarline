@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" aria-hidden="true" focusable="false">
+<!--
+  series-home-head v3 · đầu trang Series Home (dải ngang trên tiêu đề Series) · 2026-11-26 · sửa theo chủ dự án: con đường không còn dừng giữa đồi (v1) và không vòng ra đỉnh đồi (v2) mà từ cột đèn cuối lượn nhẹ lên cửa nhà xa; nhà xa có thêm cửa hé có khe sáng (cửa sổ dời trái) · viewBox 720×200 · tự có nền đêm (cắt kiểu slice khi khung hẹp, giữ phần trái)
+  Cảnh: con đường của riêng một Series, trải ngang: từ khe cửa ở mép trái, vệt sáng chấm chấm đi qua các trạm (Module) nhỏ dần, lượn nhẹ lên đồi tới cửa ngôi nhà xa có cửa sổ sáng.
+  Khác path-night (đường chéo, nhìn từ cao, lối vào của mọi Series): đây là dải thấp, đường chạy ngang dưới chữ tiêu đề. Số trạm là hình ảnh, không khớp số Module thật.
+  Nguồn sáng chính: khe cửa ở mép trái (khe, vệt hắt); trạm và nhà xa là nguồn phụ. Nửa trên trống cho tiêu đề nếu đặt chữ đè.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439 #203f45 #244850
+    giấy     #fffdf8
+    gỗ       #a5714a
+-->
+<defs>
+  <linearGradient id="shh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1a1e"/><stop offset="1" stop-color="#13252a"/></linearGradient>
+  <radialGradient id="shh-halo"><stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shh-glow"><stop offset="0" stop-color="#ffd88a" stop-opacity=".7"/><stop offset=".4" stop-color="#f2b84b" stop-opacity=".25"/><stop offset="1" stop-color="#f2b84b" stop-opacity="0"/></radialGradient>
+  <filter id="shh-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="shh-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+</defs>
+<rect width="720" height="200" fill="url(#shh-sky)"/>
+<g fill="#fffdf8">
+  <circle cx="150" cy="24" r="1.2" opacity=".6"/><circle cx="262" cy="46" r="1" opacity=".45"/><circle cx="388" cy="18" r="1.3" opacity=".6"/>
+  <circle cx="474" cy="52" r="1" opacity=".4"/><circle cx="560" cy="28" r="1.2" opacity=".55"/><circle cx="690" cy="40" r="1" opacity=".45"/>
+</g>
+<!-- L1 · đồi xa, ngôi nhà đích -->
+<path d="M0 124 C120 112 230 120 350 108 S560 96 720 104 V200 H0Z" fill="#203f45"/>
+<ellipse cx="664" cy="100" rx="54" ry="40" fill="url(#shh-halo)"/>
+<path d="M650 112 V96 L664 85 L678 96 V112Z" fill="#13252a"/>
+<path d="M647 97 L664 83 L681 97" fill="none" stroke="#1b3439" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="653.5" y="98" width="8" height="7" rx="1" fill="#ffd88a"/>
+<!-- cửa nhà xa, hé, khe sáng: điểm cuối của con đường (v2) -->
+<rect x="664.8" y="99.3" width="9.9" height="12.7" rx="1" fill="#244850"/>
+<rect x="666" y="100.5" width="7.5" height="11.5" rx=".6" fill="#0c1a1e"/>
+<rect x="670.6" y="101" width="2.4" height="11" fill="#ffd88a"/>
+<rect x="671.4" y="101" width=".8" height="11" fill="#fffdf8"/>
+<ellipse cx="673" cy="113.4" rx="6" ry="1.6" fill="#ffd88a" opacity=".5" filter="url(#shh-blur-s)"/>
+<!-- L2 · đồi giữa -->
+<path d="M0 152 C140 140 270 150 410 136 S620 124 720 132 V200 H0Z" fill="#1b3439"/>
+<!-- L3 · đất trước -->
+<path d="M0 180 C200 174 430 172 720 156 V200 H0Z" fill="#13252a"/>
+<!-- con đường sáng: chạy ngang qua các trạm, từ cột đèn cuối lượn nhẹ lên cửa nhà xa (v3) -->
+<path d="M70.0 178.0 C228.6 172.7 402.7 161.2 571.8 150.4 C611.7 147.8 644.0 134.5 670.0 114.5" fill="none" stroke="#ffd88a" stroke-width="8" stroke-linecap="round" opacity=".18" filter="url(#shh-blur-s)"/>
+<g fill="#fff2cf" opacity=".9"><circle cx="78.0" cy="177.7" r="2.97"/><circle cx="90.8" cy="177.3" r="2.92"/><circle cx="103.3" cy="176.8" r="2.88"/><circle cx="115.7" cy="176.3" r="2.83"/><circle cx="127.9" cy="175.8" r="2.79"/><circle cx="139.9" cy="175.3" r="2.75"/><circle cx="151.7" cy="174.8" r="2.70"/><circle cx="163.3" cy="174.3" r="2.66"/><circle cx="174.7" cy="173.8" r="2.62"/><circle cx="186.0" cy="173.2" r="2.58"/><circle cx="197.1" cy="172.7" r="2.54"/><circle cx="208.0" cy="172.2" r="2.50"/><circle cx="218.7" cy="171.6" r="2.46"/><circle cx="229.3" cy="171.1" r="2.42"/><circle cx="239.7" cy="170.5" r="2.39"/><circle cx="249.9" cy="170.0" r="2.35"/><circle cx="260.0" cy="169.5" r="2.31"/><circle cx="270.0" cy="168.9" r="2.28"/><circle cx="279.7" cy="168.4" r="2.24"/><circle cx="289.4" cy="167.8" r="2.21"/><circle cx="298.8" cy="167.3" r="2.17"/><circle cx="308.2" cy="166.8" r="2.14"/><circle cx="317.3" cy="166.2" r="2.11"/><circle cx="326.4" cy="165.7" r="2.07"/><circle cx="335.3" cy="165.2" r="2.04"/><circle cx="344.0" cy="164.7" r="2.01"/><circle cx="352.6" cy="164.2" r="1.98"/><circle cx="361.1" cy="163.7" r="1.95"/><circle cx="369.5" cy="163.2" r="1.92"/><circle cx="377.7" cy="162.7" r="1.89"/><circle cx="385.8" cy="162.2" r="1.86"/><circle cx="393.8" cy="161.7" r="1.83"/><circle cx="401.6" cy="161.2" r="1.80"/><circle cx="409.3" cy="160.7" r="1.77"/><circle cx="417.0" cy="160.2" r="1.74"/><circle cx="424.4" cy="159.8" r="1.72"/><circle cx="431.8" cy="159.3" r="1.69"/><circle cx="439.1" cy="158.8" r="1.66"/><circle cx="446.2" cy="158.4" r="1.64"/><circle cx="453.2" cy="158.0" r="1.61"/><circle cx="460.2" cy="157.5" r="1.59"/><circle cx="467.0" cy="157.1" r="1.56"/><circle cx="473.7" cy="156.7" r="1.54"/><circle cx="480.3" cy="156.2" r="1.51"/><circle cx="486.8" cy="155.8" r="1.49"/><circle cx="493.2" cy="155.4" r="1.47"/><circle cx="499.5" cy="155.0" r="1.45"/><circle cx="505.7" cy="154.6" r="1.42"/><circle cx="511.8" cy="154.2" r="1.40"/><circle cx="517.8" cy="153.8" r="1.38"/><circle cx="523.7" cy="153.4" r="1.36"/><circle cx="529.6" cy="153.1" r="1.34"/><circle cx="535.3" cy="152.7" r="1.32"/><circle cx="540.9" cy="152.3" r="1.30"/><circle cx="546.5" cy="152.0" r="1.28"/><circle cx="552.0" cy="151.6" r="1.26"/><circle cx="557.4" cy="151.3" r="1.24"/><circle cx="562.7" cy="150.9" r="1.22"/><circle cx="567.9" cy="150.6" r="1.20"/><circle cx="573.0" cy="150.3" r="1.18"/><circle cx="578.1" cy="149.9" r="1.16"/><circle cx="583.0" cy="149.3" r="1.14"/><circle cx="587.9" cy="148.7" r="1.13"/><circle cx="592.7" cy="147.9" r="1.11"/><circle cx="597.4" cy="147.1" r="1.09"/><circle cx="602.0" cy="146.1" r="1.07"/><circle cx="606.5" cy="145.1" r="1.06"/><circle cx="610.8" cy="143.9" r="1.04"/><circle cx="615.1" cy="142.7" r="1.02"/><circle cx="619.3" cy="141.4" r="1.01"/><circle cx="623.4" cy="139.9" r="0.99"/><circle cx="627.4" cy="138.5" r="0.98"/><circle cx="631.3" cy="136.9" r="0.96"/><circle cx="635.1" cy="135.3" r="0.95"/><circle cx="638.8" cy="133.6" r="0.93"/><circle cx="642.5" cy="131.8" r="0.92"/><circle cx="646.0" cy="130.0" r="0.90"/><circle cx="649.5" cy="128.1" r="0.89"/><circle cx="653.0" cy="126.1" r="0.87"/><circle cx="656.4" cy="124.0" r="0.86"/><circle cx="659.8" cy="121.8" r="0.85"/><circle cx="663.1" cy="119.6" r="0.83"/><circle cx="666.3" cy="117.2" r="0.82"/></g>
+<!-- trạm (Module), xa nhỏ dần -->
+  <g transform="translate(196 176) scale(0.9)">
+    <ellipse cx="0" cy="1" rx="24" ry="4.4" fill="#ffd88a" opacity=".24" filter="url(#shh-blur-s)"/>
+    <circle cx="0" cy="-44" r="24" fill="url(#shh-glow)"/>
+    <rect x="-1.5" y="-40" width="3" height="40" rx="1" fill="#244850"/>
+    <rect x="-6" y="-52" width="12" height="13" rx="2" fill="#244850"/>
+    <rect x="-3.5" y="-49.5" width="7" height="8" rx="1" fill="#ffd88a"/>
+    <path d="M-8 -52 L0 -58 L8 -52Z" fill="#244850"/>
+    <rect x="2.6" y="-38" width="1.4" height="36" fill="#f2b84b" opacity=".5"/>
+  </g>
+  <g transform="translate(338 166) scale(0.74)">
+    <ellipse cx="0" cy="1" rx="24" ry="4.4" fill="#ffd88a" opacity=".24" filter="url(#shh-blur-s)"/>
+    <circle cx="0" cy="-44" r="24" fill="url(#shh-glow)"/>
+    <rect x="-1.5" y="-40" width="3" height="40" rx="1" fill="#244850"/>
+    <rect x="-6" y="-52" width="12" height="13" rx="2" fill="#244850"/>
+    <rect x="-3.5" y="-49.5" width="7" height="8" rx="1" fill="#ffd88a"/>
+    <path d="M-8 -52 L0 -58 L8 -52Z" fill="#244850"/>
+    <rect x="2.6" y="-38" width="1.4" height="36" fill="#f2b84b" opacity=".5"/>
+  </g>
+  <g transform="translate(462 158) scale(0.6)">
+    <ellipse cx="0" cy="1" rx="24" ry="4.4" fill="#ffd88a" opacity=".24" filter="url(#shh-blur-s)"/>
+    <circle cx="0" cy="-44" r="24" fill="url(#shh-glow)"/>
+    <rect x="-1.5" y="-40" width="3" height="40" rx="1" fill="#244850"/>
+    <rect x="-6" y="-52" width="12" height="13" rx="2" fill="#244850"/>
+    <rect x="-3.5" y="-49.5" width="7" height="8" rx="1" fill="#ffd88a"/>
+    <path d="M-8 -52 L0 -58 L8 -52Z" fill="#244850"/>
+    <rect x="2.6" y="-38" width="1.4" height="36" fill="#f2b84b" opacity=".5"/>
+  </g>
+  <g transform="translate(566 151) scale(0.48)">
+    <ellipse cx="0" cy="1" rx="24" ry="4.4" fill="#ffd88a" opacity=".24" filter="url(#shh-blur-s)"/>
+    <circle cx="0" cy="-44" r="24" fill="url(#shh-glow)"/>
+    <rect x="-1.5" y="-40" width="3" height="40" rx="1" fill="#244850"/>
+    <rect x="-6" y="-52" width="12" height="13" rx="2" fill="#244850"/>
+    <rect x="-3.5" y="-49.5" width="7" height="8" rx="1" fill="#ffd88a"/>
+    <path d="M-8 -52 L0 -58 L8 -52Z" fill="#244850"/>
+    <rect x="2.6" y="-38" width="1.4" height="36" fill="#f2b84b" opacity=".5"/>
+  </g>
+<!-- mép trái: tường nhà, cửa hé, khe sáng, vệt hắt nhập vào con đường -->
+<rect x="0" y="62" width="64" height="122" fill="#1b3439"/>
+<rect x="0" y="62" width="64" height="5" fill="#0c1a1e" opacity=".5"/>
+<rect x="14" y="98" width="42" height="86" rx="3" fill="#244850"/>
+<rect x="20" y="104" width="30" height="80" fill="#0c1a1e"/>
+<path d="M20 104 L42 106 L42 182 L20 184Z" fill="#203f45"/>
+<rect x="38" y="104" width="12" height="80" fill="#fff2cf" opacity=".55" filter="url(#shh-blur-s)"/>
+<rect x="42" y="105" width="8" height="79" fill="#ffd88a"/>
+<rect x="43.6" y="105" width="2.4" height="79" fill="#fffdf8"/>
+<circle cx="40" cy="146" r="1.6" fill="#f2b84b"/>
+<path d="M42 184 L50 184 L96 196 L60 200 L36 200Z" fill="#ffd88a" opacity=".55" filter="url(#shh-blur-s)"/>
+<g fill="#ffd88a"><circle cx="92" cy="150" r="1.2" opacity=".6"/><circle cx="118" cy="132" r="1" opacity=".5"/></g>
+<rect width="720" height="200" filter="url(#shh-grain)" opacity=".36"/>
+</svg>

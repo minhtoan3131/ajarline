@@ -171,7 +171,7 @@ describe('ArticlePage', () => {
     renderAppRoute('/articles/hieu-protobuf')
 
     const toc = await screen.findByRole('navigation', { name: 'Mục lục bài viết' })
-    const toggle = within(toc).getByRole('button', { name: /Trong bài này\s*2 mục/ })
+    const toggle = within(toc).getByRole('button', { name: /Đang đọc/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -221,13 +221,12 @@ describe('ArticlePage', () => {
     renderAppRoute('/articles/hieu-protobuf')
     await screen.findByRole('heading', { level: 1, name: 'Hiểu Protobuf với Java' })
 
-    expect(screen.getByText('Bài viết')).toBeInTheDocument()
+    expect(screen.getByText('Bài viết độc lập', { selector: '.kicker' })).toBeInTheDocument()
     const chips = screen.getByRole('list', { name: 'Chủ đề của bài viết' })
     expect(within(chips).getAllByRole('link').map((link) => link.textContent)).toEqual(['Java', 'Spring Boot'])
-    expect(screen.getByRole('main')).toHaveTextContent(/Xuất bản\s*1 tháng 11, 2026/)
-    expect(screen.getByRole('main')).toHaveTextContent(/Cập nhật\s*10 tháng 11, 2026/)
-    expect(screen.getByRole('main')).toHaveTextContent(
-      `${EDITORIAL_PROFILE.responsibilityLabel}: ${EDITORIAL_PROFILE.displayName}`,
-    )
+    expect(screen.getByRole('main')).toHaveTextContent(/Xuất bản\s*01\.11\.2026/)
+    expect(screen.getByRole('main')).toHaveTextContent(/Cập nhật\s*10\.11\.2026/)
+    const slip = screen.getByRole('complementary', { name: 'Thông tin bài viết' })
+    expect(slip).toHaveTextContent(`${EDITORIAL_PROFILE.responsibilityLabel}${EDITORIAL_PROFILE.displayName}`)
   })
 })

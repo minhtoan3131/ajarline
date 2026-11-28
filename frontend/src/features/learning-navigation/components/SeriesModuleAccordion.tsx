@@ -1,9 +1,12 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
+
+import { illustrations } from '../../../shared/assets/illustrations'
 
 import { articlePath } from '../../article-reading/articleRoutes'
 import { seriesIndexPath, modulePath } from '../learningRoutes'
 import type { SeriesModuleItem } from '../model/publicSeries'
+import { moduleAnchor } from './moduleAnchor'
+import type { OpenModules } from './useOpenModules'
 
 /** With one Module there is nothing to open all at once. */
 const OPEN_ALL_FROM = 2
@@ -13,65 +16,66 @@ function twoDigits(value: number): string {
 }
 
 /**
- * The Module section of Series Home: the Modules as stations on one
- * line, in the suggested order. The first Module starts open.
- * Its heading is for screen readers only: a visible "Lộ trình Module" title
- * read like a separate page, while the stations below are the Series itself.
- * The Module title, with its arrow, is the only link to Module Home; the "N bài viết" button
- * opens and closes the Article list, so the two controls never overlap.
- * The styles are in SeriesPage.css.
+ * The Module section of Series Home: the Modules as lamps on one dotted route,
+ * in the suggested order, ending in a point of light with ways to go on.
+ * The Module title, with its arrow, is the only link to Module Home; the
+ * "N bài viết" button opens and closes the Article list, so the two controls
+ * never overlap. The styles are in SeriesPage.css.
  */
-export function SeriesModuleAccordion({ modules }: { modules: SeriesModuleItem[] }) {
-  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(
-    () => new Set(modules.slice(0, 1).map((item) => item.id)),
-  )
-  const allOpen = openIds.size === modules.length
-
-  function toggle(id: string) {
-    setOpenIds((current) => {
-      // A new Set each time, so React sees the change.
-      const next = new Set(current)
-      if (!next.delete(id)) {
-        next.add(id)
-      }
-      return next
-    })
-  }
-
-  function setAll(open: boolean) {
-    setOpenIds(open ? new Set(modules.map((item) => item.id)) : new Set())
-  }
+export function SeriesModuleAccordion({ modules, view }: { modules: SeriesModuleItem[]; view: OpenModules }) {
+  const { openIds, allOpen, toggle, setAll } = view
 
   return (
     <section aria-labelledby="modules-title" className="curriculum" id="modules">
-      <div className="curriculum-head">
-        <h2 id="modules-title" className="visually-hidden">
-          Các Module của Series
-        </h2>
-        <p className="curriculum-hint">Mở một Module để xem các bài bên trong, Module dẫn tới trang riêng.</p>
-        {modules.length >= OPEN_ALL_FROM && (
-          // Names the Articles, so it never reads as "open every Module page".
-          // The label carries the state, so the button has no aria-expanded.
-          <button type="button" className="expand-all" onClick={() => setAll(!allOpen)}>
-            <ChevronsIcon up={allOpen} />
-            <span>{allOpen ? 'Ẩn tất cả bài viết' : 'Hiện tất cả bài viết'}</span>
-          </button>
-        )}
-      </div>
-      <div className="route">
-        <ol className="stations" aria-label="Danh sách Module theo thứ tự">
-          {modules.map((item) => (
-            <Station key={item.id} item={item} open={openIds.has(item.id)} onToggle={() => toggle(item.id)} />
-          ))}
-        </ol>
-        <div className="route-end">
-          <span aria-hidden="true" className="route-end-mark" />
-          <div className="route-end-body">
-            <p className="route-end-title">Cuối lộ trình</p>
-            <p>Muốn học tiếp một mạch khác? Xem các Series đang công khai, hoặc bắt đầu lại từ một chủ đề.</p>
-            <div className="route-end-links">
-              <Link to={seriesIndexPath()}>Xem các Series khác</Link>
-              <Link to="/topics">Xem các chủ đề</Link>
+      <div className="shell">
+        <div className="curriculum-head">
+          <div>
+            <h2 id="modules-title">Lộ trình các Module</h2>
+            <p className="curriculum-hint">
+              Đi theo thứ tự đề xuất. Mở một Module để xem các bài bên trong; tên Module dẫn tới trang riêng của Module.
+            </p>
+          </div>
+          {modules.length >= OPEN_ALL_FROM && (
+            // Names the Articles, so it never reads as "open every Module page".
+            // The label carries the state, so the button has no aria-expanded.
+            <button type="button" className="button-line expand-all" onClick={() => setAll(!allOpen)}>
+              <ChevronsIcon up={allOpen} />
+              <span>{allOpen ? 'Ẩn tất cả bài viết' : 'Hiện tất cả bài viết'}</span>
+            </button>
+          )}
+        </div>
+        <div className="route">
+          <ol className="stations" aria-label="Danh sách Module theo thứ tự">
+            {modules.map((item) => (
+              <Station key={item.id} item={item} open={openIds.has(item.id)} onToggle={() => toggle(item.id)} />
+            ))}
+          </ol>
+          <div className="route-end">
+            <div aria-hidden="true" className="route-end-mark">
+              <span />
+            </div>
+            <div className="route-end-box">
+              <div>
+                <p className="route-end-title">Cuối lộ trình</p>
+                <p>Muốn học tiếp một mạch khác? Xem các Series đang công khai, hoặc bắt đầu lại từ một chủ đề.</p>
+                <div className="route-end-links">
+                  <Link className="button-line" to={seriesIndexPath()}>
+                    Xem các Series khác
+                  </Link>
+                  <Link className="button-line" to="/topics">
+                    Xem các chủ đề
+                  </Link>
+                </div>
+              </div>
+              <img
+                alt=""
+                className="route-end-scene"
+                decoding="async"
+                height="360"
+                loading="lazy"
+                src={illustrations.pathNight}
+                width="640"
+              />
             </div>
           </div>
         </div>
@@ -85,29 +89,34 @@ function Station({ item, open, onToggle }: { item: SeriesModuleItem; open: boole
   const count = `${item.articles.length} bài viết`
 
   return (
-    <li className="station">
-      <span aria-hidden="true" className="station-mark">
-        {twoDigits(item.position)}
-      </span>
-      <div className="station-body">
-        <h3 className="station-title">
-          <Link to={modulePath(item.slug)}>
-            <span className="station-title-text">{item.title}</span>
-            <ArrowIcon />
-          </Link>
-        </h3>
-        <p className="station-summary">{item.summary}</p>
-        <button
-          type="button"
-          className="station-toggle"
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={`${count} trong ${item.title}`}
-          onClick={onToggle}
-        >
-          <span>{count}</span>
-          <ChevronIcon />
-        </button>
+    <li className="station" id={moduleAnchor(item.position)}>
+      <div aria-hidden="true" className="station-mark">
+        <img alt="" decoding="async" height="64" loading="lazy" src={illustrations.spotModule} width="64" />
+        <span className="station-no">{twoDigits(item.position)}</span>
+      </div>
+      <div className="station-box">
+        <div className="station-top">
+          <div>
+            <h3 className="station-title">
+              <Link to={modulePath(item.slug)}>
+                <span className="station-title-text">{item.title}</span>
+                <ArrowIcon />
+              </Link>
+            </h3>
+            <p className="station-summary">{item.summary}</p>
+          </div>
+          <button
+            type="button"
+            className="station-toggle"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={`${count} trong ${item.title}`}
+            onClick={onToggle}
+          >
+            <span>{count}</span>
+            <ChevronIcon />
+          </button>
+        </div>
         <div id={panelId} className="lessons-panel" hidden={!open}>
           <ol className="lessons" aria-label={`Các bài viết trong ${item.title}`}>
             {item.articles.map((article) => (
