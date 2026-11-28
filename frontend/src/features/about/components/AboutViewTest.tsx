@@ -59,54 +59,72 @@ describe('AboutView', () => {
     renderAbout()
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Một khoảng học riêng tư, nhưng không đóng kín.' }),
+      screen.getByRole('heading', { level: 1, name: 'Có một căn phòng vẫn sáng đèn, và ô cửa sổ không khép hẳn.' }),
     ).toBeInTheDocument()
   })
 
-  it('render_ShouldShowChaptersFromNameToClosing_WhenAboutIsRendered', () => {
+  it('render_ShouldShowTheNightFromTheNameToDawn_WhenAboutIsRendered', () => {
     renderAbout()
 
     const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
     expect(headings).toEqual([
-      'Ajar + line.',
-      'Học công nghệ không nhất thiết phải giống theo dõi một feed.',
-      'Không phải mọi nội dung đều cần được tổ chức theo cùng một cách.',
-      'Niềm tin không đến từ việc tự nói mình đáng tin.',
-      'Độc lập, nhỏ gọn và không giả vờ là một tổ chức lớn.',
-      'Học trong một khoảng riêng. Chia sẻ khi đã hiểu.',
+      'Một đêm, từ lúc lên đèn tới khi trời sáng',
+      // The text for readers, then the drawn word, which is hidden from them (aria-hidden).
+      'Ajar + line.Ajarline.',
+      'Học công nghệ một mình thì dễ lạc giữa quá nhiều thứ đang ồn.',
+      'Ánh sáng lọt ra phải là ánh sáng thật.',
+      'Phía sau là một người, không phải một tổ chức.',
+      'Rồi trời sáng, và ánh sáng đi theo chiều ngược lại.',
+      'Cửa vẫn hé, dù sáng nay có nắng hay không.',
     ])
+  })
+
+  it('render_ShouldLinkTheContentsToEveryChapter_WhenAboutIsRendered', () => {
+    renderAbout()
+
+    const toc = within(screen.getByRole('navigation', { name: 'Một đêm, từ lúc lên đèn tới khi trời sáng' }))
+    const links = toc.getAllByRole('link')
+    expect(links).toHaveLength(5)
+    for (const link of links) {
+      const id = link.getAttribute('href')?.slice(1) ?? ''
+      expect(document.getElementById(id)).not.toBeNull()
+    }
+  })
+
+  it('render_ShouldShowFiveVowsInOrder_WhenAboutIsRendered', () => {
+    renderAbout()
+
+    const vows = within(screen.getByRole('list', { name: 'Năm lời hứa' }))
+    expect(vows.getAllByRole('listitem')).toHaveLength(5)
+    expect(vows.getByRole('heading', { name: 'Sai thì sửa.' })).toBeInTheDocument()
   })
 
   it('render_ShouldShowProfileFromEditorialProfile_WhenAboutIsRendered', () => {
     renderAbout()
 
-    const section = screen.getByRole('region', { name: 'Độc lập, nhỏ gọn và không giả vờ là một tổ chức lớn.' })
+    const section = screen.getByRole('region', { name: 'Phía sau là một người, không phải một tổ chức.' })
     expect(within(section).getByText(EDITORIAL_PROFILE.responsibilityLabel)).toBeInTheDocument()
     expect(within(section).getByText(EDITORIAL_PROFILE.displayName)).toBeInTheDocument()
     expect(within(section).getByText(EDITORIAL_PROFILE.shortBio)).toBeInTheDocument()
   })
 
-  it('render_ShouldLinkClosingToSeriesNewsAndSearchInSameTab_WhenAboutIsRendered', () => {
+  it('render_ShouldLinkTheWayOnToTheFourCornersInSameTab_WhenAboutIsRendered', () => {
     renderAbout()
 
     const next = within(screen.getByRole('navigation', { name: 'Đi tiếp' }))
     const expected = [
-      ['Xem các Series', '/series'],
-      ['Đọc tin công nghệ', '/news'],
+      ['Series', '/series'],
+      ['Chủ đề', '/topics'],
+      ['Tin công nghệ', '/news'],
       ['Tìm kiếm', '/search'],
+      ['hoặc quay về Trang chủ', '/'],
     ]
     expect(next.getAllByRole('link')).toHaveLength(expected.length)
     for (const [name, href] of expected) {
-      const link = next.getByRole('link', { name })
+      const link = next.getByRole('link', { name: new RegExp(`^${name}`) })
       expect(link).toHaveAttribute('href', href)
       expect(link).not.toHaveAttribute('target')
     }
-  })
-
-  it('render_ShouldUseLabelTinCongNghe_WhenAboutIsRendered', () => {
-    renderAbout()
-
-    expect(screen.queryByText(/Tin chọn lọc/)).toBeNull()
   })
 
   it('render_ShouldNeverOfferALearningDestination_WhenAboutIsRendered', () => {
@@ -116,14 +134,12 @@ describe('AboutView', () => {
     expect(screen.queryByRole('link', { name: /Mở Học|^Học$/ })).toBeNull()
   })
 
-  it('render_ShouldLinkEachWayOfContentToItsBrowsePage_WhenAboutIsRendered', () => {
+  it('render_ShouldKeepEveryDecorativePictureOutOfTheReadingOrder_WhenAboutIsRendered', () => {
     renderAbout()
 
-    const ways = within(screen.getByRole('list', { name: 'Bốn cách tổ chức nội dung' }))
-    expect(ways.getAllByRole('listitem')).toHaveLength(4)
-    expect(ways.getByRole('link', { name: 'Xem các Series' })).toHaveAttribute('href', '/series')
-    expect(ways.getByRole('link', { name: 'Xem các bài độc lập' })).toHaveAttribute('href', '/articles?standalone=true')
-    expect(ways.getByRole('link', { name: 'Xem tin công nghệ' })).toHaveAttribute('href', '/news')
+    for (const image of document.querySelectorAll('img')) {
+      expect(image).toHaveAttribute('alt', '')
+    }
   })
 
   it('render_ShouldSetTabTitle_WhenAboutIsRendered', () => {

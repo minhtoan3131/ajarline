@@ -1,305 +1,429 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { EDITORIAL_PROFILE } from '../../../shared/content/editorialProfile'
-import { standaloneIndexPath } from '../../article-browsing/articleRoutes'
+import { illustrations } from '../../../shared/assets/illustrations'
 import { seriesIndexPath } from '../../learning-navigation/learningRoutes'
 import { newsIndexPath } from '../../news-reading/newsRoutes'
+import { useJourneyLine } from '../useJourneyLine'
 import { useRevealOnScroll } from '../useRevealOnScroll'
-import doorAjarImage from '../../../shared/assets/door-ajar.webp'
 
-interface ContentWay {
-  kind: string
-  title: string
-  text: string
-  link?: { to: string; label: string }
-}
+const CHAPTERS = [
+  { id: 'cai-ten', time: '22:00', name: 'Cái tên' },
+  { id: 'vi-sao', time: '23:00', name: 'Vì sao có nơi này' },
+  { id: 'loi-hua', time: '02:00', name: 'Lời hứa' },
+  { id: 'nguoi', time: '03:30', name: 'Người bên đèn' },
+  { id: 'troi-sang', time: '05:40', name: 'Trời sáng' },
+]
 
-const CONTENT_WAYS: ContentWay[] = [
+const MEANINGS: { name: string; text: string; icon: ReactNode }[] = [
   {
-    kind: 'Series và Module',
-    title: 'Học liệu có cấu trúc khi chủ đề cần một đường đi.',
-    text: 'Series và Module được dùng khi kiến thức có thứ tự hoặc phụ thuộc. Mục tiêu không phải biến mọi thứ thành khóa học, mà giúp người đọc biết mình đang ở đâu và có thể học gì tiếp theo.',
-    link: { to: seriesIndexPath(), label: 'Xem các Series' },
+    name: 'Học hỏi',
+    text: 'Đèn sáng vì có người đang học: đọc, thử, ghi chép, sai rồi sửa.',
+    icon: (
+      <>
+        <rect x="3" y="3" width="28" height="40" rx="2" fill="#1b3439" />
+        <rect x="7" y="7" width="20" height="36" fill="#203f45" />
+        <rect x="7" y="41" width="20" height="2" fill="#ffd88a" />
+        <rect x="5" y="43" width="24" height="3" rx="1.5" fill="#f2b84b" opacity=".35" />
+      </>
+    ),
   },
   {
-    kind: 'Bài viết độc lập',
-    title: 'Bài độc lập khi một vấn đề có thể tự đứng vững.',
-    text: 'Một bài không cần bị ép vào lộ trình chỉ để hệ thống trông đầy đặn. Nếu câu hỏi đủ khép kín, nó có thể được đọc trực tiếp theo nhu cầu.',
-    link: { to: standaloneIndexPath(), label: 'Xem các bài độc lập' },
+    name: 'Khiêm tốn',
+    text: 'Cửa chỉ hé, không mở toang. Ajarline không tự nhận là nơi biết mọi thứ.',
+    icon: (
+      <>
+        <rect x="3" y="3" width="28" height="40" rx="2" fill="#1b3439" />
+        <rect x="7" y="7" width="20" height="36" fill="#fff2cf" />
+        <path d="M7 7 L22 8.5 L22 42 L7 43Z" fill="#203f45" />
+        <rect x="21.6" y="7" width="1.8" height="36" fill="#fffdf8" />
+        <rect x="18" y="41" width="9" height="2" fill="#ffd88a" />
+      </>
+    ),
   },
   {
-    kind: 'Tin công nghệ',
-    title: 'Tin được chọn vì đáng hiểu, không vì đang ồn.',
-    text: 'Tin công nghệ ưu tiên thay đổi có liên quan tới việc học và vận hành thực tế, luôn cố gắng chỉ đường về nguồn gốc để người đọc tự kiểm chứng.',
-    link: { to: newsIndexPath(), label: 'Xem tin công nghệ' },
-  },
-  {
-    kind: 'Góc nhìn',
-    title: 'Góc nhìn được nói đúng là góc nhìn.',
-    text: 'Kinh nghiệm và nhận định cá nhân có thể xuất hiện, nhưng không được hòa lẫn với dữ kiện hay tạo cảm giác đó là kết luận khách quan.',
+    name: 'Chia sẻ',
+    text: 'Ánh sáng vẫn lọt ra. Điều đã hiểu thì viết lại cho người đi sau.',
+    icon: (
+      <>
+        <rect x="3" y="3" width="28" height="40" rx="2" fill="#1b3439" />
+        <rect x="7" y="7" width="20" height="36" fill="#fff2cf" />
+        <path d="M7 7 L18 8.5 L18 42 L7 43Z" fill="#203f45" />
+        <rect x="17.6" y="7" width="1.8" height="36" fill="#fffdf8" />
+        <path d="M18 43 L27 43 L33 46 L12 46Z" fill="#f2b84b" opacity=".7" />
+      </>
+    ),
   },
 ]
 
-const PRIORITIES = ['Giá trị học tập', 'Sự tập trung', 'Chất lượng và tính minh bạch', 'Khả năng duy trì lâu dài']
-
-const TRUST_LINES = [
+const VOWS = [
   {
-    title: 'Đúng trước khi nhanh.',
-    text: 'Không cần chạy theo tốc độ nếu đổi lại là mất bối cảnh hoặc biến điều chưa kiểm chứng thành kết luận.',
+    title: 'Chậm một chút, nhưng đúng.',
+    text: 'Thà bài ra chậm hơn, còn hơn đưa cho bạn một điều chưa kiểm chứng như thể đã chắc chắn.',
   },
   {
-    title: 'Nguồn phải nhìn thấy được.',
-    text: 'Với thông tin có thể kiểm chứng, Ajarline cố gắng chỉ rõ nguồn và tách nguồn gốc khỏi phần tóm tắt hay lý giải của người viết.',
+    title: 'Bạn luôn biết điều này lấy từ đâu.',
+    text: 'Thông tin nào kiểm chứng được thì có nguồn đi kèm, để bạn tự lần về tận gốc.',
   },
   {
-    title: 'Biết nói về giới hạn.',
-    text: 'Phiên bản, điều kiện áp dụng, mức độ chắc chắn hoặc phạm vi trải nghiệm cần được nói rõ thay vì bị che dưới một giọng điệu chắc chắn quá mức.',
+    title: 'Chưa chắc thì nói là chưa chắc.',
+    text: 'Bài ghi rõ điều đó đúng cho phiên bản nào, trong điều kiện nào, thay vì nói như thể đúng ở mọi nơi.',
   },
   {
-    title: 'Sửa khi phát hiện sai.',
-    text: 'Nội dung kỹ thuật có thể cũ đi hoặc có lỗi. Việc sửa và làm rõ quan trọng hơn việc giữ vẻ ngoài rằng mọi thứ luôn đúng ngay từ đầu.',
+    title: 'Sai thì sửa.',
+    text: 'Kiến thức công nghệ cũ đi nhanh, người viết cũng có lúc nhầm. Khi thấy sai, bài được sửa và ghi ngày cập nhật.',
+  },
+  {
+    title: 'Ý kiến riêng được gọi đúng tên.',
+    text: 'Khi người viết kể trải nghiệm hay nêu suy nghĩ của mình, bài nói rõ đó là góc nhìn, tách khỏi phần kiến thức.',
   },
 ]
 
-/** Two digits for the order of a chapter, a principle or a priority. */
+const GIFTS = [
+  {
+    title: 'Không ai đứng mãi ở phía tối.',
+    text: 'Người viết ở đây cũng từng đứng ngoài rất nhiều khe cửa: một bài viết, một trang tài liệu, câu trả lời của một người lạ lúc nửa đêm. Hôm nay bạn đọc ở đây; rồi sẽ có lúc bạn hé cửa của mình. Ánh sáng đi qua nhiều căn phòng, không thuộc về ai.',
+  },
+  {
+    title: 'Học và chia sẻ là một vòng.',
+    text: 'Viết ra để hiểu kỹ hơn. Một câu hỏi, một lời chỉ chỗ còn sai là ánh sáng đi ngược vào phòng, và người viết học tiếp từ đó.',
+  },
+  {
+    title: 'Bền bỉ trước, nhận lại sau.',
+    text: 'Đêm thì dài và lặng lẽ. Điều nhận lại đến sau, không hẹn trước, có khi từ một hướng không ngờ.',
+  },
+]
+
+const ONWARD = [
+  { to: seriesIndexPath(), name: 'Series', hint: 'Đi theo một con đường có thứ tự' },
+  { to: '/topics', name: 'Chủ đề', hint: 'Tìm theo ngăn kệ, từng mảng kiến thức' },
+  { to: newsIndexPath(), name: 'Tin công nghệ', hint: 'Nhìn ra cửa sổ: điều vừa thay đổi, kèm nguồn' },
+  { to: '/search', name: 'Tìm kiếm', hint: 'Hỏi thẳng điều bạn đang muốn hiểu' },
+]
+
+/** Two digits for the order of a vow. */
 function twoDigits(value: number): string {
   return String(value).padStart(2, '0')
 }
 
 /**
- * The About page, the one place where the brand speaks loudest (brand §6:
- * "Rõ hơn"). It reads as one walk from night to day: the opening and the name
- * sit in the dark room, the page then opens onto paper, the way a private
- * study is shared outside. A thin amber line runs down the left of every
- * chapter and marks each one, the "line" of the name; the only picture is a
- * geometric gap of light in the opening, drawn once. It is static text: no
- * data, so no loading, empty or error state. Blocks fade in as the reader
- * scrolls. The styles are in AboutPage.css.
+ * The About page, where the brand speaks loudest (brand §6) and tells one
+ * night: a lit room whose window is not quite shut, from the hour the lamp is
+ * lit until dawn, when the light comes back the other way. The hero is one
+ * wide night scene with the words in its open middle; a line of light runs
+ * down the page through a station per chapter (useJourneyLine). The page is
+ * static text, so it has no loading, empty or error state. Blocks fade in as
+ * the reader scrolls (useRevealOnScroll). The styles are in AboutPage.css.
  */
 export function AboutView() {
   const rootRef = useRef<HTMLElement>(null)
   useRevealOnScroll(rootRef)
+  useJourneyLine(rootRef)
 
   return (
     <article aria-labelledby="about-title" className="reader-about-page" ref={rootRef}>
       <title>Về Ajarline · Ajarline</title>
 
-      <section className="opening">
-        <div className="shell opening-grid">
-          <div className="opening-copy" data-reveal>
-            <p className="opening-label">Về Ajarline</p>
+      <section className="hero">
+        <div className="hero-stage">
+          <div aria-hidden="true" className="hero-ground" />
+          <div aria-hidden="true" className="hero-scene">
+            <img alt="" decoding="async" fetchPriority="high" height="640" src={illustrations.aboutHead} width="1800" />
+          </div>
+          <div className="hero-copy">
+            <p className="kicker">Về Ajarline</p>
             <h1 id="about-title">
-              Một khoảng học riêng tư, nhưng <em>không đóng kín.</em>
+              Có một căn phòng vẫn sáng đèn, và ô cửa sổ <em>không khép hẳn.</em>
             </h1>
-            <p className="opening-lead">
-              Ajarline là một không gian độc lập để đọc, học và chia sẻ tri thức công nghệ bằng tiếng Việt, nơi việc
-              hiểu một điều được đặt cao hơn việc chạy theo mọi thứ đang xảy ra.
+            <p className="lead">
+              Bên trong có một người đang học. Ánh đèn lọt qua khe cửa sổ thành một đường mảnh, chạy tới tận đây.
+              Ajarline là đường sáng đó: một nơi đọc và học công nghệ bằng tiếng Việt, do một người viết, để ngỏ cho bất
+              kỳ ai đi ngang.
             </p>
-          </div>
-          {/* A door left ajar in a dark room, light through the gap and on the floor. Decoration only. */}
-          <div aria-hidden="true" className="gap-of-light">
-            <img alt="" className="door-image" decoding="async" src={doorAjarImage} />
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-name-title" className="chapter chapter-night name">
-        <div className="shell chapter-body">
-          <ChapterLabel number={1} text="Tên gọi" />
-          <h2 className="name-equation" id="about-name-title" data-reveal>
-            <span className="word">Ajar</span> <span className="plus">+</span>{' '}
-            <span className="word word-line">line</span>
-            <span className="visually-hidden">.</span>
-          </h2>
-          <dl className="glosses" data-reveal>
-            <div>
-              <dt>Ajar</dt>
-              <dd>hé mở</dd>
-            </div>
-            <div>
-              <dt>line</dt>
-              <dd>một đường, một vệt mảnh</dd>
-            </div>
-          </dl>
-          <div className="name-copy" data-reveal>
-            <p>
-              Từ hai hình ảnh đó xuất hiện một vệt sáng nhỏ lọt qua cánh cửa hé giữa đêm. Đây là ẩn dụ thương hiệu, không
-              phải nghĩa từ điển của một từ ghép.
-            </p>
-            <p>
-              Điều quan trọng không nằm ở bóng tối hay ánh sáng riêng lẻ, mà ở mối quan hệ giữa một không gian học hỏi
-              riêng tư và sự sẵn lòng chia sẻ tri thức ra bên ngoài.
-            </p>
-          </div>
-          <ul aria-label="Ba tầng nghĩa của tên" className="meanings" data-reveal>
-            <li>
-              <b>Học hỏi</b>
-              <span>Tri thức được tìm hiểu, thử, ghi chép và tích lũy bền bỉ.</span>
-            </li>
-            <li>
-              <b>Khiêm tốn</b>
-              <span>Không tự xem mình là nguồn hiểu biết toàn diện hay người có câu trả lời cho mọi thứ.</span>
-            </li>
-            <li>
-              <b>Chia sẻ</b>
-              <span>Những điều đã hiểu được đưa ra ngoài theo cách tự nhiên, cẩn thận và có trách nhiệm.</span>
-            </li>
-          </ul>
-          <blockquote className="spirit" data-reveal>
-            <p>
-              Tri thức không cần ồn ào để có giá trị. Một điều được hiểu kỹ có thể trở thành{' '}
-              <em>điểm bắt đầu cho rất nhiều điều khác.</em>
-            </p>
-          </blockquote>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-why-title" className="chapter why">
-        <div className="shell chapter-body">
-          <ChapterLabel number={2} text="Vì sao tồn tại" />
-          <div className="split">
-            <h2 className="chapter-title" id="about-why-title" data-reveal>
-              Học công nghệ không nhất thiết phải giống theo dõi một feed.
-            </h2>
-            <div className="prose" data-reveal>
-              <p className="prose-lead">
-                Có những lúc điều người học cần không phải thêm một bài viết, mà là một cách sắp xếp giúp những gì đang
-                đọc bắt đầu có quan hệ với nhau.
-              </p>
-              <p>
-                Ajarline ưu tiên học liệu và kiến thức được biên soạn có hệ thống. Nội dung cố gắng đặt khái niệm vào
-                đúng bối cảnh: cần biết gì trước, đang giải quyết phần nào, và nên tiếp tục ở đâu.
-              </p>
-              <p>
-                Tin công nghệ có thể hữu ích, nhưng không cần biến thành một dòng cập nhật vô tận. Góc nhìn cá nhân có
-                thể có giá trị, nhưng không nên lấn át phần kiến thức mà người đọc đến để tìm.
-              </p>
-              <p>
-                Vì vậy Ajarline được xây như một nơi có thể ghé vào để hiểu, tra cứu và học theo nhịp của mình, không có
-                áp lực phải theo kịp một lịch xuất bản hay một chuỗi hoàn thành.
-              </p>
-            </div>
-          </div>
-          <div className="priorities" data-reveal>
-            <h3>Khi phải chọn, Ajarline ưu tiên theo thứ tự này</h3>
-            <ol>
-              {PRIORITIES.map((priority, index) => (
-                <li key={priority}>
-                  <span aria-hidden="true" className="step">
-                    {twoDigits(index + 1)}
-                  </span>
-                  <span>{priority}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-content-title" className="chapter ways">
-        <div className="shell chapter-body">
-          <ChapterLabel number={3} text="Cách làm nội dung" />
-          <h2 className="chapter-title wide" id="about-content-title" data-reveal>
-            Không phải mọi nội dung đều cần được tổ chức theo cùng một cách.
-          </h2>
-          <ul aria-label="Bốn cách tổ chức nội dung" className="way-grid">
-            {CONTENT_WAYS.map((way) => (
-              <li className="way" data-reveal key={way.kind}>
-                <p className="way-kind">{way.kind}</p>
-                <h3>{way.title}</h3>
-                <p>{way.text}</p>
-                {way.link && (
-                  <Link className="way-link" to={way.link.to}>
-                    {way.link.label}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-trust-title" className="chapter trust">
-        <div className="shell chapter-body">
-          <ChapterLabel number={4} text="Trách nhiệm" />
-          <h2 className="chapter-title wide" id="about-trust-title" data-reveal>
-            Niềm tin không đến từ việc tự nói mình đáng tin.
-          </h2>
-          <ol aria-label="Bốn cam kết" className="trust-lines">
-            {TRUST_LINES.map((line, index) => (
-              <li className="trust-line" data-reveal key={line.title}>
-                <span aria-hidden="true" className="trust-number">
-                  {twoDigits(index + 1)}
-                </span>
-                <h3>{line.title}</h3>
-                <p>{line.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-human-title" className="chapter human">
-        <div className="shell chapter-body">
-          <ChapterLabel number={5} text="Người phía sau" />
-          <div className="split">
-            <h2 className="chapter-title" id="about-human-title" data-reveal>
-              Độc lập, nhỏ gọn và không giả vờ là một tổ chức lớn.
-            </h2>
-            <div className="prose" data-reveal>
-              <p>
-                Ajarline được xây dựng và chăm sóc chủ yếu bởi một người. Điều đó đặt ra giới hạn về tốc độ và phạm vi,
-                nhưng cũng cho phép sản phẩm giữ một tiêu chuẩn nhất quán về nội dung, giọng điệu và cách ra quyết định.
-              </p>
-              <p>
-                Người viết có thể xuất hiện khi cần chịu trách nhiệm cho nội dung hoặc chia sẻ trải nghiệm. Nhưng
-                Ajarline không được tổ chức để biến tác giả thành trung tâm; người đọc đến trước hết để hiểu một điều gì
-                đó.
-              </p>
-              {/* The profile is read from the one shared source, never typed again here. */}
-              <div className="signature">
-                <span>{EDITORIAL_PROFILE.responsibilityLabel}</span>
-                <b>{EDITORIAL_PROFILE.displayName}</b>
-                <small>{EDITORIAL_PROFILE.shortBio}</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="about-closing-title" className="chapter closing">
-        <div className="shell chapter-body">
-          <ChapterLabel number={6} text="Hé mở" />
-          <div className="closing-inner" data-reveal>
-            <h2 id="about-closing-title">Học trong một khoảng riêng. Chia sẻ khi đã hiểu.</h2>
-            <p>
-              Ajarline không cần trở thành nơi có mọi thứ. Chỉ cần mỗi nội dung được đặt đúng chỗ, đủ rõ để người đọc
-              có thể hiểu hơn một chút và biết mình muốn đi tiếp theo hướng nào.
-            </p>
-            <nav aria-label="Đi tiếp" className="closing-links">
-              <Link className="closing-link primary" to={seriesIndexPath()}>
-                Xem các Series
-              </Link>
-              <Link className="closing-link" to={newsIndexPath()}>
-                Đọc tin công nghệ
-              </Link>
-              <Link className="closing-link" to="/search">
-                Tìm kiếm
-              </Link>
+            <nav className="toc" aria-labelledby="about-toc-title">
+              <h2 id="about-toc-title">Một đêm, từ lúc lên đèn tới khi trời sáng</h2>
+              <ol>
+                {CHAPTERS.map((chapter) => (
+                  <li key={chapter.id}>
+                    <a href={`#${chapter.id}`}>
+                      <span>{chapter.time}</span>
+                      {chapter.name}
+                    </a>
+                  </li>
+                ))}
+              </ol>
             </nav>
           </div>
         </div>
       </section>
+
+      <div className="journey">
+        <span aria-hidden="true" className="journey-track" />
+        <span aria-hidden="true" className="journey-lit" />
+
+        <section className="chapter" id="cai-ten" aria-labelledby="about-name-title">
+          <div className="shell chapter-grid">
+            <ChapterRail />
+            <div>
+              <ChapterLabel time="22:00" text="Cái tên" />
+              <div className="name-grid">
+                <div className="name-panel" data-reveal>
+                  <h2 className="equation" id="about-name-title">
+                    <span className="visually-hidden">Ajar + line.</span>
+                    <span aria-hidden="true">
+                      <span className="w1">Ajar</span>
+                      <span className="slit" />
+                      <span className="w2">line.</span>
+                    </span>
+                  </h2>
+                  <dl className="glosses">
+                    <div>
+                      <dt>Ajar</dt>
+                      <dd>hé mở</dd>
+                    </div>
+                    <div>
+                      <dt>line</dt>
+                      <dd>một đường, một vệt mảnh</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div className="name-side" data-reveal>
+                  <div className="prose">
+                    <p className="prose-lead">Ghép lại là vệt sáng lọt qua cánh cửa hé giữa đêm.</p>
+                    <p>
+                      Đó là một ẩn dụ, không phải nghĩa từ điển. Cái tên giữ lại một khoảnh khắc: căn phòng vẫn là chỗ
+                      học riêng của một người, nhưng cửa đủ hé để ánh sáng đi ra ngoài.
+                    </p>
+                  </div>
+                  <p className="name-turn">
+                    Mà cửa đã hé thì ánh sáng đi được cả hai chiều. Chiều còn lại, để tới lúc trời sáng.
+                  </p>
+                  <ul aria-label="Ba tầng nghĩa của tên" className="meanings">
+                    {MEANINGS.map((meaning) => (
+                      <li key={meaning.name}>
+                        <svg aria-hidden="true" viewBox="0 0 34 46">
+                          {meaning.icon}
+                        </svg>
+                        <b>{meaning.name}</b>
+                        <span>{meaning.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <blockquote className="spirit" data-reveal>
+                <p>
+                  Tri thức không cần ồn ào để có giá trị. Một điều được hiểu kỹ có thể trở thành{' '}
+                  <em>điểm bắt đầu cho rất nhiều điều khác.</em>
+                </p>
+              </blockquote>
+            </div>
+          </div>
+        </section>
+
+        <section className="chapter" id="vi-sao" aria-labelledby="about-why-title">
+          <div className="shell chapter-grid">
+            <ChapterRail />
+            <div>
+              <ChapterLabel time="23:00" text="Vì sao có nơi này" />
+              <div className="why">
+                <h2 className="chapter-title wide" id="about-why-title" data-reveal>
+                  Học công nghệ một mình thì dễ lạc giữa quá nhiều thứ đang ồn.
+                </h2>
+                <div className="why-body" data-reveal>
+                  <p className="prose-lead">
+                    Mỗi ngày lại có thêm một framework, một bản phát hành, một bài “phải biết”. Đọc mãi vẫn thấy rời
+                    rạc, vì cái thiếu thường không phải thêm thông tin, mà là một chỗ ngồi yên để các mảnh nối được với
+                    nhau.
+                  </p>
+                  <p>
+                    Ajarline cố làm chỗ ngồi đó. Kiến thức có thứ tự khi nó cần thứ tự, và có bối cảnh để bạn biết cần
+                    gì trước, đang ở đâu, nên đi tiếp hướng nào.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="chapter" id="loi-hua" aria-labelledby="about-trust-title">
+          <div className="shell chapter-grid">
+            <ChapterRail />
+            <div>
+              <ChapterLabel time="02:00" text="Lời hứa" />
+              <div className="split">
+                <div className="vows-head" data-reveal>
+                  <h2 className="chapter-title" id="about-trust-title">
+                    Ánh sáng lọt ra phải là ánh sáng thật.
+                  </h2>
+                  <p>
+                    Bạn không nhìn thấy căn phòng, chỉ thấy vệt sáng lọt ra: những gì được viết ở đây. Nên đây là những
+                    điều Ajarline hứa với bạn về chúng, và bạn tự kiểm lại được trong từng bài.
+                  </p>
+                </div>
+                <ol className="vows" aria-label="Năm lời hứa" data-reveal>
+                  {VOWS.map((vow, index) => (
+                    <li key={vow.title}>
+                      <span aria-hidden="true" className="n">
+                        {twoDigits(index + 1)}
+                      </span>
+                      <div>
+                        <h3>{vow.title}</h3>
+                        <p>{vow.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="chapter" id="nguoi" aria-labelledby="about-human-title">
+          <div className="shell chapter-grid">
+            <ChapterRail />
+            <div>
+              <ChapterLabel time="03:30" text="Người bên đèn" />
+              <div className="split">
+                <figure className="person-fig" data-reveal>
+                  <div className="frame">
+                    <img alt="" decoding="async" height="520" loading="lazy" src={illustrations.aboutWindowAjar} width="720" />
+                  </div>
+                  <figcaption>Ô cửa sổ hé vừa đủ: một người, một chiếc laptop, ngọn đèn chưa tắt.</figcaption>
+                </figure>
+                <div className="person-copy" data-reveal>
+                  <h2 className="chapter-title" id="about-human-title">
+                    Phía sau là một người, không phải một tổ chức.
+                  </h2>
+                  <div className="prose">
+                    <p>
+                      Ajarline do một người viết, biên tập và chăm sóc. Vì vậy nội dung ra chậm hơn và phạm vi hẹp hơn
+                      một tòa soạn. Đổi lại, mọi bài đi qua cùng một tiêu chuẩn, và luôn có một người đứng tên chịu
+                      trách nhiệm.
+                    </p>
+                    <p>
+                      Người viết chỉ xuất hiện khi cần đứng tên cho nội dung, hoặc khi kể một trải nghiệm thật. Phần
+                      còn lại, trang sách là chính.
+                    </p>
+                  </div>
+                  {/* The profile is read from the one shared source, never typed again here. */}
+                  <div className="sig">
+                    <span className="label">{EDITORIAL_PROFILE.responsibilityLabel}</span>
+                    <b className="name">{EDITORIAL_PROFILE.displayName}</b>
+                    <p className="bio">{EDITORIAL_PROFILE.shortBio}</p>
+                    <p className="note">Cái tên này cũng đứng dưới mỗi bài viết và mỗi tin.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="chapter chapter-dawn" id="troi-sang" aria-labelledby="about-turn-title">
+          <div className="shell chapter-grid">
+            <div aria-hidden="true" className="chapter-rail">
+              <span className="station journey-end" />
+              <span className="return-track" />
+              <span className="return-lit" />
+              <span className="return-sun" />
+            </div>
+            <div>
+              <ChapterLabel time="05:40" text="Trời sáng" />
+              <div className="turn">
+                <figure className="turn-fig" data-reveal>
+                  <div className="frame">
+                    <img alt="" decoding="async" height="400" loading="lazy" src={illustrations.aboutDawn} width="640" />
+                  </div>
+                  <figcaption>Cùng một khe cửa. Lần này ánh sáng đi vào.</figcaption>
+                </figure>
+                <div className="turn-copy" data-reveal>
+                  <h2 className="chapter-title" id="about-turn-title">
+                    Rồi trời sáng, và ánh sáng <span>đi theo chiều ngược lại.</span>
+                  </h2>
+                  <div className="prose">
+                    <p>
+                      Cả đêm, ánh đèn lọt ra ngoài qua khe cửa. Sáng nay, nắng lọt vào qua chính khe cửa ấy, rơi xuống
+                      sàn của căn phòng vừa tắt đèn.
+                    </p>
+                    <p>Cửa hé thì ánh sáng đi được cả hai chiều. Đóng hẳn thì không chiều nào.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="gifts" data-reveal>
+                <h3>Điều căn phòng học được sau một đêm</h3>
+                <ol>
+                  {GIFTS.map((gift) => (
+                    <li key={gift.title}>
+                      <h4>{gift.title}</h4>
+                      <p>{gift.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="closing">
+                <div className="closing-copy" data-reveal>
+                  <h2 id="about-closing-title">
+                    Cửa vẫn hé, <span>dù sáng nay có nắng hay không.</span>
+                  </h2>
+                  <div className="prose">
+                    <p>
+                      Đèn có thể tắt, nhưng những gì đã viết ra thì ở lại. Nếu đi ngang và thấy có ích, cứ vào đọc, rồi
+                      đi tiếp theo hướng của bạn.
+                    </p>
+                  </div>
+                  <p className="fine">Bạn không nợ gì khi đọc ở đây. Ánh sáng không được cho đi để đòi lại.</p>
+                </div>
+                <nav aria-labelledby="about-onward-title" className="onward" data-reveal>
+                  <h3 id="about-onward-title">Đi tiếp</h3>
+                  <ul>
+                    {ONWARD.map((item) => (
+                      <li key={item.to}>
+                        <Link to={item.to}>
+                          <b>{item.name}</b>
+                          <small>{item.hint}</small>
+                          <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 16 16" width="18">
+                            <path
+                              d="M3 8h10M9 4l4 4-4 4"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="1.7"
+                            />
+                          </svg>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link className="home-link" to="/">
+                    hoặc quay về Trang chủ
+                  </Link>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </article>
   )
 }
 
-/** The mark of a chapter on the amber line: its order and its name. */
-function ChapterLabel({ number, text }: { number: number; text: string }) {
+/** The rail of a chapter: a station on the line of light. */
+function ChapterRail() {
+  return (
+    <div aria-hidden="true" className="chapter-rail">
+      <span className="station" />
+    </div>
+  )
+}
+
+/** The mark of a chapter: the hour of the night and its name. */
+function ChapterLabel({ time, text }: { time: string; text: string }) {
   return (
     <p className="chapter-label">
-      <span className="chapter-number">{twoDigits(number)}</span>
+      <span className="num">{time}</span>
       {text}
     </p>
   )

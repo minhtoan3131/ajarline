@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { renderAppRoute } from '../app/testsupport/renderAppRoute'
 
-const ABOUT_HEADING = 'Một khoảng học riêng tư, nhưng không đóng kín.'
+const ABOUT_HEADING = 'Có một căn phòng vẫn sáng đèn, và ô cửa sổ không khép hẳn.'
 
 describe('AboutPage', () => {
   it('render_ShouldShowAboutInReaderFrameWithoutNetwork_WhenAboutIsOpened', () => {

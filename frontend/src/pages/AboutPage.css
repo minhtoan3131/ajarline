@@ -1,24 +1,24 @@
 /*
- * About: the brand moment (brand §6, "Rõ hơn"). One walk from night to day.
- * The opening and the name are the dark room; the page then opens onto paper,
- * the way a private study is shared outside. A thin amber line runs down the
- * left of every chapter, the "line" of the name, with a mark at each chapter.
- * The only picture is a door left ajar in the opening, shown once (brand §5:
- * no door repeated, no lamp, no book). It fades in once on load, the one
- * motion that means something; reduced motion keeps it still.
- * Every value comes from the Reader tokens in app.css. Breakpoints: 840 and 600.
+ * About: one night in a lit room whose window is not quite shut, from the
+ * hour the lamp is lit until dawn (ajarline-kb ux/settled, About v12). A wide
+ * night scene opens the page; a line of light runs down the left through a
+ * station per chapter, and at the end the sun's line runs back up. Tokens come
+ * from reader-tokens.css; breakpoints are 600, 900 and 1180.
  */
 .reader-scope .reader-about-page {
-  /* Where the shell starts, so the amber line sits on the logo's edge. */
-  --spine-left: max(1.25rem, calc((100% - 1180px) / 2));
+  /* The line sits this far from the left edge of the page frame; each chapter has a margin column of --rail-col. */
+  --rail-x: 28px;
+  --rail-col: 88px;
+  --night-grain: url("../shared/assets/night-grain.svg");
 
+  background: var(--reader-surface);
   color: var(--reader-ink);
-  font-size: var(--reader-text-md);
+  font-size: var(--reader-fs-text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-.reader-scope .reader-about-page :is(h1, h2, h3, p, blockquote, dl, dd, ol, ul) {
+.reader-scope .reader-about-page :is(h1, h2, h3, h4, p, figure, blockquote, dl, dd, ol, ul) {
   margin: 0;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .reader-scope .reader-about-page .shell {
-  width: min(1180px, calc(100% - 2.5rem));
+  width: var(--reader-shell);
   margin-inline: auto;
 }
 
@@ -41,746 +41,1071 @@
   white-space: nowrap;
 }
 
-/* On the dark bands the focus ring is the lighter amber, as in the chrome. */
-.reader-scope .reader-about-page :is(.opening, .chapter-night) :focus-visible {
-  outline-color: var(--reader-amber);
+.reader-scope .reader-about-page :is(.hero, .name-panel) :focus-visible {
+  outline-color: var(--reader-lamp-soft);
 }
 
-/* ---------- Opening: the dark room and the gap of light ---------- */
-
-.reader-scope .reader-about-page .opening {
+/* ---------- Hero: one village scene across the page (about-head, 1800 x 640) ---------- */
+.reader-about-page .hero {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  min-height: min(86vh, 760px);
-  /*
-   * The words and the door sit a little above the middle: the light on the
-   * floor fills part of the space below, so even space would look short there.
-   */
-  padding: calc(var(--reader-space-8) - 0.75rem) 0 calc(var(--reader-space-8) + 0.75rem);
-  background: var(--reader-night);
+  container-type: inline-size;
+  background: var(--night-grain) top left / 1000px auto repeat, var(--reader-night);
   color: var(--reader-on-night);
 }
 
-.reader-scope .reader-about-page .opening-grid {
+/*
+ * The scene is anchored to the page frame, not to the screen edge: its width is
+ * the frame plus 184px, shifted so the scene's own line of light (at 164 of
+ * 1800) lands on the page's vertical line. Past the frame the wall is plain night.
+ */
+.reader-about-page .hero-stage {
+  --hero-shell: min(1320px, 100cqw - 48px);
+  --rail-abs: calc((100cqw - var(--hero-shell)) / 2 + var(--rail-x));
+  --scene-w: calc(var(--hero-shell) + 184px);
+  --scene-left: calc(var(--rail-abs) - var(--scene-w) * 0.0911);
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--reader-space-8);
-  align-items: center;
+  min-height: calc(var(--scene-w) * 640 / 1800);
 }
 
-.reader-scope .reader-about-page .opening-label {
-  display: flex;
-  align-items: center;
-  gap: var(--reader-space-3);
-  color: var(--reader-amber);
-  font-size: var(--reader-text-sm);
-  font-weight: 650;
+.reader-about-page .hero-stage > * {
+  grid-area: 1 / 1;
 }
 
-.reader-scope .reader-about-page .opening-label::before {
-  content: "";
-  width: 2rem;
-  height: 1px;
-  background: var(--reader-amber);
+.reader-about-page .hero-ground {
+  align-self: end;
+  height: calc(var(--scene-w) * 40 / 1800);
+  background: var(--night-grain) top left / 1000px auto repeat, var(--reader-night-deep);
 }
 
-.reader-scope .reader-about-page .opening h1 {
-  margin-top: var(--reader-space-5);
-  font-size: var(--reader-text-6xl);
-  font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-}
-
-.reader-scope .reader-about-page .opening h1 em {
-  display: block;
-  color: var(--reader-amber);
-  font-style: normal;
-}
-
-.reader-scope .reader-about-page .opening-lead {
-  max-width: 46ch;
-  margin-top: var(--reader-space-6);
-  color: var(--reader-on-night-soft);
-  font-size: var(--reader-text-xl);
-  line-height: 1.6;
-}
-
-/*
- * A door left ajar in a dark room: a picture (shared/assets/door-ajar.webp), shown
- * brightened so its dark matches the room's colour, and its edges fade out,
- * so there is no frame to it. It is wider than its column
- * and overflows it on both sides, under the words. It fades in once on load.
- */
-.reader-scope .reader-about-page .opening-copy {
+.reader-about-page .hero-scene {
   position: relative;
-  z-index: 1;
-}
-
-/*
- * The door's foot stands level with the baseline of the lead's last line: the
- * two columns align at their bottoms, and the picture hangs below by what lies
- * under the foot in it (282 of 1286 px, as a share of its width), less the
- * half line under the baseline (0.5rem). It also rises above by the empty dark
- * over the door's top (190 of 1286 px), so the hero centres the door itself,
- * not the picture's margins.
- */
-.reader-scope .reader-about-page .opening-copy {
   align-self: end;
-}
-
-.reader-scope .reader-about-page .gap-of-light {
-  --door-width: 40rem;
-
-  align-self: end;
-  justify-self: stretch;
-  margin-top: calc(var(--door-width) * -190 / 1286);
-  margin-bottom: calc(var(--door-width) * -282 / 1286 + 0.5rem);
+  width: var(--scene-w);
+  aspect-ratio: 1800 / 640;
+  margin-left: var(--scene-left);
   pointer-events: none;
 }
 
-/*
- * The eye takes the gap of light as the door's mark, not the picture's box.
- * Centred by its box, the door reads left; so the gap (x 751 of 1286 px)
- * stands 6rem in from the shell's right edge, a little right of centre.
- */
-.reader-scope .reader-about-page .door-image {
-  position: relative;
-  left: calc(100% - var(--reader-space-9));
+.reader-about-page .hero-scene img {
   display: block;
-  width: var(--door-width);
-  max-width: none;
-  height: auto;
-  /* The picture's dark is #0f1d21; brightened 1.27 times it is the room's own --reader-night. */
-  filter: brightness(1.27);
-  mask-image: radial-gradient(closest-side, #000 72%, transparent);
-  transform: translateX(calc(-751 / 1286 * 100%));
-  animation: about-spill 1.6s ease-out 0.25s both;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
 }
 
-@keyframes about-spill {
-  from {
-    opacity: 0;
-  }
-}
-
-/* ---------- Chapters and the amber line that joins them ---------- */
-
-.reader-scope .reader-about-page .chapter {
+/* The words sit in the open middle of the scene (x 520 to 1290 of 1800). */
+.reader-about-page .hero-copy {
   position: relative;
-  padding: var(--reader-space-9) 0;
-  background: var(--reader-paper);
+  z-index: 2;
+  align-self: start;
+  width: calc(var(--scene-w) * 0.428);
+  margin-left: calc(var(--scene-left) + var(--scene-w) * 0.289);
+  padding: 64px 0 calc(var(--scene-w) * 0.06);
 }
 
-.reader-scope .reader-about-page .chapter::before {
+.reader-about-page .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--reader-lamp-soft);
+  font-size: var(--reader-fs-ui);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.reader-about-page .kicker::before {
   content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--spine-left);
-  width: 1px;
-  background: var(--reader-amber);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: #fffdf8;
+  box-shadow: 0 0 10px 2px rgba(255, 216, 138, 0.6);
 }
 
-.reader-scope .reader-about-page .chapter-body {
-  padding-left: var(--reader-space-7);
-}
-
-.reader-scope .reader-about-page .chapter-label {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: var(--reader-space-3);
-  margin-bottom: var(--reader-space-5);
-  color: var(--reader-amber-ink);
-  font-size: var(--reader-text-sm);
-  font-weight: 650;
-}
-
-/* The mark on the line: a dot ringed by the band's own color. */
-.reader-scope .reader-about-page .chapter-label::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: calc(-1 * var(--reader-space-7) - 5px);
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--reader-amber);
-  box-shadow: 0 0 0 5px var(--chapter-bg, var(--reader-paper));
-  transform: translateY(-50%);
-}
-
-.reader-scope .reader-about-page .chapter-number {
-  font-family: var(--reader-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.reader-scope .reader-about-page .chapter-title {
-  font-size: var(--reader-text-4xl);
+.reader-about-page .hero h1 {
+  color: #fffdf8;
+  font-size: clamp(2.5rem, 1rem + 2.3cqw, 3.5rem);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: pretty;
 }
 
-.reader-scope .reader-about-page .chapter-title.wide {
-  max-width: 24ch;
-}
-
-.reader-scope .reader-about-page .split {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--reader-space-8);
-  align-items: start;
-}
-
-.reader-scope .reader-about-page .prose {
-  color: var(--reader-ink-soft);
-  font-size: var(--reader-text-lg);
-  line-height: 1.75;
-}
-
-.reader-scope .reader-about-page .prose p + p {
-  margin-top: var(--reader-space-4);
-}
-
-.reader-scope .reader-about-page .prose-lead {
-  color: var(--reader-ink);
-  font-size: var(--reader-text-xl);
-  line-height: 1.6;
-}
-
-/* ---------- 01 The name, still in the dark room ---------- */
-
-.reader-scope .reader-about-page .chapter-night {
-  --chapter-bg: var(--reader-night-deep);
-
-  background: var(--reader-night-deep);
-  color: var(--reader-on-night);
-}
-
-.reader-scope .reader-about-page .chapter-night .chapter-label {
-  color: var(--reader-amber);
-}
-
-.reader-scope .reader-about-page .name-equation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.3em;
-  font-size: var(--reader-text-display);
-  font-weight: 300;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.reader-scope .reader-about-page .name-equation .plus {
-  color: var(--reader-on-night-soft);
-  font-weight: 200;
-}
-
-.reader-scope .reader-about-page .name-equation .word-line {
-  color: var(--reader-amber);
-  font-weight: 500;
-}
-
-.reader-scope .reader-about-page .glosses {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--reader-space-3) var(--reader-space-7);
-  margin-top: var(--reader-space-5);
-}
-
-.reader-scope .reader-about-page .glosses div {
-  display: flex;
-  align-items: baseline;
-  gap: var(--reader-space-3);
-}
-
-.reader-scope .reader-about-page .glosses dt {
-  color: var(--reader-amber);
-  font-family: var(--reader-mono);
-  font-size: var(--reader-text-sm);
-}
-
-.reader-scope .reader-about-page .glosses dd {
-  color: var(--reader-on-night);
-  font-size: var(--reader-text-lg);
-}
-
-.reader-scope .reader-about-page .name-copy {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--reader-space-6);
-  margin-top: var(--reader-space-7);
-  color: var(--reader-on-night-soft);
-  font-size: var(--reader-text-lg);
-  line-height: 1.75;
-}
-
-.reader-scope .reader-about-page .meanings {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--reader-space-6);
-  margin-top: var(--reader-space-7);
-}
-
-.reader-scope .reader-about-page .meanings li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--reader-space-2);
-  padding-top: var(--reader-space-4);
-  border-top: 1px solid color-mix(in srgb, var(--reader-on-night-soft) 28%, transparent);
-}
-
-.reader-scope .reader-about-page .meanings b {
-  color: var(--reader-on-night);
-  font-size: var(--reader-text-xl);
-  font-weight: 650;
-}
-
-.reader-scope .reader-about-page .meanings span {
-  color: var(--reader-on-night-soft);
-}
-
-.reader-scope .reader-about-page .spirit {
-  max-width: 32ch;
-  margin-top: var(--reader-space-9);
-  font-size: var(--reader-text-4xl);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-}
-
-.reader-scope .reader-about-page .spirit em {
-  color: var(--reader-amber);
-  font-style: normal;
-}
-
-/* ---------- 02 Why: the page opens onto paper ---------- */
-
-.reader-scope .reader-about-page .priorities {
-  margin-top: var(--reader-space-8);
-}
-
-.reader-scope .reader-about-page .priorities h3 {
-  color: var(--reader-ink);
-  font-size: var(--reader-text-md);
-  font-weight: 700;
-}
-
-.reader-scope .reader-about-page .priorities ol {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: var(--reader-space-4);
-}
-
-.reader-scope .reader-about-page .priorities li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--reader-space-2);
-  padding: var(--reader-space-4) var(--reader-space-5) 0 0;
-  border-top: 3px solid var(--reader-ink);
-  font-size: var(--reader-text-lg);
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-/* The order fades as it goes: what matters most is darkest. */
-.reader-scope .reader-about-page .priorities li:nth-child(2) { border-top-color: var(--reader-ink-soft); }
-.reader-scope .reader-about-page .priorities li:nth-child(3) { border-top-color: var(--reader-muted); }
-.reader-scope .reader-about-page .priorities li:nth-child(4) { border-top-color: var(--reader-line-strong); }
-
-.reader-scope .reader-about-page .step {
-  color: var(--reader-amber-ink);
-  font-family: var(--reader-mono);
-  font-size: var(--reader-text-sm);
+.reader-about-page .hero h1 em {
+  color: var(--reader-lamp-soft);
+  font-style: italic;
   font-weight: 600;
 }
 
-/* ---------- 03 Ways of content ---------- */
-
-.reader-scope .reader-about-page .ways {
-  --chapter-bg: var(--reader-bg);
-
-  background: var(--reader-bg);
-}
-
-.reader-scope .reader-about-page .way-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--reader-space-7);
-  border-top: 2px solid var(--reader-ink);
-}
-
-.reader-scope .reader-about-page .way {
-  display: flex;
-  flex-direction: column;
-  padding: var(--reader-space-6) var(--reader-space-6) var(--reader-space-6) 0;
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-about-page .way:nth-child(2n) {
-  padding-right: 0;
-  padding-left: var(--reader-space-6);
-  border-left: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-about-page .way-kind {
-  color: var(--reader-amber-ink);
-  font-size: var(--reader-text-sm);
-  font-weight: 650;
-}
-
-.reader-scope .reader-about-page .way h3 {
-  margin-top: var(--reader-space-2);
-  font-size: var(--reader-text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
-}
-
-.reader-scope .reader-about-page .way p:not(.way-kind) {
-  margin-top: var(--reader-space-3);
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-about-page :is(.way-link, .closing-link:not(.primary)) {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  min-height: 44px;
-  margin-top: var(--reader-space-2);
-  color: var(--reader-green);
-  font-weight: 620;
-  text-decoration: underline;
-  text-decoration-color: var(--reader-line-strong);
-  text-underline-offset: 4px;
-}
-
-.reader-scope .reader-about-page :is(.way-link, .closing-link:not(.primary)):hover {
-  color: var(--reader-green-hover);
-  text-decoration-color: currentColor;
-}
-
-/* ---------- 04 Trust ---------- */
-
-.reader-scope .reader-about-page .trust-lines {
-  margin-top: var(--reader-space-7);
-  border-top: 2px solid var(--reader-ink);
-}
-
-.reader-scope .reader-about-page .trust-line {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 18rem) minmax(0, 1fr);
-  gap: var(--reader-space-5);
-  align-items: baseline;
-  padding: var(--reader-space-6) 0;
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-about-page .trust-number {
-  color: var(--reader-amber-ink);
-  font-family: var(--reader-mono);
-  font-size: var(--reader-text-3xl);
-  font-weight: 500;
-  line-height: 1;
-}
-
-.reader-scope .reader-about-page .trust-line h3 {
-  font-size: var(--reader-text-xl);
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.reader-scope .reader-about-page .trust-line p {
-  max-width: 60ch;
-  color: var(--reader-muted);
+.reader-about-page .hero .lead {
+  max-width: 700px;
+  margin-top: 22px;
+  color: var(--reader-on-night-soft);
   font-size: var(--reader-text-lg);
   line-height: 1.65;
 }
 
-/* ---------- 05 The person ---------- */
-
-.reader-scope .reader-about-page .human {
-  --chapter-bg: var(--reader-bg);
-
-  background: var(--reader-bg);
+.reader-about-page .toc {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(201, 211, 209, 0.18);
 }
 
-.reader-scope .reader-about-page .signature {
+.reader-about-page .toc h2 {
+  margin: 0 0 10px;
+  color: var(--reader-on-night-muted);
+  font-size: var(--reader-fs-meta);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reader-about-page .toc ol {
   display: flex;
-  flex-direction: column;
-  gap: var(--reader-space-1);
-  margin-top: var(--reader-space-6);
-  padding: var(--reader-space-2) 0 var(--reader-space-2) var(--reader-space-5);
-  border-left: 3px solid var(--reader-amber);
+  flex-wrap: wrap;
+  gap: 4px 6px;
 }
 
-.reader-scope .reader-about-page .signature span {
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
+.reader-about-page .toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--reader-space-2);
+  min-height: 44px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--reader-radius-full);
+  color: var(--reader-on-night);
+  font-size: var(--reader-fs-ui);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--reader-dur-fast) ease;
 }
 
-.reader-scope .reader-about-page .signature b {
-  color: var(--reader-ink);
-  font-size: var(--reader-text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.reader-about-page .toc a span {
+  color: var(--reader-lamp-soft);
+  font: 500 var(--reader-fs-label) var(--reader-mono);
 }
 
-.reader-scope .reader-about-page .signature small {
-  color: var(--reader-muted);
-  font-size: var(--reader-text-md);
+.reader-about-page .toc a:hover {
+  background: rgba(255, 242, 207, 0.08);
 }
 
-/* ---------- 06 Closing: the light reaches outside ---------- */
+@media (max-width: 1180px) {
+  .reader-about-page .hero-stage > * {
+    grid-area: auto;
+  }
 
-.reader-scope .reader-about-page .closing {
-  background:
-    radial-gradient(45% 120% at var(--spine-left) 0%, color-mix(in srgb, var(--reader-amber) 20%, transparent), transparent 70%),
-    var(--reader-paper);
+  .reader-about-page .hero-ground {
+    display: none;
+  }
+
+  .reader-about-page .hero-copy {
+    order: -1;
+    width: min(720px, 100cqw - var(--rail-abs) - 84px);
+    margin-left: calc(var(--rail-abs) + 60px);
+    padding: 56px 0 0;
+  }
+
+  /* The top 30% of the scene is only sky: let it climb under the words. */
+  .reader-about-page .hero-scene {
+    margin-top: calc(var(--scene-w) * -0.08);
+  }
 }
 
-/* At the last mark the line turns and runs out of the page: the light leaving the room. */
-.reader-scope .reader-about-page .closing .chapter-label::after {
+@media (max-width: 600px) {
+  .reader-about-page .hero-stage {
+    --scene-w: 230cqw;
+  }
+
+  .reader-about-page .hero-copy {
+    width: calc(100cqw - var(--rail-abs) - 36px);
+    margin-left: calc(var(--rail-abs) + 20px);
+    padding-top: 44px;
+  }
+}
+
+/* ---------- The line of light down the chapters ---------- */
+.reader-about-page .journey {
+  position: relative;
+}
+
+.reader-about-page .journey-track,
+.reader-about-page .journey-lit {
+  position: absolute;
+  top: 0;
+  left: calc((100% - var(--reader-shell)) / 2 + var(--rail-x) - 1.5px);
+  z-index: 3;
+  width: 3px;
+  border-radius: 0 0 3px 3px;
+  pointer-events: none;
+}
+
+.reader-about-page .journey-track {
+  height: var(--track, 100%);
+  background: linear-gradient(to bottom, #f2b84b 0, #e9dcc2 120px, #e9dcc2 calc(100% - 80px), #f2c97a);
+  opacity: 0.9;
+}
+
+.reader-about-page .journey-lit {
+  height: var(--lit, 0px);
+  background: linear-gradient(to bottom, #f2b84b, #ffd88a 40%, #f2b84b);
+  box-shadow: 0 0 10px 1px rgba(242, 184, 75, 0.55), 0 0 28px 4px rgba(255, 216, 138, 0.28);
+  transition: height 120ms linear;
+}
+
+.reader-about-page .journey-lit::after {
   content: "";
-  flex: 1;
-  align-self: center;
-  height: 1px;
-  background: linear-gradient(90deg, var(--reader-amber), color-mix(in srgb, var(--reader-amber) 0%, transparent));
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf8 0 30%, rgba(255, 216, 138, 0.9) 45%, rgba(242, 184, 75, 0) 72%);
 }
 
-/* The amber line ends here: it stops at the mark of the last chapter. */
-.reader-scope .reader-about-page .closing::before {
-  bottom: auto;
-  height: calc(var(--reader-space-9) + 0.7rem);
+.reader-about-page .journey.is-dark .journey-lit::after {
+  opacity: 0;
 }
 
-.reader-scope .reader-about-page .closing h2 {
-  max-width: 18ch;
-  font-size: var(--reader-text-5xl);
+.reader-about-page .chapter {
+  position: relative;
+  padding: 104px 0;
+  /* The glow behind a scene never widens the page; clip keeps sticky working. */
+  overflow-x: clip;
+}
+
+.reader-about-page .chapter + .chapter {
+  padding-top: 88px;
+}
+
+.reader-about-page .chapter-grid {
+  display: grid;
+  grid-template-columns: var(--rail-col) minmax(0, 1fr);
+}
+
+.reader-about-page .chapter-rail {
+  position: relative;
+}
+
+.reader-about-page .station {
+  position: absolute;
+  top: 2px;
+  left: calc(var(--rail-x) - 9px);
+  z-index: 4;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #d9c9a6;
+  border-radius: 50%;
+  background: var(--reader-surface);
+  transition: border-color 400ms, background-color 400ms, box-shadow 400ms;
+}
+
+.reader-about-page .station.is-lit {
+  border-color: var(--reader-lamp);
+  background: var(--reader-lamp-core);
+  box-shadow: 0 0 0 4px rgba(255, 216, 138, 0.28), 0 0 18px 4px rgba(242, 184, 75, 0.45);
+}
+
+.reader-about-page .chapter-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 22px;
+  margin-bottom: 22px;
+  color: var(--reader-lamp-ink);
+  font-size: var(--reader-fs-ui);
+  font-weight: 650;
+}
+
+.reader-about-page .chapter-label .num {
+  color: var(--reader-muted);
+  font: 600 var(--reader-fs-meta) var(--reader-mono);
+  letter-spacing: 0.02em;
+}
+
+.reader-about-page .chapter-title {
+  font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.08;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
-.reader-scope .reader-about-page .closing-inner > p {
-  max-width: 56ch;
-  margin-top: var(--reader-space-5);
+.reader-about-page .chapter-title.wide {
+  max-width: 900px;
+}
+
+.reader-about-page .prose {
+  max-width: 720px;
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-body);
+  line-height: 1.75;
+}
+
+.reader-about-page .prose p {
+  margin: 0 0 1em;
+}
+
+.reader-about-page .prose p:last-child {
+  margin-bottom: 0;
+}
+
+.reader-about-page .prose-lead {
+  color: var(--reader-ink);
+  font-size: var(--reader-text-xl);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.reader-about-page .split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 64px;
+  align-items: start;
+}
+
+/* ---------- 22:00 The name ---------- */
+.reader-about-page .name-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px 56px;
+  align-items: stretch;
+}
+
+.reader-about-page .name-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--reader-space-40);
+  min-height: 400px;
+  padding: 56px 56px 40px;
+  overflow: hidden;
+  border-radius: var(--reader-radius-xl);
+  background:
+    radial-gradient(60% 70% at 52% 100%, rgba(165, 113, 74, 0.22), rgba(165, 113, 74, 0) 70%),
+    var(--night-grain) top left / 1000px auto repeat, var(--reader-night);
+  color: var(--reader-on-night);
+}
+
+.reader-about-page .equation {
+  position: relative;
+  font-size: clamp(3.5rem, 1.2rem + 6vw, 7rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.reader-about-page .equation .w1 {
+  color: #fffdf8;
+}
+
+.reader-about-page .equation .w2 {
+  color: var(--reader-lamp-soft);
+}
+
+/* The slit stands where the plus sign would be; it opens when the chapter appears, and casts light below the word. */
+.reader-about-page .slit {
+  position: relative;
+  display: inline-block;
+  width: 0.06em;
+  height: 0.8em;
+  margin: 0 0.16em;
+  vertical-align: -0.04em;
+  border-radius: 2px;
+  background: #fffdf8;
+  box-shadow: 0 0 14px 3px rgba(255, 216, 138, 0.65), 0 0 60px 14px rgba(242, 184, 75, 0.28);
+  transition:
+    transform 1100ms var(--reader-ease) 250ms,
+    opacity 800ms ease 250ms;
+}
+
+.reader-about-page .name-panel.reader-reveal-hidden .slit {
+  opacity: 0.4;
+  transform: scaleY(0.15);
+}
+
+.reader-about-page .slit::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2.2em;
+  height: 0.9em;
+  background: linear-gradient(to bottom, rgba(255, 216, 138, 0.42), rgba(242, 184, 75, 0));
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  filter: blur(4px);
+  transform: translateX(-50%);
+}
+
+.reader-about-page .glosses {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+
+.reader-about-page .glosses div {
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 211, 209, 0.2);
+}
+
+.reader-about-page .glosses dt {
+  color: var(--reader-lamp-soft);
+  font: 600 var(--reader-fs-small) var(--reader-mono);
+}
+
+.reader-about-page .glosses dd {
+  margin-top: 4px;
+  color: var(--reader-on-night-soft);
+  font-size: var(--reader-fs-body);
+}
+
+.reader-about-page .name-side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.reader-about-page .name-turn {
+  padding-left: var(--reader-space-4);
+  border-left: 2px solid #e6d3a8;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-text);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.reader-about-page .meanings {
+  display: grid;
+  gap: 18px;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--reader-hair);
+}
+
+.reader-about-page .meanings li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 2px 16px;
+  align-items: start;
+}
+
+.reader-about-page .meanings svg {
+  grid-row: span 2;
+  width: 34px;
+  height: 46px;
+}
+
+.reader-about-page .meanings b {
+  font-size: var(--reader-fs-body);
+}
+
+.reader-about-page .meanings span {
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-ui);
+  line-height: 1.55;
+}
+
+.reader-about-page .spirit {
+  max-width: 980px;
+  margin-top: var(--reader-space-72);
+}
+
+.reader-about-page .spirit p {
+  color: var(--reader-ink);
+  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.reader-about-page .spirit em {
+  background: linear-gradient(to top, rgba(255, 216, 138, 0.45) 0 0.28em, transparent 0.28em);
+  color: var(--reader-lamp-ink);
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* ---------- 23:00 Why: a wide statement, unlike the left-aligned vows after it ---------- */
+.reader-about-page .why {
+  display: grid;
+  gap: 28px;
+}
+
+.reader-about-page .why .chapter-title.wide {
+  max-width: 1040px;
+}
+
+.reader-about-page .why-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 64px;
+  align-items: start;
+}
+
+.reader-about-page .why-body p {
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-body);
+  line-height: 1.75;
+}
+
+.reader-about-page .why-body .prose-lead {
+  color: var(--reader-ink);
+  font-size: var(--reader-text-xl);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.reader-about-page .why-body p + p {
+  position: relative;
+  padding-left: var(--reader-space-6);
+}
+
+.reader-about-page .why-body p + p::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #f2b84b, rgba(242, 184, 75, 0.15));
+}
+
+/* ---------- 02:00 Vows ---------- */
+.reader-about-page .vows-head {
+  position: sticky;
+  top: 108px;
+}
+
+/* A faint desk-lamp glow behind the title: the vows are written under a lamp. */
+.reader-about-page .vows-head::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  left: -40px;
+  z-index: -1;
+  width: 420px;
+  height: 300px;
+  background: radial-gradient(closest-side, rgba(255, 216, 138, 0.32), rgba(255, 216, 138, 0));
+  pointer-events: none;
+}
+
+.reader-about-page .vows-head p {
+  max-width: 420px;
+  margin-top: var(--reader-space-20);
   color: var(--reader-ink-soft);
   font-size: var(--reader-text-lg);
+  line-height: 1.65;
+}
+
+.reader-about-page .vows li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0 var(--reader-space-2);
+  padding: 30px 0 32px;
+  border-top: 1px solid var(--reader-hair);
+}
+
+.reader-about-page .vows li:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.reader-about-page .vows .n {
+  position: relative;
+  padding-top: 9px;
+  color: var(--reader-lamp-ink);
+  font: 600 var(--reader-fs-small) var(--reader-mono);
+}
+
+/* A short bar of light above each number: every vow is a thin streak. */
+.reader-about-page .vows .n::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--reader-lamp);
+  box-shadow: 0 0 10px 1px rgba(242, 184, 75, 0.5);
+}
+
+.reader-about-page .vows h3 {
+  margin-bottom: 10px;
+  font-size: clamp(1.375rem, 1.1rem + 0.7vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.reader-about-page .vows p {
+  max-width: 640px;
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-body);
+  line-height: 1.75;
+}
+
+/* ---------- 03:30 The person by the lamp ---------- */
+.reader-about-page .person-fig .frame,
+.reader-about-page .turn-fig .frame {
+  overflow: hidden;
+  background: var(--reader-night);
+}
+
+.reader-about-page .person-fig .frame {
+  aspect-ratio: 720 / 520;
+  border-radius: var(--reader-radius-lg);
+}
+
+.reader-about-page .person-fig img,
+.reader-about-page .turn-fig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reader-about-page figcaption {
+  margin-top: var(--reader-space-3);
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-ui);
+  font-style: italic;
+}
+
+.reader-about-page .person-copy .chapter-title {
+  margin-bottom: var(--reader-space-5);
+}
+
+.reader-about-page .sig {
+  position: relative;
+  max-width: 620px;
+  margin-top: var(--reader-space-6);
+  padding: 6px 0 6px 28px;
+}
+
+.reader-about-page .sig::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--reader-lamp);
+  box-shadow: 0 0 14px 2px rgba(242, 184, 75, 0.5);
+}
+
+.reader-about-page .sig .label {
+  display: block;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reader-about-page .sig .name {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--reader-text-3xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.reader-about-page .sig .bio {
+  margin-top: 10px;
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-body);
+  line-height: 1.6;
+}
+
+.reader-about-page .sig .note {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #e7dcc6;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-small);
+  line-height: 1.55;
+}
+
+/* ---------- 05:40 Dawn: the light goes the other way ---------- */
+.reader-about-page .chapter-dawn {
+  padding: 104px 0 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #ffffff 0, #eaf1f0 16%, #f3ecd9 62%, #f7dcaa 100%);
+}
+
+.reader-about-page .chapter-dawn .station {
+  top: -2px;
+  left: calc(var(--rail-x) - 13px);
+  width: 26px;
+  height: 26px;
+  border-color: var(--reader-lamp);
+  background: var(--reader-lamp-core);
+}
+
+.reader-about-page .chapter-dawn .station.is-lit {
+  box-shadow: 0 0 0 6px rgba(255, 216, 138, 0.35), 0 0 40px 14px rgba(242, 184, 75, 0.55), 0 0 120px 40px rgba(255, 216, 138, 0.35);
+}
+
+.reader-about-page .return-track,
+.reader-about-page .return-lit {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--rail-x) - 1.5px);
+  z-index: 3;
+  width: 3px;
+  border-radius: 3px 3px 0 0;
+  pointer-events: none;
+}
+
+.reader-about-page .return-track {
+  top: 26px;
+  background: linear-gradient(to top, rgba(246, 196, 122, 0.7), rgba(233, 220, 194, 0.9) 30%, rgba(233, 220, 194, 0.9));
+}
+
+.reader-about-page .return-lit {
+  height: var(--ret, 0px);
+  max-height: calc(100% - 26px);
+  background: linear-gradient(to top, #f6c47a, #ffd88a 50%, #fff2cf);
+  box-shadow: 0 0 10px 1px rgba(246, 196, 122, 0.6), 0 0 30px 6px rgba(255, 216, 138, 0.3);
+  transition: height 120ms linear;
+}
+
+.reader-about-page .return-lit::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf8 0 30%, rgba(255, 226, 170, 0.95) 45%, rgba(246, 196, 122, 0) 72%);
+}
+
+.reader-about-page .return-sun {
+  position: absolute;
+  bottom: -22px;
+  left: calc(var(--rail-x) - 22px);
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf8 0 22%, #ffe2a6 34%, rgba(246, 196, 122, 0.55) 52%, rgba(246, 196, 122, 0) 72%);
+  pointer-events: none;
+}
+
+.reader-about-page .turn {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px 56px;
+  align-items: center;
+}
+
+.reader-about-page .turn-fig .frame {
+  aspect-ratio: 640 / 400;
+  border-radius: var(--reader-radius-xl);
+  box-shadow: 0 40px 80px -50px rgba(12, 26, 30, 0.65);
+}
+
+.reader-about-page .turn-copy .chapter-title {
+  margin-bottom: 22px;
+}
+
+.reader-about-page .turn-copy .chapter-title span,
+.reader-about-page .closing h2 span {
+  color: var(--reader-lamp-ink);
+}
+
+.reader-about-page .gifts {
+  margin-top: 96px;
+}
+
+.reader-about-page .gifts > h3,
+.reader-about-page .onward h3 {
+  margin-bottom: 30px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reader-about-page .gifts ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 48px;
+}
+
+.reader-about-page .gifts li {
+  position: relative;
+  padding-top: 30px;
+}
+
+/* Each gift starts with a short slanting ray, the other way round from the vows' bar of lamplight. */
+.reader-about-page .gifts li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: 12px;
+  background: linear-gradient(to right, rgba(246, 196, 122, 0), #f6c47a 60%, #fff2cf);
+  clip-path: polygon(0 100%, 100% 0, 100% 30%, 8% 100%);
+}
+
+.reader-about-page .gifts h4 {
+  margin-bottom: 10px;
+  font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.reader-about-page .gifts p {
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-body);
   line-height: 1.7;
 }
 
-.reader-scope .reader-about-page .closing-links {
-  display: flex;
-  flex-wrap: wrap;
+.reader-about-page .closing {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 40px 48px;
+  align-items: start;
+  margin-top: 112px;
+  padding-bottom: 120px;
+}
+
+.reader-about-page .closing h2 {
+  font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.reader-about-page .closing .prose {
+  margin-top: 22px;
+}
+
+.reader-about-page .closing .fine {
+  margin-top: 18px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-text);
+  line-height: 1.6;
+}
+
+.reader-about-page .onward {
+  margin-top: 6px;
+}
+
+.reader-about-page .onward h3 {
+  margin-bottom: 12px;
+}
+
+.reader-about-page .onward ul {
+  border-top: 1px solid rgba(165, 113, 74, 0.3);
+}
+
+.reader-about-page .onward ul a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--reader-space-3) var(--reader-space-6);
-  margin-top: var(--reader-space-6);
+  gap: 2px 12px;
+  min-height: 60px;
+  padding: 14px 6px;
+  border-bottom: 1px solid rgba(165, 113, 74, 0.3);
+  color: var(--reader-ink);
+  text-decoration: none;
+  transition: background-color var(--reader-dur-fast) ease;
 }
 
-.reader-scope .reader-about-page .closing-link {
-  margin-top: 0;
+.reader-about-page .onward ul a:hover {
+  background: rgba(255, 255, 255, 0.45);
 }
 
-.reader-scope .reader-about-page .closing-link.primary {
+.reader-about-page .onward ul a b {
+  font-size: var(--reader-fs-lead);
+}
+
+.reader-about-page .onward ul a small {
+  grid-column: 1;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-small);
+}
+
+.reader-about-page .onward ul a svg {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: var(--reader-lamp-ink);
+  transition: transform var(--reader-dur-base);
+}
+
+.reader-about-page .onward ul a:hover svg {
+  transform: translateX(3px);
+}
+
+.reader-about-page .home-link {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 var(--reader-space-6);
-  border-radius: var(--reader-radius-control);
-  background: var(--reader-green);
-  color: var(--reader-paper);
-  font-weight: 650;
-  text-decoration: none;
+  min-height: 44px;
+  margin-top: 14px;
+  color: var(--reader-link);
+  font-size: var(--reader-fs-ui);
+  font-weight: 600;
 }
 
-.reader-scope .reader-about-page .closing-link.primary:hover {
-  background: var(--reader-green-hover);
-}
-
-/* ---------- Reveal on scroll (useRevealOnScroll adds the class only when it can animate) ---------- */
-
-.reader-scope .reader-about-page [data-reveal] {
-  transition: opacity 0.65s ease, transform 0.65s ease;
-}
-
-.reader-scope .reader-about-page .reader-reveal-hidden {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-/* ---------- Tablet ---------- */
-
-@media (max-width: 840px) {
-  .reader-scope .reader-about-page .opening {
-    min-height: auto;
-    padding: var(--reader-space-8) 0 var(--reader-space-9);
-  }
-
-  .reader-scope .reader-about-page .opening-grid {
+/* ---------- Narrow screens ---------- */
+@media (max-width: 1180px) {
+  .reader-about-page .name-grid,
+  .reader-about-page .split,
+  .reader-about-page .closing {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .reader-scope .reader-about-page .opening h1 {
-    font-size: var(--reader-text-5xl);
-  }
-
-  /* One column: the picture sits under the words, nothing to stand level with. */
-  .reader-scope .reader-about-page :is(.opening-copy, .gap-of-light) {
-    align-self: auto;
-  }
-
-  .reader-scope .reader-about-page .gap-of-light {
-    margin-block: 0;
-  }
-
-  /* Under the words, the door is centred: the gap at the column's middle. */
-  .reader-scope .reader-about-page .door-image {
-    left: 50%;
-    width: min(28rem, 120%);
-  }
-
-  .reader-scope .reader-about-page .chapter {
-    padding: var(--reader-space-8) 0;
-  }
-
-  .reader-scope .reader-about-page .closing::before {
-    height: calc(var(--reader-space-8) + 0.7rem);
-  }
-
-  .reader-scope .reader-about-page .split {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--reader-space-5);
-  }
-
-  .reader-scope .reader-about-page .chapter-title {
-    font-size: var(--reader-text-3xl);
-  }
-
-  .reader-scope .reader-about-page .name-copy {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--reader-space-4);
-  }
-
-  .reader-scope .reader-about-page .meanings {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--reader-space-4);
-  }
-
-  .reader-scope .reader-about-page .spirit {
-    margin-top: var(--reader-space-8);
-    font-size: var(--reader-text-3xl);
-  }
-
-  .reader-scope .reader-about-page .priorities ol {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: var(--reader-space-5);
-  }
-
-  .reader-scope .reader-about-page .way-grid {
+  .reader-about-page .turn {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .reader-scope .reader-about-page .way:nth-child(n) {
-    padding: var(--reader-space-5) 0;
-    border-left: 0;
+  .reader-about-page .turn-fig {
+    max-width: 760px;
   }
 
-  .reader-scope .reader-about-page .trust-line {
-    grid-template-columns: 4rem minmax(0, 1fr);
-    row-gap: var(--reader-space-2);
+  .reader-about-page .gifts ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    max-width: 720px;
   }
 
-  .reader-scope .reader-about-page .trust-line p {
-    grid-column: 2;
+  .reader-about-page .vows-head {
+    position: static;
+    margin-bottom: var(--reader-space-2);
   }
 
-  .reader-scope .reader-about-page .closing h2 {
-    font-size: var(--reader-text-4xl);
+  .reader-about-page .name-panel {
+    min-height: 340px;
+  }
+
+  .reader-about-page .person-fig {
+    max-width: 560px;
   }
 }
 
-/* ---------- Phone ---------- */
+@media (max-width: 900px) {
+  .reader-about-page .why-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 @media (max-width: 600px) {
   .reader-scope .reader-about-page {
-    --spine-left: 1rem;
+    --rail-x: 12px;
+    --rail-col: 40px;
   }
 
-  .reader-scope .reader-about-page .shell {
-    width: calc(100% - 2rem);
+  .reader-about-page .hero h1 {
+    font-size: 2.375rem;
   }
 
-  .reader-scope .reader-about-page .chapter-body {
-    padding-left: var(--reader-space-5);
+  .reader-about-page .hero .lead {
+    font-size: var(--reader-fs-body);
   }
 
-  .reader-scope .reader-about-page .chapter-label::before {
-    left: calc(-1 * var(--reader-space-5) - 5px);
+  .reader-about-page .chapter {
+    padding: 72px 0;
   }
 
-  .reader-scope .reader-about-page .opening h1 {
-    font-size: var(--reader-text-4xl);
+  .reader-about-page .chapter + .chapter {
+    padding-top: 56px;
   }
 
-  .reader-scope .reader-about-page .opening-lead {
-    font-size: var(--reader-text-lg);
+  .reader-about-page .chapter-dawn {
+    padding-top: 72px;
   }
 
-  .reader-scope .reader-about-page .name-equation {
-    font-size: var(--reader-text-6xl);
+  .reader-about-page .chapter-title {
+    font-size: var(--reader-text-3xl);
   }
 
-  .reader-scope .reader-about-page :is(.prose, .name-copy, .trust-line p) {
-    font-size: var(--reader-text-md);
+  .reader-about-page .name-panel {
+    min-height: 0;
+    padding: 36px 24px 28px;
+    border-radius: 14px;
   }
 
-  .reader-scope .reader-about-page .prose-lead {
-    font-size: var(--reader-text-lg);
+  .reader-about-page .equation {
+    font-size: clamp(2.75rem, 15vw, 4rem);
   }
 
-  .reader-scope .reader-about-page .spirit {
-    font-size: var(--reader-text-2xl);
-  }
-
-  .reader-scope .reader-about-page .priorities ol {
+  .reader-about-page .glosses {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .reader-scope .reader-about-page .chapter-title {
+  .reader-about-page .spirit {
+    margin-top: 48px;
+  }
+
+  .reader-about-page .vows li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0 26px;
+  }
+
+  .reader-about-page .vows .n {
+    padding: 9px 0 8px;
+  }
+
+  .reader-about-page .vows-head::before {
+    left: -20px;
+    width: 300px;
+  }
+
+  .reader-about-page .sig {
+    padding-left: 26px;
+  }
+
+  .reader-about-page .sig .name {
     font-size: var(--reader-text-2xl);
   }
 
-  .reader-scope .reader-about-page .way h3 {
-    font-size: var(--reader-text-xl);
+  .reader-about-page .gifts {
+    margin-top: 64px;
   }
 
-  .reader-scope .reader-about-page .trust-line {
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: var(--reader-space-2) var(--reader-space-3);
+  .reader-about-page .closing {
+    margin-top: 72px;
+    padding-bottom: 88px;
   }
 
-  .reader-scope .reader-about-page .trust-number {
-    font-size: var(--reader-text-2xl);
-  }
-
-  .reader-scope .reader-about-page .closing h2 {
-    font-size: var(--reader-text-3xl);
+  .reader-about-page .return-sun {
+    bottom: -16px;
+    left: calc(var(--rail-x) - 16px);
+    width: 32px;
+    height: 32px;
   }
 }
 
+/* The line is lit at once and nothing eases in for readers who ask for it. */
 @media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-about-page :is([data-reveal], .door-image) {
-    animation: none;
+  .reader-about-page .journey-lit,
+  .reader-about-page .return-lit,
+  .reader-about-page .station,
+  .reader-about-page .slit {
     transition: none;
   }
 
-  .reader-scope .reader-about-page .reader-reveal-hidden {
+  .reader-about-page .name-panel.reader-reveal-hidden .slit {
     opacity: 1;
     transform: none;
   }

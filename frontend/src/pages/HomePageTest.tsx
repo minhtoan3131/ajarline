@@ -28,6 +28,7 @@ import {
   TOPICS_PATH,
 } from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer, type StubResponse } from '../shared/api/testsupport/StubApiServer'
+import { topicPicture } from '../shared/assets/illustrations'
 
 type ShelfKey = 'topics' | 'series' | 'standalone' | 'news'
 
@@ -94,13 +95,21 @@ async function waitForRequests(api: StubApiServer, count: number): Promise<void>
 const HERO = { level: 1, name: /Hiểu một điều\.\s*Rồi đi tiếp từ đó\./ } as const
 
 const START = { name: 'Bắt đầu từ đâu' } as const
-const SERIES = { name: 'Muốn học có thứ tự' } as const
-const STANDALONE = { name: 'Có một câu hỏi cụ thể' } as const
-const TOPICS = { name: 'Muốn đọc quanh một mảng' } as const
-const NEWS = { name: 'Muốn biết điều gì đang thay đổi' } as const
+const SERIES = { name: 'Khi kiến thức cần thứ tự, nó thành một con đường.' } as const
+const STANDALONE = { name: 'Khi một câu hỏi tự đứng được, nó chỉ cần một chỗ ngồi.' } as const
+const TOPICS = { name: 'Khi muốn tìm theo mảng, kệ sách đã xếp sẵn.' } as const
+const NEWS = { name: 'Nhìn ra ngoài một chút, rồi quay lại bàn.' } as const
+
+/** The label that heads each corner's list, so a test can tell whether the list shows. */
+const BODY_LABEL: Record<Exclude<ShelfKey, never>, string> = {
+  series: 'Series đang có',
+  standalone: 'Bài mới đăng',
+  topics: 'Các chủ đề, xếp theo tên',
+  news: 'Tin mới đăng',
+}
 
 describe('HomePage', () => {
-  it('render_ShouldShowHeroWithTaglineAndSearchAndNoBlocks_WhenAnswersAreStillLoading', () => {
+  it('render_ShouldShowHeroWithTaglineAndSearchAndNoLists_WhenAnswersAreStillLoading', () => {
     vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
 
     renderAppRoute('/')
@@ -110,8 +119,12 @@ describe('HomePage', () => {
       screen.getByText('Học liệu và tin công nghệ bằng tiếng Việt, giải thích đủ chậm cho người mới.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('search')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Đọc câu chuyện Ajarline' })).toHaveAttribute('href', '/about')
-    expect(screen.queryByRole('region', START)).toBeNull()
+    expect(screen.getByRole('link', { name: /Đọc câu chuyện Ajarline/ })).toHaveAttribute('href', '/about')
+    // The words of the four corners are static, so they show while the lists load.
+    expect(screen.getByRole('region', START)).toBeInTheDocument()
+    for (const label of Object.values(BODY_LABEL)) {
+      expect(screen.queryByText(label)).toBeNull()
+    }
     expect(screen.queryByRole('status')).toBeNull()
   })
 
@@ -124,9 +137,13 @@ describe('HomePage', () => {
     const rows = within(way).getByRole('list', { name: 'Các chủ đề' })
     expect(within(rows).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
     expect(within(rows).getByRole('link', { name: 'Spring Boot' })).toHaveAttribute('href', '/topics/spring-boot')
-    expect(within(rows).getAllByRole('link')).toHaveLength(2)
+    // The two Topics, then the dashed tile that leads to the whole shelf.
+    expect(within(rows).getAllByRole('link')).toHaveLength(3)
+    expect(within(rows).getByRole('link', { name: /Tất cả chủ đề/ })).toHaveAttribute('href', '/topics')
     expect(within(way).getByRole('link', { name: 'Xem tất cả chủ đề' })).toHaveAttribute('href', '/topics')
-    expect(within(screen.getByRole('region', START)).getByText('Bốn cách đọc Ajarline, tùy điều bạn đang cần.')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', START)).getByText(/Ajarline có bốn góc, mỗi góc một kiểu nội dung/),
+    ).toBeInTheDocument()
   })
 
   it('render_ShouldKeepTheHeroFreeOfTopics_WhenTopicsExist', async () => {
@@ -152,8 +169,8 @@ describe('HomePage', () => {
       '02ExecutorService',
     ])
     expect(within(path).getByRole('link', { name: 'ExecutorService' })).toHaveAttribute('href', '/modules/executor')
-    expect(within(way).getByText(/^Cập nhật/)).toHaveTextContent('Cập nhật 1 tháng 11, 2026 · 2 Module')
-    expect(within(way).getByRole('link', { name: 'Xem tất cả Series' })).toHaveAttribute('href', '/series')
+    expect(within(way).getByText(/Cập nhật/)).toHaveTextContent('2 Module · Cập nhật 1 tháng 11, 2026')
+    expect(within(way).getByRole('link', { name: 'Học theo Series' })).toHaveAttribute('href', '/series')
     expect(screen.queryByText(/nổi bật|đề xuất/i)).toBeNull()
   })
 
@@ -169,6 +186,21 @@ describe('HomePage', () => {
     const rows = await screen.findByRole('list', { name: 'Các Series' })
     expect(within(rows).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute('href', '/series/java-concurrency')
     expect(within(rows).getByRole('link', { name: 'Spring Data' })).toHaveAttribute('href', '/series/spring-data')
+  })
+
+  it('render_ShouldCoverASeriesWithThePictureOfItsFirstTopic_WhenSeriesHasNoCover', async () => {
+    stubHome({
+      series: jsonResponse(
+        200,
+        seriesCollectionResponse([seriesSummary({ topics: [SPRING_TOPIC_REF, JAVA_TOPIC_REF] })], { size: SIZE.series }),
+      ),
+    })
+
+    renderAppRoute('/')
+
+    const way = await screen.findByRole('region', SERIES)
+    const card = (await within(way).findByRole('link', { name: 'Java Concurrency' })).closest('li')
+    expect(card?.querySelector('img')).toHaveAttribute('src', topicPicture(SPRING_TOPIC_REF.slug))
   })
 
   it('render_ShouldKeepTheSeriesWithoutPathAndWithoutError_WhenSeriesDetailsFail', async () => {
@@ -199,42 +231,42 @@ describe('HomePage', () => {
       '/articles?standalone=true',
     )
     const news = screen.getByRole('region', NEWS)
-    const newest = within(news).getByRole('list', { name: 'Tin mới đăng' })
-    expect(within(newest).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute('href', '/news/spring-boot-4-1')
-    expect(newest).toHaveTextContent('04.11.2026')
+    expect(within(news).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute('href', '/news/spring-boot-4-1')
+    expect(news).toHaveTextContent('04.11.2026')
     expect(within(news).getByRole('link', { name: 'Xem tất cả tin công nghệ' })).toHaveAttribute('href', '/news')
     expect(within(news).queryByText(/Nguồn/)).toBeNull()
   })
 
-  it.each<[ShelfKey, 'region', { name: string }]>([
-    ['series', 'region', SERIES],
-    ['standalone', 'region', STANDALONE],
-    ['topics', 'region', TOPICS],
-    ['news', 'region', NEWS],
-  ])('render_ShouldHideBlock_WhenAnswerIsEmpty (%s)', async (key, role, block) => {
+  it.each<[ShelfKey, { name: string }]>([
+    ['series', SERIES],
+    ['standalone', STANDALONE],
+    ['topics', TOPICS],
+    ['news', NEWS],
+  ])('render_ShouldKeepTheWordsAndHideTheList_WhenAnswerIsEmpty (%s)', async (key, corner) => {
     const api = stubHome({ [key]: EMPTY[key] })
 
     renderAppRoute('/')
 
     await waitForRequests(api, key === 'series' ? 4 : 5)
-    expect(screen.queryByRole(role, block)).toBeNull()
+    // The corner still says what it is and where to go; only its list is gone.
+    expect(screen.getByRole('region', corner)).toBeInTheDocument()
+    expect(screen.queryByText(BODY_LABEL[key])).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('render_ShouldNumberTheWaysInTheOrderTheyShow_WhenOneWayIsEmpty', async () => {
+  it('render_ShouldKeepTheOtherCornersFull_WhenOneAnswerIsEmpty', async () => {
     const api = stubHome({ series: EMPTY.series })
 
     renderAppRoute('/')
 
-    const standalone = await screen.findByRole('region', STANDALONE)
+    await screen.findByText(BODY_LABEL.standalone)
     await waitForRequests(api, 4)
-    expect(within(standalone).getByText('01')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', TOPICS)).getByText('02')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', NEWS)).getByText('03')).toBeInTheDocument()
-    expect(screen.getByText('Ba cách đọc Ajarline, tùy điều bạn đang cần.')).toBeInTheDocument()
+    expect(screen.getByText(BODY_LABEL.topics)).toBeInTheDocument()
+    expect(screen.getByText(BODY_LABEL.news)).toBeInTheDocument()
+    expect(screen.queryByText(BODY_LABEL.series)).toBeNull()
   })
 
-  it('render_ShouldShowNoBlock_WhenEveryAnswerIsEmpty', async () => {
+  it('render_ShouldShowTheFourCornersWithoutLists_WhenEveryAnswerIsEmpty', async () => {
     const api = stubHome(EMPTY)
 
     renderAppRoute('/')
@@ -243,7 +275,19 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', HERO)).toBeInTheDocument()
     expect(screen.getByRole('search')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('region', START)).toBeNull()
+    expect(screen.getByRole('region', START)).toBeInTheDocument()
+    for (const corner of [SERIES, STANDALONE, TOPICS, NEWS]) {
+      expect(screen.getByRole('region', corner)).toBeInTheDocument()
+    }
+  })
+
+  it('render_ShouldListWhatIsNotHere_WhenHomeOpens', () => {
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => {}))
+
+    renderAppRoute('/')
+
+    const nots = screen.getByRole('list', { name: 'Những thứ không có ở Ajarline' })
+    expect(within(nots).getAllByRole('listitem')).toHaveLength(6)
   })
 
   it('render_ShouldKeepOtherBlocks_WhenOnlyNewsFails', async () => {
