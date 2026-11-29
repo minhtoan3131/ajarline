@@ -1,4 +1,6 @@
-import { formatReaderDate } from '../../../shared/lib/formatReaderDate'
+import type { ReactNode } from 'react'
+
+import { formatReaderWeekdayDate } from '../../../shared/lib/formatReaderDate'
 import { ExternalLink } from '../../content-rendering/ExternalLink'
 import { safeLinkHref } from '../../content-rendering/urlPolicy'
 import type { NewsSource } from '../model/publicNews'
@@ -7,8 +9,10 @@ import type { NewsSource } from '../model/publicNews'
  * Where a News item came from: the main way for the reader to check it. The
  * source name is a link only when its URL passes the URL policy. A URL that
  * does not pass is neither linked nor shown. The styles are in NewsPage.css.
+ *
+ * @param children facts about the Ajarline item, shown under the source
  */
-export function NewsSourceBlock({ source }: { source: NewsSource }) {
+export function NewsSourceBlock({ source, children }: { source: NewsSource; children?: ReactNode }) {
   const href = safeLinkHref(source.url)
 
   return (
@@ -19,9 +23,15 @@ export function NewsSourceBlock({ source }: { source: NewsSource }) {
       {href !== null && <p className="source-url">{href}</p>}
       {source.publishedAt !== null && (
         <p className="source-date">
-          Nguồn đăng ngày <time dateTime={source.publishedAt}>{formatReaderDate(source.publishedAt)}</time>
+          Nguồn đăng ngày <time dateTime={source.publishedAt}>{formatReaderWeekdayDate(source.publishedAt)}</time>
         </p>
       )}
+      {href !== null && (
+        <ExternalLink className="source-read" href={href}>
+          Đọc bản gốc
+        </ExternalLink>
+      )}
+      {children}
     </section>
   )
 }

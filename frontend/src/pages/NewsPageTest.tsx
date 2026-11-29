@@ -68,10 +68,9 @@ describe('NewsPage', () => {
 
     renderAppRoute('/news/spring-boot-4-1')
 
-    const day = (await screen.findByText('04')).closest('time')
-    expect(day).toHaveAttribute('dateTime', '2026-11-03T20:00:00Z')
-    expect(day).toHaveTextContent('04tháng 11, 2026Thứ Tư')
-    expect(screen.queryByRole('complementary')).toBeNull()
+    const line = await screen.findByText(/^Đăng/)
+    expect(line).toHaveTextContent('Đăng Thứ Tư, 04.11.2026')
+    expect(line.querySelector('time')).toHaveAttribute('dateTime', '2026-11-03T20:00:00Z')
   })
 
   it('render_ShouldShowTopicsOnceAboveTitle_WhenNewsHasTopics', async () => {
@@ -82,7 +81,8 @@ describe('NewsPage', () => {
     const title = await screen.findByRole('heading', { level: 1, name: 'Spring Boot 4.1 ra mắt' })
     const tags = screen.getByRole('list', { name: 'Chủ đề của tin' })
     expect(tags.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getAllByRole('link', { name: 'Java' })).toHaveLength(1)
+    const source = screen.getByRole('region', { name: 'Nguồn gốc' })
+    expect(within(source).getByRole('link', { name: 'Java' })).toHaveAttribute('href', '/topics/java')
     expect(screen.queryByRole('region', { name: 'Chủ đề liên quan' })).toBeNull()
   })
 
@@ -139,7 +139,7 @@ describe('NewsPage', () => {
 
     renderAppRoute('/news/spring-boot-4-1')
 
-    expect(await screen.findByText(/^Cập nhật/)).toHaveTextContent(/Cập nhật\s+6 tháng 11/)
+    expect(await screen.findByText(/^Cập nhật/)).toHaveTextContent('Cập nhật Thứ Sáu, 06.11.2026')
   })
 
   it('render_ShouldNotShowUpdatedDate_WhenUpdatedOnSameDay', async () => {
@@ -151,7 +151,7 @@ describe('NewsPage', () => {
     expect(screen.queryByText(/Cập nhật/)).toBeNull()
   })
 
-  it('render_ShouldKeepAttributionOutOfSourceBlockAndSourceNameAsText_WhenNewsIsShown', async () => {
+  it('render_ShouldKeepAttributionOutOfSourceBlockAndLinkSourceInHeader_WhenNewsIsShown', async () => {
     stubNews(publicNews())
 
     renderAppRoute('/news/spring-boot-4-1')
@@ -161,8 +161,11 @@ describe('NewsPage', () => {
     expect(source).not.toHaveTextContent(EDITORIAL_PROFILE.responsibilityLabel)
     const headerLine = screen.getByText(/^Theo/)
     expect(headerLine).toHaveTextContent('Theo Spring Blog')
-    expect(headerLine.closest('a')).toBeNull()
-    expect(within(headerLine).queryByRole('link')).toBeNull()
+    expect(within(headerLine).getByRole('link', { name: 'Spring Blog (mở trong tab mới)' })).toHaveAttribute(
+      'href',
+      'https://spring.io/blog/spring-boot-4-1',
+    )
+    expect(within(source).getByRole('link', { name: 'Đọc bản gốc (mở trong tab mới)' })).toBeInTheDocument()
   })
 
   it('render_ShouldPlaceSourceBlockAfterBody_WhenNewsIsShown', async () => {
@@ -196,7 +199,7 @@ describe('NewsPage', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Điểm mới' })).toBeInTheDocument()
     const source = screen.getByRole('region', { name: 'Nguồn gốc' })
-    expect(within(source).queryByRole('link')).toBeNull()
+    expect(screen.queryByRole('link', { name: /Spring Blog|Đọc bản gốc/ })).toBeNull()
     expect(within(source).getByText('Spring Blog')).toBeInTheDocument()
     expect(source).not.toHaveTextContent('javascript')
     expect(within(source).queryByText(/Nguồn đăng/)).toBeNull()
@@ -228,7 +231,8 @@ describe('NewsPage', () => {
       .install()
     const user = userEvent.setup()
     renderAppRoute('/news/spring-boot-4-1')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được tin do lỗi kết nối hoặc máy chủ.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được tin')
+    expect(screen.getByRole('heading', { level: 1, name: 'Không tải được tin' })).toBeInTheDocument()
     expect(screen.queryByText('Nội dung này không khả dụng hoặc không tồn tại.')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Thử lại' }))

@@ -32,9 +32,15 @@ const READER_DATE_PARTS = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh',
 })
 
-/** Day, month, year and weekday of an ISO-8601 instant, in Vietnam time. Used by the date card of the News page. */
+/** Day, month, year and weekday of an ISO-8601 instant, in Vietnam time. Used to group News by month. */
 export function readerDateParts(iso: string): { day: string; month: string; year: string; weekday: string } {
   const parts = READER_DATE_PARTS.formatToParts(new Date(iso))
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? ''
   return { day: part('day'), month: part('month'), year: part('year'), weekday: part('weekday') }
+}
+
+/** Weekday and compact date, "Thứ Bảy, 22.11.2026", in Vietnam time. Used by the News pages. */
+export function formatReaderWeekdayDate(iso: string): string {
+  const { weekday } = readerDateParts(iso)
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${formatReaderShortDate(iso)}`
 }

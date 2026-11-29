@@ -1,0 +1,264 @@
+/*
+ * Shared pieces of News Index and News (ajarline-kb ux/settled, news-list and
+ * news; ux/reader-foundation.md §7 NewsStory). Set like a front page: white
+ * paper, the display face for headlines, Topics as small capital words, and no
+ * chips, frames or drawn scenes. Breakpoints are 600, 900 and 1180.
+ */
+.reader-news {
+  color: var(--reader-ink);
+  font-size: var(--reader-fs-text);
+  /* Small lines keep the line height of the font; running text sets its own. */
+  line-height: normal;
+  background: var(--reader-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Zero specificity above the class, so Markdown styles keep their own spacing. */
+.reader-news :where(h1, h2, h3, h4, p, ol, ul, figure, dl, dd) {
+  margin: 0;
+}
+
+.reader-news :where(.news-kicker, .crumbs, .tiles, .rows, .side ul, .after-links) {
+  padding: 0;
+  list-style: none;
+}
+
+.reader-news .shell {
+  width: var(--reader-shell);
+  margin-inline: auto;
+}
+
+.reader-news :where(h1, h2, h3, h4) {
+  font-family: var(--reader-font-display);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.reader-news .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Topics of an item ---------- */
+.reader-news .news-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.reader-news .news-kicker a {
+  position: relative;
+  z-index: 2;
+  color: var(--reader-teal-ink);
+  font-size: var(--reader-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.reader-news .news-kicker a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Generated picture: the Topic's drawing on a night frame ---------- */
+.reader-news .news-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--reader-radius-sm);
+  background:
+    radial-gradient(ellipse 60% 70% at 70% 20%, rgba(255, 216, 138, 0.28), rgba(255, 216, 138, 0) 70%),
+    linear-gradient(160deg, #17303a, var(--reader-night-deep) 70%);
+}
+
+.reader-news .news-picture img {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  transition: transform var(--reader-dur-enter) var(--reader-ease);
+}
+
+.reader-news .news-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../../shared/assets/night-grain.svg");
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.reader-news .news-picture-label {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  z-index: 1;
+  color: rgba(255, 242, 207, 0.88);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- One item: the title link covers the whole story ---------- */
+.reader-news .story {
+  position: relative;
+}
+
+.reader-news .story :is(h2, h3, h4) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.reader-news .story :is(h2, h3, h4) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.reader-news .story :is(h2, h3, h4) a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.reader-news .story:hover :is(h2, h3, h4) a {
+  text-decoration: underline;
+  text-decoration-color: rgba(25, 39, 43, 0.35);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.reader-news .story:hover .news-picture img {
+  transform: scale(1.04);
+}
+
+.reader-news .story .summary {
+  margin-top: 10px;
+  color: var(--reader-ink-soft);
+  line-height: 1.6;
+}
+
+.reader-news .story .meta {
+  margin-top: 12px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
+}
+
+/* A section opens with an ink line. */
+.reader-news .section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--reader-ink);
+}
+
+.reader-news .section-head h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* A plain text link or button, underlined by the lamp. */
+.reader-news .news-text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--reader-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--reader-lamp);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.reader-news .news-text-action:hover {
+  color: var(--reader-teal-ink);
+}
+
+/* ---------- Failed and empty states: words only, with a slit before the title ---------- */
+.reader-news .news-note {
+  max-width: 640px;
+  padding-top: 28px;
+  border-top: 1px solid var(--reader-ink);
+}
+
+.reader-news .news-note :is(h1, h2) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.reader-news .news-note :is(h1, h2)::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--reader-lamp);
+  box-shadow: 0 0 10px 2px rgba(242, 184, 75, 0.6);
+}
+
+.reader-news .news-note p {
+  margin: 8px 0 16px;
+  color: var(--reader-ink-soft);
+  line-height: 1.6;
+}
+
+/* ---------- Loading: blocks in the shape of the page ---------- */
+.reader-news .skeleton {
+  border-radius: var(--reader-radius-sm);
+  background: linear-gradient(90deg, #eef1f1, #f8f9f9 50%, #eef1f1);
+  background-size: 200% 100%;
+  animation: news-skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes news-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* On a phone the pictures are small or full width and carry no label. */
+@media (max-width: 600px) {
+  .reader-news .news-picture-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-news .skeleton {
+    animation: none;
+  }
+
+  .reader-news .story:hover .news-picture img {
+    transform: none;
+  }
+}

@@ -391,29 +391,29 @@
   }
 }
 
-/* ---------- Code in an IDE light theme ---------- */
-.reader-learning .md-content .md-code-block {
+/* ---------- Code in an IDE light theme, on the learning pages and on News ---------- */
+:is(.reader-learning, .reader-news) .md-content .md-code-block {
   max-width: none;
   margin: 1.5em 0 1.7em;
 }
 
-.reader-learning .md-content .md-code-toolbar {
+:is(.reader-learning, .reader-news) .md-content .md-code-toolbar {
   border-radius: var(--reader-radius-md) var(--reader-radius-md) 0 0;
   background: var(--reader-code-head);
 }
 
-.reader-learning .md-content .md-code-copy {
+:is(.reader-learning, .reader-news) .md-content .md-code-copy {
   border-color: transparent;
   background: transparent;
   color: var(--reader-muted);
 }
 
-.reader-learning .md-content .md-code-copy:hover {
+:is(.reader-learning, .reader-news) .md-content .md-code-copy:hover {
   background: var(--reader-code-line);
   color: var(--reader-code-ink);
 }
 
-.reader-learning .md-content pre {
+:is(.reader-learning, .reader-news) .md-content pre {
   border-radius: var(--reader-radius-md);
   color: var(--reader-code-ink);
   font-size: var(--reader-fs-small);
@@ -421,19 +421,19 @@
   line-height: 1.7;
 }
 
-.reader-learning .md-content .md-code-block pre {
+:is(.reader-learning, .reader-news) .md-content .md-code-block pre {
   border-radius: 0 0 var(--reader-radius-md) var(--reader-radius-md);
 }
 
-.reader-learning .md-content :not(pre) > code {
+:is(.reader-learning, .reader-news) .md-content :not(pre) > code {
   border: 1px solid var(--reader-code-line);
 }
 
-.reader-learning .md-content .token.comment,
-.reader-learning .md-content .token.prolog { color: var(--reader-syntax-comment); }
-.reader-learning .md-content .token.keyword { color: var(--reader-syntax-keyword); font-weight: 700; }
-.reader-learning .md-content :is(.token.string, .token.char, .token.url, .token.attr-value) { color: var(--reader-syntax-string); font-weight: 700; }
-.reader-learning .md-content .token.annotation { color: var(--reader-syntax-annotation); font-weight: 700; }
-.reader-learning .md-content :is(.token.class-name, .token.builtin, .token.function) { color: var(--reader-syntax-type); font-weight: 700; }
-.reader-learning .md-content :is(.token.number, .token.boolean) { color: var(--reader-syntax-number); font-weight: 700; }
-.reader-learning .md-content :is(.token.property, .token.key, .token.atrule, .token.tag, .token.attr-name, .token.selector, .token.variable, .token.parameter) { color: var(--reader-syntax-keyword); font-weight: 700; }
+:is(.reader-learning, .reader-news) .md-content .token.comment,
+:is(.reader-learning, .reader-news) .md-content .token.prolog { color: var(--reader-syntax-comment); }
+:is(.reader-learning, .reader-news) .md-content .token.keyword { color: var(--reader-syntax-keyword); font-weight: 700; }
+:is(.reader-learning, .reader-news) .md-content :is(.token.string, .token.char, .token.url, .token.attr-value) { color: var(--reader-syntax-string); font-weight: 700; }
+:is(.reader-learning, .reader-news) .md-content .token.annotation { color: var(--reader-syntax-annotation); font-weight: 700; }
+:is(.reader-learning, .reader-news) .md-content :is(.token.class-name, .token.builtin, .token.function) { color: var(--reader-syntax-type); font-weight: 700; }
+:is(.reader-learning, .reader-news) .md-content :is(.token.number, .token.boolean) { color: var(--reader-syntax-number); font-weight: 700; }
+:is(.reader-learning, .reader-news) .md-content :is(.token.property, .token.key, .token.atrule, .token.tag, .token.attr-name, .token.selector, .token.variable, .token.parameter) { color: var(--reader-syntax-keyword); font-weight: 700; }

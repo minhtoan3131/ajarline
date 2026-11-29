@@ -1,33 +1,37 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import '@fontsource/be-vietnam-pro/700.css'
+import '@fontsource/be-vietnam-pro/800.css'
 
+import { Link, useSearchParams } from 'react-router'
+
+import { NewsPicture } from '../features/news-reading/components/NewsPicture'
+import { NewsSearch } from '../features/news-reading/components/NewsSearch'
+import { NewsStateNote } from '../features/news-reading/components/NewsStateNote'
+import { NewsTopics } from '../features/news-reading/components/NewsTopics'
 import type { NewsCollectionPage, NewsSummary } from '../features/news-reading/model/newsCollection'
 import { newsIndexPath, newsPath } from '../features/news-reading/newsRoutes'
 import { useNewsIndex, type NewsIndexState } from '../features/news-reading/useNewsIndex'
-import { searchParamsOf } from '../features/search/model/searchQuery'
-import { formatReaderShortDate, readerDateParts } from '../shared/lib/formatReaderDate'
+import type { PublicTopicRef } from '../features/topic-browsing/model/publicTopic'
+import { topicHomePath } from '../features/topic-browsing/topicRoutes'
+import olderNewsPhoto from '../shared/assets/news-older.jpg'
+import { formatReaderWeekdayDate, readerDateParts } from '../shared/lib/formatReaderDate'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
+import { Breadcrumbs } from '../shared/ui/Breadcrumbs'
 import { Pagination } from '../shared/ui/Pagination'
-import { TopicTags } from '../features/topic-browsing/components/TopicTags'
 import { ReaderPage } from '../shared/ui/ReaderPage'
-import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
+import '../features/news-reading/components/news.css'
 import './NewsIndexPage.css'
 
 const INTRO_LEAD =
   'Thay đổi công nghệ đáng chú ý cho việc học và vận hành thực tế. Mỗi tin được Ajarline tóm tắt ngắn và dẫn về nguồn gốc để bạn tự kiểm chứng.'
-const SEARCH_PATH = '/search'
-/** The Search filter that keeps only News. */
-const NEWS_TYPE = 'news'
-/** Items in columns under the lead on the first page: two rows of three. */
-const BRIEF_COUNT = 6
+/** Items in the grid under the lead on the first page: two rows of three. */
+const TILE_COUNT = 6
 
 /**
- * News Home. News is read by time, so the page is ordered and grouped by the
- * day Ajarline published each item, newest first, as the API sends it.
- * The first page opens like a front page: the newest item large, the next six
- * in columns. Every other item sits in a dated river, under its month.
- * The list comes one page at a time with no total, so the page shows no count.
- * Finding an older item goes through Search, filtered to News.
+ * News Home. News is read by time, so the page is ordered by the day Ajarline
+ * published each item, newest first, as the API sends it. The first page opens
+ * like a front page: the newest item large, then the next six in a grid. Every
+ * other item sits in a dated river, under its month, beside the Topics of the
+ * page. The list comes one page at a time with no total, so there is no count.
  */
 export function NewsIndexPage() {
   const [searchParams] = useSearchParams()
@@ -38,9 +42,10 @@ export function NewsIndexPage() {
   return (
     <ReaderPage width="full">
       <title>Tin công nghệ · Ajarline</title>
-      <div className="reader-news-home">
+      <div className="reader-news reader-news-home">
         <NewsIntro newest={newest} />
         <NewsBody state={state} onRetry={retry} />
+        <OlderNews />
       </div>
     </ReaderPage>
   )
@@ -50,119 +55,136 @@ function NewsIntro({ newest }: { newest?: string }) {
   return (
     <header className="intro">
       <div className="shell intro-grid">
-        <div className="intro-copy">
-          <h1 id="news-index-title">Tin công nghệ</h1>
+        <div>
+          <Breadcrumbs items={[{ label: 'Trang chủ', to: '/' }, { label: 'Tin công nghệ' }]} />
+          <h1>Tin công nghệ</h1>
           <p className="lead">{INTRO_LEAD}</p>
           {newest && (
             <p className="freshness">
-              Tin mới nhất đăng ngày <time dateTime={newest}>{formatReaderShortDate(newest)}</time>
+              <span aria-hidden="true" className="slit" />
+              <span>
+                Tin mới nhất đăng ngày <time dateTime={newest}>{formatReaderWeekdayDate(newest)}</time>
+              </span>
             </p>
           )}
         </div>
-        <NewsSearch />
+        <NewsSearch
+          name="Tìm trong tin công nghệ"
+          placeholder="Ví dụ: Spring Boot"
+          hint="Kết quả chỉ gồm tin. Ở trang Tìm kiếm, bỏ lọc để tìm cả bài viết và Series."
+        />
       </div>
     </header>
-  )
-}
-
-/** Sends the words to Search with the News filter on. A blank text goes nowhere. */
-function NewsSearch() {
-  const navigate = useNavigate()
-  const [text, setText] = useState('')
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const q = text.trim()
-    if (q === '') {
-      return
-    }
-    void navigate({ pathname: SEARCH_PATH, search: searchParamsOf({ q, typesParam: NEWS_TYPE }).toString() })
-  }
-
-  return (
-    <form className="news-search" role="search" aria-label="Tìm trong tin công nghệ" onSubmit={submit}>
-      <label htmlFor="news-search-input">Tìm một tin cũ hơn</label>
-      <div className="news-search-row">
-        <input
-          id="news-search-input"
-          type="search"
-          name="q"
-          placeholder="Ví dụ: Spring Boot"
-          autoComplete="off"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-        <button type="submit">Tìm tin</button>
-      </div>
-      <p className="news-search-hint">Kết quả chỉ gồm tin. Ở trang Tìm kiếm, bỏ lọc để tìm cả bài viết và Series.</p>
-    </form>
   )
 }
 
 function NewsBody({ state, onRetry }: { state: NewsIndexState; onRetry: () => void }) {
   switch (state.status) {
     case 'loading':
-      return (
-        <StateFrame>
-          <ReaderStateBlock kind="loading" text="Đang tải danh sách tin…" compact />
-        </StateFrame>
-      )
+      return <NewsSkeleton />
     case 'failed':
       return (
-        <StateFrame>
-          <ReaderStateBlock
-            kind="error"
-            text="Không tải được danh sách tin do lỗi kết nối hoặc máy chủ."
-            onRetry={onRetry}
-            compact
-          />
-        </StateFrame>
+        <div className="news-state">
+          <div className="shell">
+            <NewsStateNote
+              failed
+              title="Không tải được danh sách tin"
+              text="Có lỗi kết nối hoặc máy chủ. Thử tải lại; trong lúc chờ, ô “Tìm một tin cũ hơn” vẫn dùng được."
+            >
+              <button type="button" className="news-text-action" onClick={onRetry}>
+                Thử lại
+              </button>
+            </NewsStateNote>
+          </div>
+        </div>
       )
     case 'found':
       return <NewsCollection collection={state.collection} />
   }
 }
 
-function StateFrame({ children }: { children: ReactNode }) {
+function NewsSkeleton() {
   return (
-    <div className="news-state">
-      <div className="shell">{children}</div>
-    </div>
+    <>
+      <p className="visually-hidden" role="status">
+        Đang tải danh sách tin…
+      </p>
+      <div aria-hidden="true" className="news-loading">
+        <div className="shell">
+          <div className="skeleton-hero">
+            <div className="skeleton skeleton-picture" />
+            <div>
+              <div className="skeleton skeleton-label" />
+              <div className="skeleton skeleton-title" />
+              <div className="skeleton skeleton-line" />
+              <div className="skeleton skeleton-line" />
+            </div>
+          </div>
+          <ul className="tiles">
+            {[0, 1, 2].map((index) => (
+              <li key={index}>
+                <div className="skeleton skeleton-picture" />
+                <div className="skeleton skeleton-label" />
+                <div className="skeleton skeleton-title" />
+                <div className="skeleton skeleton-line" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </>
   )
 }
 
 function NewsCollection({ collection }: { collection: NewsCollectionPage }) {
-  const { items, page } = collection
+  const { items, page, hasMore } = collection
   if (items.length === 0) {
     return (
-      <StateFrame>
-        {page === 0 ? (
-          <ReaderStateBlock kind="empty" text="Chưa có tin nào được công khai." compact />
-        ) : (
-          <ReaderStateBlock kind="empty" text="Trang này không còn nội dung." compact>
-            <Link to={newsIndexPath()}>Về trang đầu</Link>
-          </ReaderStateBlock>
-        )}
-      </StateFrame>
+      <div className="news-state">
+        <div className="shell">
+          {page === 0 ? (
+            <NewsStateNote
+              title="Chưa có tin nào được công khai"
+              text="Tin đầu tiên sẽ xuất hiện ở đây. Trong lúc chờ, các chủ đề và Series vẫn đọc được."
+            >
+              <Link className="news-text-action" to="/topics">
+                Xem các chủ đề
+              </Link>
+            </NewsStateNote>
+          ) : (
+            <NewsStateNote title="Trang này không còn nội dung" text="Danh sách tin đã hết trước trang này.">
+              <Link className="news-text-action" to={newsIndexPath()}>
+                Về trang đầu
+              </Link>
+            </NewsStateNote>
+          )}
+        </div>
+      </div>
     )
   }
-  const opensWithLatest = page === 0
-  const latest = opensWithLatest ? items.slice(0, 1 + BRIEF_COUNT) : []
-  const river = items.slice(latest.length)
-  const paged = page > 0 || collection.hasMore
+  const front = page === 0 ? items.slice(0, 1 + TILE_COUNT) : []
+  const river = items.slice(front.length)
+  const paged = page > 0 || hasMore
 
   return (
     <>
-      {latest.length > 0 && <LatestBand lead={latest[0]} briefs={latest.slice(1)} />}
+      {front.length > 0 && <LeadStory news={front[0]} />}
+      {front.length > 1 && <Tiles items={front.slice(1)} />}
       {(river.length > 0 || paged) && (
         <div className="river-wrap">
           <div className="shell">
-            {river.length > 0 && <NewsRiver items={river} />}
-            {paged && (
-              <div className="news-end">
-                <Pagination page={page} hasMore={collection.hasMore} pathOf={newsIndexPath} />
+            {river.length > 0 && (
+              <div className="section-head">
+                <h2 id="news-river-title">{page === 0 ? 'Tin trước đó' : `Tin trang ${page + 1}`}</h2>
               </div>
             )}
+            <div className="river-grid">
+              <div className="river-main">
+                {river.length > 0 && <NewsRiver items={river} />}
+                <Pagination page={page} hasMore={hasMore} pathOf={newsIndexPath} />
+              </div>
+              {river.length > 0 && <PageTopics items={items} />}
+            </div>
           </div>
         </div>
       )}
@@ -170,56 +192,58 @@ function NewsCollection({ collection }: { collection: NewsCollectionPage }) {
   )
 }
 
-/**
- * The first screen of News, set like a front page: the newest item in a
- * tinted block, then the next ones in columns divided by hairlines.
- * Size follows time only; there is no "featured" label.
- */
-function LatestBand({ lead, briefs }: { lead: NewsSummary; briefs: NewsSummary[] }) {
+/** The newest item, large. Size follows time only; there is no "featured" label. */
+function LeadStory({ news }: { news: NewsSummary }) {
+  return (
+    <section aria-label="Tin mới nhất" className="hero">
+      <div className="shell">
+        <article className="story">
+          <NewsPicture topics={news.topics} eager />
+          <div>
+            <NewsTags news={news} />
+            <h2>
+              <Link to={newsPath(news.slug)}>{news.title}</Link>
+            </h2>
+            <p className="summary">{news.summary}</p>
+            <DateLine iso={news.publishedAt} />
+          </div>
+        </article>
+      </div>
+    </section>
+  )
+}
+
+function Tiles({ items }: { items: NewsSummary[] }) {
   return (
     <section aria-labelledby="news-latest-title" className="latest">
       <div className="shell">
-        <h2 id="news-latest-title" className="section-title">
-          Mới đăng
-        </h2>
-        <article className="lead-story">
-          <div className="lead-main">
-            <NewsTags news={lead} />
-            <h3>
-              <Link to={newsPath(lead.slug)}>{lead.title}</Link>
-            </h3>
-          </div>
-          <div className="lead-side">
-            <p className="summary">{lead.summary}</p>
-            <DateLine iso={lead.publishedAt} />
-          </div>
-        </article>
-        {briefs.length > 0 && (
-          <ul aria-label="Các tin mới khác" className="briefs">
-            {briefs.map((news) => (
-              <li key={news.id} className="brief">
+        <div className="section-head">
+          <h2 id="news-latest-title">Mới đăng</h2>
+        </div>
+        <ul aria-label="Các tin mới khác" className="tiles">
+          {items.map((news) => (
+            <li key={news.id} className="story">
+              <NewsPicture topics={news.topics} />
+              <div>
                 <NewsTags news={news} />
                 <h3>
                   <Link to={newsPath(news.slug)}>{news.title}</Link>
                 </h3>
                 <p className="summary">{news.summary}</p>
                 <DateLine iso={news.publishedAt} />
-              </li>
-            ))}
-          </ul>
-        )}
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
 }
 
-/** The other items, grouped by the month Ajarline published them; each row keeps its own day. */
+/** The other items, grouped by the month Ajarline published them. */
 function NewsRiver({ items }: { items: NewsSummary[] }) {
   return (
     <section aria-labelledby="news-river-title" className="river">
-      <h2 id="news-river-title" className="section-title">
-        Tin trước đó
-      </h2>
       {monthGroupsOf(items).map((group) => (
         <section key={group.key} aria-labelledby={`month-${group.key}`} className="month">
           <h3 id={`month-${group.key}`} className="month-title">
@@ -227,7 +251,17 @@ function NewsRiver({ items }: { items: NewsSummary[] }) {
           </h3>
           <ul aria-label={`Các tin ${group.label.toLowerCase()}`} className="rows">
             {group.items.map((news) => (
-              <NewsRow key={news.id} news={news} />
+              <li key={news.id} className="row story">
+                <div>
+                  <NewsTags news={news} />
+                  <h4>
+                    <Link to={newsPath(news.slug)}>{news.title}</Link>
+                  </h4>
+                  <p className="summary">{news.summary}</p>
+                  <DateLine iso={news.publishedAt} />
+                </div>
+                <NewsPicture topics={news.topics} />
+              </li>
             ))}
           </ul>
         </section>
@@ -236,41 +270,85 @@ function NewsRiver({ items }: { items: NewsSummary[] }) {
   )
 }
 
-function NewsRow({ news }: { news: NewsSummary }) {
-  const { day, month, weekday } = readerDateParts(news.publishedAt)
+/** Every Topic of the items on this page, once each, as ways to read around one of them. */
+function PageTopics({ items }: { items: NewsSummary[] }) {
+  const topics = distinctTopicsOf(items)
+  if (topics.length === 0) {
+    return null
+  }
   return (
-    <li className="row">
-      <time className="row-date" dateTime={news.publishedAt}>
-        <span className="row-day">
-          {day}.{month}
-        </span>
-        <span className="row-weekday">{capitalize(weekday)}</span>
-      </time>
-      <div className="row-copy">
-        <NewsTags news={news} />
-        <h4>
-          <Link to={newsPath(news.slug)}>{news.title}</Link>
-        </h4>
-        <p className="summary">{news.summary}</p>
-      </div>
-    </li>
+    <aside aria-labelledby="news-topics-title" className="side">
+      <h2 id="news-topics-title">Chủ đề trên trang này</h2>
+      <ul>
+        {topics.map((topic) => (
+          <li key={topic.id}>
+            <Link to={topicHomePath(topic.slug)}>
+              <span>{topic.name}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p>Mỗi chủ đề gom mọi tin của nó, cùng bài viết và Series liên quan.</p>
+    </aside>
   )
 }
 
-/** Weekday and full date: "Thứ Bảy, 22.11.2026". */
-function DateLine({ iso }: { iso: string }) {
-  const { weekday } = readerDateParts(iso)
+/**
+ * The end of the page: the way to older items, and onward. Its picture is a
+ * photo kept in the app (from Unsplash), so the page never calls another site.
+ */
+function OlderNews() {
   return (
-    <p className="date-line">
-      <time dateTime={iso}>
-        {capitalize(weekday)}, {formatReaderShortDate(iso)}
-      </time>
+    <section aria-labelledby="news-older-title" className="after">
+      <div className="shell after-grid">
+        <figure className="after-scene">
+          <img
+            alt="Chồng báo giấy xếp nghiêng, chụp cận gáy báo"
+            decoding="async"
+            height="733"
+            loading="lazy"
+            src={olderNewsPhoto}
+            width="1100"
+          />
+          <figcaption>Ảnh: Unsplash</figcaption>
+        </figure>
+        <div>
+          <h2 id="news-older-title">Tìm một tin cũ hơn</h2>
+          <p>Gõ tên công nghệ hay sự kiện; trang Tìm kiếm mở sẵn bộ lọc Tin.</p>
+          <NewsSearch name="Tìm tin cũ" placeholder="Ví dụ: PostgreSQL 18" hideLabel />
+          <ul className="after-links">
+            <li>
+              <Link to="/topics">Tin theo chủ đề</Link>
+            </li>
+            <li>
+              <Link to="/series">Học có thứ tự với Series</Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function DateLine({ iso }: { iso: string }) {
+  return (
+    <p className="meta">
+      <time dateTime={iso}>{formatReaderWeekdayDate(iso)}</time>
     </p>
   )
 }
 
 function NewsTags({ news }: { news: NewsSummary }) {
-  return <TopicTags topics={news.topics} label={`Chủ đề của ${news.title}`} />
+  return <NewsTopics topics={news.topics} label={`Chủ đề của ${news.title}`} />
+}
+
+function distinctTopicsOf(items: NewsSummary[]): PublicTopicRef[] {
+  const byId = new Map<string, PublicTopicRef>()
+  for (const topic of items.flatMap((news) => news.topics)) {
+    byId.set(topic.id, topic)
+  }
+  return [...byId.values()]
 }
 
 interface MonthGroup {
@@ -293,8 +371,4 @@ function monthGroupsOf(items: NewsSummary[]): MonthGroup[] {
     }
   }
   return groups
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
