@@ -1,5 +1,7 @@
 package vn.io.ajarline.retrieval.application;
 
+import vn.io.ajarline.retrieval.query.ExpressionNormalizer;
+
 /**
  * Holds one expression that already passed the Concept policy.
  *

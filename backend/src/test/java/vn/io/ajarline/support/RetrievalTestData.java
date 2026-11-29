@@ -3,7 +3,7 @@ package vn.io.ajarline.support;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.io.ajarline.retrieval.application.EditableConcept;
 import vn.io.ajarline.retrieval.application.ExpressionDraft;
-import vn.io.ajarline.retrieval.application.ExpressionNormalizer;
+import vn.io.ajarline.retrieval.query.ExpressionNormalizer;
 import vn.io.ajarline.retrieval.application.NewConcept;
 
 import java.time.OffsetDateTime;

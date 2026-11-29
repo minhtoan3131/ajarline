@@ -1,4 +1,4 @@
-package vn.io.ajarline.retrieval.application;
+package vn.io.ajarline.retrieval.query;
 
 import org.junit.jupiter.api.Test;
 
@@ -62,5 +62,11 @@ class ExpressionNormalizerTest {
     void normalize_ShouldFail_WhenTextIsNull() {
         assertThatThrownBy(() -> ExpressionNormalizer.normalize(null))
                 .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void normalizeKeepingCase_ShouldKeepLetterCase_WhenTextHasExtraSpaces() {
+        assertThat(ExpressionNormalizer.normalizeKeepingCase("  Spring \t Boot "))
+                .isEqualTo("Spring Boot");
     }
 }

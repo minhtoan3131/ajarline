@@ -6,6 +6,7 @@ import vn.io.ajarline.retrieval.contract.ConceptExpressionInput;
 import vn.io.ajarline.retrieval.contract.ConceptFailureCode;
 import vn.io.ajarline.retrieval.contract.ConceptOperationException;
 import vn.io.ajarline.retrieval.contract.ConceptUpdateInput;
+import vn.io.ajarline.retrieval.query.ExpressionNormalizer;
 
 import java.util.ArrayList;
 import java.util.HashSet;
