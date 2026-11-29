@@ -6983,6 +6983,54 @@
             }
           ],
           "description": "Anonymous browsing of public content."
+        },
+        {
+          "name": "Public Search",
+          "item": [
+            {
+              "name": "Search public Ajarline content",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=string&types=article&page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "string"
+                    },
+                    {
+                      "key": "types",
+                      "value": "article"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Cross-content search over public Article, Module, Series and News. Explicit types are a hard constraint. No total counts or ranking internals are returned."
+              },
+              "response": []
+            }
+          ]
         }
       ]
     },
@@ -15676,6 +15724,729 @@
                   "  '22': 204, '23': 200, '24': 201, '25': 409, '26': 422, '27': 422, '28': 200,",
                   "  '29': 200, '30': 200, '31': 200, '32': 204, '33': 404, '34': 204, '35': 401,",
                   "  '36': 401,",
+                  "};",
+                  "const step = pm.info.requestName.slice(0, 2);",
+                  "if (expected[step] !== undefined) {",
+                  "  pm.test(`${pm.info.requestName} → ${expected[step]}`, () => {",
+                  "    pm.response.to.have.status(expected[step]);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V07 · Search the index",
+          "item": [
+            {
+              "name": "01 · Get CSRF token",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/v1/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "v1",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 · Login",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"username\":\"{{username}}\",\"password\":\"{{password}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/v1/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "v1",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "03 · Get new CSRF token",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/v1/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "v1",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 · Create article",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"Zephyrkit: bộ nhớ đệm cho ứng dụng demo\",\"slug\":\"{{searchSlug}}\",\"summary\":\"Mở bộ nhớ đệm an toàn bằng thư viện giả lập Zephyrkit.\",\"bodyMarkdown\":\"## Mở bộ đệm với `Zephyr.openCache`\\n\\nGọi `Zephyr.openCache` một lần khi ứng dụng khởi động.\\n\\n```java\\nZephyrLoader loader = new ZephyrLoader();\\n```\\n\\n_Nội dung demo, không phải nội dung thật._\",\"moduleId\":null,\"position\":null,\"topicIds\":[]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/v1/articles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "v1",
+                    "articles"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 · Search (draft)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=Zephyrkit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Zephyrkit"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 · Publish",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/v1/content/{{articleId}}/publish",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "v1",
+                    "content",
+                    "{{articleId}}",
+                    "publish"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "07 · Search (accented)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=bộ nhớ đệm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "bộ nhớ đệm"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "08 · Search (no accents)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=bo nho dem",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "bo nho dem"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "09 · Search (technical name)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=Zephyr.openCache",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Zephyr.openCache"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "10 · Search (part of name)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=openCache",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "openCache"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "11 · Search (code block only)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=ZephyrLoader",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "ZephyrLoader"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "12 · Search (alias, before)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=quokkastore",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "quokkastore"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "13 · Create concept",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"key\":\"{{searchConceptKey}}\",\"displayName\":\"Zephyrkit\",\"description\":\"Từ vựng demo cho Search.\",\"active\":true,\"expressions\":[{\"expression\":\"quokkastore\",\"languageHint\":\"technical\",\"autoExpand\":true},{\"expression\":\"Zephyrkit\",\"languageHint\":\"technical\",\"autoExpand\":true}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/v1/concepts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "v1",
+                    "concepts"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "14 · Search (alias)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=quokkastore",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "quokkastore"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "15 · Search (type filter)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=Zephyrkit&types=news",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Zephyrkit"
+                    },
+                    {
+                      "key": "types",
+                      "value": "news"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "16 · Search (past last page)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=Zephyrkit&page=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Zephyrkit"
+                    },
+                    {
+                      "key": "page",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "17 · Search (weak match)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=nuôi cá koi",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "nuôi cá koi"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "18 · Search (bad type)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=Zephyrkit&types=video",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Zephyrkit"
+                    },
+                    {
+                      "key": "types",
+                      "value": "video"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "19 · Get article",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/v1/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "v1",
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "20 · Update article",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"Zephyrkit: bộ nhớ đệm cho ứng dụng demo\",\"slug\":\"{{searchSlug}}\",\"summary\":\"Mở bộ nhớ đệm an toàn bằng thư viện giả lập Zephyrkit.\",\"bodyMarkdown\":\"## Mở bộ đệm với `Zephyr.openStore`\\n\\nGọi `Zephyr.openStore` một lần khi ứng dụng khởi động.\\n\\n```java\\nZephyrLoader loader = new ZephyrLoader();\\n```\\n\\n_Nội dung demo, không phải nội dung thật._\",\"moduleId\":null,\"position\":null,\"topicIds\":[]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/v1/articles/{{articleId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "v1",
+                    "articles",
+                    "{{articleId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "21 · Search (old name)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=openCache",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "openCache"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "22 · Search (new name)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=openStore",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "openStore"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "23 · Unpublish",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/v1/content/{{articleId}}/unpublish",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "v1",
+                    "content",
+                    "{{articleId}}",
+                    "unpublish"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "24 · Search (unpublished)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=Zephyrkit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Zephyrkit"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "25 · Delete concept",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/v1/concepts/{{conceptId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "v1",
+                    "concepts",
+                    "{{conceptId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "26 · Logout",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/v1/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "v1",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "27 · Search (anonymous)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/search?q=Zephyrkit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Zephyrkit"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Check each step against the status code that the demo expects.",
+                  "const expected = {",
+                  "  '01': 200, '02': 200, '03': 200, '04': 201, '05': 200, '06': 200, '07': 200,",
+                  "  '08': 200, '09': 200, '10': 200, '11': 200, '12': 200, '13': 201, '14': 200,",
+                  "  '15': 200, '16': 200, '17': 200, '18': 400, '19': 200, '20': 200, '21': 200,",
+                  "  '22': 200, '23': 200, '24': 200, '25': 204, '26': 204, '27': 200,",
                   "};",
                   "const step = pm.info.requestName.slice(0, 2);",
                   "if (expected[step] !== undefined) {",
