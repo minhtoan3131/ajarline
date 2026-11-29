@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.io.ajarline.content.contract.ContentType;
+import vn.io.ajarline.content.contract.ProjectionTarget;
 import vn.io.ajarline.content.contract.PublicationStatus;
 
 import java.time.Instant;
@@ -45,6 +46,17 @@ public interface ContentItemJpaRepository extends JpaRepository<ContentItemEntit
              where item.id in :ids
             """)
     int advanceRevisions(@Param("ids") Collection<UUID> ids, @Param("changedAt") Instant changedAt);
+
+    /**
+     * Returns the id and the current revision of the listed items. Ids that match no item
+     * give no result. No entity is loaded.
+     */
+    @Query("""
+            select new vn.io.ajarline.content.contract.ProjectionTarget(item.id, item.revision)
+              from ContentItemEntity item
+             where item.id in :ids
+            """)
+    List<ProjectionTarget> findProjectionTargets(@Param("ids") Collection<UUID> ids);
 
     /**
      * Returns the id and the type of the items, among the given ones, in the given status.

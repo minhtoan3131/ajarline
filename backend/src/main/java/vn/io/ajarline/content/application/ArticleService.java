@@ -11,6 +11,7 @@ import vn.io.ajarline.content.infrastructure.persistence.ContentItemJpaRepositor
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,12 +30,14 @@ public class ArticleService
     private final PublicLearningContextPort publicLearning;
     private final ContentRevisionCommands revisions;
     private final ContentRecordWriter recordWriter;
+    private final ProjectionRequestPort projections;
 
     public ArticleService(ContentItemJpaRepository contentRepository,
                           ArticleJpaRepository articleRepository, ArticlePolicy policy, Clock clock,
                           TopicAssignmentPort topicAssignment, ArticlePlacementPort placementPort,
                           LearningContextPort learningContext, PublicLearningContextPort publicLearning,
-                          ContentRevisionCommands revisions, ContentRecordWriter recordWriter) {
+                          ContentRevisionCommands revisions, ContentRecordWriter recordWriter,
+                          ProjectionRequestPort projections) {
         this.contentRepository = contentRepository;
         this.articleRepository = articleRepository;
         this.policy = policy;
@@ -45,6 +48,7 @@ public class ArticleService
         this.publicLearning = publicLearning;
         this.revisions = revisions;
         this.recordWriter = recordWriter;
+        this.projections = projections;
     }
 
     @Override
@@ -71,6 +75,7 @@ public class ArticleService
                 ? PlacementChange.UNCHANGED
                 : placementPort.place(id, placement);
         topicAssignment.replaceAssignments(id, normalizedInput.topicIds());
+        requestProjection(contentItemEntity);
         // Last, because this statement clears the persistence context. The new Article is not
         // in the set: it starts at revision 1.
         revisions.advanceRevisions(change.revisionTargets(), now);
@@ -127,6 +132,10 @@ public class ArticleService
             }
             throw exception;
         }
+    }
+
+    private void requestProjection(ContentItemEntity item) {
+        projections.request(List.of(new ProjectionTarget(item.getId(), item.getRevision())));
     }
 
     private boolean containsConstraint(Throwable failure, String constraint) {
@@ -231,6 +240,7 @@ public class ArticleService
 
         articleEntity.replaceBody(normalizedInput.bodyMarkdown());
         flushCanonicalWrite();
+        requestProjection(contentItemEntity);
         // Last, because this statement clears the persistence context. The Article is not in
         // the set: it rose above.
         revisions.advanceRevisions(change.revisionTargets(), now);

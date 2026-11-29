@@ -13,6 +13,14 @@ public class PostgreSqlTestConfiguration {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgreSQLContainer() {
+        return newContainer();
+    }
+
+    /**
+     * Returns a new container that is not started. A test that controls the migrations
+     * itself uses it without a Spring context.
+     */
+    public static PostgreSQLContainer newContainer() {
         return new PostgreSQLContainer(POSTGRES_IMAGE)
                 .withDatabaseName("ajarline")
                 .withUsername("ajarline")

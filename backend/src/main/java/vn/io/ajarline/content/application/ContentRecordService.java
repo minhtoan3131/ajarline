@@ -16,6 +16,8 @@ import vn.io.ajarline.content.contract.ContentRecordWriter;
 import vn.io.ajarline.content.contract.ContentType;
 import vn.io.ajarline.content.contract.DeletableRecord;
 import vn.io.ajarline.content.contract.EditableRecord;
+import vn.io.ajarline.content.contract.ProjectionRequestPort;
+import vn.io.ajarline.content.contract.ProjectionTarget;
 import vn.io.ajarline.content.contract.PublicationStatus;
 import vn.io.ajarline.content.contract.TopicAssignmentPort;
 import vn.io.ajarline.content.infrastructure.persistence.ArticleEntity;
@@ -52,6 +54,7 @@ public class ContentRecordService
     private final NewsPolicy newsPolicy;
     private final Clock clock;
     private final TopicAssignmentPort topicAssignment;
+    private final ProjectionRequestPort projections;
 
     public ContentRecordService(ContentItemJpaRepository contentRepository,
                                 ArticleJpaRepository articleRepository,
@@ -60,7 +63,8 @@ public class ContentRecordService
                                 ArticlePolicy articlePolicy,
                                 NewsPolicy newsPolicy,
                                 Clock clock,
-                                TopicAssignmentPort topicAssignment) {
+                                TopicAssignmentPort topicAssignment,
+                                ProjectionRequestPort projections) {
         this.contentRepository = contentRepository;
         this.articleRepository = articleRepository;
         this.newsRepository = newsRepository;
@@ -69,6 +73,7 @@ public class ContentRecordService
         this.newsPolicy = newsPolicy;
         this.clock = clock;
         this.topicAssignment = topicAssignment;
+        this.projections = projections;
     }
 
     @Override
@@ -129,6 +134,7 @@ public class ContentRecordService
         flushSlugConflicts();
         // The content row must exist before an assignment can point at it.
         topicAssignment.replaceAssignments(id, input.topicIds());
+        requestProjection(item);
         return toView(item);
     }
 
@@ -235,6 +241,7 @@ public class ContentRecordService
 
         item.replaceEditTableContent(input.title(), input.slug(), input.summary(), clock.instant());
         flushSlugConflicts();
+        requestProjection(item);
         return toView(item);
     }
 
@@ -250,6 +257,7 @@ public class ContentRecordService
         ContentItemEntity item = lockAtRevision(id, expectedRevision);
         item.markPublished(changedAt);
         contentRepository.flush();
+        requestProjection(item);
         return toView(item);
     }
 
@@ -259,6 +267,7 @@ public class ContentRecordService
         ContentItemEntity item = lockAtRevision(id, expectedRevision);
         item.markUnpublished(changedAt);
         contentRepository.flush();
+        requestProjection(item);
         return toView(item);
     }
 
@@ -316,6 +325,10 @@ public class ContentRecordService
             }
             throw exception;
         }
+    }
+
+    private void requestProjection(ContentItemEntity item) {
+        projections.request(List.of(new ProjectionTarget(item.getId(), item.getRevision())));
     }
 
     private boolean containsConstraint(Throwable failure, String constraint) {

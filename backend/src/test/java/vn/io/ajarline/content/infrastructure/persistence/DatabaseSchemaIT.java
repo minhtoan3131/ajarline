@@ -39,7 +39,10 @@ public class DatabaseSchemaIT {
                 "news",
                 "retrieval_concept",
                 "retrieval_concept_expression",
-                "retrieval_vocabulary_state"
+                "retrieval_vocabulary_state",
+                "retrieval_entity",
+                "retrieval_technical_expression",
+                "retrieval_projection_job"
         );
     }
 
@@ -67,6 +70,31 @@ public class DatabaseSchemaIT {
                 "pk_module_article",
                 "uk_module_article_module_position",
                 "pk_news"
+        );
+    }
+
+    @Test
+    void schema_ShouldContainProjectionIndexes_WhenMigrationCompletes() {
+        List<String> indexes = jdbcTemplate.queryForList("""
+                SELECT indexname
+                FROM pg_indexes
+                WHERE schemaname = 'public'
+                AND tablename IN ('retrieval_entity', 'retrieval_technical_expression',
+                                  'retrieval_projection_job')
+                ORDER BY indexname
+                """, String.class);
+        assertThat(indexes).containsExactlyInAnyOrder(
+                "pk_retrieval_entity",
+                "ix_retrieval_entity_search_vector",
+                "ix_retrieval_entity_result_type",
+                "pk_retrieval_technical_expression",
+                "uk_retrieval_technical_expression_source",
+                "ix_retrieval_technical_expression_normalized",
+                "ix_retrieval_technical_expression_case_folded",
+                "pk_retrieval_projection_job",
+                "ix_retrieval_projection_job_pending",
+                "ix_retrieval_projection_job_running",
+                "ix_retrieval_projection_job_content_revision"
         );
     }
 
