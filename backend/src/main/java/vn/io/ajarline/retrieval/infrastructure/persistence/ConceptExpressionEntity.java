@@ -7,7 +7,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import vn.io.ajarline.retrieval.application.ExpressionDraft;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -50,38 +49,39 @@ public class ConceptExpressionEntity {
 
     }
 
-    private ConceptExpressionEntity(UUID id, ConceptEntity concept, ExpressionDraft draft, Instant now) {
+    private ConceptExpressionEntity(
+            UUID id, ConceptEntity concept, ConceptExpressionValues values, Instant now) {
         this.id = id;
         this.concept = concept;
-        this.expression = draft.expression();
-        this.normalizedExpression = draft.normalizedExpression();
-        this.languageHint = draft.languageHint();
-        this.autoExpand = draft.autoExpand();
+        this.expression = values.expression();
+        this.normalizedExpression = values.normalizedExpression();
+        this.languageHint = values.languageHint();
+        this.autoExpand = values.autoExpand();
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     static ConceptExpressionEntity create(
-            UUID id, ConceptEntity concept, ExpressionDraft draft, Instant now) {
-        return new ConceptExpressionEntity(id, concept, draft, now);
+            UUID id, ConceptEntity concept, ConceptExpressionValues values, Instant now) {
+        return new ConceptExpressionEntity(id, concept, values, now);
     }
 
-    boolean hasSameState(ExpressionDraft draft) {
-        return Objects.equals(expression, draft.expression())
-                && Objects.equals(languageHint, draft.languageHint())
-                && autoExpand == draft.autoExpand();
+    boolean hasSameState(ConceptExpressionValues values) {
+        return Objects.equals(expression, values.expression())
+                && Objects.equals(languageHint, values.languageHint())
+                && autoExpand == values.autoExpand();
     }
 
     /**
-     * Copies the draft into this row. The time changes only when a value differs.
+     * Copies the values into this row. The time changes only when a value differs.
      */
-    void replaceState(ExpressionDraft draft, Instant now) {
-        if (hasSameState(draft)) {
+    void replaceState(ConceptExpressionValues values, Instant now) {
+        if (hasSameState(values)) {
             return;
         }
-        this.expression = draft.expression();
-        this.languageHint = draft.languageHint();
-        this.autoExpand = draft.autoExpand();
+        this.expression = values.expression();
+        this.languageHint = values.languageHint();
+        this.autoExpand = values.autoExpand();
         this.updatedAt = now;
     }
 

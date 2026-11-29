@@ -15,6 +15,7 @@ import vn.io.ajarline.retrieval.contract.ConceptUpdateInput;
 import vn.io.ajarline.retrieval.contract.ConceptView;
 import vn.io.ajarline.retrieval.infrastructure.persistence.ConceptEntity;
 import vn.io.ajarline.retrieval.infrastructure.persistence.ConceptExpressionEntity;
+import vn.io.ajarline.retrieval.infrastructure.persistence.ConceptExpressionValues;
 import vn.io.ajarline.retrieval.infrastructure.persistence.ConceptJpaRepository;
 
 import java.time.Clock;
@@ -56,8 +57,10 @@ public class ConceptService
     public ConceptView create(ConceptCreateInput input) {
         NewConcept concept = policy.normalizeCreate(input);
         Instant now = clock.instant();
+        EditableConcept editable = concept.editable();
         ConceptEntity entity = ConceptEntity.create(
-                UUID.randomUUID(), concept, now, UUID::randomUUID);
+                UUID.randomUUID(), concept.key(), editable.displayName(), editable.description(),
+                editable.active(), valuesOf(editable), now, UUID::randomUUID);
 
         ConceptEntity saved;
         try {
@@ -82,12 +85,15 @@ public class ConceptService
         ConceptEntity concept = concepts.findByIdForUpdate(id)
                 .orElseThrow(() -> notFound(id));
 
-        if (concept.hasSameEditableState(editable)) {
+        List<ConceptExpressionValues> expressions = valuesOf(editable);
+        if (concept.hasSameEditableState(
+                editable.displayName(), editable.description(), editable.active(), expressions)) {
             return toView(concept);
         }
 
         Instant now = clock.instant();
-        concept.replaceEditableState(editable, now, UUID::randomUUID);
+        concept.replaceEditableState(editable.displayName(), editable.description(),
+                editable.active(), expressions, now, UUID::randomUUID);
         // Write the changes first. Then the version row is locked only for the last step.
         concepts.flush();
         vocabularyVersion.advance(now);
@@ -128,6 +134,13 @@ public class ConceptService
         return new ConceptOperationException(
                 ConceptFailureCode.CONCEPT_NOT_FOUND,
                 "Concept was not found: " + id);
+    }
+
+    private static List<ConceptExpressionValues> valuesOf(EditableConcept editable) {
+        return editable.expressions().stream()
+                .map(draft -> new ConceptExpressionValues(draft.expression(),
+                        draft.normalizedExpression(), draft.languageHint(), draft.autoExpand()))
+                .toList();
     }
 
     private ConceptView toView(ConceptEntity concept) {

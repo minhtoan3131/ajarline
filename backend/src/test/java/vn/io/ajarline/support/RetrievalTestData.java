@@ -5,6 +5,7 @@ import vn.io.ajarline.retrieval.application.EditableConcept;
 import vn.io.ajarline.retrieval.application.ExpressionDraft;
 import vn.io.ajarline.retrieval.query.ExpressionNormalizer;
 import vn.io.ajarline.retrieval.application.NewConcept;
+import vn.io.ajarline.retrieval.infrastructure.persistence.ConceptExpressionValues;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -64,6 +65,16 @@ public final class RetrievalTestData {
     public static EditableConcept editable(
             String displayName, boolean active, ExpressionDraft... drafts) {
         return new EditableConcept(displayName, null, active, List.of(drafts));
+    }
+
+    /**
+     * The stored values of the drafts, as the service passes them to the entity.
+     */
+    public static List<ConceptExpressionValues> values(List<ExpressionDraft> drafts) {
+        return drafts.stream()
+                .map(draft -> new ConceptExpressionValues(draft.expression(),
+                        draft.normalizedExpression(), draft.languageHint(), draft.autoExpand()))
+                .toList();
     }
 
     public static NewConcept newConcept(

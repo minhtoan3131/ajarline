@@ -6,9 +6,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import vn.io.ajarline.retrieval.application.EditableConcept;
-import vn.io.ajarline.retrieval.application.ExpressionDraft;
-import vn.io.ajarline.retrieval.application.NewConcept;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -66,69 +63,78 @@ public class ConceptEntity {
 
     }
 
-    private ConceptEntity(UUID id, String key, EditableConcept editable, Instant now) {
+    private ConceptEntity(UUID id, String key, String displayName, String description,
+                          boolean active, Instant now) {
         this.id = id;
         this.key = key;
-        this.displayName = editable.displayName();
-        this.description = editable.description();
-        this.active = editable.active();
+        this.displayName = displayName;
+        this.description = description;
+        this.active = active;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     /**
      * Creates a Concept with its expressions. The caller gives the source of expression ids.
+     *
+     * @param expressions the complete set; no two of them have the same normalized text
      */
     public static ConceptEntity create(
-            UUID id, NewConcept concept, Instant now, Supplier<UUID> expressionIds) {
-        ConceptEntity entity = new ConceptEntity(id, concept.key(), concept.editable(), now);
-        for (ExpressionDraft draft : concept.editable().expressions()) {
+            UUID id, String key, String displayName, String description, boolean active,
+            List<ConceptExpressionValues> expressions, Instant now, Supplier<UUID> expressionIds) {
+        ConceptEntity entity = new ConceptEntity(id, key, displayName, description, active, now);
+        for (ConceptExpressionValues values : expressions) {
             entity.expressions.add(
-                    ConceptExpressionEntity.create(expressionIds.get(), entity, draft, now));
+                    ConceptExpressionEntity.create(expressionIds.get(), entity, values, now));
         }
         return entity;
     }
 
-    public boolean hasSameEditableState(EditableConcept editable) {
-        return Objects.equals(displayName, editable.displayName())
-                && Objects.equals(description, editable.description())
-                && active == editable.active()
-                && hasSameExpressions(editable.expressions());
+    public boolean hasSameEditableState(String displayName, String description, boolean active,
+                                        List<ConceptExpressionValues> expressions) {
+        return Objects.equals(this.displayName, displayName)
+                && Objects.equals(this.description, description)
+                && this.active == active
+                && hasSameExpressions(expressions);
     }
 
     /**
      * Replaces the editable values and the whole expression set.
+     *
+     * @param expressions the complete set; no two of them have the same normalized text
      */
     public void replaceEditableState(
-            EditableConcept editable, Instant now, Supplier<UUID> expressionIds) {
-        this.displayName = editable.displayName();
-        this.description = editable.description();
-        this.active = editable.active();
+            String displayName, String description, boolean active,
+            List<ConceptExpressionValues> expressions, Instant now, Supplier<UUID> expressionIds) {
+        this.displayName = displayName;
+        this.description = description;
+        this.active = active;
         this.updatedAt = now;
 
         Map<String, ConceptExpressionEntity> stored = expressionsByNormalizedText();
         Set<String> kept = new HashSet<>();
-        for (ExpressionDraft draft : editable.expressions()) {
-            ConceptExpressionEntity existing = stored.get(draft.normalizedExpression());
+        for (ConceptExpressionValues values : expressions) {
+            ConceptExpressionEntity existing = stored.get(values.normalizedExpression());
             if (existing == null) {
-                expressions.add(
-                        ConceptExpressionEntity.create(expressionIds.get(), this, draft, now));
+                this.expressions.add(
+                        ConceptExpressionEntity.create(expressionIds.get(), this, values, now));
             } else {
-                existing.replaceState(draft, now);
+                existing.replaceState(values, now);
             }
-            kept.add(draft.normalizedExpression());
+            kept.add(values.normalizedExpression());
         }
-        expressions.removeIf(expression -> !kept.contains(expression.getNormalizedExpression()));
+        this.expressions.removeIf(
+                expression -> !kept.contains(expression.getNormalizedExpression()));
     }
 
-    private boolean hasSameExpressions(List<ExpressionDraft> drafts) {
-        if (expressions.size() != drafts.size()) {
+    private boolean hasSameExpressions(List<ConceptExpressionValues> wanted) {
+        if (expressions.size() != wanted.size()) {
             return false;
         }
         Map<String, ConceptExpressionEntity> stored = expressionsByNormalizedText();
-        return drafts.stream().allMatch(draft -> {
-            ConceptExpressionEntity existing = stored.get(draft.normalizedExpression());
-            return existing != null && existing.hasSameState(draft);
+        return wanted.stream().allMatch(values -> {
+            ConceptExpressionEntity existing = stored.get(values.normalizedExpression());
+            return existing != null && existing.hasSameState(values);
         });
     }
 

@@ -14,12 +14,13 @@ import vn.io.ajarline.retrieval.infrastructure.persistence.ConceptJpaRepository;
 import vn.io.ajarline.support.PostgreSqlTestConfiguration;
 
 import java.time.Instant;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static vn.io.ajarline.support.RetrievalTestData.deleteAllConcepts;
 import static vn.io.ajarline.support.RetrievalTestData.draft;
-import static vn.io.ajarline.support.RetrievalTestData.newConcept;
+import static vn.io.ajarline.support.RetrievalTestData.values;
 import static vn.io.ajarline.support.RetrievalTestData.uuid;
 import static vn.io.ajarline.support.RetrievalTestData.currentVersion;
 
@@ -98,8 +99,8 @@ class VocabularyVersionIT {
 
         assertThatThrownBy(() -> transaction.executeWithoutResult(status -> {
             concepts.saveAndFlush(ConceptEntity.create(
-                    uuid(1), newConcept("threading", "Threading", true, draft("Thread", "en", true)),
-                    NOW, () -> uuid(1000)));
+                    uuid(1), "threading", "Threading", null, true,
+                    values(List.of(draft("Thread", "en", true))), NOW, () -> uuid(1000)));
             vocabularyVersion.advance(NOW);
             throw new IllegalStateException("A later step failed.");
         })).isInstanceOf(IllegalStateException.class);

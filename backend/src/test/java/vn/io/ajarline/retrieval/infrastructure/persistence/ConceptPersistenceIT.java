@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static vn.io.ajarline.support.RetrievalTestData.deleteAllConcepts;
 import static vn.io.ajarline.support.RetrievalTestData.draft;
 import static vn.io.ajarline.support.RetrievalTestData.editable;
-import static vn.io.ajarline.support.RetrievalTestData.newConcept;
+import static vn.io.ajarline.support.RetrievalTestData.values;
 import static vn.io.ajarline.support.RetrievalTestData.uuid;
 
 @SpringBootTest
@@ -177,20 +177,24 @@ class ConceptPersistenceIT {
 
     private void saveConcept(UUID id, String key, String displayName, ExpressionDraft... drafts) {
         transaction.executeWithoutResult(status -> concepts.saveAndFlush(ConceptEntity.create(
-                id, newConcept(key, displayName, true, drafts), CREATED_AT, expressionIds())));
+                id, key, displayName, null, true, values(List.of(drafts)),
+                CREATED_AT, expressionIds())));
     }
 
     private void replaceState(UUID id, EditableConcept editable) {
         transaction.executeWithoutResult(status -> {
             ConceptEntity concept = concepts.findByIdForUpdate(id).orElseThrow();
-            concept.replaceEditableState(editable, CHANGED_AT, expressionIds());
+            concept.replaceEditableState(editable.displayName(), editable.description(),
+                    editable.active(), values(editable.expressions()), CHANGED_AT, expressionIds());
             concepts.flush();
         });
     }
 
     private boolean hasSameState(UUID id, EditableConcept editable) {
         return transaction.execute(
-                status -> concepts.findById(id).orElseThrow().hasSameEditableState(editable));
+                status -> concepts.findById(id).orElseThrow().hasSameEditableState(
+                        editable.displayName(), editable.description(), editable.active(),
+                        values(editable.expressions())));
     }
 
     private Supplier<UUID> expressionIds() {
