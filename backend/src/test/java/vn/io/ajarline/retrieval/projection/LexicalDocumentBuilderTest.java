@@ -49,8 +49,8 @@ class LexicalDocumentBuilderTest {
         assertThat(document.textA()).isEqualTo("Dùng @Transactional đúng cách");
         assertThat(document.textB()).isEqualTo("Giới thiệu\nSpring Boot\nsave()");
         assertThat(document.textC()).isEqualTo("Tóm tắt về CompletableFuture");
-        assertThat(document.textD())
-                .isEqualTo("Gọi save() trong service.\nOrderRepository\nString");
+        assertThat(document.textD()).isEqualTo("Gọi save() trong service.");
+        assertThat(document.textCode()).isEqualTo("OrderRepository\nString");
         assertThat(document.expressions())
                 .extracting(entry -> entry.expression().surface(), EntityExpression::sourceKind)
                 .containsExactly(
@@ -75,6 +75,7 @@ class LexicalDocumentBuilderTest {
         assertThat(document.textB()).isEmpty();
         assertThat(document.textC()).isEmpty();
         assertThat(document.textD()).isEmpty();
+        assertThat(document.textCode()).isEmpty();
         assertThat(document.freshnessAt()).isNull();
         assertThat(document.expressions()).isEmpty();
     }
@@ -139,6 +140,39 @@ class LexicalDocumentBuilderTest {
                 .hasSize(200)
                 .startsWith("title_word", "value_0")
                 .endsWith("value_198");
+    }
+
+    @Test
+    void build_ShouldAddNamePartsToSameField_WhenNameIsCompound() {
+        String body = """
+                Gói java.util.concurrent và java.util.
+
+                ```java
+                repository.save(order);
+                ```
+                """;
+        ProjectionSource source = article(
+                "Dùng Thread.sleep()", "Về HTTP/2", List.of(), body);
+
+        LexicalDocument document = build(source);
+
+        assertThat(document.textA()).isEqualTo("Dùng Thread.sleep()\nThread\nsleep");
+        assertThat(document.textB()).isEmpty();
+        assertThat(document.textC()).isEqualTo("Về HTTP/2\nHTTP\n2");
+        assertThat(document.textD()).isEqualTo(
+                "Gói java.util.concurrent và java.util.\njava\nutil\nconcurrent");
+        assertThat(document.textCode()).isEqualTo("repository.save\nrepository\nsave");
+    }
+
+    @Test
+    void build_ShouldNotSplitValue_WhenItHasNoLetter() {
+        ProjectionSource source = article(
+                "PostgreSQL 18.6", null, List.of(), "Ngày 29/11");
+
+        LexicalDocument document = build(source);
+
+        assertThat(document.textA()).isEqualTo("PostgreSQL 18.6");
+        assertThat(document.textD()).isEqualTo("Ngày 29/11");
     }
 
     @Test

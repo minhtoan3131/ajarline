@@ -80,7 +80,7 @@ class LexicalActivationIT {
         assertThat(entityOf(ARTICLE_ID))
                 .containsEntry("result_type", "ARTICLE")
                 .containsEntry("source_revision", 1L)
-                .containsEntry("projection_version", 1)
+                .containsEntry("projection_version", 2)
                 .containsEntry("title_snapshot", "Đọc dữ liệu")
                 .containsEntry("semantic_state", "PENDING")
                 .containsEntry("freshness_at", null);
@@ -132,7 +132,7 @@ class LexicalActivationIT {
                 TechnicalExpression.of("save()"), ExpressionSourceKind.BODY, 0);
         // The same expression twice breaks the unique constraint after the entity is written.
         LexicalDocument broken = new LexicalDocument(ContentType.ARTICLE,
-                "New title", "", "New title", "", "", "", null, List.of(entry, entry));
+                "New title", "", "New title", "", "", "", "", null, List.of(entry, entry));
 
         assertThatThrownBy(() -> activation.activate(job, broken))
                 .isInstanceOf(DataAccessException.class);
@@ -209,6 +209,47 @@ class LexicalActivationIT {
     }
 
     @Test
+    void activate_ShouldKeepCodeNamesApart_WhenBodyHasCodeBlock() {
+        replaceBody("""
+                Bài viết.
+
+                ```java
+                OrderRepository repository = null;
+                ```
+                """);
+
+        activation.activate(runningJob(ARTICLE_ID, 1), documentOf(ARTICLE_ID));
+
+        assertThat(matches(ARTICLE_ID, "OrderRepository")).isFalse();
+        assertThat(matchesCode(ARTICLE_ID, "OrderRepository")).isTrue();
+        assertThat(entityOf(ARTICLE_ID))
+                .containsEntry("lexical_text_code", "OrderRepository");
+    }
+
+    @Test
+    void activate_ShouldDropOldCodeNames_WhenNewerRevisionHasNoCodeBlock() {
+        replaceBody("```java\nOrderRepository repository = null;\n```");
+        activation.activate(runningJob(ARTICLE_ID, 1), documentOf(ARTICLE_ID));
+        replaceBody("Bài viết.");
+        raiseRevision(ARTICLE_ID);
+
+        activation.activate(runningJob(ARTICLE_ID, 2), documentOf(ARTICLE_ID));
+
+        assertThat(matchesCode(ARTICLE_ID, "OrderRepository")).isFalse();
+        assertThat(entityOf(ARTICLE_ID)).containsEntry("lexical_text_code", "");
+    }
+
+    @Test
+    void activate_ShouldMatchPartOfName_WhenBodyHasCompoundName() {
+        replaceBody("Gọi Thread.sleep() ở đây.");
+
+        activation.activate(runningJob(ARTICLE_ID, 1), documentOf(ARTICLE_ID));
+
+        assertThat(matches(ARTICLE_ID, "sleep")).isTrue();
+        assertThat(matches(ARTICLE_ID, "Thread.sleep")).isTrue();
+    }
+
+    @Test
     void activate_ShouldStoreFreshness_WhenContentIsNews() {
         NewsTestData.insertNews(jdbc, NEWS_ID, "a-news", PublicationStatus.PUBLISHED,
                 "Fixture summary", "# Fixture body",
@@ -271,6 +312,14 @@ class LexicalActivationIT {
     private boolean matches(UUID contentId, String words) {
         return jdbc.queryForObject("""
                 SELECT search_vector @@ plainto_tsquery('simple', ?)
+                  FROM retrieval_entity
+                 WHERE content_id = ?
+                """, Boolean.class, words, contentId);
+    }
+
+    private boolean matchesCode(UUID contentId, String words) {
+        return jdbc.queryForObject("""
+                SELECT code_vector @@ plainto_tsquery('simple', ?)
                   FROM retrieval_entity
                  WHERE content_id = ?
                 """, Boolean.class, words, contentId);

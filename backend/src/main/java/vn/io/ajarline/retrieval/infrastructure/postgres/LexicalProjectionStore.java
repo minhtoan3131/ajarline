@@ -42,17 +42,21 @@ public class LexicalProjectionStore {
                             (content_id, result_type, source_revision, projection_version,
                              title_snapshot, summary_snapshot,
                              lexical_text_a, lexical_text_b, lexical_text_c, lexical_text_d,
+                             lexical_text_code,
                              search_vector,
+                             code_vector,
                              freshness_at, semantic_state, semantic_ready_at,
                              activated_at, updated_at)
                         VALUES
                             (:contentId, :resultType, :sourceRevision, :projectionVersion,
                              :titleSnapshot, :summarySnapshot,
                              :textA, :textB, :textC, :textD,
+                             :textCode,
                              setweight(to_tsvector('simple', unaccent(:textA)), 'A')
                                  || setweight(to_tsvector('simple', unaccent(:textB)), 'B')
                                  || setweight(to_tsvector('simple', unaccent(:textC)), 'C')
                                  || setweight(to_tsvector('simple', unaccent(:textD)), 'D'),
+                             to_tsvector('simple', unaccent(:textCode)),
                              :freshnessAt, 'PENDING', NULL,
                              :now, :now)
                         ON CONFLICT (content_id) DO UPDATE SET
@@ -65,7 +69,9 @@ public class LexicalProjectionStore {
                             lexical_text_b = EXCLUDED.lexical_text_b,
                             lexical_text_c = EXCLUDED.lexical_text_c,
                             lexical_text_d = EXCLUDED.lexical_text_d,
+                            lexical_text_code = EXCLUDED.lexical_text_code,
                             search_vector = EXCLUDED.search_vector,
+                            code_vector = EXCLUDED.code_vector,
                             freshness_at = EXCLUDED.freshness_at,
                             semantic_state = EXCLUDED.semantic_state,
                             semantic_ready_at = EXCLUDED.semantic_ready_at,
@@ -82,6 +88,7 @@ public class LexicalProjectionStore {
                 .param("textB", document.textB())
                 .param("textC", document.textC())
                 .param("textD", document.textD())
+                .param("textCode", document.textCode())
                 // The type is given because the value can be null.
                 .param("freshnessAt", toOffsetTime(document.freshnessAt()),
                         Types.TIMESTAMP_WITH_TIMEZONE)

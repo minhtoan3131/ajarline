@@ -86,6 +86,7 @@ public class DatabaseSchemaIT {
         assertThat(indexes).containsExactlyInAnyOrder(
                 "pk_retrieval_entity",
                 "ix_retrieval_entity_search_vector",
+                "ix_retrieval_entity_code_vector",
                 "ix_retrieval_entity_result_type",
                 "pk_retrieval_technical_expression",
                 "uk_retrieval_technical_expression_source",

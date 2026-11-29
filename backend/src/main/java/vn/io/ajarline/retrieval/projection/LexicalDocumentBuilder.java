@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -22,8 +23,11 @@ import java.util.stream.Stream;
  * Builds the lexical document of one content item from its own data only.
  *
  * <p>The same input always gives the same document. An item keeps at most
- * {@value #MAX_DISTINCT_EXPRESSIONS} different expressions. Raw code blocks never go
- * into a text field; only the expressions found in them do.</p>
+ * {@value #MAX_DISTINCT_EXPRESSIONS} different expressions. A raw code block never goes
+ * into a text field. The identifiers found in it go into the code text only.</p>
+ *
+ * <p>A compound name such as {@code Thread.sleep} or {@code HTTP/2} also adds its parts
+ * to the same field, because the database reads such a name as one word.</p>
  */
 public final class LexicalDocumentBuilder {
 
@@ -31,9 +35,13 @@ public final class LexicalDocumentBuilder {
      * Version of the rules that build a document. Raise it when the same content can give
      * a different document, also after a change in the parser or the extractor.
      */
-    public static final int PROJECTION_VERSION = 1;
+    public static final int PROJECTION_VERSION = 2;
 
     private static final int MAX_DISTINCT_EXPRESSIONS = 200;
+
+    // Letters, marks, digits, "_" and the two characters that join a compound name.
+    private static final Pattern NAME_RUN = Pattern.compile("[\\p{L}\\p{M}\\p{N}_./]+");
+    private static final Pattern NAME_SEPARATOR = Pattern.compile("[./]");
 
     private final TechnicalExpressionExtractor extractor;
 
@@ -51,15 +59,14 @@ public final class LexicalDocumentBuilder {
                 source.type(),
                 source.title(),
                 source.summary() == null ? "" : source.summary(),
-                join(Stream.of(source.title())),
-                join(
+                field(Stream.of(source.title())),
+                field(
                         structure.headings().stream(),
                         source.topicNames().stream(),
                         surfaces(expressions, ExpressionSourceKind.INLINE_CODE)),
-                join(Stream.of(source.summary(), source.sourceName())),
-                join(
-                        structure.textBlocks().stream(),
-                        surfaces(expressions, ExpressionSourceKind.CODE_BLOCK)),
+                field(Stream.of(source.summary(), source.sourceName())),
+                field(structure.textBlocks().stream()),
+                field(surfaces(expressions, ExpressionSourceKind.CODE_BLOCK)),
                 freshnessAt(source),
                 expressions);
     }
@@ -120,12 +127,38 @@ public final class LexicalDocumentBuilder {
                 .map(entry -> entry.expression().surface());
     }
 
+    /**
+     * Joins the lines of one field, then adds each part of its compound names once.
+     */
     @SafeVarargs
-    private static String join(Stream<String>... parts) {
-        return Arrays.stream(parts)
+    private static String field(Stream<String>... sources) {
+        List<String> lines = Arrays.stream(sources)
                 .flatMap(Function.identity())
-                .filter(part -> part != null && !part.isBlank())
-                .collect(Collectors.joining("\n"));
+                .filter(line -> line != null && !line.isBlank())
+                .toList();
+        Stream<String> parts = lines.stream()
+                .flatMap(LexicalDocumentBuilder::nameParts)
+                .distinct();
+        return Stream.concat(lines.stream(), parts).collect(Collectors.joining("\n"));
+    }
+
+    private static Stream<String> nameParts(String line) {
+        return NAME_RUN.matcher(line).results()
+                .flatMap(run -> partsOf(run.group()));
+    }
+
+    /**
+     * Returns nothing for a single word, and for a value without a letter such as
+     * {@code 18.6}.
+     */
+    private static Stream<String> partsOf(String run) {
+        // A dot at the start or at the end of a run gives an empty part or one part only.
+        List<String> parts = NAME_SEPARATOR.splitAsStream(run)
+                .filter(part -> !part.isEmpty())
+                .toList();
+        boolean isCompoundName =
+                parts.size() > 1 && run.codePoints().anyMatch(Character::isLetter);
+        return isCompoundName ? parts.stream() : Stream.empty();
     }
 
     private static Instant freshnessAt(ProjectionSource source) {

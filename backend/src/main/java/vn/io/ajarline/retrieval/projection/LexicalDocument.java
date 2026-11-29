@@ -11,6 +11,8 @@ import java.util.List;
  * <p>The text fields go from the highest search weight (A) to the lowest (D). An empty
  * field is an empty text, never null.</p>
  *
+ * @param textCode the identifiers found in code blocks; they are searched apart from
+ *         the fields A to D
  * @param freshnessAt how new a News item is; null for other types and for News
  *         without any publish time
  */
@@ -22,6 +24,7 @@ public record LexicalDocument(
         String textB,
         String textC,
         String textD,
+        String textCode,
         Instant freshnessAt,
         List<EntityExpression> expressions
 ) {
