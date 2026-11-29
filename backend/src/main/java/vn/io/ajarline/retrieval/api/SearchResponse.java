@@ -3,8 +3,8 @@ package vn.io.ajarline.retrieval.api;
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.PublicContentContext;
 import vn.io.ajarline.content.contract.PublicContentSummary;
-import vn.io.ajarline.content.contract.PublicSearchPage;
 import vn.io.ajarline.content.contract.TopicLabel;
+import vn.io.ajarline.retrieval.application.SearchResultPage;
 
 import java.time.Instant;
 import java.util.List;
@@ -32,14 +32,14 @@ public record SearchResponse(
         results = List.copyOf(results);
     }
 
-    static SearchResponse from(SearchQuery query, PublicSearchPage found) {
+    static SearchResponse from(SearchQuery query, SearchResultPage found) {
         return new SearchResponse(
                 query.query(),
                 new SearchFilters(query.typeTokens()),
                 query.page(),
                 query.size(),
                 found.hasMore(),
-                !found.anyRelevant(),
+                found.noRelevantResult(),
                 false,
                 found.items().stream().map(SearchResult::from).toList());
     }
@@ -73,7 +73,7 @@ public record SearchResponse(
             topics = List.copyOf(topics);
         }
 
-        static SearchResult from(PublicSearchPage.Entry entry) {
+        static SearchResult from(SearchResultPage.Entry entry) {
             PublicContentSummary content = entry.content();
             return new SearchResult(
                     content.id(),

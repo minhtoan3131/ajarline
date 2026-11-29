@@ -1,6 +1,7 @@
 package vn.io.ajarline.content.contract;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,6 +18,14 @@ public interface PublicContentQuery {
      * No type gives no id.
      */
     Set<UUID> findAllPublicIds(Set<ContentType> types);
+
+    /**
+     * Returns the public fields of the items, among the given ids, that are public now
+     * and have one of the given types. The key is the content id. An id that does not
+     * qualify has no key. Each item has the parents that readers can see.
+     */
+    Map<UUID, PublicContentSummary> findPublicSummaries(
+            Collection<UUID> contentIds, Set<ContentType> types);
 
     /**
      * Returns one page of the public items among the given ids.

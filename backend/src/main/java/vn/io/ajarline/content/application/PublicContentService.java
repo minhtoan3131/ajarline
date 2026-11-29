@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class PublicContentService implements PublicContentQuery {
@@ -75,12 +77,7 @@ public class PublicContentService implements PublicContentQuery {
                 publicIds, PUBLIC_STATUS.name(), typeNames, size + 1, offset);
 
         List<ContentItemEntity> pageItems = window.stream().limit(size).toList();
-        Map<UUID, PublicContentContext> contexts = contextsOf(pageItems);
-        List<PublicContentSummary> items = pageItems.stream()
-                .map(item -> toSummary(item).withContext(
-                        contexts.getOrDefault(item.getId(), PublicContentContext.EMPTY)))
-                .toList();
-        return new PublicContentPage(items, window.size() > size);
+        return new PublicContentPage(withContexts(pageItems), window.size() > size);
     }
 
     /**
@@ -171,6 +168,22 @@ public class PublicContentService implements PublicContentQuery {
                 contentRepository.findIdsAndTypesWithStatusAndTypeIn(PUBLIC_STATUS, types));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, PublicContentSummary> findPublicSummaries(
+            Collection<UUID> contentIds, Set<ContentType> types) {
+        if (contentIds.isEmpty() || types.isEmpty()) {
+            return Map.of();
+        }
+        Set<UUID> publicIds = publicIdsAmong(contentIds, types);
+        if (publicIds.isEmpty()) {
+            return Map.of();
+        }
+        return withContexts(contentRepository.findAllById(publicIds)).stream()
+                .collect(Collectors.toUnmodifiableMap(
+                        PublicContentSummary::id, Function.identity()));
+    }
+
     /**
      * Keeps the public items, among the given ids, that have one of the given types.
      */
@@ -202,6 +215,14 @@ public class PublicContentService implements PublicContentQuery {
             publicIds.addAll(learning.publicAmong(learningIds));
         }
         return publicIds;
+    }
+
+    private List<PublicContentSummary> withContexts(List<ContentItemEntity> items) {
+        Map<UUID, PublicContentContext> contexts = contextsOf(items);
+        return items.stream()
+                .map(item -> toSummary(item).withContext(
+                        contexts.getOrDefault(item.getId(), PublicContentContext.EMPTY)))
+                .toList();
     }
 
     /**

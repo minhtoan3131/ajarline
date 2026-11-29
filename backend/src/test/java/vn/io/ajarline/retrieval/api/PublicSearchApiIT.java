@@ -1,15 +1,17 @@
 package vn.io.ajarline.retrieval.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static vn.io.ajarline.content.contract.PublicationStatus.PUBLISHED;
-import static vn.io.ajarline.support.ContentTestData.insertArticle;
-import static vn.io.ajarline.support.TopicTestData.insertAssignment;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static vn.io.ajarline.support.TopicTestData.insertTopic;
 import static vn.io.ajarline.support.TopicTestData.uuid;
 
 import java.net.URLEncoder;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,12 +19,24 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.JsonNode;
 import vn.io.ajarline.administration.api.AbstractAdminAuthenticationIT;
+import vn.io.ajarline.content.contract.ArticleContentInput;
+import vn.io.ajarline.content.contract.ArticleCreator;
+import vn.io.ajarline.publication.contract.ContentPublisher;
+import vn.io.ajarline.publication.contract.ContentUnpublisher;
+import vn.io.ajarline.retrieval.application.LexicalCandidateService;
+import vn.io.ajarline.retrieval.application.ProjectionWorker;
+import vn.io.ajarline.support.LearningTestData;
 import vn.io.ajarline.support.PostgreSqlTestConfiguration;
+import vn.io.ajarline.support.ProjectionRunner;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "ajarline.projection.worker.enabled=false")
 @Import({
         PostgreSqlTestConfiguration.class,
         AbstractAdminAuthenticationIT.ProbeConfiguration.class
@@ -31,20 +45,29 @@ class PublicSearchApiIT extends AbstractAdminAuthenticationIT {
 
     private static final String SEARCH = "/api/v1/search";
 
-    @Autowired
-    private JdbcTemplate jdbc;
+    @Autowired private ArticleCreator articleCreator;
+    @Autowired private ContentPublisher publisher;
+    @Autowired private ContentUnpublisher unpublisher;
+    @Autowired private ProjectionWorker worker;
+    @Autowired private JdbcTemplate jdbc;
+
+    @MockitoSpyBean private LexicalCandidateService candidates;
 
     @BeforeEach
     void prepare() {
-        jdbc.update("DELETE FROM content_item");
-        jdbc.update("DELETE FROM topic");
+        deleteRows();
         insertTopic(jdbc, uuid(11), "java", "Java", true);
+    }
+
+    @AfterEach
+    void deleteRows() {
+        LearningTestData.deleteAll(jdbc);
+        jdbc.update("DELETE FROM topic");
     }
 
     @Test
     void search_ShouldReturnExactShape_WhenAnArticleMatches() throws Exception {
-        insertArticle(jdbc, uuid(1), "kotlin-coroutines", "Kotlin coroutines", PUBLISHED);
-        insertAssignment(jdbc, uuid(1), uuid(11));
+        publishedArticle(List.of(uuid(11)));
 
         HttpResponse<String> response = new Browser().get(SEARCH + "?q=kotlin");
 
@@ -79,7 +102,7 @@ class PublicSearchApiIT extends AbstractAdminAuthenticationIT {
 
     @Test
     void search_ShouldMirrorTheFiltersAndFlags_WhenNothingMatches() throws Exception {
-        insertArticle(jdbc, uuid(1), "kotlin-coroutines", "Kotlin coroutines", PUBLISHED);
+        publishedArticle(List.of());
 
         JsonNode body = JSON.readTree(
                 new Browser().get(SEARCH + "?q=" + encoded("cách nuôi cá cảnh") + "&types=news,article").body());
@@ -95,18 +118,48 @@ class PublicSearchApiIT extends AbstractAdminAuthenticationIT {
 
     @Test
     void search_ShouldNoLongerFindTheItem_WhenItIsUnpublished() throws Exception {
-        insertArticle(jdbc, uuid(1), "kotlin-coroutines", "Kotlin coroutines", PUBLISHED);
+        UUID id = publishedArticle(List.of());
         Browser browser = new Browser();
         assertThat(JSON.readTree(browser.get(SEARCH + "?q=kotlin").body()).get("results")).hasSize(1);
 
-        jdbc.update("UPDATE content_item SET status = 'UNPUBLISHED', unpublished_at = now() WHERE id = ?",
-                uuid(1));
+        // Publishing raised the revision to 2.
+        unpublisher.unpublish(id, 2);
         HttpResponse<String> after = browser.get(SEARCH + "?q=kotlin");
 
         assertThat(after.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
         JsonNode body = JSON.readTree(after.body());
         assertThat(body.get("results")).isEmpty();
         assertThat(body.get("noRelevantResult").asBoolean()).isTrue();
+    }
+
+    @Test
+    void search_ShouldReturnUnavailable_WhenDataCannotBeRead() throws Exception {
+        doThrow(new DataAccessResourceFailureException("internal-database-detail"))
+                .when(candidates).find(any(), any());
+
+        HttpResponse<String> response = new Browser().get(SEARCH + "?q=kotlin");
+
+        assertThat(response.statusCode()).isEqualTo(503);
+        assertThat(response.headers().firstValue("Content-Type").orElse(""))
+                .startsWith("application/problem+json");
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+        assertThat(response.body()).doesNotContain("internal-database-detail");
+        JsonNode body = JSON.readTree(response.body());
+        assertThat(body.get("code").asString()).isEqualTo("RETRIEVAL_UNAVAILABLE");
+        assertThat(body.has("results")).isFalse();
+    }
+
+    @Test
+    void search_ShouldReturnInternalError_WhenTheCodeFails() throws Exception {
+        doThrow(new IllegalStateException("internal-bug-detail"))
+                .when(candidates).find(any(), any());
+
+        HttpResponse<String> response = new Browser().get(SEARCH + "?q=kotlin");
+
+        assertThat(response.statusCode()).isEqualTo(500);
+        assertThat(response.body()).doesNotContain("internal-bug-detail");
+        assertThat(JSON.readTree(response.body()).get("code").asString())
+                .isEqualTo("INTERNAL_ERROR");
     }
 
     @ParameterizedTest(name = "[{index}] ?{0} -> {1}")
@@ -127,6 +180,15 @@ class PublicSearchApiIT extends AbstractAdminAuthenticationIT {
         assertThat(response.headers().firstValue("Content-Type").orElse(""))
                 .startsWith("application/problem+json");
         assertThat(JSON.readTree(response.body()).get("code").asString()).isEqualTo(code);
+    }
+
+    /** Creates one public Article and builds its search data. */
+    private UUID publishedArticle(List<UUID> topicIds) {
+        UUID id = articleCreator.create(new ArticleContentInput(
+                "Kotlin coroutines", "kotlin-coroutines", "A summary", "A body", topicIds)).id();
+        publisher.publish(id, 1);
+        ProjectionRunner.runAll(worker, jdbc);
+        return id;
     }
 
     private static String encoded(String value) {

@@ -152,6 +152,19 @@ class ApiDocumentationIT {
     }
 
     @Test
+    void openApi_ShouldExposeSearchErrors_WhenDocumentIsGenerated()
+            throws Exception {
+        JsonNode search = operation(
+                openApiDocument().get("paths"), "/api/v1/search", "get");
+
+        assertThat(search.get("responses").propertyNames())
+                .contains("200", "400", "500", "503");
+        assertThat(search.get("responses").get("503").get("description").asString())
+                .contains("RETRIEVAL_UNAVAILABLE");
+        assertThat(problemSchemaRef(search, "503")).endsWith("/ApiProblem");
+    }
+
+    @Test
     void openApi_ShouldExposeAuthMetadata_WhenDocumentIsGenerated()
             throws Exception {
         

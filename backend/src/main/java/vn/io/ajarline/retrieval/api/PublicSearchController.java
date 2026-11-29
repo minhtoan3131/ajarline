@@ -16,8 +16,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import vn.io.ajarline.content.contract.PublicSearchPage;
+import jakarta.servlet.http.HttpServletRequest;
+import vn.io.ajarline.platform.web.ApiRequestFilter;
+import vn.io.ajarline.retrieval.application.SearchOutcome;
 import vn.io.ajarline.retrieval.application.SearchService;
+import vn.io.ajarline.retrieval.model.SearchRequest;
 
 @Tag(name = "Public Search", description = "Anonymous search over public content.")
 @RestController
@@ -43,7 +46,11 @@ public class PublicSearchController {
             @ApiResponse(
                     responseCode = "400",
                     description = "Search request is invalid. Possible code(s): INVALID_SEARCH_QUERY, "
-                            + "INVALID_RESULT_TYPE, INVALID_PAGE, INVALID_PAGE_SIZE.")
+                            + "INVALID_RESULT_TYPE, INVALID_PAGE, INVALID_PAGE_SIZE."),
+            @ApiResponse(
+                    responseCode = "503",
+                    description = "Search cannot give a safe answer now. "
+                            + "Possible code(s): RETRIEVAL_UNAVAILABLE.")
     })
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<SearchResponse> search(
@@ -67,14 +74,19 @@ public class PublicSearchController {
             @Parameter(
                     description = "Number of results per page.",
                     schema = @Schema(type = "integer", minimum = "1", maximum = "50", defaultValue = "10"))
-            @RequestParam(required = false) String size) {
+            @RequestParam(required = false) String size,
+            HttpServletRequest servletRequest) {
         // The query shape is checked first, so a bad request never reaches the database.
         SearchQuery query = SearchQuery.parse(q, types, page, size);
-        PublicSearchPage found = searchService.search(
-                query.query(), query.contentTypes(), query.page(), query.size());
+        SearchOutcome outcome = searchService.search(new SearchRequest(
+                (String) servletRequest.getAttribute(ApiRequestFilter.REQUEST_ID_ATTRIBUTE),
+                query.query(),
+                query.contentTypes(),
+                query.page(),
+                query.size()));
         // A publish or an unpublish must show in the next search, so nothing may be cached.
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(SearchResponse.from(query, found));
+                .body(SearchResponse.from(query, outcome.page()));
     }
 }
