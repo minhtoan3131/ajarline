@@ -1,0 +1,5 @@
+# Tests run the projection worker by hand, one run at a time.
+ajarline:
+  projection:
+    worker:
+      enabled: false

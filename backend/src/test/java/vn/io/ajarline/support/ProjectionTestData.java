@@ -5,6 +5,11 @@ import vn.io.ajarline.retrieval.infrastructure.postgres.ClaimedProjectionJob;
 
 import java.util.UUID;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+
+
 /**
  * Inserts projection jobs with SQL, so tests can start from any job state.
  */
@@ -27,4 +32,68 @@ public final class ProjectionTestData {
                 """, id, contentId, targetRevision);
         return new ClaimedProjectionJob(id, contentId, targetRevision, 1);
     }
+
+    public record StoredJob(
+            String state,
+            int attemptCount,
+            Instant availableAt,
+            Instant startedAt,
+            Instant finishedAt,
+            String errorCode,
+            String errorMessage
+    ) {
+    }
+
+    /**
+     * Inserts a job for revision 1 that no worker has taken. The content item must exist.
+     */
+    public static UUID insertPendingJob(
+            JdbcTemplate jdbcTemplate, UUID contentId, Instant availableAt) {
+        UUID id = UUID.randomUUID();
+        OffsetDateTime time = availableAt.atOffset(ZoneOffset.UTC);
+        jdbcTemplate.update("""
+                INSERT INTO retrieval_projection_job
+                    (id, content_id, target_revision, state, attempt_count,
+                     available_at, created_at)
+                VALUES (?, ?, 1, 'PENDING', 0, ?, ?)
+                """, id, contentId, time, time);
+        return id;
+    }
+
+    /**
+     * Inserts a running job for revision 1. The content item must exist.
+     */
+    public static ClaimedProjectionJob insertRunningJob(
+            JdbcTemplate jdbcTemplate, UUID contentId, int attemptCount, Instant startedAt) {
+        UUID id = UUID.randomUUID();
+        OffsetDateTime time = startedAt.atOffset(ZoneOffset.UTC);
+        jdbcTemplate.update("""
+                INSERT INTO retrieval_projection_job
+                    (id, content_id, target_revision, state, attempt_count,
+                     available_at, created_at, started_at)
+                VALUES (?, ?, 1, 'RUNNING', ?, ?, ?, ?)
+                """, id, contentId, attemptCount, time, time, time);
+        return new ClaimedProjectionJob(id, contentId, 1, attemptCount);
+    }
+
+    public static StoredJob readJob(JdbcTemplate jdbcTemplate, UUID id) {
+        return jdbcTemplate.queryForObject("""
+                SELECT state, attempt_count, available_at, started_at, finished_at,
+                       last_error_code, last_error_message
+                  FROM retrieval_projection_job
+                 WHERE id = ?
+                """, (row, rowNumber) -> new StoredJob(
+                row.getString("state"),
+                row.getInt("attempt_count"),
+                instantOf(row.getObject("available_at", OffsetDateTime.class)),
+                instantOf(row.getObject("started_at", OffsetDateTime.class)),
+                instantOf(row.getObject("finished_at", OffsetDateTime.class)),
+                row.getString("last_error_code"),
+                row.getString("last_error_message")), id);
+    }
+
+    private static Instant instantOf(OffsetDateTime time) {
+        return time == null ? null : time.toInstant();
+    }
+
 }
