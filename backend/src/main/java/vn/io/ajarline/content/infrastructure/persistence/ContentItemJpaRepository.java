@@ -88,6 +88,19 @@ public interface ContentItemJpaRepository extends JpaRepository<ContentItemEntit
             @Param("status") PublicationStatus status);
 
     /**
+     * Returns the id and the type of every item of the given types in the given status.
+     * The types must not be empty.
+     */
+    @Query("""
+            select item.id as id, item.type as contentType from ContentItemEntity item
+             where item.status = :status
+               and item.type in :types
+            """)
+    List<PublishedIdRow> findIdsAndTypesWithStatusAndTypeIn(
+            @Param("status") PublicationStatus status,
+            @Param("types") Collection<ContentType> types);
+
+    /**
      * Returns one window of items in the given status, in the public browse
      * order described by PublicContentQuery#findPublicPage. The type rank is
      * written for every public type; the database decides which types can

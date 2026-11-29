@@ -13,6 +13,12 @@ public interface PublicContentQuery {
     Set<UUID> findPublicIds(Collection<UUID> contentIds);
 
     /**
+     * Returns the ids of all items of the given types that are public now.
+     * No type gives no id.
+     */
+    Set<UUID> findAllPublicIds(Set<ContentType> types);
+
+    /**
      * Returns one page of the public items among the given ids.
      *
      * <p>Only items whose type is in {@code types} are kept. The order is by

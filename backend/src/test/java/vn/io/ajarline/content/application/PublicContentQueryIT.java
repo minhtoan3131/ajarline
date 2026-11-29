@@ -1,5 +1,6 @@
 package vn.io.ajarline.content.application;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import vn.io.ajarline.content.contract.PublicationStatus;
 import vn.io.ajarline.content.contract.TopicAssignmentPort;
 import vn.io.ajarline.content.contract.TopicLabel;
 import vn.io.ajarline.support.ContentApplicationTestConfiguration;
+import vn.io.ajarline.support.LearningTestData;
 import vn.io.ajarline.support.PostgreSqlTestConfiguration;
 
 import java.util.EnumSet;
@@ -29,6 +31,17 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static vn.io.ajarline.support.ContentTestData.insertArticle;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_A1;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_A3;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_A4;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_A5;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_B1;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_C1;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_E;
+import static vn.io.ajarline.support.LearningTestData.MODULE_A1;
+import static vn.io.ajarline.support.LearningTestData.MODULE_A2;
+import static vn.io.ajarline.support.LearningTestData.MODULE_C1;
+import static vn.io.ajarline.support.LearningTestData.SERIES_A;
 import static vn.io.ajarline.support.TopicTestData.insertAssignment;
 import static vn.io.ajarline.support.TopicTestData.insertTopic;
 import static vn.io.ajarline.support.TopicTestData.uuid;
@@ -63,7 +76,7 @@ class PublicContentQueryIT {
 
     @BeforeEach
     void resetDatabase() {
-        jdbcTemplate.update("DELETE FROM content_item");
+        LearningTestData.deleteAll(jdbcTemplate);
         jdbcTemplate.update("DELETE FROM topic");
         // Inserted out of order so the test proves the query sorts.
         insertArticle(jdbcTemplate, BETA_SECOND, "beta-second", "Beta", PublicationStatus.PUBLISHED);
@@ -78,12 +91,46 @@ class PublicContentQueryIT {
         insertAssignment(jdbcTemplate, DRAFT_ID, JAVA);
     }
 
+    @AfterEach
+    void deleteContent() {
+        LearningTestData.deleteAll(jdbcTemplate);
+    }
+
     @Test
     void findPublicIds_ShouldKeepOnlyPublishedItems_WhenDraftAndUnpublishedAreGiven() {
         Set<UUID> ids = publicContent.findPublicIds(
                 List.of(ALPHA, DRAFT_ID, UNPUBLISHED_ID, uuid(999)));
 
         assertThat(ids).containsExactly(ALPHA);
+    }
+
+    @Test
+    void findAllPublicIds_ShouldReturnWhatReadersCanSee_WhenAllTypesAreAsked() {
+        LearningTestData.deleteAll(jdbcTemplate);
+        LearningTestData.insertStandardScenarios(jdbcTemplate);
+
+        Set<UUID> ids = publicContent.findAllPublicIds(ALL_TYPES);
+
+        assertThat(ids).containsExactlyInAnyOrder(
+                SERIES_A, MODULE_A1, MODULE_A2, MODULE_C1,
+                ARTICLE_A1, ARTICLE_A3, ARTICLE_A4, ARTICLE_A5,
+                ARTICLE_B1, ARTICLE_C1, ARTICLE_E);
+    }
+
+    @Test
+    void findAllPublicIds_ShouldReturnOnlyTheGivenTypes_WhenSomeTypesAreAsked() {
+        LearningTestData.deleteAll(jdbcTemplate);
+        LearningTestData.insertStandardScenarios(jdbcTemplate);
+
+        Set<UUID> ids = publicContent.findAllPublicIds(
+                Set.of(ContentType.SERIES, ContentType.MODULE));
+
+        assertThat(ids).containsExactlyInAnyOrder(SERIES_A, MODULE_A1, MODULE_A2, MODULE_C1);
+    }
+
+    @Test
+    void findAllPublicIds_ShouldReturnNothing_WhenNoTypeIsAsked() {
+        assertThat(publicContent.findAllPublicIds(Set.of())).isEmpty();
     }
 
     @Test

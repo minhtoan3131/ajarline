@@ -161,18 +161,37 @@ public class PublicContentService implements PublicContentQuery {
         return new PublicNewsPage(entries, window.size() > size);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> findAllPublicIds(Set<ContentType> types) {
+        if (types.isEmpty()) {
+            return Set.of();
+        }
+        return publicIdsOf(
+                contentRepository.findIdsAndTypesWithStatusAndTypeIn(PUBLIC_STATUS, types));
+    }
+
     /**
-     * Keeps the published items of the given types. A Module or a Series stays only when
-     * readers can see it, as learning decides.
+     * Keeps the public items, among the given ids, that have one of the given types.
      */
     private Set<UUID> publicIdsAmong(Collection<UUID> contentIds, Set<ContentType> types) {
+        List<PublishedIdRow> published = contentRepository
+                .findIdsAndTypesWithStatus(contentIds, PUBLIC_STATUS)
+                .stream()
+                .filter(row -> types.contains(row.getContentType()))
+                .toList();
+        return publicIdsOf(published);
+    }
+
+    /**
+     * Keeps the published items that readers can see. A Module or a Series stays only
+     * when learning says that it is public.
+     */
+    private Set<UUID> publicIdsOf(List<PublishedIdRow> published) {
         Set<UUID> publicIds = new HashSet<>();
         List<UUID> learningIds = new ArrayList<>();
-        for (PublishedIdRow row : contentRepository.findIdsAndTypesWithStatus(contentIds, PUBLIC_STATUS)) {
+        for (PublishedIdRow row : published) {
             ContentType type = row.getContentType();
-            if (!types.contains(type)) {
-                continue;
-            }
             if (type == ContentType.SERIES || type == ContentType.MODULE) {
                 learningIds.add(row.getId());
             } else {
