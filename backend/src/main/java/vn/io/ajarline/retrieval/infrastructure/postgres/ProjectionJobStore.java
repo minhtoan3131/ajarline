@@ -40,4 +40,62 @@ public class ProjectionJobStore {
                 .param("now", time)
                 .update();
     }
+
+    /**
+     * Marks a running job as completed, with the lexical data active from {@code now}.
+     *
+     * @return false when no running job has this id
+     */
+    public boolean complete(UUID jobId, Instant now) {
+        return jdbc.sql("""
+                        UPDATE retrieval_projection_job
+                           SET state = 'COMPLETED',
+                               lexical_activated_at = :now,
+                               finished_at = :now
+                         WHERE id = :id AND state = 'RUNNING'
+                        """)
+                .param("id", jobId)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .update() == 1;
+    }
+
+    /**
+     * Ends a running job whose revision is old. A newer job handles the content.
+     *
+     * @return false when no running job has this id
+     */
+    public boolean cancelStale(UUID jobId, Instant now) {
+        return jdbc.sql("""
+                        UPDATE retrieval_projection_job
+                           SET state = 'CANCELLED_STALE',
+                               finished_at = :now
+                         WHERE id = :id AND state = 'RUNNING'
+                        """)
+                .param("id", jobId)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .update() == 1;
+    }
+
+    /**
+     * Ends a running job as failed. It is not tried again.
+     *
+     * @param errorMessage at most 500 characters
+     * @return false when no running job has this id
+     */
+    public boolean fail(UUID jobId, String errorCode, String errorMessage, Instant now) {
+        return jdbc.sql("""
+                        UPDATE retrieval_projection_job
+                           SET state = 'FAILED',
+                               last_error_code = :errorCode,
+                               last_error_message = :errorMessage,
+                               finished_at = :now
+                         WHERE id = :id AND state = 'RUNNING'
+                        """)
+                .param("id", jobId)
+                .param("errorCode", errorCode)
+                .param("errorMessage", errorMessage)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .update() == 1;
+    }
+
 }

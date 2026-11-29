@@ -27,6 +27,12 @@ import java.util.stream.Stream;
  */
 public final class LexicalDocumentBuilder {
 
+    /**
+     * Version of the rules that build a document. Raise it when the same content can give
+     * a different document, also after a change in the parser or the extractor.
+     */
+    public static final int PROJECTION_VERSION = 1;
+
     private static final int MAX_DISTINCT_EXPRESSIONS = 200;
 
     private final TechnicalExpressionExtractor extractor;

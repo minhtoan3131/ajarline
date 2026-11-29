@@ -35,6 +35,23 @@ public interface ContentItemJpaRepository extends JpaRepository<ContentItemEntit
     Optional<ContentItemEntity> findByIdForUpdate(@Param("id") UUID id);
 
     /**
+     * Returns the revision of the item. No entity is loaded.
+     */
+    @Query("select item.revision from ContentItemEntity item where item.id = :id")
+    Optional<Long> findRevisionById(@Param("id") UUID id);
+
+    /**
+     * Locks the row, then returns its revision. No entity is loaded. After a wait for
+     * another writer, the result is the revision that writer saved.
+     */
+    @Query(value = """
+            SELECT revision FROM content_item
+             WHERE id = :id
+               FOR NO KEY UPDATE
+            """, nativeQuery = true)
+    Optional<Long> findRevisionByIdForNoKeyUpdate(@Param("id") UUID id);
+
+    /**
      * Advances the revision of the listed items in one statement. The
      * statement takes row locks, so a concurrent Article save waits for it.
      */
