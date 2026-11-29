@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<!--
+  spot-news v1 · chấm mốc ngày trên dòng thời gian của Tin (News Home, lối Tin) · CHỐT 2026-11-26 · viewBox 48×48 · nền sáng (nền trong suốt)
+  Trạm phát sáng nhỏ nhất: một đốm đèn có quầng (ux/illustration.md §5, "mốc ngày của Tin"). Không phải mặt trời: dải bình minh chỉ dùng cho window-dawn.
+  Cỡ dùng 16–28px; chấm lõi vẫn đọc ra ở 16px.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    gỗ       #a5714a
+-->
+<defs>
+  <radialGradient id="spn-halo"><stop offset="0" stop-color="#ffd88a" stop-opacity=".8"/><stop offset=".45" stop-color="#ffd88a" stop-opacity=".3"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></radialGradient>
+  <filter id="spn-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+<g filter="url(#spn-grain)">
+  <circle cx="24" cy="24" r="23" fill="url(#spn-halo)"/>
+  <circle cx="24" cy="24" r="10" fill="#a5714a"/>
+  <circle cx="24" cy="24" r="8" fill="#f2b84b"/>
+  <circle cx="24" cy="24" r="5.4" fill="#ffd88a"/>
+  <circle cx="22.6" cy="22.6" r="2.6" fill="#fff2cf"/>
+</g>
+</svg>

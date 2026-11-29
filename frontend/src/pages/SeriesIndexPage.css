@@ -152,131 +152,6 @@
   font-size: var(--reader-fs-ui);
 }
 
-.reader-series-hub .series-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-}
-
-.reader-series-hub .scard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--reader-line);
-  border-radius: var(--reader-radius-lg);
-  background: var(--reader-surface);
-  transition:
-    transform var(--reader-dur-glow),
-    box-shadow var(--reader-dur-glow),
-    border-color var(--reader-dur-glow);
-}
-
-.reader-series-hub .scard:is(:hover, :focus-within) {
-  border-color: var(--reader-line-strong);
-  box-shadow: var(--reader-shadow-lift);
-  transform: translateY(-4px);
-}
-
-/* The threshold of light under the cover. */
-.reader-series-hub .cover::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--reader-lamp-soft) 20%,
-    var(--reader-lamp-core) 50%,
-    var(--reader-lamp-soft) 80%,
-    transparent
-  );
-  box-shadow: 0 0 16px 3px rgba(242, 184, 75, 0.65);
-  opacity: 0;
-  transition: opacity var(--reader-dur-glow);
-}
-
-.reader-series-hub .scard:is(:hover, :focus-within) .cover::after {
-  opacity: 1;
-}
-
-.reader-series-hub .cover .reader-topic-chips {
-  position: absolute;
-  inset: 12px 12px auto;
-  z-index: 2;
-}
-
-.reader-series-hub .cover .reader-topic-chip {
-  border-color: transparent;
-  box-shadow: 0 2px 8px rgba(12, 26, 30, 0.25);
-}
-
-.reader-series-hub .scard-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 20px 22px 0;
-}
-
-.reader-series-hub .scard h3 {
-  font-size: var(--reader-fs-h3-lg);
-  letter-spacing: -0.012em;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.reader-series-hub .scard h3 a {
-  color: var(--reader-ink);
-  text-decoration-color: rgba(25, 39, 43, 0.2);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-}
-
-/* The title link covers the whole card. */
-.reader-series-hub .scard h3 a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.reader-series-hub .scard:hover h3 a {
-  color: var(--reader-link);
-  text-decoration-color: currentColor;
-}
-
-.reader-series-hub .scard-summary {
-  margin: 8px 0 18px;
-  color: var(--reader-ink-soft);
-}
-
-.reader-series-hub .scard-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-  padding: 16px 0 18px;
-  border-top: 1px dotted var(--reader-line-strong);
-  color: var(--reader-muted);
-  font-size: var(--reader-fs-meta);
-}
-
-.reader-series-hub .scard-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--reader-link);
-  font-size: var(--reader-fs-small);
-  font-weight: 600;
-}
-
-.reader-series-hub .scard:hover .arrow-right {
-  transform: translateX(3px);
-}
-
 .reader-series-hub .catalog-end {
   display: flex;
   justify-content: center;
@@ -381,10 +256,6 @@
 }
 
 @media (max-width: 1180px) {
-  .reader-series-hub .series-grid {
-    gap: 22px;
-  }
-
   .reader-series-hub .fork {
     grid-template-columns: 64px repeat(2, minmax(0, 1fr));
     column-gap: 28px;
@@ -407,29 +278,16 @@
   .reader-series-hub :is(.levels, .lead) {
     max-width: none;
   }
-
-  .reader-series-hub .series-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* On a phone the fork runs down: one dotted path with two stops. */
 @media (max-width: 600px) {
-  .reader-series-hub .series-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
   .reader-series-hub .catalog {
     padding: 44px 0 64px;
   }
 
   .reader-series-hub .levels {
     padding: 14px 14px 4px;
-  }
-
-  .reader-series-hub .scard-body {
-    padding: 18px 18px 0;
   }
 
   .reader-series-hub .fork {

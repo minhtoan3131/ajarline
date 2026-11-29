@@ -18,6 +18,7 @@ import {
   topicPath,
   TOPICS_PATH,
 } from '../features/topic-browsing/fixture/publicTopicFixture'
+import type { TopicContentItem } from '../features/topic-browsing/model/publicTopic'
 import {
   jsonResponse,
   problemResponse,
@@ -25,50 +26,84 @@ import {
   type StubResponse,
 } from '../shared/api/testsupport/StubApiServer'
 
-/** Stubs both Topic Home requests of the Java Topic for one page. */
-function stubJavaTopic(page: number, content: StubResponse): StubApiServer {
-  return new StubApiServer()
-    .on('GET', topicPath('java'), jsonResponse(200, publicTopic()))
-    .on('GET', topicContentPath('java', page), content)
-}
+const ZONES = ['series', 'module,article', 'news'] as const
+type ZoneTypes = (typeof ZONES)[number]
 
-function onePage(...items: ReturnType<typeof contentItem>[]): StubResponse {
+function onePage(...items: TopicContentItem[]): StubResponse {
   return jsonResponse(200, topicContentResponse(items))
 }
 
+/** The items a server filtered by one zone would send. */
+function itemsOf(types: ZoneTypes, items: TopicContentItem[]): TopicContentItem[] {
+  return items.filter((item) => types.split(',').includes(item.type))
+}
+
+/** Stubs the Topic and the first page of each of its three zones. */
+function stubJavaTopic(...items: TopicContentItem[]): StubApiServer {
+  const api = new StubApiServer().on('GET', topicPath('java'), jsonResponse(200, publicTopic()))
+  for (const types of ZONES) {
+    api.on('GET', topicContentPath('java', 0, types), onePage(...itemsOf(types, items)))
+  }
+  return api
+}
+
+const SERIES_ITEM = contentItem({
+  id: 'series-1',
+  type: 'series',
+  slug: 'java-concurrency',
+  title: 'Java Concurrency',
+  summary: 'Học xử lý đồng thời trong Java.',
+})
+
+const NEWS_ITEM = contentItem({
+  id: 'news-1',
+  type: 'news',
+  slug: 'spring-boot-4-1',
+  title: 'Spring Boot 4.1 ra mắt',
+  summary: 'Tin ngắn.',
+  publishedAt: '2026-10-05T03:00:00Z',
+})
+
 describe('TopicHomePage', () => {
   it('render_ShouldShowLoadingFirst_WhenTopicIsRequested', () => {
-    stubJavaTopic(0, onePage(contentItem())).install()
+    stubJavaTopic(contentItem()).install()
 
     renderAppRoute('/topics/java')
 
     expect(screen.getByRole('status')).toHaveTextContent('Đang tải chủ đề…')
   })
 
+  it('render_ShouldAskEachZoneOnItsOwn_WhenTopicIsOpened', async () => {
+    const api = stubJavaTopic(contentItem()).install()
+
+    renderAppRoute('/topics/java')
+
+    expect(await screen.findByRole('link', { name: 'Hiểu Protobuf với Java' })).toBeInTheDocument()
+    expect(api.requests.map((request) => request.path).sort()).toEqual(
+      [topicPath('java'), ...ZONES.map((types) => topicContentPath('java', 0, types))].sort(),
+    )
+  })
+
   it('render_ShouldShowTopicAndStandaloneArticles_WhenTopicIsPublic', async () => {
-    const api = stubJavaTopic(0, onePage(contentItem())).install()
+    stubJavaTopic(contentItem()).install()
 
     renderAppRoute('/topics/java')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Java' })).toBeInTheDocument()
     expect(screen.getByText('Ngôn ngữ và nền tảng Java.')).toBeInTheDocument()
-    const group = screen.getByRole('region', { name: 'Bài viết độc lập thuộc chủ đề này' })
-    // One link per item: the title. The group heading already says the item is standalone.
-    expect(within(group).queryByText('Bài đọc độc lập')).toBeNull()
-    expect(within(group).getAllByRole('link', { name: /Hiểu Protobuf với Java/ })).toHaveLength(1)
-    expect(within(group).getByRole('link', { name: 'Hiểu Protobuf với Java' })).toHaveAttribute(
+    const zone = await screen.findByRole('region', { name: 'Bài viết độc lập' })
+    expect(within(zone).getByRole('link', { name: 'Hiểu Protobuf với Java' })).toHaveAttribute(
       'href',
       '/articles/hieu-protobuf',
     )
-    expect(within(group).getByText('Tóm tắt bài viết.')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Series thuộc chủ đề này' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Tin công nghệ thuộc chủ đề này' })).toBeNull()
-    expect(screen.queryByRole('navigation', { name: 'Phân trang' })).toBeNull()
-    expect(api.requests.map((request) => request.path)).toEqual([topicPath('java'), topicContentPath('java', 0)])
+    expect(within(zone).getByText('Tóm tắt bài viết.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Series' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Tin công nghệ' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Xem thêm/ })).toBeNull()
   })
 
   it('render_ShouldShowBreadcrumbToTopicIndex_WhenTopicIsPublic', async () => {
-    stubJavaTopic(0, onePage(contentItem())).install()
+    stubJavaTopic(contentItem()).install()
 
     renderAppRoute('/topics/java')
 
@@ -78,68 +113,37 @@ describe('TopicHomePage', () => {
     expect(within(path).getByText('Java')).toHaveAttribute('aria-current', 'page')
   })
 
-  it('render_ShouldListOnlyPresentGroupsAndPointToTheirHeadings_WhenPageMixesTypes', async () => {
-    const series = contentItem({ id: 'series-1', type: 'series', slug: 'java-concurrency', title: 'Java Concurrency' })
-    stubJavaTopic(0, onePage(series, contentItem())).install()
+  it('render_ShouldPointOnlyToPresentZones_WhenTopicMixesTypes', async () => {
+    stubJavaTopic(SERIES_ITEM, contentItem()).install()
 
     renderAppRoute('/topics/java')
 
-    const index = await screen.findByRole('navigation', { name: 'Đi tới nhóm nội dung' })
-    const links = within(index).getAllByRole('link')
-    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Series', '#topic-group-series'],
-      ['Bài viết độc lập', '#topic-group-standalone'],
-    ])
+    const ways = await screen.findByRole('navigation', { name: 'Đọc theo cách nào' })
+    await within(ways).findByRole('link', { name: /Đọc một bài/ })
+    const links = within(ways).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#topic-zone-series', '#topic-zone-standalone'])
     for (const link of links) {
-      const target = document.getElementById((link.getAttribute('href') ?? '').slice(1))
-      expect(target).toHaveTextContent(link.textContent ?? '')
+      expect(document.getElementById((link.getAttribute('href') ?? '').slice(1))).not.toBeNull()
     }
   })
 
-  it('render_ShouldNotShowGroupIndex_WhenPageIsBeyondLastOne', async () => {
-    stubJavaTopic(5, jsonResponse(200, topicContentResponse([], { page: 5 }))).install()
-
-    renderAppRoute('/topics/java?page=5')
-
-    await screen.findByText('Trang này không còn nội dung.')
-    expect(screen.queryByRole('navigation', { name: 'Đi tới nhóm nội dung' })).toBeNull()
-  })
-
-  it('render_ShouldLinkNewsAndPlaceItLast_WhenTopicHasNewsAndLearningContent', async () => {
-    const series = contentItem({
-      id: '1f0b6c2e-3a47-4d58-9e61-7b8c9d0e1f23',
-      type: 'series',
-      slug: 'java-concurrency',
-      title: 'Java Concurrency',
-    })
-    const news = contentItem({
-      id: '6b2d8e40-1a97-4c35-b8f2-3d5e7a9c0b14',
-      type: 'news',
-      slug: 'spring-boot-4-1',
-      title: 'Spring Boot 4.1 ra mắt',
-      summary: 'Tin ngắn.',
-    })
-    stubJavaTopic(0, onePage(series, contentItem(), news)).install()
+  it('render_ShouldLinkNewsWithDate_WhenTopicHasNews', async () => {
+    stubJavaTopic(NEWS_ITEM).install()
 
     renderAppRoute('/topics/java')
 
-    await screen.findByRole('heading', { level: 1, name: 'Java' })
-    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-      'Series thuộc chủ đề này',
-      'Bài viết độc lập thuộc chủ đề này',
-      'Tin công nghệ thuộc chủ đề này',
-      'Đi tiếp từ Topic này',
-    ])
-    const group = screen.getByRole('region', { name: 'Tin công nghệ thuộc chủ đề này' })
-    expect(within(group).getByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute(
+    const zone = await screen.findByRole('region', { name: 'Tin công nghệ' })
+    expect(await within(zone).findByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toHaveAttribute(
       'href',
       '/news/spring-boot-4-1',
     )
-    expect(within(group).queryByText('Tin')).toBeNull()
+    expect(within(zone).getByText('05')).toBeInTheDocument()
+    expect(within(zone).getByText('th10')).toBeInTheDocument()
+    expect(within(zone).getByRole('link', { name: 'Tất cả Tin công nghệ' })).toHaveAttribute('href', '/news')
   })
 
   it('render_ShouldShowOnlyOtherTopics_WhenItemHasSeveralTopics', async () => {
-    stubJavaTopic(0, onePage(contentItem({ topics: [JAVA_TOPIC_REF, SPRING_TOPIC_REF] }))).install()
+    stubJavaTopic(contentItem({ topics: [JAVA_TOPIC_REF, SPRING_TOPIC_REF] })).install()
 
     renderAppRoute('/topics/java')
 
@@ -150,47 +154,107 @@ describe('TopicHomePage', () => {
   })
 
   it('render_ShouldShowNoTopicChips_WhenItemHasOnlyThisTopic', async () => {
-    stubJavaTopic(0, onePage(contentItem({ topics: [JAVA_TOPIC_REF] }))).install()
+    stubJavaTopic(contentItem({ topics: [JAVA_TOPIC_REF] })).install()
 
     renderAppRoute('/topics/java')
 
-    await screen.findByRole('heading', { level: 1, name: 'Java' })
+    await screen.findByRole('link', { name: 'Hiểu Protobuf với Java' })
     expect(screen.queryByRole('list', { name: 'Chủ đề khác của Hiểu Protobuf với Java' })).toBeNull()
   })
 
-  it('render_ShouldShowTopicsAndShortDateOnNews_WhenNewsHasSeveralTopics', async () => {
-    const news = contentItem({
-      id: 'news-1',
-      type: 'news',
-      slug: 'spring-boot-4-1',
-      title: 'Spring Boot 4.1 ra mắt',
-      topics: [JAVA_TOPIC_REF, SPRING_TOPIC_REF],
-      publishedAt: '2026-10-05T03:00:00Z',
-    })
-    stubJavaTopic(0, onePage(news)).install()
+  it('render_ShouldGatherModulesUnderTheirSeries_WhenContentIsInASeries', async () => {
+    const series = { id: 'series-1', slug: 'java-concurrency', title: 'Java Concurrency' }
+    const moduleRef = { id: 'module-1', slug: 'thread-co-ban', title: 'Thread cơ bản', position: 1 }
+    stubJavaTopic(
+      contentItem({
+        id: 'module-1',
+        type: 'module',
+        slug: 'thread-co-ban',
+        title: 'Thread cơ bản',
+        context: { series, module: null },
+      }),
+      contentItem({ context: { series, module: moduleRef } }),
+    ).install()
 
     renderAppRoute('/topics/java')
 
-    const group = await screen.findByRole('region', { name: 'Tin công nghệ thuộc chủ đề này' })
-    expect(within(group).getByText('Java / Spring Boot')).toBeInTheDocument()
-    expect(within(group).getByText('05.10.2026')).toBeInTheDocument()
+    const zone = await screen.findByRole('region', { name: 'Trong Series' })
+    expect(within(zone).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
+      'href',
+      '/series/java-concurrency',
+    )
+    expect(within(zone).getByRole('link', { name: 'Thread cơ bản' })).toHaveAttribute('href', '/modules/thread-co-ban')
+    expect(within(zone).getByText('Module Thread cơ bản')).toBeInTheDocument()
   })
 
-  it('render_ShouldShowGroupIndexAndOutro_WhenTopicIsPublic', async () => {
-    stubJavaTopic(0, onePage(contentItem())).install()
+  it('render_ShouldKeepOtherZones_WhenOneZoneFails', async () => {
+    new StubApiServer()
+      .on('GET', topicPath('java'), jsonResponse(200, publicTopic()))
+      .on('GET', topicContentPath('java', 0, 'series'), onePage())
+      .on('GET', topicContentPath('java', 0, 'module,article'), onePage(contentItem()))
+      .on('GET', topicContentPath('java', 0, 'news'), problemResponse(500, 'INTERNAL_ERROR'), onePage(NEWS_ITEM))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/topics/java')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được tin của chủ đề này.')
+    expect(screen.getByRole('link', { name: 'Hiểu Protobuf với Java' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(await screen.findByRole('link', { name: 'Spring Boot 4.1 ra mắt' })).toBeInTheDocument()
+  })
+
+  it('more_ShouldAddNextPageAndKeepItems_WhenMoreIsClicked', async () => {
+    const next = contentItem({ id: 'article-2', slug: 'hieu-grpc', title: 'Hiểu gRPC' })
+    new StubApiServer()
+      .on('GET', topicPath('java'), jsonResponse(200, publicTopic()))
+      .on('GET', topicContentPath('java', 0, 'series'), onePage())
+      .on(
+        'GET',
+        topicContentPath('java', 0, 'module,article'),
+        jsonResponse(200, topicContentResponse([contentItem()], { hasMore: true })),
+      )
+      .on('GET', topicContentPath('java', 1, 'module,article'), problemResponse(500, 'INTERNAL_ERROR'), onePage(next))
+      .on('GET', topicContentPath('java', 0, 'news'), onePage())
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/topics/java')
+
+    await user.click(await screen.findByRole('button', { name: 'Xem thêm Module và bài viết' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được phần tiếp theo.')
+    expect(screen.getByRole('link', { name: 'Hiểu Protobuf với Java' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(await screen.findByRole('link', { name: 'Hiểu gRPC' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Hiểu Protobuf với Java' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Xem thêm/ })).toBeNull()
+  })
+
+  it('render_ShouldSayThereIsNothing_WhenEveryZoneIsEmpty', async () => {
+    stubJavaTopic().install()
 
     renderAppRoute('/topics/java')
 
-    expect(await screen.findByText('Trên trang này')).toBeInTheDocument()
-    const outro = screen.getByRole('region', { name: 'Đi tiếp từ Topic này' })
-    expect(within(outro).getByRole('link', { name: 'Xem các chủ đề khác' })).toHaveAttribute('href', '/topics')
-    expect(within(outro).getByRole('link', { name: 'Tìm kiếm trong Ajarline' })).toHaveAttribute('href', '/search')
+    expect(await screen.findByText('Chủ đề này chưa có nội dung công khai.')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Đọc theo cách nào' })).toBeNull()
+  })
+
+  it('render_ShouldOfferWaysOn_WhenTopicIsPublic', async () => {
+    stubJavaTopic(contentItem()).install()
+
+    renderAppRoute('/topics/java')
+
+    const outro = await screen.findByRole('region', { name: 'Đi tiếp từ chủ đề này' })
+    expect(within(outro).getByRole('link', { name: 'Tất cả chủ đề' })).toHaveAttribute('href', '/topics')
+    expect(within(outro).getByRole('link', { name: 'Tìm theo từ khóa' })).toHaveAttribute('href', '/search')
   })
 
   it('render_ShouldShowGenericNotFound_WhenTopicIsNotPublic', async () => {
     new StubApiServer()
       .on('GET', topicPath('an-di'), problemResponse(404, 'CONTENT_NOT_FOUND'))
-      .on('GET', topicContentPath('an-di', 0), problemResponse(404, 'CONTENT_NOT_FOUND'))
+      .on('GET', topicContentPath('an-di', 0, 'series'), problemResponse(404, 'CONTENT_NOT_FOUND'))
+      .on('GET', topicContentPath('an-di', 0, 'module,article'), problemResponse(404, 'CONTENT_NOT_FOUND'))
+      .on('GET', topicContentPath('an-di', 0, 'news'), problemResponse(404, 'CONTENT_NOT_FOUND'))
       .install()
 
     renderAppRoute('/topics/an-di')
@@ -200,10 +264,16 @@ describe('TopicHomePage', () => {
   })
 
   it('retry_ShouldLoadTopic_WhenTechnicalErrorIsFollowedBySuccess', async () => {
-    new StubApiServer()
-      .on('GET', topicPath('java'), problemResponse(500, 'INTERNAL_ERROR'), jsonResponse(200, publicTopic()))
-      .on('GET', topicContentPath('java', 0), onePage(contentItem()))
-      .install()
+    const api = new StubApiServer().on(
+      'GET',
+      topicPath('java'),
+      problemResponse(500, 'INTERNAL_ERROR'),
+      jsonResponse(200, publicTopic()),
+    )
+    for (const types of ZONES) {
+      api.on('GET', topicContentPath('java', 0, types), onePage(...itemsOf(types, [contentItem()])))
+    }
+    api.install()
     const user = userEvent.setup()
     renderAppRoute('/topics/java')
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được chủ đề')
@@ -213,61 +283,8 @@ describe('TopicHomePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Java' })).toBeInTheDocument()
   })
 
-  it('navigate_ShouldLoadNextPage_WhenNextIsClicked', async () => {
-    const secondPageItem = contentItem({
-      id: '2c7e9a14-6b3d-4f80-9a25-d1e8f0b4c6a3',
-      slug: 'hieu-grpc',
-      title: 'Hiểu gRPC',
-    })
-    const api = stubJavaTopic(0, jsonResponse(200, topicContentResponse([contentItem()], { hasMore: true })))
-      .on('GET', topicContentPath('java', 1), jsonResponse(200, topicContentResponse([secondPageItem], { page: 1 })))
-      .install()
-    const user = userEvent.setup()
-    renderAppRoute('/topics/java')
-    const firstPagination = await screen.findByRole('navigation', { name: 'Phân trang' })
-    expect(firstPagination).toHaveTextContent('Trang 1')
-    expect(within(firstPagination).queryByRole('link', { name: 'Trang trước' })).toBeNull()
-
-    await user.click(within(firstPagination).getByRole('link', { name: 'Trang sau' }))
-
-    expect(await screen.findByRole('link', { name: 'Hiểu gRPC' })).toBeInTheDocument()
-    const secondPagination = screen.getByRole('navigation', { name: 'Phân trang' })
-    expect(secondPagination).toHaveTextContent('Trang 2')
-    expect(within(secondPagination).getByRole('link', { name: 'Trang trước' })).toHaveAttribute('href', '/topics/java')
-    expect(within(secondPagination).queryByRole('link', { name: 'Trang sau' })).toBeNull()
-    expect(api.requestsTo('GET', topicContentPath('java', 1))).toHaveLength(1)
-  })
-
-  it('render_ShouldRequestPageFromUrl_WhenPageQueryIsGiven', async () => {
-    const api = stubJavaTopic(2, jsonResponse(200, topicContentResponse([contentItem()], { page: 2 }))).install()
-
-    renderAppRoute('/topics/java?page=2')
-
-    expect(await screen.findByText('Trang 3')).toBeInTheDocument()
-    expect(api.requestsTo('GET', topicContentPath('java', 2))).toHaveLength(1)
-  })
-
-  it('render_ShouldOpenFirstPage_WhenPageQueryIsMalformed', async () => {
-    const api = stubJavaTopic(0, onePage(contentItem())).install()
-
-    renderAppRoute('/topics/java?page=abc')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Java' })).toBeInTheDocument()
-    expect(api.requestsTo('GET', topicContentPath('java', 0))).toHaveLength(1)
-  })
-
-  it('render_ShouldOfferFirstPage_WhenPageIsBeyondLastOne', async () => {
-    stubJavaTopic(5, jsonResponse(200, topicContentResponse([], { page: 5 }))).install()
-
-    renderAppRoute('/topics/java?page=5')
-
-    expect(await screen.findByText('Trang này không còn nội dung.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Về trang đầu' })).toHaveAttribute('href', '/topics/java')
-    expect(screen.queryByRole('navigation', { name: 'Phân trang' })).toBeNull()
-  })
-
   it('navigate_ShouldOpenTopicHome_WhenTopicIsClickedInIndex', async () => {
-    stubJavaTopic(0, onePage(contentItem()))
+    stubJavaTopic(contentItem())
       .on('GET', TOPICS_PATH, jsonResponse(200, topicDiscovery(JAVA_TOPIC_REF)))
       .install()
     const user = userEvent.setup()
@@ -284,7 +301,7 @@ describe('TopicHomePage', () => {
   })
 
   it('navigate_ShouldOpenArticle_WhenArticleIsClicked', async () => {
-    stubJavaTopic(0, onePage(contentItem()))
+    stubJavaTopic(contentItem())
       .on(
         'GET',
         '/api/v1/articles/hieu-protobuf',
@@ -314,68 +331,8 @@ describe('TopicHomePage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/articles/hieu-protobuf')
   })
 
-  it('render_ShouldLinkSeriesAndModuleItemsWithContext_WhenTopicHasThem', async () => {
-    stubJavaTopic(
-      0,
-      onePage(
-        contentItem({
-          id: 'series-1',
-          type: 'series',
-          slug: 'java-concurrency',
-          title: 'Java Concurrency',
-          summary: 'Học xử lý đồng thời trong Java.',
-        }),
-        contentItem({
-          id: 'module-1',
-          type: 'module',
-          slug: 'thread-co-ban',
-          title: 'Thread cơ bản',
-          summary: 'Làm quen với Thread.',
-          context: {
-            series: { id: 'series-1', slug: 'java-concurrency', title: 'Java Concurrency' },
-            module: null,
-          },
-        }),
-      ),
-    ).install()
-
-    renderAppRoute('/topics/java')
-
-    const seriesGroup = await screen.findByRole('region', { name: 'Series thuộc chủ đề này' })
-    expect(within(seriesGroup).getByRole('link', { name: 'Java Concurrency' })).toHaveAttribute(
-      'href',
-      '/series/java-concurrency',
-    )
-    expect(within(seriesGroup).getByRole('link', { name: 'Mở Series: Java Concurrency' })).toHaveAttribute(
-      'href',
-      '/series/java-concurrency',
-    )
-    // The side column points to the reading group below.
-    expect(within(seriesGroup).getByRole('link', { name: 'Xem bài đọc' })).toHaveAttribute(
-      'href',
-      '#topic-group-in-series',
-    )
-    const inSeries = screen.getByRole('region', { name: 'Module và bài viết trong Series' })
-    expect(within(inSeries).getByRole('link', { name: 'Thread cơ bản' })).toHaveAttribute(
-      'href',
-      '/modules/thread-co-ban',
-    )
-    expect(within(inSeries).getByText('Module trong Series Java Concurrency')).toBeInTheDocument()
-  })
-
   it('navigate_ShouldOpenSeries_WhenSeriesItemIsClicked', async () => {
-    stubJavaTopic(
-      0,
-      onePage(
-        contentItem({
-          id: 'series-1',
-          type: 'series',
-          slug: 'java-concurrency',
-          title: 'Java Concurrency',
-          summary: 'Học xử lý đồng thời trong Java.',
-        }),
-      ),
-    )
+    stubJavaTopic(SERIES_ITEM)
       .on('GET', seriesApiPath('java-concurrency'), jsonResponse(200, publicSeries()))
       .install()
     const user = userEvent.setup()

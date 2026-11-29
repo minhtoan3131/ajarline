@@ -66,3 +66,44 @@ export function contextTrailOf(item: TopicContentItem): string | null {
   )
   return titles.length === 0 ? null : titles.join(' › ')
 }
+
+/** Items that share one learning path: a Series, or a Module whose Series is not public. */
+export interface TopicRoute {
+  key: string
+  kind: 'series' | 'module'
+  title: string
+  /** Reader route of the Series or Module that names the path. */
+  path: string
+  items: TopicContentItem[]
+}
+
+/**
+ * Gathers Modules and Articles under the path that holds them: the Series when
+ * it is public, otherwise the Module. Paths keep the order of their first item
+ * and items keep the server order. An item with no public parent that is not a
+ * Module is left out.
+ */
+export function groupByRoute(items: TopicContentItem[]): TopicRoute[] {
+  const routes = new Map<string, TopicRoute>()
+  for (const item of items) {
+    const head = routeHeadOf(item)
+    if (head === null) {
+      continue
+    }
+    const route = routes.get(head.key) ?? { ...head, items: [] }
+    route.items.push(item)
+    routes.set(head.key, route)
+  }
+  return [...routes.values()]
+}
+
+function routeHeadOf(item: TopicContentItem): Omit<TopicRoute, 'items'> | null {
+  const { series, module } = item.context
+  if (series !== null) {
+    return { key: `series:${series.id}`, kind: 'series', title: series.title, path: seriesPath(series.slug) }
+  }
+  const holder = item.type === 'module' ? item : module
+  return holder === null
+    ? null
+    : { key: `module:${holder.id}`, kind: 'module', title: holder.title, path: modulePath(holder.slug) }
+}

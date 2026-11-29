@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+<!--
+  search-idle v2 · trang Search khi chưa gõ gì (dưới ô tìm kiếm) · CHỐT 2026-11-26 · viewBox 360×240 · nền sáng của trang (nền trong suốt)
+  Cảnh: góc đọc trong phòng: ghế bành dưới đèn cây đang sáng, cuốn sách úp trên tay ghế, bàn con có chồng sách và cốc.
+  "Ngồi xuống rồi chọn đọc gì": mời tìm, không phải trạng thái lỗi hay rỗng.
+  Nguồn sáng chính: đèn cây ở trái, chao nghiêng về phía ghế (quầng ngay trước miệng chao, chùm sáng từ miệng chao chéo xuống ghế). Ánh viền phía trái đồ vật, bóng đổ lệch phải trên sàn.
+  v2: v1 có chao đứng thẳng mà chùm sáng chéo hẳn sang phải, quầng đặt ở thân chao nên đèn như bị chiếu từ sau; v2 nghiêng chao 28° để hướng chao, chùm sáng và quầng cùng một trục.
+  Grain chỉ phủ lên hình đã vẽ. Sàn mờ dần ở hai đầu.
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #ffd88a #fff2cf
+    đêm      #203f45 #244850
+    giấy     #fffdf8
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <linearGradient id="srch-ends" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.12" stop-color="#fff"/><stop offset="0.88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="srch-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="240"><rect width="360" height="240" fill="url(#srch-ends)"/></mask>
+  <linearGradient id="srch-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2cf" stop-opacity=".7"/><stop offset="1" stop-color="#fff2cf" stop-opacity=".06"/></linearGradient>
+  <filter id="srch-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="srch-blur-s" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="srch-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="360" height="240">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge result="g"><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+    <feComponentTransfer in="gc" result="gs"><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gs"/></feMerge>
+  </filter>
+</defs>
+<g filter="url(#srch-grain)">
+  <ellipse cx="94" cy="98" rx="34" ry="20" transform="rotate(62 94 98)" fill="#fff2cf" opacity=".7" filter="url(#srch-blur-l)"/>
+  <!-- sàn -->
+  <g mask="url(#srch-fade)">
+    <rect x="0" y="204" width="360" height="22" fill="#e9d3bd"/>
+    <rect x="0" y="213" width="360" height="1.2" fill="#c79a6b" opacity=".6"/>
+    <rect x="0" y="226" width="360" height="5" fill="#c79a6b" opacity=".45"/>
+  </g>
+  <!-- chùm sáng xuống ghế -->
+  <path d="M68.3 93.4 L103.7 74.6 L250 206 L84 206Z" fill="url(#srch-cone)"/>
+  <!-- bóng đổ lệch phải -->
+  <g fill="#a5714a" opacity=".4" filter="url(#srch-blur-s)">
+    <ellipse cx="72" cy="206" rx="20" ry="2.6"/><path d="M118 203 L270 203 L284 209 L124 209Z"/><ellipse cx="306" cy="206" rx="30" ry="2.6"/>
+  </g>
+  <!-- L2 · đèn cây -->
+  <ellipse cx="72" cy="203" rx="17" ry="4" fill="#203f45"/>
+  <rect x="70.4" y="62" width="3.2" height="140" rx="1" fill="#203f45"/>
+  <circle cx="72.6" cy="62" r="2.6" fill="#203f45"/>
+  <g transform="translate(86 84) rotate(-28)">
+    <path d="M-20 0 L-12 -26 H12 L20 0Z" fill="#203f45"/>
+    <path d="M12 -26 L20 0 H14 L7 -26Z" fill="#244850"/>
+    <ellipse cx="0" cy="0" rx="20" ry="3.6" fill="#fff2cf"/>
+  </g>
+  <!-- L3 · ghế bành -->
+  <path d="M136 118 Q136 102 152 102 H222 Q238 102 238 118 V172 H136Z" fill="#2f7775"/>
+  <path d="M136 118 Q136 102 152 102 H160 Q144 104 144 120 V172 H136Z" fill="#ffd88a" opacity=".35"/>
+  <rect x="124" y="166" width="126" height="24" rx="3" fill="#3a8a87"/>
+  <rect x="124" y="166" width="126" height="2" rx="1" fill="#fff2cf" opacity=".6"/>
+  <rect x="114" y="144" width="24" height="48" rx="3" fill="#2f7775"/>
+  <rect x="114" y="144" width="24" height="2" rx="1" fill="#fff2cf" opacity=".75"/>
+  <rect x="114" y="144" width="2" height="48" fill="#ffd88a" opacity=".55"/>
+  <rect x="236" y="144" width="24" height="48" rx="3" fill="#244850"/>
+  <g fill="#a5714a"><rect x="120" y="190" width="6" height="14" rx="1"/><rect x="248" y="190" width="6" height="14" rx="1"/></g>
+  <path d="M146 166 Q146 150 162 150 H182 Q190 150 190 158 V166Z" fill="#e9d3bd"/>
+  <path d="M146 166 Q146 150 162 150 H166 Q152 152 152 166Z" fill="#fff2cf" opacity=".6"/>
+  <!-- sách úp trên tay ghế phải -->
+  <path d="M234 145 L248 133 L262 145Z" fill="#c79a6b"/>
+  <path d="M248 133 L262 145 H258 L248 136.4Z" fill="#a5714a"/>
+  <path d="M234 145 L248 133 L249 134 L236 145Z" fill="#ffd88a" opacity=".6"/>
+  <!-- L2 · bàn con: chồng sách, cốc -->
+  <rect x="278" y="150" width="58" height="5" rx="1.5" fill="#a5714a"/>
+  <rect x="278" y="150" width="58" height="1.4" fill="#c79a6b"/>
+  <g fill="#a5714a"><rect x="284" y="155" width="4" height="49" rx="1"/><rect x="326" y="155" width="4" height="49" rx="1"/></g>
+  <rect x="282" y="140" width="34" height="10" rx="1.5" fill="#203f45"/>
+  <rect x="286" y="131" width="28" height="9" rx="1.5" fill="#c79a6b"/>
+  <rect x="289" y="134.4" width="25" height="1.4" fill="#fffdf8" opacity=".6"/>
+  <path d="M320 134 H332 V146 Q332 150 328 150 H324 Q320 150 320 146Z" fill="#2f7775"/>
+  <path d="M332 137 h2.6 a3.6 3.6 0 0 1 0 7.2 h-2.6" fill="none" stroke="#2f7775" stroke-width="2"/>
+  <g fill="none" stroke="#c79a6b" stroke-width="1.2" stroke-linecap="round" opacity=".85"><path d="M324 129 c-2 -3 2 -5 0 -8"/><path d="M328.4 128 c-2 -3 2 -5 0 -7"/></g>
+</g>
+</svg>

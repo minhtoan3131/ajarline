@@ -1,5 +1,7 @@
-import { Link, useSearchParams } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
 
+import { SearchBrowseWays } from '../features/search/components/SearchBrowseWays'
 import { SearchForm } from '../features/search/components/SearchForm'
 import { SearchResults } from '../features/search/components/SearchResults'
 import { SearchStateMessage } from '../features/search/components/SearchStateMessage'
@@ -11,21 +13,20 @@ import {
   type SearchQuery,
 } from '../features/search/model/searchQuery'
 import { useSearch } from '../features/search/useSearch'
-import { standaloneIndexPath } from '../features/article-browsing/articleRoutes'
-import { seriesIndexPath } from '../features/learning-navigation/learningRoutes'
-import { newsIndexPath } from '../features/news-reading/newsRoutes'
-import { TopicTags } from '../features/topic-browsing/components/TopicTags'
+import { topicHomePath } from '../features/topic-browsing/topicRoutes'
 import { useTopicIndex } from '../features/topic-browsing/useTopicIndex'
+import { illustrations, topicPicture } from '../shared/assets/illustrations'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import './SearchPage.css'
 
-const SEARCH_LEAD = 'Một ô cho cả bài viết, Module, Series và tin công nghệ. Gõ điều bạn đang muốn hiểu, theo cách bạn vẫn nói.'
+const SEARCH_LEAD = 'Bài viết, Module, Series và tin công nghệ. Gõ điều bạn đang muốn hiểu, theo cách bạn vẫn nói.'
 
 /**
- * Search page. Before a search it is an open desk: a large box, the type
- * filter, and ways to browse for a reader who does not know the word yet.
- * After a search the head shrinks so the results start high, and the box
- * stays above them to refine the query. The answer has no total and no
+ * Search page. Before a search it is a night room with the card cabinet: a
+ * large box, the type filter, and below it ways to browse for a reader who does
+ * not know the word yet. After a search the page scrolls to the results, which
+ * take the place of the browse block; the box and the filter follow as a compact
+ * bar, and scrolling back up shows the whole room again. The answer has no total and no
  * sort, so the page shows neither. The styles are in SearchPage.css.
  */
 export function SearchPage() {
@@ -41,50 +42,85 @@ export function SearchPage() {
   // Back to the first state: no query, no filter, no results, the box ready to type in.
   function startOver() {
     search({ q: '', typesParam: null })
-    document.getElementById('search-input')?.focus()
+    window.scrollTo({ top: 0 })
+    document.getElementById('search-input')?.focus({ preventScroll: true })
   }
 
   const searching = query.q !== ''
   const failure = state.status === 'failed' ? state.failure : null
   // A wrong query or type is shown at its field, so the results area stays out of the way.
   const showResults = searching && failure !== 'query' && failure !== 'types'
+  const resultsRef = useRef<HTMLElement>(null)
+  const { key: visit } = useLocation()
+
+  // Every search that is sent, and every arrival with words, brings the results
+  // up: the head scrolls away and only the compact bar stays above them.
+  useEffect(() => {
+    if (searching) {
+      resultsRef.current?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' })
+    }
+  }, [visit, searching])
+
+  // A wrong query or type is said at its field, which is in the head.
+  const fieldFailed = failure === 'query' || failure === 'types'
+  useEffect(() => {
+    if (fieldFailed) {
+      window.scrollTo({ top: 0, behavior: scrollBehavior() })
+    }
+  }, [fieldFailed])
 
   return (
     <ReaderPage width="full">
       <title>{searching ? `${query.q} · Tìm kiếm · Ajarline` : 'Tìm kiếm · Ajarline'}</title>
-      <div className={`reader-search-page${searching ? ' is-searching' : ''}`}>
+      <div className="reader-learning reader-search-page">
         <section aria-labelledby="search-title" className="search-head">
-          <div className="shell search-width">
-            <div>
-              <h1 id="search-title">{searching ? 'Tìm kiếm' : 'Tìm trong Ajarline'}</h1>
-              {!searching && <p className="search-lead">{SEARCH_LEAD}</p>}
+          <div className="shell">
+            <div className="search-copy">
+              <p className="kicker">Một ô cho mọi nội dung công khai</p>
+              <h1 id="search-title">Tìm trong Ajarline</h1>
+              <p className="lead">{SEARCH_LEAD}</p>
               <SearchForm query={query} failure={failure} onSearch={search} />
             </div>
           </div>
+          <div aria-hidden="true" className="search-scene">
+            <img alt="" decoding="async" height="320" src={illustrations.searchHead} width="960" />
+          </div>
         </section>
         {showResults && (
-          <section aria-labelledby="search-results-title" className="results">
-            <div className="shell search-width">
-              <div className="results-head">
-                <div>
-                  <h2 className="results-title" id="search-results-title">
-                    Kết quả cho “{query.q}”
-                  </h2>
-                  <FilterSummary typesParam={query.typesParam} />
+          <section aria-labelledby="search-results-title" className="results" ref={resultsRef}>
+            <div className="shell results-grid">
+              <div className="results-main">
+                <div className="results-head">
+                  <div>
+                    <h2 className="results-title" id="search-results-title">
+                      Kết quả cho “{query.q}”
+                    </h2>
+                    <FilterSummary
+                      typesParam={query.typesParam}
+                      onClear={() => search({ q: query.q, typesParam: null })}
+                    />
+                  </div>
+                  <button type="button" className="button-line" onClick={startOver}>
+                    Tìm với từ khóa khác
+                  </button>
                 </div>
-                <button type="button" className="secondary-button start-over" onClick={startOver}>
-                  Tìm với từ khóa khác
-                </button>
+                <SearchStateMessage
+                  state={state}
+                  onRetry={retry}
+                  onClearFilter={() => search({ q: query.q, typesParam: null })}
+                  onReset={startOver}
+                />
+                {state.status === 'loaded' && state.view.kind === 'results' && (
+                  <SearchResults
+                    items={state.items}
+                    query={query.q}
+                    hasMore={state.hasMore}
+                    more={state.more}
+                    onLoadMore={loadMore}
+                  />
+                )}
               </div>
-              <SearchStateMessage
-                state={state}
-                onRetry={retry}
-                onClearFilter={() => search({ q: query.q, typesParam: null })}
-                onReset={startOver}
-              />
-              {state.status === 'loaded' && state.view.kind === 'results' && (
-                <SearchResults items={state.items} hasMore={state.hasMore} more={state.more} onLoadMore={loadMore} />
-              )}
+              <SearchAside />
             </div>
           </section>
         )}
@@ -94,18 +130,51 @@ export function SearchPage() {
   )
 }
 
-/** Which types the shown results are limited to. Nothing shows without a filter. */
-function FilterSummary({ typesParam }: { typesParam: string | null }) {
+/** Smooth, unless the reader asked for less motion. */
+function scrollBehavior(): ScrollBehavior {
+  const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return still ? 'auto' : 'smooth'
+}
+
+/** Which types the shown results are limited to, with a way to look in all of them. */
+function FilterSummary({ typesParam, onClear }: { typesParam: string | null; onClear: () => void }) {
   const types = selectedTypesOf(typesParam)
   if (types.length === 0) {
     return <p className="results-scope">Trong mọi nội dung công khai</p>
   }
-  return <p className="results-scope">Chỉ trong: {types.map(typeLabelOf).join(', ')}</p>
+  return (
+    <div className="results-scope">
+      <p>Chỉ trong: {types.map(typeLabelOf).join(', ')}</p>
+      <button type="button" onClick={onClear}>
+        Tìm trong tất cả
+      </button>
+    </div>
+  )
+}
+
+/** Beside the results: how to ask again, and ways to browse. */
+function SearchAside() {
+  return (
+    <aside aria-label="Gợi ý khi tìm" className="search-aside">
+      <div className="search-tips">
+        <h2>Chưa thấy điều cần tìm?</h2>
+        <ul>
+          <li>Gõ cả câu hỏi, như khi hỏi một người bạn.</li>
+          <li>Thử cách gọi khác của cùng một điều: tiếng Anh, tên thường gọi, từ ngắn hơn.</li>
+          <li>Bớt bộ lọc loại nội dung để thấy rộng hơn.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Hoặc duyệt</h2>
+        <SearchBrowseWays />
+      </div>
+    </aside>
+  )
 }
 
 /**
  * For a reader who does not have the word yet: the public Topics, which lead
- * to their Topic Home and never become a query, and the two browse pages.
+ * to their Topic Home and never become a query, and the browse pages.
  * The Topics show only when they load; the browse links always do.
  */
 function BrowseInstead() {
@@ -114,34 +183,31 @@ function BrowseInstead() {
 
   return (
     <section aria-labelledby="browse-title" className="browse">
-      <div className="shell search-width">
-        <h2 id="browse-title" className="browse-title">
-          Chưa biết gõ gì?
-        </h2>
-        <p className="browse-lead">Bắt đầu từ một chủ đề, hoặc xem nội dung theo loại.</p>
-        <div className="browse-grid">
+      <div className="shell browse-grid">
+        <div className="browse-intro">
+          <h2 id="browse-title">Chưa biết gõ gì?</h2>
+          <p>Bắt đầu từ một chủ đề, hoặc xem nội dung theo loại.</p>
+          <img alt="" decoding="async" height="240" src={illustrations.searchIdle} width="360" />
+        </div>
+        <div className="browse-main">
           {topics.length > 0 && (
-            <div className="browse-block">
+            <div>
               <h3>Chủ đề</h3>
-              <TopicTags topics={topics} label="Các chủ đề công khai" />
+              <ul aria-label="Các chủ đề công khai" className="browse-topics">
+                {topics.map((topic) => (
+                  <li key={topic.id}>
+                    <Link to={topicHomePath(topic.slug)}>
+                      <img alt="" decoding="async" height="48" loading="lazy" src={topicPicture(topic.slug)} width="64" />
+                      {topic.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
-          <div className="browse-block">
+          <div>
             <h3>Theo loại</h3>
-            <ul className="browse-links">
-              <li>
-                <Link to={seriesIndexPath()}>Các Series học theo lộ trình</Link>
-              </li>
-              <li>
-                <Link to={standaloneIndexPath()}>Bài viết độc lập</Link>
-              </li>
-              <li>
-                <Link to={newsIndexPath()}>Tin công nghệ mới đăng</Link>
-              </li>
-              <li>
-                <Link to="/topics">Tất cả chủ đề</Link>
-              </li>
-            </ul>
+            <SearchBrowseWays />
           </div>
         </div>
       </div>

@@ -1,14 +1,11 @@
 import { Link, useSearchParams } from 'react-router'
 
-import { seriesIndexPath, seriesPath } from '../features/learning-navigation/learningRoutes'
-import type { SeriesCollectionPage, SeriesSummary } from '../features/learning-navigation/model/seriesCollection'
+import { seriesIndexPath } from '../features/learning-navigation/learningRoutes'
+import type { SeriesCollectionPage } from '../features/learning-navigation/model/seriesCollection'
+import { SeriesCard } from '../features/learning-navigation/components/SeriesCard'
 import { useSeriesIndex, type SeriesIndexState } from '../features/learning-navigation/useSeriesIndex'
-import { TopicChips } from '../features/topic-browsing/components/TopicChips'
 import { illustrations } from '../shared/assets/illustrations'
-import { formatReaderShortDate } from '../shared/lib/formatReaderDate'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
-import { ArrowRightIcon } from '../shared/ui/ArrowRightIcon'
-import { FallbackCover } from '../shared/ui/FallbackCover'
 import { Pagination } from '../shared/ui/Pagination'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
@@ -171,36 +168,6 @@ function SeriesCatalog({ collection }: { collection: SeriesCollectionPage }) {
         <Pagination page={collection.page} hasMore={collection.hasMore} pathOf={seriesIndexPath} />
       </div>
     </>
-  )
-}
-
-/**
- * One Series as a card. The title link covers the card; the Topic links sit on
- * the cover, above that link. The API has no cover picture, so the cover is
- * drawn from the first Topic.
- */
-function SeriesCard({ series }: { series: SeriesSummary }) {
-  return (
-    <li className="scard">
-      <FallbackCover topicSlug={series.topics[0]?.slug}>
-        <TopicChips label={`Chủ đề của ${series.title}`} topics={series.topics} />
-      </FallbackCover>
-      <div className="scard-body">
-        <h3>
-          <Link to={seriesPath(series.slug)}>{series.title}</Link>
-        </h3>
-        <p className="scard-summary">{series.summary}</p>
-        <p className="scard-foot">
-          <span>
-            Cập nhật <time dateTime={series.updatedAt}>{formatReaderShortDate(series.updatedAt)}</time>
-          </span>
-          <span aria-hidden="true" className="scard-go">
-            Xem lộ trình
-            <ArrowRightIcon />
-          </span>
-        </p>
-      </div>
-    </li>
   )
 }
 

@@ -1,30 +1,25 @@
 import { Link } from 'react-router'
 
 import { Pagination } from '../../../shared/ui/Pagination'
-import { ReaderSearchNote } from '../../../shared/ui/ReaderSearchNote'
 import { ReaderStateBlock } from '../../../shared/ui/ReaderStateBlock'
 import { standaloneIndexPath } from '../articleRoutes'
 import type { ArticleCollectionPage } from '../model/articleCollection'
+import type { LetterGroup } from '../model/letterGroups'
 import { StandaloneArticleEntry } from './StandaloneArticleEntry'
-
-const SEARCH_NOTE_LEAD = 'Không thấy bài viết bạn cần?'
+import { letterGroupId } from './StandaloneIndexSide'
 
 /**
- * Standalone Article Index body. It shows no counts and no sequence: each
- * Article stands alone. The header is drawn by the page, so it keeps the same
- * place while the list loads.
+ * The list of the standalone Article Index: one column to read down, with the
+ * first letter shown only where it changes. No counts and no sequence: each
+ * Article stands alone.
  */
-export function StandaloneIndexView({ collection }: { collection: ArticleCollectionPage }) {
-  return (
-    <>
-      <title>Bài viết độc lập · Ajarline</title>
-      <IndexBody collection={collection} />
-      <ReaderSearchNote lead={SEARCH_NOTE_LEAD} />
-    </>
-  )
-}
-
-function IndexBody({ collection }: { collection: ArticleCollectionPage }) {
+export function StandaloneIndexView({
+  collection,
+  groups,
+}: {
+  collection: ArticleCollectionPage
+  groups: LetterGroup[]
+}) {
   if (collection.items.length === 0) {
     return collection.page === 0 ? (
       <ReaderStateBlock kind="empty" text="Chưa có bài viết độc lập nào được công khai." />
@@ -36,12 +31,21 @@ function IndexBody({ collection }: { collection: ArticleCollectionPage }) {
   }
   return (
     <>
-      <ul className="reader-catalog-list" aria-label="Các bài viết độc lập">
-        {collection.items.map((article) => (
-          <StandaloneArticleEntry key={article.id} article={article} />
+      <ul aria-label="Các bài viết độc lập" className="letter-list">
+        {groups.map((group, index) => (
+          <li className="letter-group" id={letterGroupId(index)} key={letterGroupId(index)}>
+            <h3>{group.letter}</h3>
+            <ul>
+              {group.items.map((article) => (
+                <StandaloneArticleEntry key={article.id} article={article} />
+              ))}
+            </ul>
+          </li>
         ))}
       </ul>
-      <Pagination page={collection.page} hasMore={collection.hasMore} pathOf={standaloneIndexPath} />
+      <div className="list-end">
+        <Pagination page={collection.page} hasMore={collection.hasMore} pathOf={standaloneIndexPath} />
+      </div>
     </>
   )
 }

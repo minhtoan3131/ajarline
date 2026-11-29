@@ -12,9 +12,12 @@ import deskLamp from './desk-lamp.svg'
 import homeHead from './home-head.svg'
 import moduleHead from './module-head.svg'
 import pathNight from './path-night.svg'
+import searchHead from './search-head.svg'
+import searchIdle from './search-idle.svg'
 import seriesHomeHead from './series-home-head.svg'
 import spotArticle from './spot-article.svg'
 import spotModule from './spot-module.svg'
+import spotNews from './spot-news.svg'
 import state404 from './state-404.svg'
 import stateEmpty from './state-empty.svg'
 import stateError from './state-error.svg'
@@ -36,9 +39,12 @@ export const illustrations = {
   homeHead,
   moduleHead,
   pathNight,
+  searchHead,
+  searchIdle,
   seriesHomeHead,
   spotArticle,
   spotModule,
+  spotNews,
   state404,
   stateEmpty,
   stateError,

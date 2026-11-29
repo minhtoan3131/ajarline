@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" aria-hidden="true" focusable="false">
+<!--
+  search-head v6 · đầu trang Search (hero tối) · 2026-11-26 · viewBox 960×320 · tự có nền đêm, trải hết bề ngang hero
+  v3 (đèn bàn tay gập cúi rọi đúng ngăn kéo đang kéo ra) bị chủ dự án nhận xét là mất tự nhiên: ánh sáng bị "nhắm" như đèn sân khấu.
+  v4 theo ý chủ dự án ("vô tình nhưng hữu ý"); v5 sửa tiếp: chậu cây sang sát bên trái tủ (góc trái là chỗ của hero),
+  bỏ chồng sách dưới sàn (không ai đặt sách xuống đất), tủ bớt một cột thêm một hàng cho cao tới tầm đứng đọc.
+  v6 chỉ sửa ánh sáng: quầng đèn mờ dần về 0 trước mép trên và mép phải của khung (v5 bị khung cắt ngang nên ánh sáng ngắt đột ngột);
+  phần tỏa rộng lên trên do trang vẽ thêm bằng CSS, chồng lên cả cảnh lẫn nền tường phía trên.
+  Cảnh: một góc phòng tra cứu ban đêm.
+    - Tủ phiếu gỗ ở một phần ba bên phải; một ngăn còn hé, phiếu bên trong xộc xệch: dấu vết vừa có người tìm.
+    - Mặt tủ cũng là mặt đứng đọc: cuốn sách vừa tìm được nằm mở, một tấm phiếu và cây bút chì bên cạnh, hai cuốn sách gấp ở đầu kia.
+    - Đèn chụp đứng ngay ngắn trên mặt tủ, chiếu thẳng xuống chỗ đặt sách: một nguồn sáng, không nhắm vào đâu.
+    - Vật nhỏ cho ra không gian phòng, chìm trong tối: khung tranh trên tường cạnh đèn, chậu cây đứng sát bên trái tủ.
+  Khoảng tường đêm bên trái và phía trên để trống cho tiêu đề, ô tìm. Không vẽ người, không kính lúp, không dấu hỏi.
+  Tường, chân tường, sàn theo tỉ lệ khuôn Chủ đề (chân tường 77.5–80%, sàn từ 80%).
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439 #203f45 #244850
+    giấy     #fffdf8
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <radialGradient id="sh-halo"><stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sh-wide"><stop offset="0" stop-color="#f2b84b" stop-opacity=".14"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".06"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sh-glow"><stop offset="0" stop-color="#fff2cf" stop-opacity=".6"/><stop offset=".4" stop-color="#ffd88a" stop-opacity=".2"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sh-fall" gradientUnits="userSpaceOnUse" cx="808" cy="140" r="240"><stop offset=".12" stop-color="#0c1a1e" stop-opacity="0"/><stop offset=".55" stop-color="#0c1a1e" stop-opacity=".42"/><stop offset="1" stop-color="#0c1a1e" stop-opacity=".74"/></radialGradient>
+  <linearGradient id="sh-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2cf" stop-opacity=".3"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sh-up" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd88a" stop-opacity=".12"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sh-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d3bd"/><stop offset="1" stop-color="#fff2cf"/></linearGradient>
+  <linearGradient id="sh-fade-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".28" stop-color="#fff"/></linearGradient>
+  <linearGradient id="sh-fade-right" x1="0" y1="0" x2="1" y2="0"><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <mask id="sh-edge-top" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="320"><rect width="960" height="320" fill="url(#sh-fade-top)"/></mask>
+  <mask id="sh-edge-right" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="320"><rect width="960" height="320" fill="url(#sh-fade-right)"/></mask>
+  <filter id="sh-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="sh-blur-m" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="sh-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="sh-dim" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".4 0 0 0 .028  0 .4 0 0 .061  0 0 .4 0 .071  0 0 0 1 0"/></filter>
+  <filter id="sh-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+</defs>
+<!-- L0 · tường, chân tường, sàn -->
+<rect width="960" height="320" fill="#13252a"/>
+<g mask="url(#sh-edge-top)"><g mask="url(#sh-edge-right)">
+<ellipse cx="768" cy="100" rx="560" ry="240" fill="url(#sh-wide)"/>
+<ellipse cx="828" cy="100" rx="240" ry="160" fill="url(#sh-halo)"/>
+<path d="M831 30 L865 30 L918 0 L778 0Z" fill="url(#sh-up)" filter="url(#sh-blur-l)"/>
+</g></g>
+<rect x="0" y="248" width="960" height="8" fill="#1b3439"/>
+<rect x="0" y="256" width="960" height="64" fill="#0c1a1e"/>
+<ellipse cx="788" cy="262" rx="220" ry="10" fill="#ffd88a" opacity=".07" filter="url(#sh-blur-l)" mask="url(#sh-edge-right)"/>
+<!-- L1 · khung tranh nhỏ trên tường, cạnh đèn (đồi đêm và một ô cửa sáng) -->
+<rect x="683" y="28" width="62" height="48" fill="#0c1a1e" opacity=".5" filter="url(#sh-blur-s)"/>
+<rect x="680" y="24" width="62" height="48" fill="#a5714a"/>
+<rect x="684" y="28" width="54" height="40" fill="#e9d3bd"/>
+<rect x="689" y="33" width="44" height="30" fill="#203f45"/>
+<path d="M689 63 L689 52 Q704 44 718 51 Q726 54 733 49 L733 63Z" fill="#13252a"/>
+<rect x="714" y="48" width="3" height="4" fill="#f2b84b"/>
+<rect x="680" y="24" width="62" height="48" fill="#0c1a1e" opacity=".5"/>
+<rect x="740.4" y="24" width="1.6" height="48" fill="#ffd88a" opacity=".45"/>
+<rect x="680" y="70.6" width="62" height="1.4" fill="#ffd88a" opacity=".3"/>
+<!-- L1 · tủ phiếu gỗ; mặt tủ cũng là mặt đứng đọc -->
+<ellipse cx="767.0" cy="257" rx="137.0" ry="4" fill="#0c1a1e" opacity=".9"/>
+<rect x="660" y="244" width="10" height="12" fill="#a5714a"/>
+<rect x="864" y="244" width="10" height="12" fill="#a5714a"/>
+<rect x="654" y="242" width="226" height="6" fill="#a5714a"/>
+<rect x="654" y="110" width="226" height="134" fill="#a5714a"/>
+<rect x="664.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="677.0" y="124.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="679.0" y="134.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="664.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.47"/>
+<rect x="706.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="719.0" y="124.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="721.0" y="134.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="706.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.34"/>
+<rect x="748.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="761.0" y="124.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="763.0" y="134.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="748.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.21"/>
+<rect x="790.0" y="120.0" width="38.0" height="20.0" fill="#0c1a1e"/>
+<rect x="832.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="845.0" y="124.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="847.0" y="134.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="832.0" y="120.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.1"/>
+<rect x="664.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="677.0" y="148.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="679.0" y="158.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="664.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.48"/>
+<rect x="706.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="719.0" y="148.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="721.0" y="158.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="706.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.36"/>
+<rect x="748.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="761.0" y="148.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="763.0" y="158.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="748.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.24"/>
+<rect x="790.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="803.0" y="148.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="805.0" y="158.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="790.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.14"/>
+<rect x="832.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="845.0" y="148.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="847.0" y="158.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="832.0" y="144.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.1"/>
+<rect x="664.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="677.0" y="172.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="679.0" y="182.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="664.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.51"/>
+<rect x="706.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="719.0" y="172.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="721.0" y="182.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="706.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.4"/>
+<rect x="748.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="761.0" y="172.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="763.0" y="182.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="748.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.29"/>
+<rect x="790.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="803.0" y="172.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="805.0" y="182.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="790.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.21"/>
+<rect x="832.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="845.0" y="172.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="847.0" y="182.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="832.0" y="168.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.18"/>
+<rect x="664.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="677.0" y="196.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="679.0" y="206.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="664.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.55"/>
+<rect x="706.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="719.0" y="196.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="721.0" y="206.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="706.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.45"/>
+<rect x="748.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="761.0" y="196.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="763.0" y="206.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="748.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.36"/>
+<rect x="790.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="803.0" y="196.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="805.0" y="206.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="790.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.29"/>
+<rect x="832.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="845.0" y="196.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="847.0" y="206.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="832.0" y="192.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.27"/>
+<rect x="664.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="677.0" y="220.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="679.0" y="230.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="664.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.61"/>
+<rect x="706.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="719.0" y="220.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="721.0" y="230.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="706.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.51"/>
+<rect x="748.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="761.0" y="220.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="763.0" y="230.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="748.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.43"/>
+<rect x="790.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="803.0" y="220.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="805.0" y="230.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="790.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.38"/>
+<rect x="832.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#c79a6b"/>
+<rect x="845.0" y="220.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="847.0" y="230.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<rect x="832.0" y="216.0" width="38.0" height="20.0" rx="1" fill="#0c1a1e" opacity="0.36"/>
+<path d="M654 110 h226 v134 h-226Z M662 118 v120 h210 v-120Z" fill="#0c1a1e" opacity=".5" fill-rule="evenodd"/>
+<!-- ngăn còn hé, phiếu bên trong xộc xệch: vừa có người tìm -->
+<g transform="rotate(-6 797.8 123.0)"><rect x="792.8" y="118.0" width="10" height="7" fill="#fffdf8"/><rect x="792.8" y="118.0" width="10" height=".9" fill="#e9d3bd"/></g>
+<g transform="rotate(4 803.8 123.0)"><rect x="798.8" y="115.0" width="10" height="10" fill="#fffdf8"/><rect x="798.8" y="115.0" width="10" height=".9" fill="#e9d3bd"/></g>
+<g transform="rotate(0 809.8 123.0)"><rect x="804.8" y="119.0" width="10" height="6" fill="#fffdf8"/><rect x="804.8" y="119.0" width="10" height=".9" fill="#e9d3bd"/></g>
+<g transform="rotate(-9 815.8 123.0)"><rect x="810.8" y="114.0" width="10" height="11" fill="#fffdf8"/><rect x="810.8" y="114.0" width="10" height=".9" fill="#e9d3bd"/></g>
+<g transform="rotate(7 821.8 123.0)"><rect x="816.8" y="117.0" width="10" height="8" fill="#fffdf8"/><rect x="816.8" y="117.0" width="10" height=".9" fill="#e9d3bd"/></g>
+<rect x="788.8" y="123.0" width="40.4" height="21.0" rx="1" fill="#c79a6b"/>
+<rect x="803.0" y="127.0" width="12" height="6" fill="#e9d3bd" opacity=".7"/>
+<rect x="805.0" y="138.0" width="8" height="2.6" rx="1.3" fill="#a5714a"/>
+<path d="M820.2 123.0 l6 -1 l2 9 l-5 1Z" fill="#fffdf8"/>
+<rect x="788.8" y="123.0" width="40.4" height="21.0" fill="#0c1a1e" opacity=".22"/>
+<rect x="788.8" y="144.0" width="40.4" height="2.4" fill="#0c1a1e" opacity=".6" filter="url(#sh-blur-s)"/>
+<rect x="646" y="102" width="242" height="154" fill="url(#sh-fall)"/>
+<rect x="646" y="102" width="242" height="9" rx="1.5" fill="#a5714a"/>
+<rect x="646" y="102" width="242" height="9" rx="1.5" fill="url(#sh-fall)"/>
+<rect x="646" y="111" width="242" height="2" fill="#0c1a1e" opacity=".75"/>
+<!-- L2 · hai cuốn sách gấp ở đầu trái mặt tủ -->
+<rect x="664" y="93" width="58" height="9" rx="1.5" fill="#2f7775"/>
+<rect x="668" y="85" width="50" height="8" rx="1.5" fill="#a5714a"/>
+<rect x="668" y="88.5" width="50" height="1.2" fill="#e9d3bd" opacity=".7"/>
+<rect x="664" y="85" width="58" height="17" fill="#0c1a1e" opacity=".5"/>
+<rect x="720.4" y="93" width="1.6" height="9" fill="#ffd88a" opacity=".4"/>
+<!-- cây bút chì và tấm phiếu vừa rút, trước cuốn sách mở -->
+<g transform="rotate(-4 740 100)"><rect x="724" y="99" width="30" height="2.4" rx="1" fill="#f2b84b"/><path d="M754 99 l5 1.2 l-5 1.2Z" fill="#e9d3bd"/></g>
+<g transform="rotate(6 758 102)"><rect x="748" y="99" width="26" height="3" fill="#fffdf8"/><rect x="748" y="99" width="26" height=".9" fill="#ffd88a" opacity=".6"/></g>
+<!-- cuốn sách vừa tìm được, nằm mở dưới đèn -->
+<path d="M770 102 L830 102 L830 99 L770 99Z" fill="#2f7775"/>
+<path d="M772 99 Q778 90 798 92 Q800 93 800 98 L800 99Z" fill="#fffdf8"/>
+<path d="M828 99 Q822 89 802 92 Q800 93 800 98 L800 99Z" fill="#fffdf8"/>
+<path d="M776 96 Q782 91 796 92.6" stroke="#e9d3bd" stroke-width=".8" fill="none"/>
+<path d="M824 96 Q818 90 804 92.6" stroke="#e9d3bd" stroke-width=".8" fill="none"/>
+<path d="M800 93 L800 99" stroke="#c79a6b" stroke-width=".8"/>
+<rect x="799" y="98" width="2" height="9" fill="#a5714a"/>
+<!-- L2 · đèn chụp đứng ngay ngắn trên mặt tủ: nguồn sáng chính, chiếu thẳng xuống -->
+<path d="M828 60 L868 60 L918 102 L768 102Z" fill="url(#sh-down)" filter="url(#sh-blur-m)"/>
+<ellipse cx="814" cy="100" rx="68" ry="6" fill="#ffd88a" opacity=".32" filter="url(#sh-blur-s)"/>
+<ellipse cx="848" cy="100.5" rx="15" ry="3" fill="#203f45"/>
+<rect x="837" y="96" width="22" height="5" rx="2" fill="#2f7775"/>
+<path d="M841 96 Q837 80 845 72 L851 72 Q859 80 855 96Z" fill="#2f7775"/>
+<path d="M851 72 Q859 80 855 96 L852.6 96 Q856 80 849.6 72Z" fill="#3a8a87"/>
+<rect x="846.8" y="60" width="2.4" height="12" fill="#203f45"/>
+<path d="M833 30 L863 30 L870 60 L826 60Z" fill="url(#sh-shade)"/>
+<path d="M833 30 L863 30 L870 60 L826 60Z" fill="none" stroke="#c79a6b" stroke-width="1"/>
+<ellipse cx="848" cy="60" rx="22" ry="2.4" fill="#fff2cf"/>
+<ellipse cx="848" cy="46" rx="34" ry="26" fill="url(#sh-glow)"/>
+<ellipse cx="800" cy="94" rx="46" ry="16" fill="url(#sh-glow)" opacity=".8"/>
+<!-- L2 · chậu cây đứng sát bên trái tủ, phần lớn trong tối, mép lá quay về đèn bắt chút sáng -->
+<ellipse cx="616" cy="257" rx="26" ry="3" fill="#0c1a1e"/>
+<g filter="url(#sh-dim)">
+<path d="M602 256 L599 222 L633 222 L630 256Z" fill="#a5714a"/>
+<rect x="597" y="217" width="38" height="6" rx="1.5" fill="#c79a6b"/>
+<path d="M616 218 Q602.2 201.9 581.4 198.0 Q595.2 214.1 616 218Z" fill="#2f7775"/>
+<path d="M616 218 Q602.4 189.3 577.8 169.1 Q591.4 197.9 616 218Z" fill="#2f7775"/>
+<path d="M616 218 Q609.2 179.0 589.3 144.7 Q596.1 183.7 616 218Z" fill="#2f7775"/>
+<path d="M616 218 Q619.9 173.6 609.9 130.2 Q605.9 174.6 616 218Z" fill="#2f7775"/>
+<path d="M616 218 Q631.4 179.4 633.0 137.8 Q617.7 176.4 616 218Z" fill="#3a8a87"/>
+<path d="M616 218 Q617.7 176.4 633.0 137.8 Q620.6 177.1 616 218Z" fill="#ffd88a" opacity=".3"/>
+<path d="M616 218 Q638.6 190.4 648.9 156.2 Q626.3 183.8 616 218Z" fill="#3a8a87"/>
+<path d="M616 218 Q626.3 183.8 648.9 156.2 Q628.9 185.2 616 218Z" fill="#ffd88a" opacity=".3"/>
+<path d="M616 218 Q639.1 204.2 652.1 180.6 Q629.0 194.4 616 218Z" fill="#3a8a87"/>
+<path d="M616 218 Q629.0 194.4 652.1 180.6 Q631.2 196.5 616 218Z" fill="#ffd88a" opacity=".3"/>
+<path d="M616 218 Q635.1 215.1 647.2 200.0 Q628.1 202.9 616 218Z" fill="#3a8a87"/>
+<path d="M616 218 Q628.1 202.9 647.2 200.0 Q629.6 205.5 616 218Z" fill="#ffd88a" opacity=".3"/>
+</g>
+<rect x="628" y="222" width="1.6" height="34" fill="#ffd88a" opacity=".25"/>
+<rect width="960" height="320" filter="url(#sh-grain)" opacity=".36"/>
+</svg>

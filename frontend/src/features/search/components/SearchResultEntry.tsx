@@ -2,39 +2,51 @@ import { Link } from 'react-router'
 
 import { formatReaderShortDate } from '../../../shared/lib/formatReaderDate'
 import { modulePath, seriesPath } from '../../learning-navigation/learningRoutes'
-import { ContentTypeIcon } from '../../topic-browsing/components/ContentTypeIcon'
-import { TopicTags } from '../../topic-browsing/components/TopicTags'
 import { readerPathOf } from '../../topic-browsing/model/topicContentGroups'
+import { topicHomePath } from '../../topic-browsing/topicRoutes'
 import { typeLabelOf } from '../model/searchQuery'
 import type { SearchResult } from '../model/searchResponse'
+import { Highlight } from './Highlight'
+import { SearchTypeMark } from './SearchTypeMark'
 
 /**
- * One result: its type, title, summary, public parents, date and Topics.
+ * One result: its type, public parents, title, summary, date and Topics.
  * Results of four types sit in one list, so the type is said three ways:
- * a word, an icon of its own shape and a color. The title link covers the row.
+ * a word, a picture of its own and a color. The title link covers the row.
  */
-export function SearchResultEntry({ item }: { item: SearchResult }) {
+export function SearchResultEntry({ item, query }: { item: SearchResult; query: string }) {
   const path = readerPathOf(item)
   const isNews = item.type === 'news'
   // News shows when it was published. The other types show the last update.
   const date = isNews ? item.publishedAt : item.updatedAt
+  const title = <Highlight query={query} text={item.title} />
 
   return (
     <li className="result-item" data-type={item.type}>
       <p className="result-type">
-        <ContentTypeIcon type={item.type} className="type-icon" />
+        <SearchTypeMark type={item.type} />
         {typeLabelOf(item.type)}
       </p>
       <div className="result-content">
-        <h3>{path === null ? item.title : <Link to={path}>{item.title}</Link>}</h3>
-        <p className="result-summary">{item.summary}</p>
+        <ResultContext item={item} />
+        <h3>{path === null ? title : <Link to={path}>{title}</Link>}</h3>
+        <p className="result-summary">
+          <Highlight query={query} text={item.summary} />
+        </p>
         <div className="result-meta">
-          <ResultContext item={item} />
-          <span className="result-date">
+          <span>
             {isNews ? 'Xuất bản' : 'Cập nhật'} <time dateTime={date}>{formatReaderShortDate(date)}</time>
           </span>
+          {item.topics.length > 0 && (
+            <ul aria-label={`Chủ đề của ${item.title}`} className="result-topics">
+              {item.topics.map((topic) => (
+                <li key={topic.id}>
+                  <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <TopicTags topics={item.topics} label={`Chủ đề của ${item.title}`} />
       </div>
     </li>
   )
@@ -53,7 +65,7 @@ function ResultContext({ item }: { item: SearchResult }) {
   const label = item.type === 'module' ? 'Thuộc Series' : 'Trong'
 
   return (
-    <span className="context">
+    <p className="context">
       <span className="context-label">{label}</span>
       {series !== null && <Link to={seriesPath(series.slug)}>{series.title}</Link>}
       {series !== null && module !== null && (
@@ -62,6 +74,6 @@ function ResultContext({ item }: { item: SearchResult }) {
         </span>
       )}
       {module !== null && <Link to={modulePath(module.slug)}>{module.title}</Link>}
-    </span>
+    </p>
   )
 }

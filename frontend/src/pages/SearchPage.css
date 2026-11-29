@@ -1,609 +1,989 @@
 /*
- * Search. A tool first: the box looks like a box, sits high, and stays above
- * the results so a query can be refined in place (design-guidelines §9.1).
- * Before a search the head is an open desk with ways to browse; after a
- * search it shrinks so the results start near the top. One list of four
- * types, each told by a word, an icon of its own shape and a color, never
- * color alone (ux/screens.md §9). Brand §6: no amber; the green of links and
- * the action is the only accent. Every value comes from the Reader tokens in
- * app.css. Breakpoints: 840 and 600.
+ * Search (ajarline-kb ux/settled search.html): the night room with the card
+ * cabinet, then ways to browse or the result list on white. Shared pieces come
+ * from reader-learning.css.
  */
-.reader-scope .reader-search-page {
-  color: var(--reader-ink);
-  font-size: var(--reader-text-md);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+.reader-search-page {
+  /* Height of the compact search bar under the header. */
+  --pinned-bar: 120px;
+  background: var(--reader-surface);
 }
 
-.reader-scope .reader-search-page :is(h1, h2, h3, p) {
+.reader-search-page :where(.search-examples ul, .browse-topics, .search-ways, .result-list, .result-topics) {
   margin: 0;
-}
-
-.reader-scope .reader-search-page :is(button, input) {
-  font: inherit;
-}
-
-.reader-scope .reader-search-page .search-width {
-  width: min(1180px, calc(100% - 2.5rem));
-  margin-inline: auto;
-}
-
-/* One centered reading measure for the head, the results and the browse block. */
-.reader-scope .reader-search-page .search-width > * {
-  max-width: 52rem;
-  margin-inline: auto;
-}
-
-/* A link that stands alone in a block: green, underlined, 44px tall. */
-.reader-scope .reader-search-page :is(.empty-actions a, .browse-links a) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--reader-green);
-  font-weight: 620;
-  text-decoration: underline;
-  text-decoration-color: var(--reader-line-strong);
-  text-underline-offset: 4px;
-}
-
-.reader-scope .reader-search-page :is(.empty-actions a, .browse-links a):hover {
-  color: var(--reader-green-hover);
-  text-decoration-color: currentColor;
-}
-
-.reader-scope .reader-search-page .secondary-button {
-  min-height: 44px;
-  padding: 0 var(--reader-space-5);
-  border: 1px solid var(--reader-control-border);
-  border-radius: var(--reader-radius-control);
-  background: var(--reader-paper);
-  color: var(--reader-ink);
-  font-weight: 620;
-  cursor: pointer;
-}
-
-.reader-scope .reader-search-page .secondary-button:hover:not(:disabled) {
-  border-color: var(--reader-green);
-  color: var(--reader-green);
-}
-
-.reader-scope .reader-search-page .secondary-button:disabled {
-  color: var(--reader-muted);
-  cursor: progress;
-}
-
-.reader-scope .reader-search-page .search-error {
-  margin-top: var(--reader-space-2);
-  color: var(--reader-error);
-  font-size: var(--reader-text-sm);
-  font-weight: 620;
-}
-
-/* ---------- Head: title, the box, the type filter ---------- */
-
-.reader-scope .reader-search-page .search-head {
-  padding: var(--reader-space-8) 0 var(--reader-space-7);
-  background: var(--reader-bg);
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-search-page .search-head h1 {
-  font-size: var(--reader-text-5xl);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-}
-
-.reader-scope .reader-search-page .search-lead {
-  max-width: 60ch;
-  margin-top: var(--reader-space-4);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-lg);
-}
-
-.reader-scope .reader-search-page .search-form {
-  margin-top: var(--reader-space-6);
-}
-
-/* After a search: a smaller title, so the results start high. */
-.reader-scope .reader-search-page.is-searching .search-head {
-  padding: var(--reader-space-6) 0 var(--reader-space-5);
-}
-
-.reader-scope .reader-search-page.is-searching .search-head h1 {
-  font-size: var(--reader-text-2xl);
-}
-
-.reader-scope .reader-search-page.is-searching .search-form {
-  margin-top: var(--reader-space-4);
-}
-
-/* The hint is for a first search; it still describes the box to a screen reader. */
-.reader-scope .reader-search-page.is-searching .search-hint {
-  display: none;
-}
-
-.reader-scope .reader-search-page .search-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--reader-space-2);
-}
-
-.reader-scope .reader-search-page .search-input-wrap {
-  position: relative;
-}
-
-.reader-scope .reader-search-page .search-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--reader-space-4);
-  color: var(--reader-muted);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.reader-scope .reader-search-page .search-input {
-  width: 100%;
-  min-width: 0;
-  height: 56px;
-  padding: 0 3.25rem 0 3rem;
-  border: 1px solid var(--reader-control-border);
-  border-radius: var(--reader-radius-control);
-  background: var(--reader-paper);
-  color: var(--reader-ink);
-  font-size: var(--reader-text-lg);
-}
-
-.reader-scope .reader-search-page .search-input::placeholder {
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-search-page .search-input:hover {
-  border-color: var(--reader-ink-soft);
-}
-
-.reader-scope .reader-search-page .search-input:focus {
-  border-color: var(--reader-green);
-  outline: 2px solid var(--reader-focus);
-  outline-offset: 2px;
-}
-
-.reader-scope .reader-search-page .search-input[aria-invalid="true"] {
-  border-color: var(--reader-error);
-}
-
-/* The browser's own clear mark would sit beside ours. */
-.reader-scope .reader-search-page .search-input::-webkit-search-cancel-button {
-  appearance: none;
-}
-
-.reader-scope .reader-search-page .clear-query {
-  position: absolute;
-  top: 50%;
-  right: var(--reader-space-1);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: var(--reader-radius-control);
-  background: transparent;
-  color: var(--reader-muted);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.reader-scope .reader-search-page .clear-query:hover {
-  color: var(--reader-ink);
-  background: var(--reader-paper-deep);
-}
-
-.reader-scope .reader-search-page .search-submit {
-  height: 56px;
-  padding: 0 var(--reader-space-6);
-  border: 0;
-  border-radius: var(--reader-radius-control);
-  background: var(--reader-green);
-  color: var(--reader-paper);
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.reader-scope .reader-search-page .search-submit:hover {
-  background: var(--reader-green-hover);
-}
-
-.reader-scope .reader-search-page .search-hint {
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-}
-
-.reader-scope .reader-search-page .filter-area {
-  margin-top: var(--reader-space-5);
-}
-
-.reader-scope .reader-search-page .filter-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--reader-space-2);
-}
-
-.reader-scope .reader-search-page .filter-heading {
-  margin-right: var(--reader-space-2);
-  color: var(--reader-ink);
-  font-size: var(--reader-text-sm);
-  font-weight: 650;
-}
-
-/* A toggle: a check mark and a fill when pressed, so the state never rests on color. */
-.reader-scope .reader-search-page .filter {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--reader-space-1);
-  min-height: 44px;
-  padding: 0 var(--reader-space-4);
-  border: 1px solid var(--reader-control-border);
-  border-radius: var(--reader-radius-full);
-  background: var(--reader-paper);
-  color: var(--reader-ink-soft);
-  font-size: var(--reader-text-sm);
-  font-weight: 620;
-  cursor: pointer;
-}
-
-.reader-scope .reader-search-page .filter:hover {
-  border-color: var(--reader-green);
-  color: var(--reader-green);
-}
-
-.reader-scope .reader-search-page .filter-check {
-  display: none;
-}
-
-.reader-scope .reader-search-page .filter[aria-pressed="true"] {
-  border-color: var(--reader-green);
-  background: var(--reader-green);
-  color: var(--reader-paper);
-}
-
-.reader-scope .reader-search-page .filter[aria-pressed="true"] .filter-check {
-  display: block;
-}
-
-.reader-scope .reader-search-page .filter-note {
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-}
-
-/* ---------- Results ---------- */
-
-.reader-scope .reader-search-page .results {
-  padding: var(--reader-space-6) 0 var(--reader-space-9);
-  background: var(--reader-paper);
-}
-
-.reader-scope .reader-search-page .results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--reader-space-3) var(--reader-space-5);
-  padding-bottom: var(--reader-space-3);
-  border-bottom: 2px solid var(--reader-ink);
-}
-
-.reader-scope .reader-search-page .results-head > div {
-  min-width: 0;
-}
-
-.reader-scope .reader-search-page .start-over {
-  flex: none;
-}
-
-.reader-scope .reader-search-page .results-title {
-  font-size: var(--reader-text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.reader-scope .reader-search-page .results-scope {
-  margin-top: var(--reader-space-1);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-}
-
-.reader-scope .reader-search-page .results-loading {
-  padding: var(--reader-space-6) 0;
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-search-page .result-list {
-  margin-block: 0;
   padding: 0;
   list-style: none;
 }
 
-/* One result: its type on the left, the rest beside it. The title link covers the row. */
-.reader-scope .reader-search-page .result-item {
-  --type-color: var(--reader-green);
-
+/* ---------- Head ---------- */
+.reader-search-page .search-head {
+  /* Height of the scene. */
+  --scene: clamp(380px, 34vw, 500px);
   position: relative;
+  overflow: hidden;
+  min-height: var(--scene);
+  padding: 64px 0 76px;
+  background: url("../shared/assets/night-grain.svg") top left repeat, var(--reader-night);
+  color: var(--reader-on-night);
+}
+
+.reader-search-page .search-head > .shell {
+  position: relative;
+  /* Above the result list, because the compact bar lives inside. Below the header. */
+  z-index: 40;
+}
+
+/* The column of words stops short of the cabinet and the plant. */
+.reader-search-page .search-copy {
+  max-width: calc(100% - var(--scene) * 0.98 - 64px);
+}
+
+/* The scene sits at the bottom right; the floor goes on across wide screens. */
+.reader-search-page .search-scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--scene);
+  background: linear-gradient(
+    to top,
+    var(--reader-night-deep) 20%,
+    var(--reader-night-raise) 20%,
+    var(--reader-night-raise) 22.5%,
+    transparent 22.5%
+  );
+  pointer-events: none;
+}
+
+.reader-search-page .search-scene img {
+  position: absolute;
+  /* Moves the right edge of the cabinet onto the right edge of the frame. */
+  right: calc((100% - min(1320px, 100% - 48px)) / 2 - var(--scene) * 0.225);
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%);
+  mask-image: linear-gradient(to right, transparent, #000 8%);
+}
+
+.reader-search-page .search-head .kicker {
+  color: var(--reader-lamp-soft);
+}
+
+.reader-search-page .search-head .kicker::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--reader-lamp-core);
+  box-shadow: var(--reader-glow-dot);
+}
+
+.reader-search-page h1 {
+  color: var(--reader-card);
+  line-height: 1.04;
+}
+
+.reader-search-page .search-head .lead {
+  margin-top: 14px;
+  color: var(--reader-on-night-soft);
+}
+
+/* ---------- Form ---------- */
+.reader-search-page .search-form {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  gap: var(--reader-space-5);
-  padding: var(--reader-space-5) var(--reader-space-3);
-  border-bottom: 1px solid var(--reader-line);
-  transition: background-color 0.16s ease;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 28px;
 }
 
-.reader-scope .reader-search-page .result-item[data-type="module"] { --type-color: var(--reader-swatch-3); }
-.reader-scope .reader-search-page .result-item[data-type="series"] { --type-color: var(--reader-amber-ink); }
-.reader-scope .reader-search-page .result-item[data-type="news"] { --type-color: var(--reader-teal); }
-
-.reader-scope .reader-search-page .result-item:is(:hover, :has(h3 a:focus-visible)) {
-  background: var(--reader-paper-deep);
+.reader-search-page .search-row {
+  display: flex;
+  gap: 12px;
 }
 
-.reader-scope .reader-search-page .result-item:has(h3 a:focus-visible) {
-  outline: 2px solid var(--reader-focus);
-  outline-offset: 2px;
+.reader-search-page .search-input-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 56px;
+  border-radius: var(--reader-radius-md);
+  background: var(--reader-card);
+  box-shadow: 0 0 0 1px rgba(255, 216, 138, 0.18), 0 14px 30px -20px rgba(0, 0, 0, 0.7);
+  transition: box-shadow var(--reader-dur-glow);
 }
 
-.reader-scope .reader-search-page .result-type {
+/* The slit at the left edge lights up when the box has focus. */
+.reader-search-page .search-input-wrap::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 16px;
+  width: 4px;
+  border-radius: 3px;
+  background: var(--reader-wood-pale);
+  transition:
+    background-color var(--reader-dur-glow),
+    box-shadow var(--reader-dur-glow);
+}
+
+.reader-search-page .search-input-wrap:focus-within {
+  box-shadow: var(--reader-glow-field);
+}
+
+.reader-search-page .search-input-wrap:focus-within::before {
+  background: var(--reader-card);
+  box-shadow: var(--reader-glow-slit);
+}
+
+.reader-search-page .search-input-wrap:has(input:focus-visible) {
+  outline: 2px solid var(--reader-lamp-soft);
+  outline-offset: 3px;
+}
+
+.reader-search-page .search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px 0 36px;
+  border: 0;
+  border-radius: var(--reader-radius-md);
+  outline: none;
+  background: transparent;
+  color: var(--reader-ink);
+  font: 500 var(--reader-fs-body) var(--reader-font);
+}
+
+/* The box draws the focus ring around itself and its clear button, so the input draws none. */
+.reader-search-page .search-input:focus-visible {
+  outline: none;
+}
+
+.reader-search-page .search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.reader-search-page .clear-query {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  border: 0;
+  border-radius: var(--reader-radius-sm);
+  background: transparent;
+  color: var(--reader-muted);
+  cursor: pointer;
+}
+
+.reader-search-page .search-submit {
+  flex: none;
+  min-height: 56px;
+  border-radius: var(--reader-radius-md);
+  font-size: var(--reader-fs-text);
+}
+
+.reader-search-page .search-error {
+  margin: 0;
+  color: var(--reader-error);
+  font-size: var(--reader-fs-ui);
+  font-weight: 500;
+}
+
+.reader-search-page .search-head .search-error {
+  color: #f3b19b;
+}
+
+.reader-search-page .filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reader-search-page .filter-heading {
+  margin-right: 6px;
+  color: var(--reader-on-night-muted);
+  font-size: var(--reader-fs-small);
+  font-weight: 600;
+}
+
+.reader-search-page .filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 1px solid rgba(201, 211, 209, 0.35);
+  border-radius: 9999px;
+  background: rgba(19, 37, 42, 0.55);
+  color: var(--reader-on-night);
+  font: inherit;
+  font-size: var(--reader-fs-ui);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reader-search-page .filter:hover {
+  border-color: var(--reader-lamp-soft);
+}
+
+.reader-search-page .filter[aria-pressed="true"] {
+  border-color: var(--reader-card);
+  background: var(--reader-card);
+  color: var(--reader-ink);
+  box-shadow: 0 0 18px -4px rgba(255, 216, 138, 0.6);
+}
+
+/* The tick keeps the pressed state clear without color. */
+.reader-search-page .filter-check {
+  display: none;
+  color: var(--reader-lamp-ink);
+}
+
+.reader-search-page .filter[aria-pressed="true"] .filter-check {
+  display: block;
+}
+
+.reader-search-page .type-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--reader-card);
+}
+
+.reader-search-page .type-mark img {
+  width: 28px;
+  height: 28px;
+}
+
+.reader-search-page .filter .type-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.reader-search-page .filter .type-mark img {
+  width: 24px;
+  height: 24px;
+}
+
+.reader-search-page .type-slit {
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--reader-lamp-core);
+  box-shadow: var(--reader-glow-slit);
+}
+
+.reader-search-page .type-shelf {
+  width: 7px;
+  height: 7px;
+  margin: -10px 10px 0 0;
+  border-radius: 2px;
+  background: var(--reader-wood);
+  box-shadow: 10px 0 0 var(--reader-wood), 0 10px 0 var(--reader-wood), 10px 10px 0 var(--reader-lamp);
+}
+
+.reader-search-page .filter-note {
+  margin: -4px 0 0;
+  color: var(--reader-on-night-muted);
+  font-size: var(--reader-fs-meta);
+}
+
+.reader-search-page .search-examples {
+  padding-top: 18px;
+  border-top: 1px dashed rgba(201, 211, 209, 0.22);
+  color: var(--reader-on-night-muted);
+  font-size: var(--reader-fs-small);
+}
+
+.reader-search-page .search-examples b {
+  color: var(--reader-on-night-soft);
+  font-weight: 600;
+}
+
+.reader-search-page .search-examples ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 10px;
+}
+
+.reader-search-page .search-examples button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid rgba(201, 211, 209, 0.22);
+  border-radius: var(--reader-radius-sm);
+  background: rgba(19, 37, 42, 0.55);
+  color: var(--reader-on-night-soft);
+  font: 500 var(--reader-fs-meta) var(--reader-mono);
+  text-align: left;
+  cursor: pointer;
+}
+
+.reader-search-page .search-examples button:hover {
+  border-color: var(--reader-lamp-soft);
+  color: var(--reader-card);
+}
+
+/* ---------- The bar that docks under the header and closes up ----------
+   --p goes from 0 (just docked, the size it had in the head) to 1 (compact)
+   with the scroll; useCompactSearchBar sets it. */
+.reader-search-page .search-bar {
+  --p: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.reader-search-page .search-bar.is-docked {
+  position: fixed;
+  top: calc(var(--reader-header-h) + 1px);
+  right: 0;
+  left: 0;
+  /* From the width of the column of words to the width of the frame. */
+  grid-template-columns: calc(var(--slot-width) + (100% - var(--slot-width)) * var(--p));
+  gap: calc(14px - 6px * var(--p));
+  padding: calc(10px * var(--p)) calc((100% - var(--reader-shell)) / 2);
+  color: var(--reader-on-night);
+}
+
+/* The night behind the bar: first as wide as the column of words, then the page. */
+.reader-search-page .search-bar.is-docked::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../shared/assets/night-grain.svg") top left repeat, var(--reader-night);
+  box-shadow: 0 14px 24px -18px rgba(0, 0, 0, calc(0.7 * var(--p)));
+  /* Solid from the first step, so nothing shows through; it spreads to the
+     right together with the box. The negative bottom keeps the shadow. */
+  clip-path: inset(0 calc((100% - var(--slot-width) - (100% - var(--reader-shell)) / 2) * (1 - var(--p))) -30px 0);
+  pointer-events: none;
+}
+
+.reader-search-page .search-bar.is-compact {
+  align-content: center;
+  min-height: var(--pinned-bar);
+}
+
+.reader-search-page .is-docked .search-input-wrap,
+.reader-search-page .is-docked .search-submit {
+  min-height: 0;
+  height: calc(56px - 8px * var(--p));
+}
+
+.reader-search-page .is-docked .search-input-wrap::before {
+  top: calc(15px - 3px * var(--p));
+  bottom: calc(15px - 3px * var(--p));
+}
+
+/* When the chips take several rows, the lower rows are drawn in under the first.
+   The padding leaves room for the focus ring. */
+.reader-search-page .is-docked .filter-controls {
+  box-sizing: content-box;
+  align-content: flex-start;
+  height: calc(var(--filters-height) - (var(--filters-height) - 44px) * var(--p));
+  overflow: hidden;
+  margin: -3px;
+  padding: 3px;
+}
+
+.reader-search-page .is-docked .filter-heading {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Compact: one row of filters; it scrolls on its own when it does not fit. */
+.reader-search-page .is-compact .filter-controls {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  height: 44px;
+  scrollbar-width: none;
+}
+
+/* ---------- Browse ---------- */
+.reader-search-page .browse {
+  padding: var(--reader-space-56) 0 var(--reader-space-88);
+}
+
+.reader-search-page .browse-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: var(--reader-space-40) 64px;
+  align-items: start;
+}
+
+.reader-search-page .browse-intro p {
+  margin-top: 10px;
+  color: var(--reader-ink-soft);
+}
+
+.reader-search-page .browse-intro img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin-top: 24px;
+}
+
+.reader-search-page .browse-main {
+  display: grid;
+  gap: 36px;
+}
+
+.reader-search-page .browse-main h3,
+.reader-search-page .search-aside h2 {
+  margin-bottom: 12px;
+  color: var(--reader-lamp-ink);
+  font-size: var(--reader-fs-small);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.reader-search-page .browse-topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.reader-search-page .browse-topics a,
+.reader-search-page .search-ways a {
   display: flex;
   align-items: center;
-  gap: var(--reader-space-2);
-  align-self: start;
-  padding-top: var(--reader-space-1);
-  color: var(--reader-ink-soft);
-  font-size: var(--reader-text-sm);
+  gap: 14px;
+  height: 100%;
+  box-sizing: border-box;
+  min-height: 64px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-md);
+  background: var(--reader-card);
+  color: var(--reader-ink);
   font-weight: 650;
-}
-
-.reader-scope .reader-search-page .type-icon {
-  flex: none;
-  color: var(--type-color);
-}
-
-.reader-scope .reader-search-page .result-content h3 {
-  font-size: var(--reader-text-xl);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.reader-scope .reader-search-page .result-content h3 a {
-  color: var(--reader-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--reader-line-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
+.reader-search-page .browse-topics a:hover,
+.reader-search-page .search-ways a:hover {
+  border-color: var(--reader-lamp-ink);
+  background: var(--reader-lamp-wash);
 }
 
-.reader-scope .reader-search-page .result-content h3 a::after {
+.reader-search-page .browse-topics img {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  border-radius: var(--reader-radius-sm);
+  object-fit: cover;
+  object-position: right center;
+}
+
+.reader-search-page .search-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.reader-search-page .search-ways b {
+  display: block;
+}
+
+.reader-search-page .search-ways small {
+  display: block;
+  margin-top: 2px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* ---------- Results ---------- */
+.reader-search-page .results {
+  box-sizing: border-box;
+  /* Tall enough to scroll up under the compact bar, also with few or no results. */
+  min-height: calc(100vh - var(--reader-header-h) - var(--pinned-bar));
+  padding: var(--reader-space-6) 0 var(--reader-space-88);
+  scroll-margin-top: calc(var(--reader-header-h) + 1px + var(--pinned-bar));
+}
+
+/* A focused link must not stop under the header and the compact bar. */
+.reader-search-page .results :is(a, button) {
+  scroll-margin-top: calc(var(--reader-header-h) + var(--pinned-bar) + 16px);
+}
+
+.reader-search-page .results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--reader-rail);
+  gap: var(--reader-space-56);
+  align-items: start;
+}
+
+.reader-search-page .results-main {
+  min-width: 0;
+}
+
+.reader-search-page .results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--reader-line);
+}
+
+.reader-search-page .results-head > div {
+  min-width: 0;
+}
+
+.reader-search-page .results-title {
+  overflow-wrap: anywhere;
+}
+
+.reader-search-page .results-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 6px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-ui);
+}
+
+.reader-search-page .results-scope button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reader-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.reader-search-page .result-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px 24px;
+  padding: 22px 16px 22px 20px;
+  border-bottom: 1px solid var(--reader-hair);
+  border-radius: var(--reader-radius-md);
+}
+
+.reader-search-page .result-item::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 0;
+  width: 4px;
+  border-radius: 2px;
+}
+
+.reader-search-page .result-item:hover {
+  background: var(--reader-lamp-wash);
+}
+
+.reader-search-page .result-item:is(:hover, :focus-within)::before {
+  background: var(--reader-card);
+  box-shadow: var(--reader-glow-slit);
+}
+
+.reader-search-page .result-type {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 8px;
+  font-size: var(--reader-fs-small);
+  font-weight: 650;
+}
+
+.reader-search-page [data-type="series"] .result-type {
+  color: var(--reader-lamp-ink);
+}
+
+.reader-search-page [data-type="module"] .result-type {
+  color: var(--reader-wood-ink);
+}
+
+.reader-search-page [data-type="article"] .result-type {
+  color: var(--reader-teal-ink);
+}
+
+.reader-search-page [data-type="news"] .result-type {
+  color: var(--reader-ink-soft);
+}
+
+.reader-search-page .result-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reader-search-page .context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-bottom: 4px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
+}
+
+.reader-search-page :is(.context a, .result-topics a) {
+  position: relative;
+  z-index: 1;
+}
+
+.reader-search-page .context a {
+  color: var(--reader-muted);
+  text-underline-offset: 3px;
+}
+
+.reader-search-page .result-item h3 {
+  font-size: var(--reader-fs-lead);
+  line-height: 1.35;
+}
+
+.reader-search-page .result-item h3 a {
+  color: var(--reader-ink);
+  text-decoration-color: var(--reader-line-strong);
+  text-underline-offset: 4px;
+}
+
+.reader-search-page .result-item h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.reader-scope .reader-search-page .result-content h3 a:focus-visible {
-  outline: none;
-}
-
-.reader-scope .reader-search-page .result-item:hover h3 a {
-  color: var(--reader-green);
+.reader-search-page .result-item h3 a:hover {
+  color: var(--reader-link);
   text-decoration-color: currentColor;
 }
 
-.reader-scope .reader-search-page .result-summary {
-  max-width: 68ch;
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
+.reader-search-page .result-summary {
+  max-width: 780px;
+  margin-top: 6px;
+  color: var(--reader-ink-soft);
 }
 
-.reader-scope .reader-search-page .result-meta {
+.reader-search-page .result-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--reader-space-5);
-  margin-top: var(--reader-space-2);
+  gap: 4px 16px;
+  margin-top: 10px;
   color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
+  font-size: var(--reader-fs-meta);
 }
 
-.reader-scope .reader-search-page .context {
-  display: inline-flex;
+.reader-search-page .result-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.reader-search-page .result-topics a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--reader-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reader-search-page .result-topics a:hover {
+  text-decoration: underline;
+}
+
+.reader-search-page mark {
+  padding: 0 0.08em;
+  border-radius: 3px;
+  background: var(--reader-lamp-core);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.reader-search-page .results-error {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.reader-search-page .results-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+/* The night pill with a line of lamp at its foot. */
+.reader-search-page .more-button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--reader-night);
+  box-shadow: inset 0 -2px 0 rgba(242, 184, 75, 0.7);
+  color: var(--reader-on-night);
+  font: inherit;
+  font-size: var(--reader-fs-ui);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.reader-search-page .more-button:hover {
+  background: var(--reader-night-deep);
+}
+
+.reader-search-page .more-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.reader-search-page .results-end {
+  margin-top: 28px;
+  color: var(--reader-muted);
+  text-align: center;
+}
+
+.reader-search-page .results-loading {
+  display: grid;
+  gap: 16px;
+  padding-top: 20px;
+  color: var(--reader-muted);
+}
+
+.reader-search-page .results-loading span {
+  height: 72px;
+  border-radius: var(--reader-radius-md);
+  background: var(--reader-wood-wash);
+}
+
+.reader-search-page .empty {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 8px 40px;
+  align-content: start;
+  padding-top: var(--reader-space-6);
+}
+
+.reader-search-page .empty > :not(.empty-art) {
+  grid-column: 2;
+}
+
+.reader-search-page .empty-art {
+  grid-row: 1 / span 4;
+  width: 100%;
+  height: auto;
+}
+
+.reader-search-page .empty p {
+  max-width: 540px;
+  color: var(--reader-ink-soft);
+}
+
+.reader-search-page .empty-actions {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--reader-space-2);
+  gap: 10px 18px;
+  margin-top: 10px;
 }
 
-/* Above the link that covers the row. */
-.reader-scope .reader-search-page .context a {
-  position: relative;
-  z-index: 1;
+.reader-search-page .empty-actions a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--reader-ink-soft);
-  font-weight: 620;
-  text-decoration: underline;
-  text-decoration-color: var(--reader-line-strong);
-  text-underline-offset: 4px;
+  color: var(--reader-link);
+  font-size: var(--reader-fs-ui);
+  font-weight: 600;
 }
 
-.reader-scope .reader-search-page .context a:hover {
-  color: var(--reader-green);
-  text-decoration-color: currentColor;
-}
-
-.reader-scope .reader-search-page .result-date time {
-  color: var(--reader-ink-soft);
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-}
-
-.reader-scope .reader-search-page .result-content .topic-tags {
-  margin-top: var(--reader-space-1);
-}
-
-.reader-scope .reader-search-page .results-error {
-  margin-top: var(--reader-space-4);
-}
-
-.reader-scope .reader-search-page .results-more {
-  padding-top: var(--reader-space-5);
-}
-
-.reader-scope .reader-search-page .results-end {
-  padding-top: var(--reader-space-4);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-}
-
-/* No result, a page past the end, a failed search: one quiet block with a way on. */
-.reader-scope .reader-search-page .empty {
-  margin-top: var(--reader-space-5);
-  padding: var(--reader-space-5) var(--reader-space-6);
-  background: var(--reader-paper-deep);
-  border-left: 3px solid var(--reader-line-strong);
-}
-
-.reader-scope .reader-search-page .empty.is-error {
-  border-left-color: var(--reader-error);
-}
-
-.reader-scope .reader-search-page .empty h3 {
-  font-size: var(--reader-text-lg);
-  font-weight: 700;
-}
-
-.reader-scope .reader-search-page .empty p {
-  max-width: 60ch;
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-search-page .empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--reader-space-2) var(--reader-space-5);
-  margin-top: var(--reader-space-4);
-}
-
-/* ---------- Before a search: ways to browse ---------- */
-
-.reader-scope .reader-search-page .browse {
-  padding: var(--reader-space-7) 0 var(--reader-space-9);
-  background: var(--reader-paper);
-}
-
-.reader-scope .reader-search-page .browse-title {
-  font-size: var(--reader-text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.reader-scope .reader-search-page .browse-lead {
-  margin-top: var(--reader-space-1);
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-search-page .browse-grid {
+/* ---------- Beside the results ---------- */
+.reader-search-page .search-aside {
+  position: sticky;
+  top: calc(var(--reader-header-h) + var(--pinned-bar) + 24px);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: var(--reader-space-6);
-  margin-top: var(--reader-space-5);
+  gap: 20px;
 }
 
-.reader-scope .reader-search-page .browse-block {
-  padding-top: var(--reader-space-4);
-  border-top: 1px solid var(--reader-line-strong);
+.reader-search-page .search-tips {
+  padding: 20px 20px 18px;
+  border-radius: var(--reader-radius-md);
+  background:
+    radial-gradient(ellipse 260px 160px at 100% 0%, rgba(255, 216, 138, 0.22), rgba(242, 184, 75, 0) 70%),
+    var(--reader-night);
+  color: var(--reader-on-night-soft);
+  font-size: var(--reader-fs-ui);
 }
 
-.reader-scope .reader-search-page .browse-block h3 {
-  margin-bottom: var(--reader-space-3);
-  font-size: var(--reader-text-md);
-  font-weight: 700;
+.reader-search-page .search-tips h2 {
+  color: var(--reader-card);
+  font-size: var(--reader-fs-text);
 }
 
-.reader-scope .reader-search-page .browse-block .topic-tags {
-  gap: var(--reader-space-2) var(--reader-space-5);
-}
-
-.reader-scope .reader-search-page .browse-links {
+.reader-search-page .search-tips ul {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding-left: 18px;
 }
 
-/* ---------- Tablet ---------- */
+.reader-search-page .search-aside .search-ways {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
 
-@media (max-width: 840px) {
-  .reader-scope .reader-search-page .search-head {
-    padding: var(--reader-space-7) 0 var(--reader-space-6);
+.reader-search-page .search-aside .search-ways a {
+  min-height: 52px;
+}
+
+.reader-search-page .search-aside .search-ways small {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  /* The scene becomes a band under the words, still against the right edge. */
+  .reader-search-page .search-head {
+    --scene: clamp(190px, 30vw, 300px);
+    min-height: 0;
+    padding-bottom: 0;
   }
 
-  .reader-scope .reader-search-page .search-head h1 {
-    font-size: var(--reader-text-4xl);
+  .reader-search-page .search-copy {
+    max-width: 760px;
   }
 
-  .reader-scope .reader-search-page .result-item {
+  .reader-search-page .search-scene {
+    position: relative;
+    margin-top: 8px;
+  }
+
+  .reader-search-page .results-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--reader-space-2);
+    gap: var(--reader-space-40);
+  }
+
+  .reader-search-page .search-aside {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .reader-search-page .browse-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reader-search-page .browse-grid {
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    column-gap: var(--reader-space-40);
   }
 }
 
-/* ---------- Phone ---------- */
+@media (max-width: 900px) {
+  .reader-search-page .search-head {
+    padding-top: 40px;
+  }
+
+  .reader-search-page :is(.browse-grid, .search-aside) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-search-page .result-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 @media (max-width: 600px) {
-  .reader-scope .reader-search-page .search-width {
-    width: calc(100% - 2rem);
+  .reader-search-page .search-row {
+    flex-direction: column;
   }
 
-  .reader-scope .reader-search-page .search-head h1 {
-    font-size: var(--reader-text-3xl);
+  .reader-search-page .search-input-wrap {
+    flex: none;
   }
 
-  .reader-scope .reader-search-page .search-lead {
-    font-size: var(--reader-text-md);
+  .reader-search-page .search-submit {
+    height: 48px;
+    min-height: 48px;
   }
 
-  /* The box and its button stay on one line, so the results start higher. */
-  .reader-scope .reader-search-page .search-submit {
-    padding: 0 var(--reader-space-4);
+  .reader-search-page .filter-heading {
+    width: 100%;
   }
 
-  .reader-scope .reader-search-page .search-input {
-    font-size: var(--reader-text-md);
+  /* Three steps, so the two never overlap: the button narrows, the box makes
+     room, then the button climbs up beside it. */
+  .reader-search-page .is-docked .search-row {
+    --narrow: clamp(0, var(--p) * 3, 1);
+    --room: clamp(0, var(--p) * 3 - 1, 1);
+    --climb: clamp(0, var(--p) * 3 - 2, 1);
+    position: relative;
+    display: block;
+    height: calc(56px - 8px * var(--p) + 60px * (1 - var(--climb)));
   }
 
-  .reader-scope .reader-search-page .filter-heading {
-    flex-basis: 100%;
+  .reader-search-page .is-docked .search-input-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% - 130px * var(--room));
   }
 
-  .reader-scope .reader-search-page .result-item {
-    padding-inline: 0;
+  .reader-search-page .is-docked .search-submit {
+    position: absolute;
+    top: calc((68px - 8px * var(--p)) * (1 - var(--climb)));
+    right: 0;
+    width: calc(118px + (100% - 118px) * (1 - var(--narrow)));
+    padding-inline: 8px;
+    /* Over the shortened box while it climbs. */
+    z-index: 1;
   }
 
-  .reader-scope .reader-search-page .result-content h3 {
-    font-size: var(--reader-text-lg);
+  /* The label folds away above the chips. */
+  .reader-search-page .is-docked .filter-heading {
+    height: calc(1.6em * (1 - var(--p)));
+    margin-bottom: calc(-8px * var(--p));
+    overflow: hidden;
+    opacity: calc(1 - var(--p));
   }
 
-  .reader-scope .reader-search-page .empty {
-    padding: var(--reader-space-4);
+  /* Folded away by then; it stays the name of the group. */
+  .reader-search-page .is-compact .filter-heading {
+    position: absolute;
+    width: 1px;
+    clip-path: inset(50%);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-search-page .result-item {
-    transition: none;
+  .reader-search-page :is(.browse-topics, .search-ways) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-search-page .result-item {
+    padding: 18px 4px 18px 14px;
+  }
+
+  .reader-search-page .empty {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-search-page .empty > :not(.empty-art) {
+    grid-column: 1;
+  }
+
+  .reader-search-page .empty-art {
+    grid-row: auto;
+    max-width: 220px;
   }
 }

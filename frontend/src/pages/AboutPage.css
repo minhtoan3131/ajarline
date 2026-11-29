@@ -144,7 +144,7 @@
   max-width: 700px;
   margin-top: 22px;
   color: var(--reader-on-night-soft);
-  font-size: var(--reader-text-lg);
+  font-size: 1.125rem;
   line-height: 1.65;
 }
 
@@ -356,7 +356,7 @@
 
 .reader-about-page .prose-lead {
   color: var(--reader-ink);
-  font-size: var(--reader-text-xl);
+  font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.6;
 }
@@ -557,7 +557,7 @@
 
 .reader-about-page .why-body .prose-lead {
   color: var(--reader-ink);
-  font-size: var(--reader-text-xl);
+  font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.6;
 }
@@ -601,7 +601,7 @@
   max-width: 420px;
   margin-top: var(--reader-space-20);
   color: var(--reader-ink-soft);
-  font-size: var(--reader-text-lg);
+  font-size: 1.125rem;
   line-height: 1.65;
 }
 
@@ -715,7 +715,7 @@
 .reader-about-page .sig .name {
   display: block;
   margin-top: 6px;
-  font-size: var(--reader-text-3xl);
+  font-size: 1.875rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -1036,7 +1036,7 @@
   }
 
   .reader-about-page .chapter-title {
-    font-size: var(--reader-text-3xl);
+    font-size: 1.875rem;
   }
 
   .reader-about-page .name-panel {
@@ -1076,7 +1076,7 @@
   }
 
   .reader-about-page .sig .name {
-    font-size: var(--reader-text-2xl);
+    font-size: 1.5rem;
   }
 
   .reader-about-page .gifts {

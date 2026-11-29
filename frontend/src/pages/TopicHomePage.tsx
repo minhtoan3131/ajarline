@@ -1,68 +1,50 @@
 import type { ReactNode } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
+import { SeriesCard } from '../features/learning-navigation/components/SeriesCard'
 import { seriesIndexPath } from '../features/learning-navigation/learningRoutes'
 import { newsIndexPath } from '../features/news-reading/newsRoutes'
-import type { PublicTopic, TopicContentItem, TopicContentPage } from '../features/topic-browsing/model/publicTopic'
-import {
-  contextTrailOf,
-  groupTopicContent,
-  readerPathOf,
-  type TopicContentGroup,
-  type TopicContentGroupKey,
-} from '../features/topic-browsing/model/topicContentGroups'
-import { topicHomePath } from '../features/topic-browsing/topicRoutes'
+import { standaloneIndexPath } from '../features/article-browsing/articleRoutes'
+import { TopicChips } from '../features/topic-browsing/components/TopicChips'
+import type { PublicTopic, TopicContentItem } from '../features/topic-browsing/model/publicTopic'
+import { groupByRoute, groupTopicContent, readerPathOf } from '../features/topic-browsing/model/topicContentGroups'
 import { useTopicHome } from '../features/topic-browsing/useTopicHome'
-import { formatReaderDate, formatReaderShortDate } from '../shared/lib/formatReaderDate'
-import { pageFromQuery } from '../shared/lib/pageFromQuery'
-import { Pagination } from '../shared/ui/Pagination'
+import { useTopicZone, type TopicZone } from '../features/topic-browsing/useTopicZone'
+import { illustrations, topicPicture } from '../shared/assets/illustrations'
+import { formatReaderShortDate, readerDateParts } from '../shared/lib/formatReaderDate'
+import { Breadcrumbs } from '../shared/ui/Breadcrumbs'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import { NotFoundPage } from './NotFoundPage'
 import './TopicHomePage.css'
 
-interface GroupHead {
-  title: string
-  lead: string
-  link?: { label: string; path: string }
+type ZoneKey = 'series' | 'in-series' | 'standalone' | 'news'
+
+/** The way in to each zone, worded by how the content is read. */
+const WAYS: Record<ZoneKey, { picture: string; title: string; text: string }> = {
+  series: { picture: illustrations.pathNight, title: 'Học theo lộ trình', text: 'Series có thứ tự, từ nền tảng' },
+  'in-series': { picture: illustrations.spotModule, title: 'Một phần trong lộ trình', text: 'Module và bài thuộc Series' },
+  standalone: { picture: illustrations.spotArticle, title: 'Đọc một bài', text: 'Bài độc lập, gọn một vấn đề' },
+  news: { picture: illustrations.spotNews, title: 'Cập nhật', text: 'Tin công nghệ có nguồn' },
 }
 
-const GROUP_HEADS: Record<TopicContentGroupKey, GroupHead> = {
-  series: {
-    title: 'Series thuộc chủ đề này',
-    lead: 'Học theo một lộ trình có thứ tự, qua các Module và bài viết nối tiếp nhau.',
-    link: { label: 'Xem tất cả Series', path: seriesIndexPath() },
-  },
-  'in-series': {
-    title: 'Module và bài viết trong Series',
-    lead: 'Những phần nằm trong một Series. Mỗi mục ghi rõ Series chứa nó.',
-  },
-  standalone: {
-    title: 'Bài viết độc lập thuộc chủ đề này',
-    lead: 'Mỗi bài đọc riêng được, không cần theo một Series.',
-    link: { label: 'Tìm thêm bài viết', path: '/search' },
-  },
-  news: {
-    title: 'Tin công nghệ thuộc chủ đề này',
-    lead: 'Thay đổi công nghệ liên quan, tóm tắt ngắn và dẫn nguồn.',
-    link: { label: 'Xem toàn bộ Tin công nghệ', path: newsIndexPath() },
-  },
-}
-
-/** Id of a group section. The group index links to it. */
-function groupId(key: TopicContentGroupKey): string {
-  return `topic-group-${key}`
-}
-
-function twoDigits(value: number): string {
-  return String(value).padStart(2, '0')
+/** Id of a zone section. The list of ways links to it. */
+function zoneId(key: ZoneKey): string {
+  return `topic-zone-${key}`
 }
 
 export function TopicHomePage() {
   const { slug = '' } = useParams()
-  const [searchParams] = useSearchParams()
-  const page = pageFromQuery(searchParams.get('page'))
-  const { state, retry } = useTopicHome(slug, page)
+  // Each Topic starts again: no content of the Topic before may stay.
+  return <TopicHomeScreen key={slug} slug={slug} />
+}
+
+function TopicHomeScreen({ slug }: { slug: string }) {
+  const { state, retry } = useTopicHome(slug)
+  // The zones are asked for beside the Topic, so they do not wait for it.
+  const series = useTopicZone(slug, 'series')
+  const reading = useTopicZone(slug, 'module,article')
+  const news = useTopicZone(slug, 'news')
 
   switch (state.status) {
     case 'loading':
@@ -76,100 +58,155 @@ export function TopicHomePage() {
     case 'failed':
       return (
         <ReaderPage width="hub">
-          <ReaderStateBlock kind="error" text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ." onRetry={retry} />
+          <ReaderStateBlock
+            kind="error"
+            text="Không tải được chủ đề do lỗi kết nối hoặc máy chủ."
+            onRetry={() => {
+              retry()
+              for (const zone of [series, reading, news]) {
+                if (zone.status === 'failed') {
+                  zone.retry()
+                }
+              }
+            }}
+          />
         </ReaderPage>
       )
     case 'found':
       return (
         <ReaderPage width="full">
-          <TopicHome topic={state.topic} content={state.content} />
+          <TopicHome topic={state.topic} series={series} reading={reading} news={news} />
         </ReaderPage>
       )
   }
 }
 
 /**
- * Topic Home. It shows only the groups that have items on this page. The
- * content list is paged and has no total, so the page shows no counts.
+ * Topic Home: the shelf of one Topic, then what to learn on the left and what
+ * is new on the right. Each zone loads, fails and grows on its own, and a zone
+ * with nothing in it does not show. The content has no total, so no counts.
  */
-function TopicHome({ topic, content }: { topic: PublicTopic; content: TopicContentPage }) {
-  const groups = groupTopicContent(content.items)
-  const readingGroup = groups.find((group) => group.key === 'standalone' || group.key === 'in-series')
+function TopicHome({
+  topic,
+  series,
+  reading,
+  news,
+}: {
+  topic: PublicTopic
+  series: TopicZone
+  reading: TopicZone
+  news: TopicZone
+}) {
+  const readingGroups = groupTopicContent(reading.items)
+  const inSeries = readingGroups.find((group) => group.key === 'in-series')?.items ?? []
+  const standalone = readingGroups.find((group) => group.key === 'standalone')?.items ?? []
+  const present: ZoneKey[] = [
+    ...(series.items.length > 0 ? ['series' as const] : []),
+    ...(inSeries.length > 0 ? ['in-series' as const] : []),
+    ...(standalone.length > 0 ? ['standalone' as const] : []),
+    ...(news.items.length > 0 ? ['news' as const] : []),
+  ]
+
+  const showSeries = isShown(series)
+  const showReading = isShown(reading)
+  const showNews = isShown(news)
+  const hasLearning = showSeries || showReading
+  // "More" belongs to the last of the two groups that share one request.
+  const moreOfReading = <MoreOfZone zone={reading} label="Xem thêm Module và bài viết" />
 
   return (
-    <div className="reader-topic-home">
+    <div className="reader-learning reader-topic-home">
       <title>{`${topic.name} · Ajarline`}</title>
-      <section aria-labelledby="topic-title" className="topic-intro">
-        <div className="shell">
-          <nav aria-label="Đường dẫn điều hướng" className="breadcrumbs">
-            <Link to="/">Trang chủ</Link>
-            <span aria-hidden="true">/</span>
-            <Link to="/topics">Chủ đề</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{topic.name}</span>
-          </nav>
-          <div className="intro-grid">
-            <div className="intro-main">
-              <h1 id="topic-title">{topic.name}</h1>
-              {topic.description && <p className="lead">{topic.description}</p>}
-            </div>
-            {groups.length > 0 && (
-              <div className="intro-index">
-                <p className="intro-index-label">Trên trang này</p>
-                <nav aria-label="Đi tới nhóm nội dung">
-                  <ul>
-                    {groups.map((group) => (
-                      <li key={group.key}>
-                        <a href={`#${groupId(group.key)}`}>
-                          {group.label}
-                          {/* A down arrow: the link moves down this page, it opens nothing. */}
-                          <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">
-                            <path d="M12 5v14m-6-6 6 6 6-6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                          </svg>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      <TopicHead topic={topic} ways={present} />
 
-      {groups.map((group) => (
-        <TopicGroupSection key={group.key} group={group}>
-          {group.key === 'series' && (
-            <SeriesZone items={group.items} readingGroup={readingGroup} topicSlug={topic.slug} />
+      <div className="topic-body">
+        <div className={hasLearning && showNews ? 'shell topic-columns' : 'shell topic-columns is-single'}>
+          {!hasLearning && !showNews && (
+            <ReaderStateBlock kind="empty" text="Chủ đề này chưa có nội dung công khai." compact />
           )}
-          {(group.key === 'in-series' || group.key === 'standalone') && <ReadingList items={group.items} topicSlug={topic.slug} />}
-          {group.key === 'news' && <NewsZone items={group.items} topicSlug={topic.slug} />}
-        </TopicGroupSection>
-      ))}
-
-      <div className="shell topic-page-end">
-        {groups.length === 0 ? (
-          <ReaderStateBlock kind="empty" text="Trang này không còn nội dung." compact>
-            <Link to={topicHomePath(topic.slug)}>Về trang đầu</Link>
-          </ReaderStateBlock>
-        ) : (
-          <Pagination
-            page={content.page}
-            hasMore={content.hasMore}
-            pathOf={(target) => topicHomePath(topic.slug, target)}
-          />
-        )}
+          {hasLearning && (
+            <div className="topic-learn">
+              {showSeries && (
+                <Zone
+                  id="series"
+                  title="Series"
+                  lead="Học theo một lộ trình có thứ tự, qua các Module và bài nối tiếp nhau."
+                  link={{ label: 'Tất cả Series', path: seriesIndexPath() }}
+                >
+                  <ZoneBody zone={series} failedText="Không tải được Series của chủ đề này.">
+                    <ul aria-label="Series của chủ đề" className="series-grid">
+                      {series.items.map((item) => (
+                        <SeriesCard
+                          key={item.id}
+                          coverTopicSlug={item.topics[0]?.slug}
+                          series={{ ...item, topics: otherTopicsOf(item, topic.slug) }}
+                        />
+                      ))}
+                    </ul>
+                    <MoreOfZone zone={series} label="Xem thêm Series" />
+                  </ZoneBody>
+                </Zone>
+              )}
+              {showReading && reading.items.length === 0 && (
+                <Zone id="in-series" title="Module và bài viết">
+                  <ZoneBody zone={reading} failedText="Không tải được Module và bài viết của chủ đề này." />
+                </Zone>
+              )}
+              {inSeries.length > 0 && (
+                <Zone
+                  id="in-series"
+                  title="Trong Series"
+                  lead="Module và bài viết nằm trong một lộ trình. Đọc riêng được; muốn đủ mạch thì mở cả Series."
+                >
+                  <RouteList items={inSeries} topicSlug={topic.slug} />
+                  {standalone.length === 0 && moreOfReading}
+                </Zone>
+              )}
+              {standalone.length > 0 && (
+                <Zone
+                  id="standalone"
+                  title="Bài viết độc lập"
+                  lead="Mỗi bài trả lời gọn một vấn đề, không cần theo Series."
+                  link={{ label: 'Tất cả bài viết độc lập', path: standaloneIndexPath() }}
+                >
+                  <ArticleList items={standalone} topicSlug={topic.slug} />
+                  {moreOfReading}
+                </Zone>
+              )}
+            </div>
+          )}
+          {showNews && (
+            <aside aria-label="Tin công nghệ của chủ đề" className="topic-news">
+              <div aria-hidden="true" className="topic-news-window">
+                <img alt="" decoding="async" height="230" loading="lazy" src={illustrations.windowDawn} width="560" />
+              </div>
+              <Zone id="news" title="Tin công nghệ" lead="Thay đổi liên quan, tóm tắt ngắn. Mới nhất ở trên.">
+                <ZoneBody zone={news} failedText="Không tải được tin của chủ đề này.">
+                  <NewsList items={news.items} topicSlug={topic.slug} />
+                  <MoreOfZone zone={news} label="Xem thêm tin" />
+                </ZoneBody>
+                <Link className="reader-text-link" to={newsIndexPath()}>
+                  Tất cả Tin công nghệ
+                </Link>
+              </Zone>
+            </aside>
+          )}
+        </div>
       </div>
 
-      <section aria-labelledby="topic-outro-title" className="outro">
-        <div className="shell outro-inner">
-          <div>
-            <h2 id="topic-outro-title">Đi tiếp từ Topic này</h2>
-            <p>Đổi sang một chủ đề khác, hoặc tìm một vấn đề cụ thể hơn.</p>
+      <section aria-labelledby="topic-outro-title" className="topic-outro">
+        <div className="shell">
+          <div className="topic-outro-head">
+            <h2 id="topic-outro-title">Đi tiếp từ chủ đề này</h2>
+            <Link className="reader-more" to="/topics">
+              Tất cả chủ đề
+            </Link>
           </div>
-          <div className="outro-actions">
-            <Link to="/topics">Xem các chủ đề khác</Link>
-            <Link to="/search">Tìm kiếm trong Ajarline</Link>
+          <div className="topic-search-line">
+            <p>Cần một vấn đề cụ thể hơn, có thể nằm ở nhiều chủ đề?</p>
+            <Link className="reader-more" to="/search">
+              Tìm theo từ khóa
+            </Link>
           </div>
         </div>
       </section>
@@ -177,184 +214,213 @@ function TopicHome({ topic, content }: { topic: PublicTopic; content: TopicConte
   )
 }
 
-function TopicGroupSection({ group, children }: { group: TopicContentGroup; children: ReactNode }) {
-  const head = GROUP_HEADS[group.key]
-  const titleId = `${groupId(group.key)}-title`
+/** A zone shows while it is on its way, when it failed, and when it has items. */
+function isShown(zone: TopicZone): boolean {
+  return zone.status !== 'ready' || zone.items.length > 0
+}
 
+function TopicHead({ topic, ways }: { topic: PublicTopic; ways: ZoneKey[] }) {
   return (
-    <section aria-labelledby={titleId} className={`section-shell group-${group.key}`} id={groupId(group.key)}>
+    <section aria-labelledby="topic-title" className="topic-head">
       <div className="shell">
-        <div className="section-head">
+        <Breadcrumbs
+          items={[{ label: 'Trang chủ', to: '/' }, { label: 'Chủ đề', to: '/topics' }, { label: topic.name }]}
+        />
+        <div className="topic-head-grid">
           <div>
-            <h2 id={titleId}>{head.title}</h2>
-            <p>{head.lead}</p>
+            <p className="kicker">Chủ đề</p>
+            <h1 id="topic-title">{topic.name}</h1>
+            {topic.description && <p className="lead">{topic.description}</p>}
+            {ways.length > 0 && (
+              <nav aria-labelledby="topic-ways-title" className="topic-ways">
+                <h2 id="topic-ways-title">Đọc theo cách nào</h2>
+                <ul>
+                  {ways.map((key) => (
+                    <li key={key}>
+                      <a href={`#${zoneId(key)}`}>
+                        <img alt="" decoding="async" height="44" src={WAYS[key].picture} width="44" />
+                        <span>
+                          <b>{WAYS[key].title}</b>
+                          <small>{WAYS[key].text}</small>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </div>
-          {head.link && (
-            <Link className="section-link" to={head.link.path}>
-              {head.link.label}
-            </Link>
-          )}
+          <figure aria-hidden="true" className="topic-head-picture">
+            <img alt="" decoding="async" height="240" src={topicPicture(topic.slug)} width="240" />
+          </figure>
         </div>
-        {children}
       </div>
     </section>
   )
 }
 
-/** Opens the item, or shows only its title when the Reader has no page for its type. */
-function ItemTitle({ item, className }: { item: TopicContentItem; className?: string }) {
-  const path = readerPathOf(item)
-  return path === null ? (
-    <span className={className}>{item.title}</span>
-  ) : (
-    <Link className={className} to={path}>
-      {item.title}
-    </Link>
+function Zone({
+  id,
+  title,
+  lead,
+  link,
+  children,
+}: {
+  id: ZoneKey
+  title: string
+  lead?: string
+  link?: { label: string; path: string }
+  children: ReactNode
+}) {
+  const titleId = `${zoneId(id)}-title`
+  return (
+    <section aria-labelledby={titleId} className={`topic-zone zone-${id}`} id={zoneId(id)}>
+      <div className="topic-zone-head">
+        <h2 id={titleId}>{title}</h2>
+        {link && (
+          <Link className="reader-text-link" to={link.path}>
+            {link.label}
+          </Link>
+        )}
+        {lead && <p>{lead}</p>}
+      </div>
+      {children}
+    </section>
   )
 }
 
-function SeriesZone({
-  items,
-  readingGroup,
-  topicSlug,
-}: {
-  items: TopicContentItem[]
-  readingGroup?: TopicContentGroup
-  topicSlug: string
-}) {
-  const firstPath = readerPathOf(items[0])
-
+/** The items of a zone, or what stands for them while the first page is not there. */
+function ZoneBody({ zone, failedText, children }: { zone: TopicZone; failedText: string; children?: ReactNode }) {
+  if (zone.items.length > 0) {
+    return children
+  }
+  if (zone.status === 'failed') {
+    return <ReaderStateBlock kind="error" text={failedText} onRetry={zone.retry} compact />
+  }
   return (
-    <div className="series-zone">
-      <div className="series-list">
-        {items.map((item) => (
-          <article key={item.id} className="series-main">
-            <span aria-hidden="true" className="series-mark">
-              Series
-            </span>
-            <h3>
-              <ItemTitle item={item} />
-            </h3>
-            <p className="series-summary">{item.summary}</p>
-            <p className="series-meta">Cập nhật {formatReaderDate(item.updatedAt)}</p>
-            <div className="series-bottom">
-              <OtherTopicChips item={item} topicSlug={topicSlug} />
-              <SeriesHomeLink item={item} />
-            </div>
-          </article>
-        ))}
-      </div>
-      <aside aria-label="Cách bắt đầu với Topic này" className="series-side">
-        <div className="side-item">
-          <p className="side-title">Mới bắt đầu?</p>
-          <p>Đi từ Series để có nền tảng trước khi đọc các bài tách rời.</p>
-          {firstPath && <Link to={firstPath}>Đi tới Series</Link>}
-        </div>
-        {readingGroup && (
-          <div className="side-item">
-            <p className="side-title">Chỉ cần một câu trả lời?</p>
-            <p>Các bài bên dưới đi thẳng vào từng vấn đề cụ thể.</p>
-            <a href={`#${groupId(readingGroup.key)}`}>Xem bài đọc</a>
-          </div>
-        )}
-      </aside>
+    <div className="topic-zone-wait" role="status">
+      <span className="visually-hidden">Đang tải nội dung…</span>
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
     </div>
   )
 }
 
-/**
- * Other Topics of an item, as links. The Topic being viewed would repeat on
- * every item, so it is left out. The reference page has no such links; the
- * Reader keeps them so a reader can move to a related Topic.
- */
-function OtherTopicChips({
-  item,
-  topicSlug,
-  className,
-}: {
-  item: TopicContentItem
-  topicSlug: string
-  className?: string
-}) {
-  const others = item.topics.filter((other) => other.slug !== topicSlug)
-  if (others.length === 0) {
+/** Asks for the next page of a zone. A failure keeps the items and offers to try again. */
+function MoreOfZone({ zone, label }: { zone: TopicZone; label: string }) {
+  if (zone.status === 'failed') {
+    return <ReaderStateBlock kind="error" text="Không tải được phần tiếp theo." onRetry={zone.retry} compact />
+  }
+  if (!zone.hasMore) {
     return null
   }
+  const loading = zone.status === 'loading'
   return (
-    <ul className={['topic-links', className].filter(Boolean).join(' ')} aria-label={`Chủ đề khác của ${item.title}`}>
-      {others.map((other) => (
-        <li key={other.id}>
-          <Link className="inline-chip" to={topicHomePath(other.slug)}>
-            {other.name}
-          </Link>
+    <p className="topic-more">
+      <button
+        aria-disabled={loading}
+        className="button-line"
+        type="button"
+        onClick={() => {
+          if (!loading) {
+            zone.loadMore()
+          }
+        }}
+      >
+        {loading ? 'Đang tải…' : label}
+      </button>
+    </p>
+  )
+}
+
+/** The Topic being viewed would repeat on every item, so it is left out. */
+function otherTopicsOf(item: TopicContentItem, topicSlug: string) {
+  return item.topics.filter((other) => other.slug !== topicSlug)
+}
+
+function OtherTopics({ item, topicSlug }: { item: TopicContentItem; topicSlug: string }) {
+  return <TopicChips label={`Chủ đề khác của ${item.title}`} topics={otherTopicsOf(item, topicSlug)} />
+}
+
+/** Opens the item, or shows only its title when the Reader has no page for its type. */
+function ItemTitle({ item }: { item: TopicContentItem }) {
+  const path = readerPathOf(item)
+  return path === null ? <span>{item.title}</span> : <Link to={path}>{item.title}</Link>
+}
+
+/** Modules and Articles as stations on the path that holds them. */
+function RouteList({ items, topicSlug }: { items: TopicContentItem[]; topicSlug: string }) {
+  return (
+    <ul className="topic-routes">
+      {groupByRoute(items).map((route) => (
+        <li key={route.key}>
+          <p className="topic-route-name">
+            <span>{route.kind === 'series' ? 'Trong Series' : 'Trong Module'}</span>
+            <Link to={route.path}>{route.title}</Link>
+          </p>
+          <ol className="topic-stops">
+            {route.items.map((item) => (
+              <li className={`topic-stop is-${item.type}`} key={item.id}>
+                <p className="topic-kind">
+                  {item.type === 'module' ? 'Module' : 'Bài viết'}
+                  {item.type === 'article' && route.kind === 'series' && item.context.module && (
+                    <span>Module {item.context.module.title}</span>
+                  )}
+                </p>
+                <h3>
+                  <ItemTitle item={item} />
+                </h3>
+                <p className="topic-summary">{item.summary}</p>
+                <OtherTopics item={item} topicSlug={topicSlug} />
+              </li>
+            ))}
+          </ol>
         </li>
       ))}
     </ul>
   )
 }
 
-function SeriesHomeLink({ item }: { item: TopicContentItem }) {
-  const path = readerPathOf(item)
-  return path === null ? null : (
-    <Link className="series-open" to={path} aria-label={`Mở Series: ${item.title}`}>
-      Mở Series
-      <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18">
-        <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-      </svg>
-    </Link>
+function ArticleList({ items, topicSlug }: { items: TopicContentItem[]; topicSlug: string }) {
+  return (
+    <ul className="topic-reads">
+      {items.map((item) => (
+        <li key={item.id}>
+          <p className="topic-date">
+            <time dateTime={item.publishedAt}>{formatReaderShortDate(item.publishedAt)}</time>
+          </p>
+          <h3>
+            <ItemTitle item={item} />
+          </h3>
+          <p className="topic-summary">{item.summary}</p>
+          <OtherTopics item={item} topicSlug={topicSlug} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
-/** Where a reading item sits, or null for a standalone article (its group already says so). */
-function readingContextOf(item: TopicContentItem): string | null {
-  if (item.type === 'module') {
-    return item.context.series === null ? 'Module' : `Module trong Series ${item.context.series.title}`
-  }
-  const trail = contextTrailOf(item)
-  return trail === null ? null : `Trong Series ${trail}`
-}
-
-function ReadingList({ items, topicSlug }: { items: TopicContentItem[]; topicSlug: string }) {
+function NewsList({ items, topicSlug }: { items: TopicContentItem[]; topicSlug: string }) {
   return (
-    <ol className="reading-list">
-      {items.map((item, index) => {
-        const context = readingContextOf(item)
+    <ol className="topic-news-list">
+      {items.map((item) => {
+        const { day, month } = readerDateParts(item.publishedAt)
         return (
-          <li key={item.id} className="reading-item">
-            <span aria-hidden="true" className="reading-index">
-              {twoDigits(index + 1)}
-            </span>
-            <div className="reading-body">
-              {context && <p className="reading-context">{context}</p>}
+          <li key={item.id}>
+            <time className="topic-news-date" dateTime={item.publishedAt}>
+              <b>{day}</b>
+              <span>th{month}</span>
+            </time>
+            <div>
               <h3>
-                <ItemTitle item={item} className="reading-title" />
+                <ItemTitle item={item} />
               </h3>
-              <p className="reading-desc">{item.summary}</p>
-              <OtherTopicChips item={item} topicSlug={topicSlug} className="item-topics" />
+              <p className="topic-summary">{item.summary}</p>
+              <OtherTopics item={item} topicSlug={topicSlug} />
             </div>
           </li>
         )
       })}
     </ol>
-  )
-}
-
-function NewsZone({ items, topicSlug }: { items: TopicContentItem[]; topicSlug: string }) {
-  return (
-    <div className="news-zone">
-      {items.map((item) => (
-        <article key={item.id} className="news-item">
-          <div className="news-topline">
-            <span>{item.topics.map((topic) => topic.name).join(' / ')}</span>
-            <time dateTime={item.publishedAt}>{formatReaderShortDate(item.publishedAt)}</time>
-          </div>
-          <h3>
-            <ItemTitle item={item} />
-          </h3>
-          <p>{item.summary}</p>
-          <OtherTopicChips item={item} topicSlug={topicSlug} className="item-topics" />
-        </article>
-      ))}
-    </div>
   )
 }

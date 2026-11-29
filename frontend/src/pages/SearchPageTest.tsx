@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderAppRoute } from '../app/testsupport/renderAppRoute'
 import { searchApiPath, searchResponse } from '../features/search/fixture/searchFixture'
@@ -20,6 +20,19 @@ function searchCalls(fetchSpy: ReturnType<typeof vi.fn>): string[] {
 }
 
 describe('SearchPage', () => {
+  const scrollIntoView = vi.fn()
+
+  // jsdom cannot scroll, so the tests only watch what the page asks for.
+  beforeEach(() => {
+    scrollIntoView.mockClear()
+    vi.stubGlobal('scrollTo', vi.fn())
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView })
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
   it('render_ShouldShowTheFormAndSendNothing_WhenThereIsNoQuery', () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
@@ -273,11 +286,11 @@ describe('SearchPage', () => {
     const user = userEvent.setup()
     renderAppRoute('/search?q=java')
 
-    await user.click(await screen.findByRole('button', { name: 'Xem thêm' }))
+    await user.click(await screen.findByRole('button', { name: 'Xem thêm kết quả' }))
 
     expect(await screen.findByRole('link', { name: 'Bài B' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Bài A' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Xem thêm' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Xem thêm kết quả' })).toBeNull()
   })
 
   it('click_ShouldKeepTheListAndShowAnError_WhenShowMoreFails', async () => {
@@ -292,7 +305,7 @@ describe('SearchPage', () => {
     const user = userEvent.setup()
     renderAppRoute('/search?q=java')
 
-    await user.click(await screen.findByRole('button', { name: 'Xem thêm' }))
+    await user.click(await screen.findByRole('button', { name: 'Xem thêm kết quả' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tải thêm được kết quả')
     expect(screen.getByRole('link', { name: 'Bài A' })).toBeInTheDocument()
@@ -340,5 +353,50 @@ describe('SearchPage', () => {
     expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveValue('')
     expect(screen.getByRole('searchbox', SEARCHBOX)).toHaveFocus()
     expect(screen.getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('submit_ShouldBringTheResultsUp_WhenEnterIsPressed', async () => {
+    new StubApiServer()
+      .on('GET', '/api/v1/topics', jsonResponse(200, topicDiscovery()))
+      .on('GET', searchApiPath('java'), jsonResponse(200, searchResponse([contentItem()])))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/search')
+    expect(scrollIntoView).not.toHaveBeenCalled()
+
+    await user.type(screen.getByRole('searchbox', SEARCHBOX), 'java{Enter}')
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    // The same words sent again bring the results up again.
+    await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(2)
+    expect(scrollIntoView.mock.contexts[0]).toHaveClass('results')
+  })
+
+  it('scroll_ShouldDockTheBoxAndCloseItInSteps_WhenThePagePassesIt', () => {
+    new StubApiServer().on('GET', '/api/v1/topics', jsonResponse(200, topicDiscovery())).install()
+    renderAppRoute('/search')
+    const bar = screen.getByRole('searchbox', SEARCHBOX).closest<HTMLElement>('.search-bar')!
+    const slotTop = vi.spyOn(bar.parentElement!, 'getBoundingClientRect')
+    // The header ends at 0 here, so a slot above 0 has passed under it.
+    const scrollTo = (y: number, top: number) =>
+      act(() => {
+        vi.stubGlobal('scrollY', y)
+        slotTop.mockReturnValue({ top } as DOMRect)
+        fireEvent.scroll(window)
+      })
+
+    scrollTo(100, 160)
+    expect(bar).not.toHaveClass('is-docked')
+    scrollTo(320, -60)
+    expect(bar).toHaveClass('is-docked')
+    expect(bar).not.toHaveClass('is-compact')
+    expect(bar.style.getPropertyValue('--p')).toBe('0.500')
+    scrollTo(700, -440)
+    expect(bar).toHaveClass('is-docked', 'is-compact')
+    expect(bar.style.getPropertyValue('--p')).toBe('1.000')
+    scrollTo(0, 260)
+    expect(bar).not.toHaveClass('is-docked')
+    expect(bar.style.getPropertyValue('--p')).toBe('')
   })
 })

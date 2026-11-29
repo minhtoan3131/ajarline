@@ -1,0 +1,19 @@
+/*
+ * The shelf head of the Topic pages: pale wood under a wall lamp at the top
+ * right, with a small piece of wood before the kicker.
+ */
+.reader-learning :is(.topic-head, .hub-head) {
+  border-bottom: 1px solid var(--reader-wood-pale);
+  background:
+    radial-gradient(620px 380px at 86% 0%, rgba(255, 216, 138, 0.6), rgba(255, 216, 138, 0) 75%),
+    var(--reader-wood-wash);
+}
+
+.reader-learning :is(.topic-head, .hub-head) .kicker::before {
+  content: "";
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--reader-wood);
+  box-shadow: inset 0 2px 0 var(--reader-wood-pale);
+}

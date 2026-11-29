@@ -1,8 +1,7 @@
 /*
  * Reader tokens: the single source of colour, type, layout, shape and motion
  * for the Reader (ajarline-kb ux/reader-foundation.md §2 to §5). Admin never
- * uses these. app.css keeps the older V06D names as aliases of this set, so
- * pages that have not been rebuilt yet follow the new values until they are.
+ * uses these.
  */
 .reader-scope {
   /* Page, surfaces and text */
@@ -87,7 +86,14 @@
   --reader-rail: 360px;
   --reader-header-h: 68px;
 
-  /* Space beyond the older 1 to 9 steps; the suffix is the size in px. */
+  /* Space. The short steps 1 to 7 are 4 8 12 16 24 32 48 px; the larger suffixes are the size in px. */
+  --reader-space-1: 0.25rem;
+  --reader-space-2: 0.5rem;
+  --reader-space-3: 0.75rem;
+  --reader-space-4: 1rem;
+  --reader-space-5: 1.5rem;
+  --reader-space-6: 2rem;
+  --reader-space-7: 3rem;
   --reader-space-20: 1.25rem;
   --reader-space-40: 2.5rem;
   --reader-space-56: 3.5rem;
@@ -100,6 +106,7 @@
   --reader-radius-md: 10px;
   --reader-radius-lg: 16px;
   --reader-radius-xl: 22px;
+  --reader-radius-full: 9999px;
 
   /* Depth and emitted light */
   --reader-shadow-lift: 0 28px 50px -32px rgba(19, 37, 42, 0.55);

@@ -26,62 +26,8 @@ body {
   text-transform: uppercase;
 }
 
-/* Reader scope: the tokens live in shared/styles/reader-tokens.css (ux/reader-foundation.md).
-   Below are the older V06D names, kept as aliases of that set for pages not rebuilt yet,
-   plus the scales the old pages still use. Admin styles never use these. */
+/* Reader scope: the tokens live in shared/styles/reader-tokens.css (ux/reader-foundation.md). */
 .reader-scope {
-  --reader-bg: var(--reader-page);
-  --reader-paper: var(--reader-card);
-  --reader-paper-deep: #f8f5ee;
-  --reader-canvas: var(--reader-surface);
-  --reader-green: var(--reader-link);
-  --reader-green-hover: var(--reader-link-hover);
-  --reader-amber: var(--reader-lamp);
-  --reader-amber-ink: var(--reader-lamp-ink);
-  --reader-aqua: var(--reader-teal-wash);
-  --reader-band: #eeeadf;
-  --reader-sage: #e8f1e9;
-  --reader-sand: var(--reader-wood-wash);
-  --reader-stone: #f2f0e8;
-  --reader-code: var(--reader-code-bg);
-  /* Topic swatches stay until Topic Index and Topic Home are rebuilt (UC4). */
-  --reader-swatch-1: #315f58;
-  --reader-swatch-2: #2f7775;
-  --reader-swatch-3: #6b5b95;
-  --reader-swatch-4: #3f6487;
-  --reader-swatch-5: #a0523d;
-  --reader-swatch-6: #8a6420;
-  --reader-swatch-7: #9a4a6b;
-  --reader-swatch-8: #5d7a3a;
-
-  /* Type scale (px): 12 14 16 18 20 24 30 36 48 60 */
-  --reader-text-xs: 0.75rem;
-  --reader-text-sm: 0.875rem;
-  --reader-text-md: 1rem;
-  --reader-text-lg: 1.125rem;
-  --reader-text-xl: 1.25rem;
-  --reader-text-2xl: 1.5rem;
-  --reader-text-3xl: 1.875rem;
-  --reader-text-4xl: 2.25rem;
-  --reader-text-5xl: 3rem;
-  --reader-text-6xl: 3.75rem;
-  --reader-text-hero: clamp(2.75rem, 6.4vw, 5.75rem);
-  --reader-text-display: clamp(3.75rem, 9vw, 7.5rem);
-
-  /* Spacing (px): 4 8 12 16 24 32 48 64 96 */
-  --reader-space-1: 0.25rem;
-  --reader-space-2: 0.5rem;
-  --reader-space-3: 0.75rem;
-  --reader-space-4: 1rem;
-  --reader-space-5: 1.5rem;
-  --reader-space-6: 2rem;
-  --reader-space-7: 3rem;
-  --reader-space-8: 4rem;
-  --reader-space-9: 6rem;
-
-  --reader-radius-control: var(--reader-radius-xs);
-  --reader-radius-full: 9999px;
-
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -97,7 +43,7 @@ body {
 
 /* On a dark band the dark amber ring would vanish, so it turns light. */
 .reader-scope :is(.reader-footer, .reader-dark) :focus-visible {
-  outline-color: var(--reader-amber);
+  outline-color: var(--reader-lamp);
 }
 
 /* Hidden until a keyboard user tabs to it. */
@@ -108,7 +54,7 @@ body {
   z-index: 100;
   min-height: 44px;
   padding: var(--reader-space-3) var(--reader-space-4);
-  border-radius: var(--reader-radius-control);
+  border-radius: var(--reader-radius-xs);
   background: var(--reader-ink);
   color: var(--reader-on-night);
   transform: translateY(-200%);
@@ -145,88 +91,6 @@ body {
 .reader-page-full {
   width: 100%;
   margin: -40px 0 -64px;
-}
-
-.reader-button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--reader-line);
-  background: var(--reader-paper);
-  color: var(--reader-ink);
-  font: inherit;
-  cursor: pointer;
-}
-
-.reader-content-group {
-  margin-top: 40px;
-}
-
-.reader-content-group h2 {
-  margin: 0 0 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--reader-line);
-  font-size: 1.25rem;
-  font-weight: 620;
-}
-
-.reader-content-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reader-content-entry {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-content-entry h2,
-.reader-content-entry h3 {
-  margin: 0 0 8px;
-  font-size: 1.125rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.reader-content-entry h2 a,
-.reader-content-entry h3 a {
-  color: var(--reader-ink);
-  text-decoration: none;
-}
-
-.reader-content-entry h2 a:hover,
-.reader-content-entry h3 a:hover {
-  text-decoration: underline;
-}
-
-.reader-content-summary {
-  margin: 0;
-  color: #34484c;
-  line-height: 1.65;
-}
-
-.reader-topic-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reader-topic-chip {
-  display: inline-block;
-  padding: 4px 10px;
-  border: 1px solid var(--reader-line);
-  border-radius: 999px;
-  background: var(--reader-paper);
-  color: var(--reader-ink);
-  font-size: 0.8125rem;
-  text-decoration: none;
-}
-
-.reader-topic-chip:hover {
-  border-color: var(--reader-focus);
 }
 
 .reader-pagination {
@@ -1682,98 +1546,4 @@ body.scroll-locked {
   .concept-expression-row { grid-template-columns: 1fr; }
 
   .concept-expression-row .admin-button { justify-self: start; }
-}
-
-/* Eyebrow of the shared page header. */
-.reader-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  color: #8b6e37;
-  font: 650 0.625rem/1.35 var(--reader-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.reader-eyebrow::before {
-  content: "";
-  width: 27px;
-  height: 1px;
-  background: var(--reader-amber);
-}
-
-/* Page header, Series and Module pages. */
-.reader-page-header {
-  margin-bottom: 32px;
-}
-
-.reader-page-header h1 {
-  margin: 12px 0 14px;
-  font-size: clamp(30px, 3.8vw, 46px);
-  font-weight: 605;
-  line-height: 1.22;
-  overflow-wrap: anywhere;
-}
-
-.reader-page-lead {
-  max-width: 720px;
-  margin: 0;
-  color: #34484c;
-  font-size: 1.0625rem;
-  line-height: 1.7;
-}
-
-/* A group heading that a link targets stays clear of the sticky header. */
-.reader-content-group h2[id] {
-  scroll-margin-top: 92px;
-}
-
-/* Catalog rows of the standalone Article Index. */
-.reader-catalog-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--reader-line-strong);
-}
-
-.reader-catalog-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  padding: 26px 2px 28px 0;
-}
-
-.reader-catalog-row:hover {
-  background: rgba(255, 253, 248, 0.6);
-}
-
-.reader-catalog-row h2,
-.reader-catalog-row h3 {
-  margin: 0 0 10px;
-  font-size: clamp(1.1875rem, 2.1vw, 1.4375rem);
-  line-height: 1.44;
-}
-
-.reader-catalog-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.reader-hub-note {
-  margin: 24px 0 0;
-  color: var(--reader-muted);
-  font-size: 0.875rem;
-}
-
-.reader-hub-note a {
-  color: var(--reader-green);
-  font-weight: 650;
-}
-
-@media (max-width: 640px) {
-  .reader-catalog-row {
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    padding: 22px 0 24px;
-  }
 }

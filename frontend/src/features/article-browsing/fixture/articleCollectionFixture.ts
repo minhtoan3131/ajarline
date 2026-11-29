@@ -4,8 +4,6 @@ import type { ArticleSummary } from '../model/articleCollection'
 /** An Article as the wire sends it: the model fields plus the ones the Reader ignores. */
 export type ArticleSummaryWire = ArticleSummary & {
   type: 'article'
-  publishedAt: string
-  updatedAt: string
 }
 
 /** Request exactly as the Reader sends it. */

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 
+import { illustrations } from '../../../shared/assets/illustrations'
 import { seriesIndexPath } from '../../learning-navigation/learningRoutes'
 import { newsIndexPath } from '../../news-reading/newsRoutes'
 import type { SearchState, SearchView } from '../model/searchState'
@@ -18,18 +19,22 @@ export function SearchStateMessage({ state, onRetry, onClearFilter, onReset }: S
       return null
     case 'loading':
       return (
-        <p className="results-loading" role="status">
-          Đang tìm…
-        </p>
+        <div className="results-loading" role="status">
+          <p>Đang tìm…</p>
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </div>
       )
     case 'failed':
       // A wrong query or type is reported at its own field.
       return state.failure === 'general' ? (
-        <div className="empty is-error" role="alert">
+        <div className="empty" role="alert">
+          <StateArt src={illustrations.stateError} />
           <h3>Search hiện không thể hoàn thành.</h3>
           <p>Có thể do lỗi kết nối hoặc máy chủ. Từ khóa và bộ lọc vẫn được giữ nguyên.</p>
           <div className="empty-actions">
-            <button type="button" className="secondary-button" onClick={onRetry}>
+            <button type="button" className="button-line" onClick={onRetry}>
               Thử lại
             </button>
           </div>
@@ -57,6 +62,7 @@ function LoadedMessage({
     case 'noResult':
       return (
         <div className="empty" role="status">
+          <StateArt src={illustrations.stateNoResult} />
           <h3>Chưa tìm thấy kết quả phù hợp.</h3>
           <p>
             {view.filtered
@@ -65,11 +71,11 @@ function LoadedMessage({
           </p>
           <div className="empty-actions">
             {view.filtered ? (
-              <button type="button" className="secondary-button" onClick={onClearFilter}>
+              <button type="button" className="button-line" onClick={onClearFilter}>
                 Bỏ bộ lọc
               </button>
             ) : (
-              <button type="button" className="secondary-button" onClick={onReset}>
+              <button type="button" className="button-line" onClick={onReset}>
                 Đặt lại tìm kiếm
               </button>
             )}
@@ -82,14 +88,20 @@ function LoadedMessage({
     case 'pastEnd':
       return (
         <div className="empty" role="status">
+          <StateArt src={illustrations.stateEmpty} />
           <h3>Không còn kết quả ở trang này.</h3>
           <p>Nội dung có thể đã thay đổi trong lúc bạn xem. Hãy tìm lại từ đầu.</p>
           <div className="empty-actions">
-            <button type="button" className="secondary-button" onClick={onRetry}>
+            <button type="button" className="button-line" onClick={onRetry}>
               Tìm lại
             </button>
           </div>
         </div>
       )
   }
+}
+
+/** The scene of a state. It is decoration: the words carry the state. */
+function StateArt({ src }: { src: string }) {
+  return <img alt="" className="empty-art" decoding="async" height="240" src={src} width="360" />
 }

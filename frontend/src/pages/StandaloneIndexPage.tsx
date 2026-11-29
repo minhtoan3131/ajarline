@@ -1,12 +1,37 @@
-import { Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 
 import { isStandaloneIndexQuery, standaloneIndexPath } from '../features/article-browsing/articleRoutes'
 import { StandaloneIndexHeader } from '../features/article-browsing/components/StandaloneIndexHeader'
+import { StandaloneIndexSide } from '../features/article-browsing/components/StandaloneIndexSide'
 import { StandaloneIndexView } from '../features/article-browsing/components/StandaloneIndexView'
-import { useStandaloneIndex } from '../features/article-browsing/useStandaloneIndex'
+import { groupByFirstLetter } from '../features/article-browsing/model/letterGroups'
+import { useStandaloneIndex, type StandaloneIndexState } from '../features/article-browsing/useStandaloneIndex'
+import { seriesIndexPath } from '../features/learning-navigation/learningRoutes'
 import { pageFromQuery } from '../shared/lib/pageFromQuery'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
+import './StandaloneIndexPage.css'
+
+const WAYS = [
+  {
+    title: 'Không thấy bài viết bạn cần?',
+    text: 'Tìm trong mọi bài viết, Series và tin.',
+    label: 'Mở Tìm kiếm',
+    to: '/search',
+  },
+  {
+    title: 'Muốn học có thứ tự?',
+    text: 'Series nối nhiều bài thành một lộ trình.',
+    label: 'Xem các Series',
+    to: seriesIndexPath(),
+  },
+  {
+    title: 'Đi theo một mảng?',
+    text: 'Mỗi chủ đề gom Series, bài viết và tin cùng mảng.',
+    label: 'Xem các chủ đề',
+    to: '/topics',
+  },
+]
 
 export function StandaloneIndexPage() {
   const [searchParams] = useSearchParams()
@@ -21,32 +46,77 @@ export function StandaloneIndexPage() {
 /** Loads the page only for a valid URL, so a bad link never costs a request. */
 function StandaloneIndexScreen({ page }: { page: number }) {
   const { state, retry } = useStandaloneIndex(page)
+  const collection = state.status === 'found' ? state.collection : null
+  const groups = collection === null ? [] : groupByFirstLetter(collection.items)
 
+  return (
+    <ReaderPage width="full">
+      <title>Bài viết độc lập · Ajarline</title>
+      <div className="reader-learning reader-standalone">
+        <StandaloneIndexHeader />
+        <section aria-labelledby="standalone-list-title" className="article-catalog">
+          <div className="shell article-grid">
+            <div className="article-main">
+              <div className="article-catalog-head">
+                <h2 id="standalone-list-title">Các bài hiện có</h2>
+                <p>Xếp theo tên, A–Z</p>
+              </div>
+              <ListBody groups={groups} state={state} onRetry={retry} />
+            </div>
+            <StandaloneIndexSide
+              groups={groups}
+              wholeList={collection !== null && collection.page === 0 && !collection.hasMore}
+            />
+          </div>
+        </section>
+        <aside aria-label="Lối đi khác" className="article-ways">
+          <ul className="shell">
+            {WAYS.map((way) => (
+              <li key={way.to}>
+                <h2>{way.title}</h2>
+                <p>{way.text}</p>
+                <Link className="reader-more" to={way.to}>
+                  {way.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </ReaderPage>
+  )
+}
+
+function ListBody({
+  state,
+  groups,
+  onRetry,
+}: {
+  state: StandaloneIndexState
+  groups: ReturnType<typeof groupByFirstLetter>
+  onRetry: () => void
+}) {
   switch (state.status) {
     case 'loading':
       return (
-        <ReaderPage width="hub">
-          <StandaloneIndexHeader />
+        <>
           <ReaderStateBlock kind="loading" text="Đang tải danh sách bài viết…" />
-        </ReaderPage>
+          <div aria-hidden="true" className="article-wait">
+            <span />
+            <span />
+            <span />
+          </div>
+        </>
       )
     case 'failed':
       return (
-        <ReaderPage width="hub">
-          <StandaloneIndexHeader />
-          <ReaderStateBlock
-            kind="error"
-            text="Không tải được danh sách bài viết do lỗi kết nối hoặc máy chủ."
-            onRetry={retry}
-          />
-        </ReaderPage>
+        <ReaderStateBlock
+          kind="error"
+          text="Không tải được danh sách bài viết do lỗi kết nối hoặc máy chủ."
+          onRetry={onRetry}
+        />
       )
     case 'found':
-      return (
-        <ReaderPage width="hub">
-          <StandaloneIndexHeader />
-          <StandaloneIndexView collection={state.collection} />
-        </ReaderPage>
-      )
+      return <StandaloneIndexView collection={state.collection} groups={groups} />
   }
 }

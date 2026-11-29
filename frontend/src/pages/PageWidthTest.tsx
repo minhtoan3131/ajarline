@@ -12,7 +12,7 @@ describe('Reader page width', () => {
     ['/news', 'full'],
     ['/search', 'full'],
     ['/about', 'full'],
-    ['/articles?standalone=true', 'hub'],
+    ['/articles?standalone=true', 'full'],
     ['/articles/hieu-protobuf', 'article'],
     ['/modules/thread-co-ban', 'reading'],
     ['/news/spring-boot-4-1', 'full'],

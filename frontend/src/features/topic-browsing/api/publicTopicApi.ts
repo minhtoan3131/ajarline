@@ -13,7 +13,10 @@ export async function fetchPublicTopics(client: HttpClient, signal?: AbortSignal
   return response.body.topics
 }
 
-/** Items per Topic Home page. The server accepts 1 to 50. */
+/** The content one zone of a Topic Home asks for. */
+export type TopicContentTypes = 'series' | 'module,article' | 'news'
+
+/** Items per request. The server accepts 1 to 50. */
 export const TOPIC_CONTENT_PAGE_SIZE = 20
 
 function topicPath(slug: string): string {
@@ -33,6 +36,7 @@ export async function fetchPublicTopic(client: HttpClient, slug: string, signal?
 /**
  * Reads one page of the public content directly assigned to a Topic.
  *
+ * @param types content types to keep, comma separated; absent means every type
  * @throws ApiError with status 404 when the Topic is missing or has no public content
  */
 export async function fetchTopicContent(
@@ -40,8 +44,12 @@ export async function fetchTopicContent(
   slug: string,
   page: number,
   signal?: AbortSignal,
+  types?: TopicContentTypes,
 ): Promise<TopicContentPage> {
   const query = new URLSearchParams({ page: String(page), size: String(TOPIC_CONTENT_PAGE_SIZE) })
+  if (types !== undefined) {
+    query.set('types', types)
+  }
   const response = await client.request<TopicContentPage>(`${topicPath(slug)}/content?${query.toString()}`, { signal })
   return response.body
 }

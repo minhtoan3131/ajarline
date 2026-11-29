@@ -8,6 +8,8 @@ export interface ArticleSummary {
   /** Every public Article has a summary, so the contract never sends null. */
   summary: string
   topics: PublicTopicRef[]
+  publishedAt: string
+  updatedAt: string
 }
 
 /**

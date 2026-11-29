@@ -93,7 +93,7 @@
 }
 
 .reader-home .hero h1 {
-  font-size: min(var(--reader-text-hero), 4.5rem);
+  font-size: min(clamp(2.75rem, 6.4vw, 5.75rem), 4.5rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -108,7 +108,7 @@
   max-width: 34ch;
   margin-top: var(--reader-space-5);
   color: var(--reader-on-night-soft);
-  font-size: var(--reader-text-2xl);
+  font-size: 1.5rem;
   line-height: 1.45;
 }
 
@@ -200,11 +200,11 @@
 
 @media (max-width: 1180px) {
   .reader-home .hero h1 {
-    font-size: var(--reader-text-5xl);
+    font-size: 3rem;
   }
 
   .reader-home .hero-tagline {
-    font-size: var(--reader-text-xl);
+    font-size: 1.25rem;
   }
 
   .reader-home .hero-ground {
@@ -262,11 +262,11 @@
   }
 
   .reader-home .hero h1 {
-    font-size: var(--reader-text-4xl);
+    font-size: 2.25rem;
   }
 
   .reader-home .hero-tagline {
-    font-size: var(--reader-text-lg);
+    font-size: 1.125rem;
   }
 
   .reader-home .hero-copy {
@@ -452,7 +452,7 @@
 
 .reader-home .corner-copy > p:not(.corner-kind) {
   color: var(--reader-ink-soft);
-  font-size: var(--reader-text-lg);
+  font-size: 1.125rem;
   line-height: 1.65;
 }
 
@@ -639,7 +639,7 @@
 }
 
 .reader-home .scard h4 {
-  font-size: var(--reader-text-xl);
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.3;
@@ -795,7 +795,7 @@
   max-width: 560px;
   margin-top: var(--reader-space-3);
   color: var(--reader-ink-soft);
-  font-size: var(--reader-text-lg);
+  font-size: 1.125rem;
   line-height: 1.65;
 }
 
@@ -1140,7 +1140,7 @@
 }
 
 .reader-home .nrow h4 {
-  font-size: var(--reader-text-lg);
+  font-size: 1.125rem;
   line-height: 1.32;
 }
 
@@ -1174,7 +1174,7 @@
   max-width: 46ch;
   margin-top: var(--reader-space-4);
   color: var(--reader-ink-soft);
-  font-size: var(--reader-text-lg);
+  font-size: 1.125rem;
   line-height: 1.6;
 }
 
@@ -1272,7 +1272,7 @@
 
 .reader-home .about-text {
   color: var(--reader-on-night-soft);
-  font-size: var(--reader-text-lg);
+  font-size: 1.125rem;
   line-height: 1.6;
   text-shadow: 0 1px 16px rgba(8, 18, 21, 0.8);
 }

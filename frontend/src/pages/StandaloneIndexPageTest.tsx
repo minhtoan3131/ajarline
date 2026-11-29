@@ -8,6 +8,7 @@ import {
   articleSummary,
   standaloneArticlesPath,
 } from '../features/article-browsing/fixture/articleCollectionFixture'
+import { searchApiPath, searchResponse } from '../features/search/fixture/searchFixture'
 import { JAVA_TOPIC_REF, SPRING_TOPIC_REF } from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
@@ -278,6 +279,34 @@ describe('StandaloneIndexPage', () => {
 
     renderAppRoute('/articles?standalone=true')
 
-    expect(await screen.findByRole('link', { name: 'Tìm trong toàn bộ nội dung' })).toHaveAttribute('href', '/search')
+    expect(await screen.findByRole('link', { name: 'Mở Tìm kiếm' })).toHaveAttribute('href', '/search')
+  })
+
+  it('render_ShouldShowPublishDateOrLaterUpdateDate_WhenArticlesHaveDates', async () => {
+    const edited = articleSummary({ ...SECOND_ARTICLE, updatedAt: '2026-11-14T02:00:00Z' })
+    new StubApiServer()
+      .on('GET', standaloneArticlesPath(0), jsonResponse(200, articleCollectionResponse([articleSummary(), edited])))
+      .install()
+
+    renderAppRoute('/articles?standalone=true')
+
+    const list = await screen.findByRole('list', { name: 'Các bài viết độc lập' })
+    expect(within(list).getByText('Đăng')).toHaveTextContent('Đăng 01.11.2026')
+    expect(within(list).getByText('Cập nhật')).toHaveTextContent('Cập nhật 14.11.2026')
+  })
+
+  it('submit_ShouldOpenSearchLimitedToArticles_WhenWordsAreSent', async () => {
+    new StubApiServer()
+      .on('GET', standaloneArticlesPath(0), jsonResponse(200, articleCollectionResponse([articleSummary()])))
+      .on('GET', searchApiPath('grpc', { types: 'article' }), jsonResponse(200, searchResponse([])))
+      .on('GET', '/api/v1/topics', jsonResponse(200, { topics: [] }))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute('/articles?standalone=true')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Điều bạn muốn tìm' }), 'grpc{Enter}')
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/search')
+    expect(screen.getByTestId('search')).toHaveTextContent('?q=grpc&types=article')
   })
 })

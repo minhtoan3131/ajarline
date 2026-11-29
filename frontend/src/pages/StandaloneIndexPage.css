@@ -1,0 +1,449 @@
+/*
+ * Standalone Article Index (ajarline-kb ux/settled standalone.html): the
+ * reading desk under a lamp, one column of rows on white with search and
+ * letters beside it, then three ways on. Shared pieces come from
+ * reader-learning.css.
+ */
+.reader-standalone {
+  background: var(--reader-surface);
+}
+
+.reader-standalone :where(ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader-standalone :where(h4) {
+  margin: 0;
+}
+
+/* ---------- Head ---------- */
+.reader-standalone .desk-head {
+  overflow: hidden;
+  padding-top: 52px;
+  border-bottom: 1px solid var(--reader-wood-pale);
+  background:
+    radial-gradient(
+      ellipse 620px 380px at 68% 18%,
+      rgba(255, 242, 207, 0.95),
+      rgba(255, 216, 138, 0.35) 45%,
+      rgba(255, 216, 138, 0) 72%
+    ),
+    var(--reader-desk-wash);
+}
+
+.reader-standalone .desk-head-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--reader-space-6) 48px;
+  align-items: end;
+}
+
+.reader-standalone .desk-head-words {
+  padding-bottom: 52px;
+}
+
+.reader-standalone h1 {
+  font-size: var(--reader-fs-display);
+  line-height: 1.04;
+}
+
+.reader-standalone .lead {
+  max-width: 560px;
+}
+
+.reader-standalone .choose {
+  max-width: 580px;
+  margin-top: 28px;
+  border: 1px solid var(--reader-wood-pale);
+  border-radius: var(--reader-radius-lg);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.reader-standalone .choose h2 {
+  padding: 14px 18px 4px;
+  font-size: var(--reader-fs-ui);
+  letter-spacing: 0;
+}
+
+.reader-standalone .choose ul {
+  padding: 0 6px 6px;
+}
+
+.reader-standalone .choose li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--reader-radius-md);
+}
+
+.reader-standalone .choose li.is-here {
+  background: var(--reader-lamp-wash);
+}
+
+.reader-standalone .choose b {
+  display: block;
+  font-weight: 650;
+}
+
+.reader-standalone .here-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: var(--reader-lamp-soft);
+  color: var(--reader-ink);
+  font-size: var(--reader-fs-label);
+  font-weight: 700;
+}
+
+.reader-standalone .choose-text {
+  display: block;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-ui);
+  line-height: 1.45;
+}
+
+.reader-standalone .choose-text a {
+  color: var(--reader-link);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.reader-standalone .desk-head-scene img {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin-left: auto;
+}
+
+/* ---------- List ---------- */
+.reader-standalone .article-catalog {
+  padding: var(--reader-space-56) 0 var(--reader-space-72);
+}
+
+.reader-standalone .article-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--reader-rail);
+  gap: var(--reader-space-40) var(--reader-space-72);
+  align-items: start;
+}
+
+.reader-standalone .article-main {
+  max-width: 880px;
+  min-width: 0;
+}
+
+.reader-standalone .article-catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 8px;
+}
+
+.reader-standalone .article-catalog-head p {
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-ui);
+}
+
+.reader-standalone .letter-group {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  border-top: 1px solid var(--reader-line);
+  scroll-margin-top: calc(var(--reader-header-h) + 16px);
+}
+
+/* The letter stays in view while its own articles scroll by. */
+.reader-standalone .letter-group h3 {
+  position: sticky;
+  top: calc(var(--reader-header-h) + 16px);
+  align-self: start;
+  margin: 0;
+  padding-top: 22px;
+  color: var(--reader-lamp-ink);
+  font: 600 var(--reader-fs-h3-lg) var(--reader-mono);
+}
+
+.reader-standalone .article-row {
+  position: relative;
+  margin: 0 -18px;
+  padding: 20px 18px;
+  border-radius: var(--reader-radius-md);
+}
+
+.reader-standalone .article-row + .article-row {
+  border-top: 1px solid var(--reader-hair);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* The lamp falls on the chosen row. */
+.reader-standalone .article-row:is(:hover, :focus-within) {
+  background:
+    radial-gradient(ellipse 360px 160px at 0% 0%, var(--reader-lamp-core), rgba(255, 216, 138, 0.18) 60%, transparent),
+    var(--reader-lamp-wash);
+}
+
+.reader-standalone .article-row h4 {
+  font-size: var(--reader-fs-lead);
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.reader-standalone .article-row h4 a {
+  color: var(--reader-ink);
+  text-decoration: none;
+}
+
+.reader-standalone .article-row h4 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.reader-standalone .article-row h4 a:is(:hover, :focus-visible) {
+  color: var(--reader-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.reader-standalone .article-summary {
+  margin-top: 6px;
+  color: var(--reader-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.reader-standalone .article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-top: 10px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
+}
+
+.reader-standalone .article-meta ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.reader-standalone .article-meta a {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--reader-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reader-standalone .article-meta a:hover {
+  text-decoration: underline;
+}
+
+.reader-standalone .list-end {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--reader-space-40);
+}
+
+.reader-standalone .article-wait {
+  display: grid;
+  gap: 16px;
+}
+
+.reader-standalone .article-wait span {
+  height: 76px;
+  border-radius: var(--reader-radius-md);
+  background: var(--reader-wood-wash);
+}
+
+/* ---------- Beside the list ---------- */
+.reader-standalone .article-side {
+  position: sticky;
+  top: calc(var(--reader-header-h) + 24px);
+  display: grid;
+  gap: 18px;
+}
+
+.reader-standalone .side-box {
+  padding: 20px 20px 18px;
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-lg);
+  background: var(--reader-card);
+}
+
+.reader-standalone .side-box h2 {
+  font-size: var(--reader-fs-text);
+  letter-spacing: 0;
+}
+
+.reader-standalone .side-box p {
+  margin: 4px 0 12px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-small);
+}
+
+.reader-standalone .side-box form {
+  display: flex;
+  gap: 8px;
+}
+
+.reader-standalone .side-box input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--reader-control-border);
+  border-radius: var(--reader-radius-sm);
+  background: var(--reader-surface);
+  color: var(--reader-ink);
+  font: inherit;
+}
+
+.reader-standalone .side-box button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--reader-radius-sm);
+  background: var(--reader-link);
+  color: var(--reader-surface);
+  font: inherit;
+  font-size: var(--reader-fs-ui);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reader-standalone .side-box button:hover {
+  background: var(--reader-link-hover);
+}
+
+.reader-standalone .letters ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reader-standalone .letters a {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-sm);
+  background: var(--reader-surface);
+  color: var(--reader-ink);
+  font: 600 var(--reader-fs-ui) var(--reader-mono);
+  text-decoration: none;
+}
+
+.reader-standalone .letters a:hover {
+  border-color: var(--reader-lamp);
+  background: var(--reader-lamp-core);
+}
+
+/* ---------- Ways on ---------- */
+.reader-standalone .article-ways {
+  padding: var(--reader-space-40) 0 var(--reader-space-56);
+  border-top: 1px solid var(--reader-line);
+  background: var(--reader-page);
+}
+
+.reader-standalone .article-ways ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 48px;
+}
+
+.reader-standalone .article-ways h2 {
+  font-size: var(--reader-fs-body);
+  letter-spacing: 0;
+}
+
+.reader-standalone .article-ways p {
+  margin: 4px 0 8px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-ui);
+}
+
+@media (max-width: 1180px) {
+  .reader-standalone .article-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: var(--reader-space-40);
+  }
+}
+
+/* Search and letters come before the list: they are used before reading it. */
+@media (max-width: 900px) {
+  .reader-standalone .desk-head {
+    padding-top: 36px;
+  }
+
+  .reader-standalone :is(.desk-head-grid, .article-grid, .article-ways ul) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader-standalone .desk-head-words {
+    padding-bottom: 8px;
+  }
+
+  .reader-standalone :is(.lead, .choose) {
+    max-width: none;
+  }
+
+  .reader-standalone .desk-head-scene img {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .reader-standalone .article-side {
+    position: static;
+    order: -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .reader-standalone .article-side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .reader-standalone .side-box {
+    padding: 14px 14px 12px;
+  }
+
+  .reader-standalone .side-box p {
+    display: none;
+  }
+
+  .reader-standalone .side-box h2 {
+    margin-bottom: 8px;
+    font-size: var(--reader-fs-small);
+  }
+
+  .reader-standalone .letters ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 3px;
+  }
+
+  .reader-standalone .letter-group {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .reader-standalone .article-row {
+    margin: 0 -10px;
+    padding: 18px 10px;
+  }
+}

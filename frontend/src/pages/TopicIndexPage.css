@@ -1,488 +1,539 @@
 /*
- * Topic Hub: an asymmetric editorial spread with flat fills (ux/design.md §6).
- * Every value comes from the Reader tokens in app.css. Site chrome (header,
- * footer, focus ring) stays in app.css. Breakpoints: 840 and 600.
+ * Topic Index (ajarline-kb ux/settled topics.html): the bookshelf head on pale
+ * wood, picture cards on white, and a quick look strip under a row. Shared
+ * pieces come from reader-learning.css.
  */
-.reader-scope .reader-topic-hub {
-  color: var(--reader-ink);
-  font-size: var(--reader-text-md);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+@import "../shared/styles/reader-shelf.css";
+
+.reader-topic-hub {
+  background: var(--reader-surface);
 }
 
-.reader-scope .reader-topic-hub :is(h1, h2, h3, p, dl, dd) {
+.reader-topic-hub :where(.topic-kinds ul, .topic-grid, .topic-peek-groups ul) {
+  padding: 0;
+  list-style: none;
+}
+
+.reader-topic-hub h3,
+.reader-topic-hub h4 {
   margin: 0;
 }
 
-.reader-scope .reader-topic-hub :is(button, input) {
-  font: inherit;
+/* ---------- Head ---------- */
+.reader-topic-hub .hub-head {
+  padding: 52px 0 var(--reader-space-56);
 }
 
-.reader-scope .reader-topic-hub button {
-  cursor: pointer;
-}
-
-.reader-scope .reader-topic-hub [hidden] {
-  display: none !important;
-}
-
-.reader-scope .reader-topic-hub .shell {
-  width: min(1180px, calc(100% - 2.5rem));
-  margin-inline: auto;
-}
-
-/* ---------- Intro: title on the left, what a Topic holds on the right ---------- */
-
-.reader-scope .reader-topic-hub .intro {
-  padding: var(--reader-space-8) 0 var(--reader-space-7);
-  background: var(--reader-bg);
-  border-bottom: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-topic-hub .intro-grid {
+.reader-topic-hub .hub-head-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
-  gap: var(--reader-space-8);
-  align-items: end;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--reader-space-6) var(--reader-space-56);
+  align-items: center;
 }
 
-/* The brand mark at "Vừa" level: one short amber line above the page title. */
-.reader-scope .reader-topic-hub .intro-main::before {
-  content: "";
+.reader-topic-hub h1 {
+  line-height: 1.06;
+}
+
+.reader-topic-hub .topic-kinds {
+  margin-top: 30px;
+}
+
+.reader-topic-hub .topic-kinds h2 {
+  margin-bottom: 12px;
+  font-size: var(--reader-fs-ui);
+  letter-spacing: 0;
+}
+
+.reader-topic-hub .topic-kinds ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.reader-topic-hub .topic-kinds li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 14px 14px 10px;
+  border: 1px solid var(--reader-wood-pale);
+  border-radius: var(--reader-radius-md);
+  background: rgba(255, 253, 248, 0.78);
+}
+
+.reader-topic-hub .topic-kinds img {
+  width: 44px;
+  height: 44px;
+}
+
+.reader-topic-hub .topic-kinds b {
   display: block;
-  width: var(--reader-space-7);
-  height: 3px;
-  margin-bottom: var(--reader-space-5);
-  background: var(--reader-amber);
-}
-
-.reader-scope .reader-topic-hub .intro h1 {
-  font-size: var(--reader-text-5xl);
-  font-weight: 620;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.reader-scope .reader-topic-hub .intro-lead {
-  max-width: 46ch;
-  margin-top: var(--reader-space-4);
-  color: var(--reader-muted);
-  font-size: var(--reader-text-lg);
-  line-height: 1.6;
-}
-
-.reader-scope .reader-topic-hub .intro-aside {
-  padding-left: var(--reader-space-5);
-  border-left: 1px solid var(--reader-line-strong);
-}
-
-.reader-scope .reader-topic-hub .intro-aside h2 {
-  color: var(--reader-ink);
-  font-size: var(--reader-text-sm);
   font-weight: 650;
 }
 
-.reader-scope .reader-topic-hub .intro-aside dl {
-  display: grid;
-  gap: var(--reader-space-2);
-  margin-top: var(--reader-space-3);
-  font-size: var(--reader-text-sm);
-  line-height: 1.5;
-}
-
-.reader-scope .reader-topic-hub .intro-aside dt {
-  display: inline;
-  color: var(--reader-green);
-  font-weight: 650;
-}
-
-.reader-scope .reader-topic-hub .intro-aside dt::after {
-  content: " — ";
+.reader-topic-hub .topic-kinds span span {
+  display: block;
+  margin-top: 2px;
   color: var(--reader-muted);
-  font-weight: 400;
+  font-size: var(--reader-fs-small);
+  line-height: 1.45;
 }
 
-.reader-scope .reader-topic-hub .intro-aside dd {
-  display: inline;
-  color: var(--reader-muted);
+.reader-topic-hub .hub-head-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-/* ---------- Directory: title, count and search, then the spread ---------- */
-
-.reader-scope .reader-topic-hub .directory {
-  padding: var(--reader-space-7) 0 var(--reader-space-8);
-  background: var(--reader-paper);
+/* ---------- Directory ---------- */
+.reader-topic-hub .directory {
+  padding: var(--reader-space-56) 0 var(--reader-space-72);
 }
 
-.reader-scope .reader-topic-hub .directory-head {
+.reader-topic-hub .directory-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--reader-space-4) var(--reader-space-6);
-  padding-bottom: var(--reader-space-5);
-  border-bottom: 1px solid var(--reader-line);
+  gap: 16px 32px;
+  margin-bottom: 22px;
 }
 
-.reader-scope .reader-topic-hub .directory h2 {
-  font-size: var(--reader-text-2xl);
-  font-weight: 620;
-  line-height: 1.3;
-}
-
-.reader-scope .reader-topic-hub .directory-count {
-  margin-top: var(--reader-space-1);
+.reader-topic-hub .directory-count {
+  margin-top: 6px;
   color: var(--reader-muted);
-  font-size: var(--reader-text-sm);
-  font-variant-numeric: tabular-nums;
+  font-size: var(--reader-fs-ui);
+  overflow-wrap: anywhere;
 }
 
-.reader-scope .reader-topic-hub .topic-search {
+.reader-topic-hub .topic-filter {
+  width: min(420px, 100%);
+}
+
+.reader-topic-hub .topic-filter label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--reader-ink-soft);
+  font-size: var(--reader-fs-small);
+  font-weight: 600;
+}
+
+.reader-topic-hub .topic-filter div {
   position: relative;
-  width: min(22.5rem, 100%);
 }
 
-.reader-scope .reader-topic-hub .topic-search svg {
-  position: absolute;
-  left: var(--reader-space-3);
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-topic-hub .topic-search input {
+.reader-topic-hub .topic-filter input {
+  box-sizing: border-box;
   width: 100%;
-  min-height: 44px;
-  padding: 0 var(--reader-space-7) 0 2.5rem;
-  background: var(--reader-paper);
+  height: 48px;
+  padding: 0 48px 0 14px;
   border: 1px solid var(--reader-control-border);
-  border-radius: var(--reader-radius-control);
+  border-radius: var(--reader-radius-md);
+  background: var(--reader-surface);
   color: var(--reader-ink);
-  font-size: var(--reader-text-md);
+  font: inherit;
 }
 
-.reader-scope .reader-topic-hub .topic-search input::placeholder {
-  color: var(--reader-muted);
-  opacity: 1;
+.reader-topic-hub .topic-filter input::-webkit-search-cancel-button {
+  display: none;
 }
 
-.reader-scope .reader-topic-hub .topic-search input:focus-visible {
-  border-color: var(--reader-focus);
-}
-
-.reader-scope .reader-topic-hub .search-clear {
+.reader-topic-hub .topic-filter button {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 2px;
+  right: 2px;
   width: 44px;
   height: 44px;
   border: 0;
+  border-radius: var(--reader-radius-sm);
   background: transparent;
-  border-radius: var(--reader-radius-control);
   color: var(--reader-muted);
-  font-size: var(--reader-text-xl);
-  line-height: 1;
+  font-size: var(--reader-fs-lead);
+  cursor: pointer;
 }
 
-.reader-scope .reader-topic-hub .search-clear:hover {
-  color: var(--reader-ink);
-  background: var(--reader-band);
+.reader-topic-hub .topic-filter button[hidden] {
+  display: none;
 }
 
-/*
- * The spread. Twelve columns; rows alternate 7+5 and 5+7 (the span class
- * comes from the page), so the asymmetry follows a rule and never ranks a Topic.
- */
-.reader-scope .reader-topic-hub .topic-grid {
+/* ---------- Cards ---------- */
+.reader-topic-hub .topic-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--reader-space-4);
-  margin-top: var(--reader-space-6);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
 }
 
-.reader-scope .reader-topic-hub .topic-item.is-wide {
-  grid-column: span 7;
-}
-
-.reader-scope .reader-topic-hub .topic-item.is-narrow {
-  grid-column: span 5;
-}
-
-.reader-scope .reader-topic-hub .topic-item.is-full {
-  grid-column: 1 / -1;
-}
-
-.reader-scope .reader-topic-hub .topic-item {
-  --tone-fill: var(--reader-stone);
-  --tone-accent: var(--reader-line-strong);
-
+.reader-topic-hub .topic-tile {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--reader-space-4);
-  min-height: 13rem;
-  padding: var(--reader-space-6);
+  flex-direction: column;
   overflow: hidden;
-  background: var(--tone-fill);
+  border: 1px solid var(--reader-line);
+  border-radius: var(--reader-radius-lg);
+  background: var(--reader-surface);
+  transition:
+    transform var(--reader-dur-glow),
+    box-shadow var(--reader-dur-glow),
+    border-color var(--reader-dur-glow);
 }
 
-.reader-scope .reader-topic-hub .topic-item.tone-sage {
-  --tone-fill: var(--reader-sage);
-  --tone-accent: var(--reader-green);
+.reader-topic-hub .topic-tile:is(:hover, :focus-within) {
+  border-color: var(--reader-line-strong);
+  box-shadow: var(--reader-shadow-lift);
+  transform: translateY(-3px);
 }
 
-.reader-scope .reader-topic-hub .topic-item.tone-sand {
-  --tone-fill: var(--reader-sand);
-  --tone-accent: var(--reader-amber);
+.reader-topic-hub .topic-tile.is-open {
+  border-color: var(--reader-lamp);
+  box-shadow: 0 0 0 1px var(--reader-lamp), var(--reader-shadow-card);
 }
 
-.reader-scope .reader-topic-hub .topic-item.tone-aqua {
-  --tone-fill: var(--reader-aqua);
-  --tone-accent: var(--reader-teal);
+.reader-topic-hub .topic-tile-picture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--reader-night);
 }
 
-/* Accent line on the top edge (guideline §8.4); it runs the full width on hover and focus. */
-.reader-scope .reader-topic-hub .topic-item::before {
+.reader-topic-hub .topic-tile-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The lamp of the picture, at its top right, grows brighter on hover. */
+.reader-topic-hub .topic-tile-picture::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--reader-space-7);
-  height: 3px;
-  background: var(--tone-accent);
-  transition: width 0.24s ease;
+  inset: 0;
+  background: radial-gradient(
+    circle at 92% 4%,
+    rgba(255, 242, 207, 0.55),
+    rgba(255, 216, 138, 0.18) 35%,
+    rgba(255, 216, 138, 0) 60%
+  );
+  opacity: 0;
+  transition: opacity var(--reader-dur-glow);
 }
 
-.reader-scope .reader-topic-hub .topic-item:is(:hover, :focus-within)::before {
-  width: 100%;
+.reader-topic-hub .topic-tile:is(:hover, :focus-within, .is-open) .topic-tile-picture::after {
+  opacity: 1;
 }
 
-/* Index letter: decoration only (aria-hidden), low contrast, outside the reading line. */
-.reader-scope .reader-topic-hub .topic-letter {
-  position: absolute;
-  top: var(--reader-space-4);
-  right: var(--reader-space-5);
-  color: var(--tone-accent);
-  font-size: var(--reader-text-6xl);
-  font-weight: 300;
-  line-height: 1;
-  opacity: 0.35;
-  pointer-events: none;
-  user-select: none;
+.reader-topic-hub .topic-tile-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  padding: 16px 18px 18px;
 }
 
-.reader-scope .reader-topic-hub .topic-item h3 {
-  max-width: 18ch;
-  font-size: var(--reader-text-3xl);
-  font-weight: 620;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+.reader-topic-hub .topic-tile h3 {
+  min-width: 0;
+  font-size: var(--reader-fs-lead);
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.reader-scope .reader-topic-hub .topic-item a {
+.reader-topic-hub .topic-tile h3 a {
   color: var(--reader-ink);
   text-decoration: none;
 }
 
-/* The name link covers the whole tile. */
-.reader-scope .reader-topic-hub .topic-item a::after {
+.reader-topic-hub .topic-tile h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 
-.reader-scope .reader-topic-hub .topic-item:hover a {
-  color: var(--reader-green-hover);
-}
-
-/* The focus ring goes around the tile, since the link covers it. */
-.reader-scope .reader-topic-hub .topic-item a:focus-visible {
-  outline: none;
-}
-
-.reader-scope .reader-topic-hub .topic-item:has(a:focus-visible) {
-  outline: 2px solid var(--reader-focus);
-  outline-offset: 3px;
-}
-
-.reader-scope .reader-topic-hub .topic-go {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--reader-green);
-  border-radius: var(--reader-radius-full);
-  color: var(--reader-green);
-  pointer-events: none;
-  transition: background-color 0.16s ease, color 0.16s ease;
-}
-
-.reader-scope .reader-topic-hub .topic-go svg {
-  transition: transform 0.16s ease;
-}
-
-.reader-scope .reader-topic-hub .topic-item:is(:hover, :focus-within) .topic-go {
-  background: var(--reader-green);
-  color: var(--reader-paper);
-}
-
-.reader-scope .reader-topic-hub .topic-item:hover .topic-go svg {
-  transform: translateX(2px);
-}
-
-/* ---------- No match ---------- */
-
-.reader-scope .reader-topic-hub .empty {
-  padding: var(--reader-space-7) 0 var(--reader-space-4);
-}
-
-.reader-scope .reader-topic-hub .empty h3 {
-  font-size: var(--reader-text-xl);
-  font-weight: 620;
-}
-
-.reader-scope .reader-topic-hub .empty p {
-  margin-top: var(--reader-space-2);
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-topic-hub .empty button {
-  min-height: 44px;
-  margin-top: var(--reader-space-4);
-  padding: 0 var(--reader-space-4);
-  background: var(--reader-paper);
-  border: 1px solid var(--reader-green);
-  border-radius: var(--reader-radius-control);
-  color: var(--reader-green);
-  font-weight: 620;
-}
-
-.reader-scope .reader-topic-hub .empty button:hover {
-  background: var(--reader-band);
-}
-
-/* The state blocks sit in the directory, where the spread would be. */
-.reader-scope .reader-topic-hub .directory-state {
-  padding: var(--reader-space-5) 0 0;
-}
-
-/* ---------- Pointer to Search ---------- */
-
-.reader-scope .reader-topic-hub .after-directory {
-  padding: var(--reader-space-5) 0;
-  background: var(--reader-bg);
-  border-top: 1px solid var(--reader-line);
-}
-
-.reader-scope .reader-topic-hub .after-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--reader-space-2) var(--reader-space-6);
-}
-
-.reader-scope .reader-topic-hub .after-inner p {
-  color: var(--reader-muted);
-}
-
-.reader-scope .reader-topic-hub .after-inner a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--reader-green);
-  font-weight: 620;
+.reader-topic-hub .topic-tile:hover h3 a {
+  color: var(--reader-link);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.reader-scope .reader-topic-hub .after-inner a:hover {
-  color: var(--reader-green-hover);
+.reader-topic-hub .topic-tile button {
+  position: relative;
+  z-index: 2;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(49, 95, 88, 0.4);
+  border-radius: 9999px;
+  background: var(--reader-surface);
+  color: var(--reader-link);
+  font: inherit;
+  font-size: var(--reader-fs-meta);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-/* ---------- Responsive ---------- */
+.reader-topic-hub .topic-tile button:hover {
+  border-color: var(--reader-link);
+  background: var(--reader-teal-wash);
+}
 
-@media (max-width: 840px) {
-  .reader-scope .reader-topic-hub .intro {
-    padding: var(--reader-space-7) 0 var(--reader-space-6);
+.reader-topic-hub .topic-tile button[aria-expanded="true"] {
+  border-color: var(--reader-lamp-ink);
+  background: var(--reader-lamp-wash);
+  color: var(--reader-ink);
+}
+
+.reader-topic-hub .topic-tile-wait {
+  aspect-ratio: 1;
+  border-radius: var(--reader-radius-lg);
+  background: var(--reader-wood-wash);
+}
+
+/* ---------- Quick look ---------- */
+.reader-topic-hub .topic-peek {
+  position: relative;
+  grid-column: 1 / -1;
+  padding: 22px 28px 24px;
+  border: 1px solid var(--reader-line);
+  border-top: 3px solid var(--reader-lamp);
+  border-radius: var(--reader-radius-lg);
+  background: var(--reader-surface);
+  box-shadow: var(--reader-shadow-card);
+}
+
+/* The point of the strip, up toward its card. */
+.reader-topic-hub .topic-peek::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: var(--notch);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: var(--reader-lamp);
+  transform: rotate(45deg);
+}
+
+.reader-topic-hub .topic-peek-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--reader-line);
+}
+
+.reader-topic-hub .topic-peek-head > img {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--reader-radius-md);
+}
+
+.reader-topic-hub .topic-peek-head > div:first-of-type {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.reader-topic-hub .topic-peek-head h3 {
+  font-size: var(--reader-fs-h3-lg);
+  line-height: 1.25;
+}
+
+.reader-topic-hub .topic-peek-head p {
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-small);
+}
+
+.reader-topic-hub .topic-peek-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.reader-topic-hub .topic-peek-close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--reader-control-border);
+  border-radius: var(--reader-radius-sm);
+  background: transparent;
+  color: var(--reader-ink);
+  font-size: var(--reader-fs-lead);
+  cursor: pointer;
+}
+
+.reader-topic-hub .topic-peek-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  padding-top: 6px;
+}
+
+.reader-topic-hub .topic-peek-group {
+  --kind: var(--reader-lamp);
+  min-width: 0;
+  padding: 14px 24px 0;
+  border-left: 1px solid var(--reader-line);
+}
+
+.reader-topic-hub .topic-peek-group:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.reader-topic-hub .topic-peek-group.is-article {
+  --kind: var(--reader-teal);
+}
+
+.reader-topic-hub .topic-peek-group.is-news {
+  --kind: var(--reader-wood-light);
+}
+
+.reader-topic-hub .topic-peek-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--kind);
+}
+
+.reader-topic-hub .topic-peek-group li > :is(a, b) {
+  display: block;
+  margin-inline: -10px;
+  padding: 10px;
+  border-radius: var(--reader-radius-sm);
+  color: var(--reader-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.reader-topic-hub .topic-peek-group li a:hover {
+  background: var(--reader-mist);
+}
+
+.reader-topic-hub .topic-peek-group li b {
+  display: block;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.reader-topic-hub .topic-peek-group li small {
+  display: block;
+  margin-top: 3px;
+  color: var(--reader-muted);
+  font-size: var(--reader-fs-meta);
+  line-height: 1.45;
+}
+
+.reader-topic-hub .topic-peek-wait {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--reader-space-6);
+  padding-top: 18px;
+}
+
+.reader-topic-hub .topic-peek-wait span[aria-hidden] {
+  height: 56px;
+  border-radius: var(--reader-radius-sm);
+  background: var(--reader-wood-wash);
+}
+
+.reader-topic-hub .topic-peek-fail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-top: 18px;
+  color: var(--reader-ink-soft);
+}
+
+/* ---------- No match and the line to Search ---------- */
+.reader-topic-hub .topic-no-match {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: var(--reader-space-40);
+  align-items: center;
+}
+
+.reader-topic-hub .topic-no-match img {
+  width: 100%;
+  height: auto;
+}
+
+.reader-topic-hub .topic-no-match p {
+  margin: 8px 0 18px;
+  color: var(--reader-ink-soft);
+}
+
+.reader-topic-hub .directory-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--reader-line);
+  color: var(--reader-ink-soft);
+}
+
+@media (max-width: 1180px) {
+  .reader-topic-hub .hub-head-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
   }
 
-  .reader-scope .reader-topic-hub .intro-grid {
-    grid-template-columns: 1fr;
-    gap: var(--reader-space-5);
+  .reader-topic-hub .topic-kinds ul {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .reader-scope .reader-topic-hub .intro h1 {
-    font-size: var(--reader-text-4xl);
+  .reader-topic-hub .topic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .reader-topic-hub .hub-head {
+    padding: 36px 0 var(--reader-space-40);
   }
 
-  .reader-scope .reader-topic-hub .intro-aside {
-    padding: var(--reader-space-4) 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--reader-line-strong);
+  .reader-topic-hub :is(.hub-head-grid, .topic-no-match) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Two even columns: the 7+5 rhythm needs the room of a wide screen. */
-  .reader-scope .reader-topic-hub .topic-item:is(.is-wide, .is-narrow) {
-    grid-column: span 6;
+  .reader-topic-hub .hub-head-scene {
+    max-width: 440px;
   }
 
-  .reader-scope .reader-topic-hub .topic-item {
-    min-height: 11rem;
-    padding: var(--reader-space-5);
-  }
-
-  .reader-scope .reader-topic-hub .topic-item h3 {
-    font-size: var(--reader-text-2xl);
-  }
-
-  .reader-scope .reader-topic-hub .topic-letter {
-    font-size: var(--reader-text-5xl);
+  .reader-topic-hub .topic-no-match img {
+    max-width: 300px;
   }
 }
 
 @media (max-width: 600px) {
-  .reader-scope .reader-topic-hub .shell {
-    width: calc(100% - 2rem);
+  .reader-topic-hub .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 
-  .reader-scope .reader-topic-hub .intro h1 {
-    font-size: var(--reader-text-3xl);
+  .reader-topic-hub .topic-tile-body {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 12px 14px;
   }
 
-  .reader-scope .reader-topic-hub .intro-lead {
-    font-size: var(--reader-text-md);
+  .reader-topic-hub .topic-tile h3 {
+    font-size: var(--reader-fs-text);
   }
 
-  .reader-scope .reader-topic-hub .directory {
-    padding: var(--reader-space-6) 0 var(--reader-space-7);
+  .reader-topic-hub .topic-peek {
+    padding: 18px 16px;
   }
 
-  .reader-scope .reader-topic-hub .topic-search {
-    width: 100%;
+  .reader-topic-hub .topic-peek-group {
+    padding: 16px 0 0;
+    border-left: 0;
   }
 
-  .reader-scope .reader-topic-hub .topic-grid {
-    gap: var(--reader-space-3);
-  }
-
-  .reader-scope .reader-topic-hub .topic-item:is(.is-wide, .is-narrow, .is-full) {
-    grid-column: 1 / -1;
-  }
-
-  .reader-scope .reader-topic-hub .topic-item {
-    min-height: 8rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reader-scope .reader-topic-hub *,
-  .reader-scope .reader-topic-hub *::before {
-    transition: none !important;
+  .reader-topic-hub .topic-peek-wait {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }

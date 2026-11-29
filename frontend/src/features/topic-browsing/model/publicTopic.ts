@@ -49,7 +49,7 @@ export interface TopicContentItem {
 /**
  * One page of the content directly assigned to a Topic. There is no total;
  * `hasMore` says whether a next page exists. The wire response also echoes
- * the type filter, which the Reader does not send yet.
+ * the type filter, which the Reader does not read.
  */
 export interface TopicContentPage {
   page: number

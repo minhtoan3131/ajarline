@@ -23,9 +23,10 @@ export function topicPath(slug: string): string {
   return `${TOPICS_PATH}/${slug}`
 }
 
-/** Content request exactly as the Reader sends it, size included. */
-export function topicContentPath(slug: string, page: number): string {
-  return `${TOPICS_PATH}/${slug}/content?page=${page}&size=20`
+/** Content request exactly as the Reader sends it, size and type filter included. */
+export function topicContentPath(slug: string, page: number, types?: 'series' | 'module,article' | 'news'): string {
+  const filter = types === undefined ? '' : `&types=${encodeURIComponent(types)}`
+  return `${TOPICS_PATH}/${slug}/content?page=${page}&size=20${filter}`
 }
 
 export function publicTopic(changes: Partial<PublicTopic> = {}): PublicTopic {
