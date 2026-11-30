@@ -2,7 +2,10 @@ package vn.io.ajarline.retrieval.application;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.TransactionException;
+import vn.io.ajarline.content.contract.ContentType;
 import vn.io.ajarline.retrieval.lexical.LexicalEvidenceAggregator;
 import vn.io.ajarline.retrieval.lexical.LexicalRankingPolicy;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
@@ -14,12 +17,14 @@ import vn.io.ajarline.retrieval.query.QueryAnalysis;
 import vn.io.ajarline.retrieval.query.SearchProbes;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Finds the ranked candidates of one search by their words.
  *
- * <p>A failed alias step does not stop the branch. A failed read of the candidates is
- * thrown to the caller.</p>
+ * <p>A failed alias step does not stop the branch. A failed read of the candidates
+ * becomes {@link BranchUnavailableException}. Other failures are bugs and are not
+ * changed.</p>
  */
 @Component
 class LexicalBranch {
@@ -48,11 +53,20 @@ class LexicalBranch {
     Result run(SearchRequest request, QueryAnalysis analysis) {
         Aliases aliases = expandAliases(request, analysis);
         SearchProbes probes = SearchProbes.from(analysis, aliases.expansions());
-        LexicalCandidateService.Hits hits = candidates.find(probes, request.types());
+        LexicalCandidateService.Hits hits = findHits(probes, request.types());
         List<RetrievalCandidate> ranked = ranking.rankAndCut(aggregator.aggregate(
                 analysis.units().size(), hits.ftsHits(), hits.exactHits()));
         return new Result(
                 ranked, aliases.vocabularyVersion(), aliases.failure(), aliases.expansions());
+    }
+
+    private LexicalCandidateService.Hits findHits(
+            SearchProbes probes, Set<ContentType> types) {
+        try {
+            return candidates.find(probes, types);
+        } catch (DataAccessException | TransactionException failure) {
+            throw BranchUnavailableException.causedBy(failure);
+        }
     }
 
     private Aliases expandAliases(SearchRequest request, QueryAnalysis analysis) {

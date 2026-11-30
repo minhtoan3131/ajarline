@@ -23,11 +23,15 @@ import java.util.function.Supplier;
 /**
  * Runs one search over the search data. This is the only entry point of search.
  *
+ * <p>One branch finds the candidates. When it cannot run, the other branch runs once
+ * and the result is marked as degraded.</p>
+ *
  * <p>This class has no transaction. Each read has its own one. So a failed alias read
  * does not stop the search, and the last public check sees the newest state.</p>
  *
- * <p>A data failure, a branch failure or a Gate failure becomes
- * {@link RetrievalUnavailableException}. It is never reported as an empty result.</p>
+ * <p>When no safe answer exists, the search ends with
+ * {@link RetrievalUnavailableException}. A failure is never reported as an empty
+ * result.</p>
  */
 @Service
 public class SearchService {
@@ -40,6 +44,7 @@ public class SearchService {
     private final QueryAnalyzer analyzer;
     private final RelevanceGate gate;
     private final RetrievalConfig config;
+    private final SearchProperties properties;
 
     public SearchService(
             LexicalBranch lexicalBranch,
@@ -47,53 +52,47 @@ public class SearchService {
             ResultAssemblyService assemblyService,
             QueryAnalyzer analyzer,
             RelevanceGate gate,
-            RetrievalConfig config) {
+            RetrievalConfig config,
+            SearchProperties properties) {
         this.lexicalBranch = lexicalBranch;
         this.semanticBranch = semanticBranch;
         this.assemblyService = assemblyService;
         this.analyzer = analyzer;
         this.gate = gate;
         this.config = config;
+        this.properties = properties;
     }
 
     /**
-     * Runs the public search policy, which is {@link SearchPolicy#S1}.
+     * Runs the default policy of this environment.
      *
-     * @throws RetrievalUnavailableException when data cannot be read or the Gate fails
+     * @throws RetrievalUnavailableException when no branch can run, when data cannot be
+     *         read or when the Gate fails
      */
     public SearchOutcome search(SearchRequest request) {
-        return search(request, SearchPolicy.S1);
+        return search(request, properties.defaultPolicy());
     }
 
     /**
      * Returns one page of results and the trace of this run.
      *
-     * @throws RetrievalUnavailableException when the branch of the policy cannot run,
-     *         when data cannot be read or when the Gate fails
+     * @param requestedPolicy the policy to try first
+     * @throws RetrievalUnavailableException when no branch can run, when data cannot be
+     *         read or when the Gate fails
      */
-    public SearchOutcome search(SearchRequest request, SearchPolicy policy) {
+    public SearchOutcome search(SearchRequest request, SearchPolicy requestedPolicy) {
         long startedAt = System.nanoTime();
         QueryAnalysis analysis = analyzer.analyze(request.query());
         // Punctuation only: there is nothing to look up, so no data is read.
         if (!analysis.hasWords()) {
-            return finish(request, policy, analysis,
-                    LexicalBranch.Result.NOT_RUN, SemanticBranch.Result.NOT_RUN,
+            return finish(request, requestedPolicy, analysis,
+                    CandidateRun.nothing(requestedPolicy),
                     List.of(), ResultAssemblyService.Assembly.NOTHING, startedAt);
         }
 
-        LexicalBranch.Result lexical = policy == SearchPolicy.S1
-                ? readData(request, "candidates",
-                        () -> lexicalBranch.run(request, analysis))
-                : LexicalBranch.Result.NOT_RUN;
-        SemanticBranch.Result semantic = policy == SearchPolicy.S2
-                ? runSemantic(request, analysis)
-                : SemanticBranch.Result.NOT_RUN;
-        List<RetrievalCandidate> ranked = switch (policy) {
-            case S1 -> lexical.candidates();
-            case S2 -> semantic.candidates();
-        };
+        CandidateRun run = findCandidates(request, requestedPolicy, analysis);
         // The Gate reads every ranked candidate before the page is cut.
-        List<GateDecision> decisions = applyGate(request, ranked);
+        List<GateDecision> decisions = applyGate(request, run.candidates());
 
         List<UUID> acceptedIds = decisions.stream()
                 .filter(GateDecision::passed)
@@ -103,17 +102,73 @@ public class SearchService {
                 ? ResultAssemblyService.Assembly.NOTHING
                 : readData(request, "assembly", () -> assemblyService.assemble(
                         acceptedIds, request.types(), request.page(), request.size()));
-        return finish(request, policy, analysis, lexical, semantic,
+        return finish(request, requestedPolicy, analysis, run,
                 decisions, assembly, startedAt);
     }
 
-    private SemanticBranch.Result runSemantic(
-            SearchRequest request, QueryAnalysis analysis) {
+    // A branch that finds nothing gives a normal answer. Only a branch that cannot run
+    // starts the other one.
+    private CandidateRun findCandidates(
+            SearchRequest request, SearchPolicy requestedPolicy, QueryAnalysis analysis) {
         try {
-            return semanticBranch.run(request, analysis);
+            return runBranch(requestedPolicy, request, analysis);
         } catch (BranchUnavailableException failure) {
-            throw unavailable(request, "semantic", failure);
+            return runFallback(request, requestedPolicy, analysis, failure);
         }
+    }
+
+    private CandidateRun runFallback(
+            SearchRequest request,
+            SearchPolicy requestedPolicy,
+            QueryAnalysis analysis,
+            BranchUnavailableException firstFailure) {
+        CandidateRun run;
+        try {
+            run = runBranch(otherPolicy(requestedPolicy), request, analysis);
+        } catch (BranchUnavailableException secondFailure) {
+            throw noBranchLeft(request, firstFailure, secondFailure);
+        }
+        logFallback(request, requestedPolicy, firstFailure);
+        return run.after(firstFailure);
+    }
+
+    private CandidateRun runBranch(
+            SearchPolicy policy, SearchRequest request, QueryAnalysis analysis) {
+        return switch (policy) {
+            case S1 -> CandidateRun.byWords(lexicalBranch.run(request, analysis));
+            case S2 -> CandidateRun.byMeaning(semanticBranch.run(request, analysis));
+        };
+    }
+
+    private static SearchPolicy otherPolicy(SearchPolicy policy) {
+        return switch (policy) {
+            case S1 -> SearchPolicy.S2;
+            case S2 -> SearchPolicy.S1;
+        };
+    }
+
+    private static void logFallback(
+            SearchRequest request,
+            SearchPolicy failedPolicy,
+            BranchUnavailableException failure) {
+        // A missing model is logged once at startup. It must not fill the log.
+        if (!BranchUnavailableException.MODEL_UNAVAILABLE.equals(failure.reason())) {
+            log.warn("Search is degraded. requestId={} failedPolicy={} reason={}",
+                    request.requestId(), failedPolicy, failure.reason(), failure);
+        }
+    }
+
+    private static RetrievalUnavailableException noBranchLeft(
+            SearchRequest request,
+            BranchUnavailableException firstFailure,
+            BranchUnavailableException secondFailure) {
+        RetrievalUnavailableException unavailable =
+                new RetrievalUnavailableException(secondFailure);
+        // The first failure is often the one to fix, so the log must show it too.
+        unavailable.addSuppressed(firstFailure);
+        log.error("Search is unavailable. requestId={} step=candidates",
+                request.requestId(), unavailable);
+        return unavailable;
     }
 
     // Other failures are bugs and must not look like a short outage.
@@ -144,23 +199,24 @@ public class SearchService {
 
     private SearchOutcome finish(
             SearchRequest request,
-            SearchPolicy policy,
+            SearchPolicy requestedPolicy,
             QueryAnalysis analysis,
-            LexicalBranch.Result lexical,
-            SemanticBranch.Result semantic,
+            CandidateRun run,
             List<GateDecision> decisions,
             ResultAssemblyService.Assembly assembly,
             long startedAt) {
         SearchResultPage page = assembly.page();
         SearchTrace trace = new SearchTrace(
                 request,
-                policy.name(),
+                requestedPolicy.name(),
+                run.policy().name(),
                 config.version(),
-                lexical.vocabularyVersion(),
-                lexical.aliasFailure(),
-                semantic.embeddingModel(),
+                run.lexical().vocabularyVersion(),
+                run.lexical().aliasFailure(),
+                run.semantic().embeddingModel(),
+                run.fallbackReason(),
                 analysis,
-                lexical.expansions(),
+                run.lexical().expansions(),
                 decisions,
                 assembly.droppedIds(),
                 page.items().stream().map(entry -> entry.content().id()).toList(),
@@ -168,7 +224,8 @@ public class SearchService {
                 page.noRelevantResult(),
                 Duration.ofNanos(System.nanoTime() - startedAt));
         logTrace(trace);
-        return new SearchOutcome(page, trace);
+        boolean degraded = run.policy() != requestedPolicy;
+        return new SearchOutcome(page, trace, degraded);
     }
 
     private static void logTrace(SearchTrace trace) {
@@ -178,6 +235,44 @@ public class SearchService {
         } catch (RuntimeException failure) {
             // The log itself failed, so it cannot report this. The search is finished
             // and must still answer.
+        }
+    }
+
+    /**
+     * What the branch that ran has found. The result of the other branch is not run.
+     *
+     * @param fallbackReason why the requested policy did not run; null when it ran
+     */
+    private record CandidateRun(
+            SearchPolicy policy,
+            LexicalBranch.Result lexical,
+            SemanticBranch.Result semantic,
+            String fallbackReason) {
+
+        static CandidateRun nothing(SearchPolicy policy) {
+            return new CandidateRun(policy,
+                    LexicalBranch.Result.NOT_RUN, SemanticBranch.Result.NOT_RUN, null);
+        }
+
+        static CandidateRun byWords(LexicalBranch.Result result) {
+            return new CandidateRun(
+                    SearchPolicy.S1, result, SemanticBranch.Result.NOT_RUN, null);
+        }
+
+        static CandidateRun byMeaning(SemanticBranch.Result result) {
+            return new CandidateRun(
+                    SearchPolicy.S2, LexicalBranch.Result.NOT_RUN, result, null);
+        }
+
+        CandidateRun after(BranchUnavailableException failure) {
+            return new CandidateRun(policy, lexical, semantic, failure.reason());
+        }
+
+        List<RetrievalCandidate> candidates() {
+            return switch (policy) {
+                case S1 -> lexical.candidates();
+                case S2 -> semantic.candidates();
+            };
         }
     }
 }

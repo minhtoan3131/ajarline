@@ -72,19 +72,7 @@ class SearchServiceTest {
     private final ResultAssemblyService assemblyService = mock();
     private final RelevanceGate gate = spy(new RelevanceGate(config));
     private final SemanticBranch semanticBranch = mock();
-    private final SearchService search = new SearchService(
-            new LexicalBranch(
-                    vocabularies,
-                    candidates,
-                    new AliasExpander(),
-                    new LexicalEvidenceAggregator(),
-                    new LexicalRankingPolicy(config)),
-            semanticBranch,
-            assemblyService,
-            new QueryAnalyzer(
-                    new TechnicalExpressionExtractor(), config.lowInformationWords()),
-            gate,
-            config);
+    private final SearchService search = searchWithDefault(SearchPolicy.S1);
 
     // The package logger also receives the events of the search branches.
     private final Logger logger = (Logger) LoggerFactory.getLogger(
@@ -111,17 +99,103 @@ class SearchServiceTest {
         SearchOutcome outcome = search.search(request("?!"), policy);
 
         assertThat(outcome.page().noRelevantResult()).isTrue();
+        assertThat(outcome.degraded()).isFalse();
         verifyNoInteractions(vocabularies, candidates, semanticBranch, assemblyService);
+    }
+
+    @Test
+    void search_ShouldRunTheDefaultPolicy_WhenNoPolicyIsGiven() {
+        semanticBranchFinds();
+
+        SearchOutcome outcome =
+                searchWithDefault(SearchPolicy.S2).search(request("alpha"));
+
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S2");
+        assertThat(outcome.trace().policy()).isEqualTo("S2");
+        assertThat(outcome.degraded()).isFalse();
+        verifyNoInteractions(candidates);
     }
 
     @ParameterizedTest
     @MethodSource("dataFailures")
-    void search_ShouldBeUnavailable_WhenCandidatesCannotBeRead(RuntimeException failure) {
+    void search_ShouldUseSemanticBranch_WhenLexicalCandidatesCannotBeRead(
+            RuntimeException failure) {
         doThrow(failure).when(candidates).find(any(), any());
+        semanticBranchFinds(near(STRONG, 1));
+
+        SearchOutcome outcome = search.search(request("alpha"));
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.page()).isEqualTo(ASSEMBLED.page());
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S1");
+        assertThat(outcome.trace().policy()).isEqualTo("S2");
+        assertThat(outcome.trace().fallbackReason())
+                .isEqualTo(failure.getClass().getSimpleName());
+        assertThat(outcome.trace().embeddingModel()).isEqualTo(MODEL);
+        assertThat(outcome.trace().decisions())
+                .extracting(decision -> decision.candidate().semantic())
+                .containsExactly(new SemanticEvidence(0, 1, 1));
+        verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @Test
+    void search_ShouldUseLexicalBranch_WhenSemanticBranchCannotRun() {
+        semanticBranchFails(BranchUnavailableException.modelUnavailable());
+
+        SearchOutcome outcome =
+                search.search(request("alpha beta gamma"), SearchPolicy.S2);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S2");
+        assertThat(outcome.trace().policy()).isEqualTo("S1");
+        assertThat(outcome.trace().fallbackReason())
+                .isEqualTo(BranchUnavailableException.MODEL_UNAVAILABLE);
+        assertThat(outcome.trace().vocabularyVersion()).isEqualTo(7);
+        assertThat(outcome.trace().embeddingModel()).isNull();
+        verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @ParameterizedTest
+    @MethodSource("dataFailures")
+    void search_ShouldBeUnavailable_WhenFallbackBranchCannotRunToo(
+            RuntimeException failure) {
+        doThrow(failure).when(candidates).find(any(), any());
+        BranchUnavailableException noModel =
+                BranchUnavailableException.modelUnavailable();
+        semanticBranchFails(noModel);
 
         assertThatThrownBy(() -> search.search(request("alpha")))
-                .isInstanceOf(RetrievalUnavailableException.class)
-                .hasCause(failure);
+                .isInstanceOfSatisfying(RetrievalUnavailableException.class,
+                        unavailable -> {
+                            assertThat(unavailable).hasCause(noModel);
+                            assertThat(unavailable.getSuppressed()).hasSize(1);
+                            assertThat(unavailable.getSuppressed()[0]).hasCause(failure);
+                        });
+        verify(candidates).find(any(), any());
+        verify(semanticBranch).run(any(), any());
+        verifyNoInteractions(assemblyService);
+    }
+
+    @Test
+    void search_ShouldBeUnavailable_WhenBothBranchesFailForSemanticPolicy() {
+        BranchUnavailableException noModel =
+                BranchUnavailableException.modelUnavailable();
+        semanticBranchFails(noModel);
+        DataAccessResourceFailureException failure =
+                new DataAccessResourceFailureException("no database");
+        doThrow(failure).when(candidates).find(any(), any());
+
+        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S2))
+                .isInstanceOfSatisfying(RetrievalUnavailableException.class,
+                        unavailable -> {
+                            assertThat(unavailable)
+                                    .hasCauseInstanceOf(BranchUnavailableException.class)
+                                    .hasRootCause(failure);
+                            assertThat(unavailable.getSuppressed())
+                                    .containsExactly(noModel);
+                        });
+        verify(semanticBranch).run(any(), any());
+        verifyNoInteractions(assemblyService);
     }
 
     @ParameterizedTest
@@ -132,6 +206,7 @@ class SearchServiceTest {
         assertThatThrownBy(() -> search.search(request("alpha")))
                 .isInstanceOf(RetrievalUnavailableException.class)
                 .hasCause(failure);
+        verifyNoInteractions(semanticBranch);
     }
 
     @Test
@@ -140,7 +215,7 @@ class SearchServiceTest {
 
         assertThatThrownBy(() -> search.search(request("alpha")))
                 .isInstanceOf(RetrievalUnavailableException.class);
-        verifyNoInteractions(assemblyService);
+        verifyNoInteractions(semanticBranch, assemblyService);
     }
 
     @Test
@@ -149,6 +224,17 @@ class SearchServiceTest {
         doThrow(bug).when(candidates).find(any(), any());
 
         assertThatThrownBy(() -> search.search(request("alpha"))).isSameAs(bug);
+        verifyNoInteractions(semanticBranch);
+    }
+
+    @Test
+    void search_ShouldKeepTheError_WhenSemanticBranchHasABug() {
+        NullPointerException bug = new NullPointerException("broken branch");
+        semanticBranchFails(bug);
+
+        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S2))
+                .isSameAs(bug);
+        verifyNoInteractions(candidates, assemblyService);
     }
 
     @Test
@@ -159,9 +245,11 @@ class SearchServiceTest {
         SearchOutcome outcome = search.search(request("alpha"));
 
         assertThat(outcome.page()).isEqualTo(ASSEMBLED.page());
+        assertThat(outcome.degraded()).isFalse();
         assertThat(outcome.trace().aliasFailure())
                 .isEqualTo("DataAccessResourceFailureException");
         assertThat(outcome.trace().vocabularyVersion()).isNull();
+        verifyNoInteractions(semanticBranch);
     }
 
     @Test
@@ -180,14 +268,18 @@ class SearchServiceTest {
                 .extracting(GateDecision::reason)
                 .containsOnly(GateDecision.Reason.LOW_LEXICAL_QUALITY);
         verify(assemblyService, never()).assemble(any(), any(), anyInt(), anyInt());
+        verifyNoInteractions(semanticBranch);
     }
 
     @Test
     void search_ShouldRecordTheRunInTheTrace_WhenItSucceeds() {
         SearchOutcome outcome = search.search(request("alpha beta gamma"));
 
+        assertThat(outcome.degraded()).isFalse();
         assertThat(outcome.trace().request().requestId()).isEqualTo("a-request");
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S1");
         assertThat(outcome.trace().policy()).isEqualTo("S1");
+        assertThat(outcome.trace().fallbackReason()).isNull();
         assertThat(outcome.trace().configVersion()).isEqualTo(config.version());
         assertThat(outcome.trace().vocabularyVersion()).isEqualTo(7);
         assertThat(outcome.trace().decisions())
@@ -242,13 +334,57 @@ class SearchServiceTest {
     }
 
     @Test
+    void search_ShouldWarnOnce_WhenABranchCannotRead() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        doThrow(new DataAccessResourceFailureException("no database"))
+                .when(candidates).find(any(), any());
+        semanticBranchFinds();
+
+        search.search(request("secretword"));
+
+        assertThat(log.list).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.WARN);
+            assertThat(event.getFormattedMessage())
+                    .contains("a-request", "failedPolicy=S1",
+                            "DataAccessResourceFailureException")
+                    .doesNotContain("secretword");
+        });
+    }
+
+    @Test
+    void search_ShouldNotWarn_WhenTheModelIsMissing() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        semanticBranchFails(BranchUnavailableException.modelUnavailable());
+
+        search.search(request("alpha"), SearchPolicy.S2);
+
+        assertThat(log.list).isEmpty();
+    }
+
+    @Test
+    void search_ShouldLogBothFailuresOnce_WhenNoBranchCanRun() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        doThrow(new DataAccessResourceFailureException("no database"))
+                .when(candidates).find(any(), any());
+        semanticBranchFails(BranchUnavailableException.modelUnavailable());
+
+        assertThatThrownBy(() -> search.search(request("alpha")))
+                .isInstanceOf(RetrievalUnavailableException.class);
+
+        assertThat(log.list).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.ERROR);
+            assertThat(event.getThrowableProxy().getSuppressed()).hasSize(1);
+        });
+    }
+
+    @Test
     void search_ShouldReturnNoResult_WhenSemanticBranchFindsNothing() {
-        when(semanticBranch.run(any(), any()))
-                .thenReturn(new SemanticBranch.Result(List.of(), MODEL));
+        semanticBranchFinds();
 
         SearchOutcome outcome = search.search(request("alpha"), SearchPolicy.S2);
 
         assertThat(outcome.page().noRelevantResult()).isTrue();
+        assertThat(outcome.degraded()).isFalse();
         assertThat(outcome.trace().policy()).isEqualTo("S2");
         assertThat(outcome.trace().embeddingModel()).isEqualTo(MODEL);
         verifyNoInteractions(vocabularies, candidates, assemblyService);
@@ -256,23 +392,37 @@ class SearchServiceTest {
 
     @Test
     void search_ShouldSendOnlyNearCandidates_WhenPolicyIsSemantic() {
-        when(semanticBranch.run(any(), any())).thenReturn(new SemanticBranch.Result(
-                List.of(near(STRONG, 1), near(WEAK, -1)), MODEL));
+        semanticBranchFinds(near(STRONG, 1), near(WEAK, -1));
 
         search.search(request("alpha"), SearchPolicy.S2);
 
         verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
     }
 
-    @Test
-    void search_ShouldBeUnavailable_WhenSemanticBranchCannotRun() {
-        BranchUnavailableException failure = BranchUnavailableException.modelUnavailable();
-        doThrow(failure).when(semanticBranch).run(any(), any());
+    private SearchService searchWithDefault(SearchPolicy defaultPolicy) {
+        return new SearchService(
+                new LexicalBranch(
+                        vocabularies,
+                        candidates,
+                        new AliasExpander(),
+                        new LexicalEvidenceAggregator(),
+                        new LexicalRankingPolicy(config)),
+                semanticBranch,
+                assemblyService,
+                new QueryAnalyzer(
+                        new TechnicalExpressionExtractor(), config.lowInformationWords()),
+                gate,
+                config,
+                new SearchProperties(defaultPolicy));
+    }
 
-        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S2))
-                .isInstanceOf(RetrievalUnavailableException.class)
-                .hasCause(failure);
-        verifyNoInteractions(candidates, assemblyService);
+    private void semanticBranchFinds(RetrievalCandidate... found) {
+        when(semanticBranch.run(any(), any()))
+                .thenReturn(new SemanticBranch.Result(List.of(found), MODEL));
+    }
+
+    private void semanticBranchFails(RuntimeException failure) {
+        doThrow(failure).when(semanticBranch).run(any(), any());
     }
 
     private static Stream<RuntimeException> dataFailures() {

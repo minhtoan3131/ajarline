@@ -1,5 +1,6 @@
 package vn.io.ajarline.retrieval.application;
 
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import vn.io.ajarline.retrieval.gate.RelevanceGate;
@@ -14,6 +15,7 @@ import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
  * Wires the parts of public search.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(SearchProperties.class)
 class SearchConfiguration {
 
     @Bean

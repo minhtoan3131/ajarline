@@ -87,6 +87,6 @@ public class PublicSearchController {
         // A publish or an unpublish must show in the next search, so nothing may be cached.
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(SearchResponse.from(query, outcome.page()));
+                .body(SearchResponse.from(query, outcome));
     }
 }

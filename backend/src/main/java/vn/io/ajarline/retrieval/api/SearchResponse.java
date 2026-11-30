@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.PublicContentContext;
 import vn.io.ajarline.content.contract.PublicContentSummary;
 import vn.io.ajarline.content.contract.TopicLabel;
+import vn.io.ajarline.retrieval.application.SearchOutcome;
 import vn.io.ajarline.retrieval.application.SearchResultPage;
 
 import java.time.Instant;
@@ -32,7 +33,8 @@ public record SearchResponse(
         results = List.copyOf(results);
     }
 
-    static SearchResponse from(SearchQuery query, SearchResultPage found) {
+    static SearchResponse from(SearchQuery query, SearchOutcome outcome) {
+        SearchResultPage found = outcome.page();
         return new SearchResponse(
                 query.query(),
                 new SearchFilters(query.typeTokens()),
@@ -40,7 +42,7 @@ public record SearchResponse(
                 query.size(),
                 found.hasMore(),
                 found.noRelevantResult(),
-                false,
+                outcome.degraded(),
                 found.items().stream().map(SearchResult::from).toList());
     }
 
