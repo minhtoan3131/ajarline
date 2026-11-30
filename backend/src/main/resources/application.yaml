@@ -42,6 +42,10 @@ server:
       cookie:
         secure: false
 
+ajarline:
+  embedding:
+    model-dir: ../model/downloads/multilingual-e5-small
+
 ---
 
 springdoc:
