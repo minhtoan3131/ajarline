@@ -29,7 +29,8 @@ ajarline:
       delay: 2s
       running-timeout: 10m
   search:
-    # The search that the public API runs: S1 (by words) or S2 (by meaning).
+    # The search that the public API runs: S1 (by words), S2 (by meaning)
+    # or S3 (by both).
     default-policy: S1
 
 ---

@@ -24,9 +24,10 @@ import java.util.function.Supplier;
 /**
  * Runs one search over the search data. This is the only entry point of search.
  *
- * <p>Policy S1 or S2 runs one branch. When it cannot run, the other branch runs once
- * and the result is marked as degraded. Policy S3 runs both branches and merges their
- * ranked lists.</p>
+ * <p>Policy S1 or S2 runs one branch. When it cannot run, the other branch runs once.
+ * Policy S3 runs both branches and merges their ranked lists. When one of them cannot
+ * run, the list of the other one is used alone. No branch runs twice. A result of
+ * another policy than the requested one is marked as degraded.</p>
  *
  * <p>This class has no transaction. Each read has its own one. So a failed alias read
  * does not stop the search, and the last public check sees the newest state.</p>
@@ -132,15 +133,36 @@ public class SearchService {
 
     // The lexical branch runs first because it needs no model.
     private CandidateRun runBothBranches(SearchRequest request, QueryAnalysis analysis) {
+        LexicalBranch.Result byWords;
         try {
-            LexicalBranch.Result byWords = lexicalBranch.run(request, analysis);
-            SemanticBranch.Result byMeaning = semanticBranch.run(request, analysis);
-            return CandidateRun.hybrid(byWords, byMeaning,
-                    fusion.fuse(byWords.candidates(), byMeaning.candidates()));
-        } catch (BranchUnavailableException failure) {
-            // TODO: use the result of the other branch when one branch cannot run.
-            throw unavailable(request, "candidates", failure);
+            byWords = lexicalBranch.run(request, analysis);
+        } catch (BranchUnavailableException wordsFailure) {
+            return runByMeaningAlone(request, analysis, wordsFailure);
         }
+        SemanticBranch.Result byMeaning;
+        try {
+            byMeaning = semanticBranch.run(request, analysis);
+        } catch (BranchUnavailableException meaningFailure) {
+            logFallback(request, SearchPolicy.S3, meaningFailure);
+            return CandidateRun.byWords(byWords).after(meaningFailure);
+        }
+        return CandidateRun.hybrid(byWords, byMeaning,
+                fusion.fuse(byWords.candidates(), byMeaning.candidates()));
+    }
+
+    private CandidateRun runByMeaningAlone(
+            SearchRequest request,
+            QueryAnalysis analysis,
+            BranchUnavailableException wordsFailure) {
+        CandidateRun run;
+        try {
+            run = CandidateRun.byMeaning(semanticBranch.run(request, analysis));
+        } catch (BranchUnavailableException meaningFailure) {
+            throw noBranchLeft(request, wordsFailure, meaningFailure);
+        }
+        // Log only now: the search is degraded only when this branch has answered.
+        logFallback(request, SearchPolicy.S3, wordsFailure);
+        return run.after(wordsFailure);
     }
 
     private CandidateRun runFallback(

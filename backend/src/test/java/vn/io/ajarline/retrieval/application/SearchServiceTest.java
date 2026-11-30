@@ -445,16 +445,127 @@ class SearchServiceTest {
         verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
     }
 
-    @Test
-    void search_ShouldBeUnavailable_WhenOneHybridBranchCannotRun() {
+    @ParameterizedTest
+    @MethodSource("dataFailures")
+    void search_ShouldUseMeaningOnly_WhenHybridCannotReadWords(RuntimeException failure) {
+        doThrow(failure).when(candidates).find(any(), any());
+        semanticBranchFinds(near(WEAK, 1), near(STRONG, 1));
+
+        SearchOutcome outcome = search.search(request("alpha"), SearchPolicy.S3);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S3");
+        assertThat(outcome.trace().policy()).isEqualTo("S2");
+        assertThat(outcome.trace().fallbackReason())
+                .isEqualTo(failure.getClass().getSimpleName());
+        assertThat(outcome.trace().embeddingModel()).isEqualTo(MODEL);
+        assertThat(outcome.trace().decisions())
+                .extracting(
+                        decision -> decision.candidate().contentId(),
+                        decision -> decision.candidate().fusion())
+                .containsExactly(tuple(WEAK, null), tuple(STRONG, null));
+        verify(candidates).find(any(), any());
+        verify(semanticBranch).run(any(), any());
+        verify(assemblyService).assemble(List.of(WEAK, STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @ParameterizedTest
+    @MethodSource("branchFailures")
+    void search_ShouldUseWordsOnly_WhenHybridCannotSearchByMeaning(
+            BranchUnavailableException failure) {
+        semanticBranchFails(failure);
+
+        SearchOutcome outcome =
+                search.search(request("alpha beta gamma"), SearchPolicy.S3);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S3");
+        assertThat(outcome.trace().policy()).isEqualTo("S1");
+        assertThat(outcome.trace().fallbackReason()).isEqualTo(failure.reason());
+        assertThat(outcome.trace().vocabularyVersion()).isEqualTo(7);
+        assertThat(outcome.trace().embeddingModel()).isNull();
+        assertThat(outcome.trace().decisions())
+                .extracting(
+                        decision -> decision.candidate().contentId(),
+                        decision -> decision.candidate().fusion())
+                .containsExactly(tuple(STRONG, null), tuple(WEAK, null));
+        verify(candidates).find(any(), any());
+        verify(semanticBranch).run(any(), any());
+        verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @ParameterizedTest
+    @MethodSource("dataFailures")
+    void search_ShouldBeUnavailable_WhenNoHybridBranchCanRun(RuntimeException failure) {
+        doThrow(failure).when(candidates).find(any(), any());
         BranchUnavailableException noModel =
                 BranchUnavailableException.modelUnavailable();
         semanticBranchFails(noModel);
 
         assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S3))
-                .isInstanceOf(RetrievalUnavailableException.class)
-                .hasCause(noModel);
+                .isInstanceOfSatisfying(RetrievalUnavailableException.class,
+                        unavailable -> {
+                            assertThat(unavailable).hasCause(noModel);
+                            assertThat(unavailable.getSuppressed()).hasSize(1);
+                            assertThat(unavailable.getSuppressed()[0]).hasCause(failure);
+                        });
+        verify(candidates).find(any(), any());
+        verify(semanticBranch).run(any(), any());
         verifyNoInteractions(assemblyService);
+    }
+
+    @Test
+    void search_ShouldKeepTheError_WhenHybridLexicalBranchHasABug() {
+        NullPointerException bug = new NullPointerException("broken branch");
+        doThrow(bug).when(candidates).find(any(), any());
+
+        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S3))
+                .isSameAs(bug);
+        verifyNoInteractions(semanticBranch, assemblyService);
+    }
+
+    @Test
+    void search_ShouldWarnOnce_WhenAHybridBranchCannotRead() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        doThrow(new DataAccessResourceFailureException("no database"))
+                .when(candidates).find(any(), any());
+        semanticBranchFinds();
+
+        search.search(request("secretword"), SearchPolicy.S3);
+
+        assertThat(log.list).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.WARN);
+            assertThat(event.getFormattedMessage())
+                    .contains("a-request", "failedPolicy=S3",
+                            "DataAccessResourceFailureException")
+                    .doesNotContain("secretword");
+        });
+    }
+
+    @Test
+    void search_ShouldNotWarn_WhenHybridRunsWithoutTheModel() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        semanticBranchFails(BranchUnavailableException.modelUnavailable());
+
+        search.search(request("alpha"), SearchPolicy.S3);
+
+        assertThat(log.list).isEmpty();
+    }
+
+    @Test
+    void search_ShouldLogBothFailuresOnce_WhenNoHybridBranchCanRun() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        doThrow(new DataAccessResourceFailureException("no database"))
+                .when(candidates).find(any(), any());
+        semanticBranchFails(BranchUnavailableException.modelUnavailable());
+
+        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S3))
+                .isInstanceOf(RetrievalUnavailableException.class);
+
+        assertThat(log.list).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.ERROR);
+            assertThat(event.getThrowableProxy().getSuppressed()).hasSize(1);
+        });
     }
 
     private SearchService searchWithDefault(SearchPolicy defaultPolicy) {
@@ -482,6 +593,15 @@ class SearchServiceTest {
 
     private void semanticBranchFails(RuntimeException failure) {
         doThrow(failure).when(semanticBranch).run(any(), any());
+    }
+
+    private static Stream<BranchUnavailableException> branchFailures() {
+        return Stream.of(
+                BranchUnavailableException.modelUnavailable(),
+                BranchUnavailableException.causedBy(
+                        new IllegalStateException("embedding failed")),
+                BranchUnavailableException.causedBy(
+                        new DataAccessResourceFailureException("no database")));
     }
 
     private static Stream<RuntimeException> dataFailures() {
