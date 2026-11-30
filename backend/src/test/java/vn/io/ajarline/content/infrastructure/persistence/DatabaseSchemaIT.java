@@ -42,7 +42,8 @@ public class DatabaseSchemaIT {
                 "retrieval_vocabulary_state",
                 "retrieval_entity",
                 "retrieval_technical_expression",
-                "retrieval_projection_job"
+                "retrieval_projection_job",
+                "retrieval_passage"
         );
     }
 
@@ -80,7 +81,7 @@ public class DatabaseSchemaIT {
                 FROM pg_indexes
                 WHERE schemaname = 'public'
                 AND tablename IN ('retrieval_entity', 'retrieval_technical_expression',
-                                  'retrieval_projection_job')
+                                  'retrieval_projection_job', 'retrieval_passage')
                 ORDER BY indexname
                 """, String.class);
         assertThat(indexes).containsExactlyInAnyOrder(
@@ -95,7 +96,9 @@ public class DatabaseSchemaIT {
                 "pk_retrieval_projection_job",
                 "ix_retrieval_projection_job_pending",
                 "ix_retrieval_projection_job_running",
-                "ix_retrieval_projection_job_content_revision"
+                "ix_retrieval_projection_job_content_revision",
+                "pk_retrieval_passage",
+                "uk_retrieval_passage_revision_ordinal"
         );
     }
 

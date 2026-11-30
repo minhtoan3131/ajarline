@@ -5,10 +5,14 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class PostgreSqlTestConfiguration {
-    private static final String POSTGRES_IMAGE = "postgres:18.6-alpine3.24";
+    // The same image as in compose.yaml. It has the vector extension.
+    private static final DockerImageName POSTGRES_IMAGE = DockerImageName
+            .parse("pgvector/pgvector:0.8.6-pg18-trixie")
+            .asCompatibleSubstituteFor("postgres");
 
     @Bean
     @ServiceConnection

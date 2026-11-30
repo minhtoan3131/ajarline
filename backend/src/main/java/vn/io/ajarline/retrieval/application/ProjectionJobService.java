@@ -105,6 +105,19 @@ public class ProjectionJobService {
         }
     }
 
+    /**
+     * Completes a job in the transaction that saved its passages.
+     *
+     * @throws IllegalStateException when the job is no longer running, so the saved data
+     *         rolls back
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void completeSemantic(ClaimedProjectionJob job) {
+        if (!jobs.completeSemantic(job.id(), clock.instant())) {
+            throw new IllegalStateException("Projection job is not running: " + job.id());
+        }
+    }
+
     @Transactional
     public void cancelStale(ClaimedProjectionJob job) {
         if (jobs.cancelStale(job.id(), clock.instant())) {
@@ -118,8 +131,21 @@ public class ProjectionJobService {
      */
     @Transactional
     public void failIntegrity(ClaimedProjectionJob job) {
-        String message = "Target revision %d is newer than the content revision"
-                .formatted(job.targetRevision());
+        failForBrokenData(job, "Target revision %d is newer than the content revision"
+                .formatted(job.targetRevision()));
+    }
+
+    /**
+     * Fails a job whose content has the target revision while the saved search data does
+     * not. A new attempt cannot fix this.
+     */
+    @Transactional
+    public void failSearchDataMismatch(ClaimedProjectionJob job) {
+        failForBrokenData(job, "Search data does not have target revision %d"
+                .formatted(job.targetRevision()));
+    }
+
+    private void failForBrokenData(ClaimedProjectionJob job, String message) {
         if (jobs.fail(job.id(), REVISION_INTEGRITY, message, clock.instant())) {
             log.error("Projection job {} of content {} failed: {}",
                     job.id(), job.contentId(), message);

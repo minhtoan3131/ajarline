@@ -62,6 +62,24 @@ public class ProjectionJobStore {
     }
 
     /**
+     * Marks a running job as completed, with the semantic data active from {@code now}.
+     *
+     * @return false when no running job has this id
+     */
+    public boolean completeSemantic(UUID jobId, Instant now) {
+        return jdbc.sql("""
+                        UPDATE retrieval_projection_job
+                           SET state = 'COMPLETED',
+                               semantic_completed_at = :now,
+                               finished_at = :now
+                         WHERE id = :id AND state = 'RUNNING'
+                        """)
+                .param("id", jobId)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .update() == 1;
+    }
+
+    /**
      * Ends a running job whose revision is old. A newer job handles the content.
      *
      * @return false when no running job has this id
