@@ -1,0 +1,11 @@
+package vn.io.ajarline.retrieval.model;
+
+/**
+ * Which way one search finds its candidates.
+ */
+public enum SearchPolicy {
+    /** By the words of the query. */
+    S1,
+    /** By the meaning of the query. */
+    S2
+}

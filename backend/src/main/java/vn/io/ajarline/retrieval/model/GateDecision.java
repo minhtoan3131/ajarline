@@ -11,13 +11,15 @@ public record GateDecision(RetrievalCandidate candidate, Set<Route> routes, Reas
 
     public enum Route {
         STRONG_EXACT,
-        LEXICAL
+        LEXICAL,
+        SEMANTIC
     }
 
     public enum Reason {
         PASSED,
         NO_MEANINGFUL_UNIT,
-        LOW_LEXICAL_QUALITY
+        LOW_LEXICAL_QUALITY,
+        LOW_SEMANTIC_SIMILARITY
     }
 
     public GateDecision {

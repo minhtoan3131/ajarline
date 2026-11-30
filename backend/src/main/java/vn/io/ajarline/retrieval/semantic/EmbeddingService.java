@@ -22,4 +22,13 @@ public interface EmbeddingService {
      * @throws IllegalArgumentException when the model returns an invalid vector
      */
     Embedding embedDocument(String text);
+
+    /**
+     * Embeds the text of one search query. The text must not have a model prefix.
+     *
+     * @throws IllegalStateException when the model is not available, when the input is
+     *         over the token limit of the model, or when the model fails to run
+     * @throws IllegalArgumentException when the model returns an invalid vector
+     */
+    Embedding embedQuery(String text);
 }

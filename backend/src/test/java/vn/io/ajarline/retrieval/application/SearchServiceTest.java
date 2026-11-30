@@ -9,6 +9,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -21,13 +22,17 @@ import vn.io.ajarline.retrieval.lexical.LexicalRankingPolicy;
 import vn.io.ajarline.retrieval.model.FtsHit;
 import vn.io.ajarline.retrieval.model.GateDecision;
 import vn.io.ajarline.retrieval.model.LexicalField;
+import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
+import vn.io.ajarline.retrieval.model.SearchPolicy;
 import vn.io.ajarline.retrieval.model.SearchRequest;
+import vn.io.ajarline.retrieval.model.SemanticEvidence;
 import vn.io.ajarline.retrieval.query.AliasExpander;
 import vn.io.ajarline.retrieval.query.AliasVocabulary;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
 import vn.io.ajarline.retrieval.query.SearchProbes;
 import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
+import vn.io.ajarline.retrieval.semantic.EmbeddingModel;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -58,12 +63,15 @@ class SearchServiceTest {
     private static final ResultAssemblyService.Assembly ASSEMBLED =
             new ResultAssemblyService.Assembly(
                     new SearchResultPage(List.of(), false, false), List.of());
+    private static final EmbeddingModel MODEL =
+            new EmbeddingModel("test-model", "test-revision");
 
     private final RetrievalConfig config = RetrievalConfig.current();
     private final AliasVocabularyService vocabularies = mock();
     private final LexicalCandidateService candidates = mock();
     private final ResultAssemblyService assemblyService = mock();
     private final RelevanceGate gate = spy(new RelevanceGate(config));
+    private final SemanticBranch semanticBranch = mock();
     private final SearchService search = new SearchService(
             new LexicalBranch(
                     vocabularies,
@@ -71,6 +79,7 @@ class SearchServiceTest {
                     new AliasExpander(),
                     new LexicalEvidenceAggregator(),
                     new LexicalRankingPolicy(config)),
+            semanticBranch,
             assemblyService,
             new QueryAnalyzer(
                     new TechnicalExpressionExtractor(), config.lowInformationWords()),
@@ -96,12 +105,13 @@ class SearchServiceTest {
         logger.detachAndStopAllAppenders();
     }
 
-    @Test
-    void search_ShouldReadNoData_WhenQueryHasPunctuationOnly() {
-        SearchOutcome outcome = search.search(request("?!"));
+    @ParameterizedTest
+    @EnumSource(SearchPolicy.class)
+    void search_ShouldReadNoData_WhenQueryHasPunctuationOnly(SearchPolicy policy) {
+        SearchOutcome outcome = search.search(request("?!"), policy);
 
         assertThat(outcome.page().noRelevantResult()).isTrue();
-        verifyNoInteractions(vocabularies, candidates, assemblyService);
+        verifyNoInteractions(vocabularies, candidates, semanticBranch, assemblyService);
     }
 
     @ParameterizedTest
@@ -183,6 +193,8 @@ class SearchServiceTest {
         assertThat(outcome.trace().decisions())
                 .extracting(decision -> decision.candidate().contentId(), GateDecision::passed)
                 .containsExactly(tuple(STRONG, true), tuple(WEAK, false));
+        assertThat(outcome.trace().embeddingModel()).isNull();
+        verifyNoInteractions(semanticBranch);
     }
 
     @Test
@@ -229,6 +241,40 @@ class SearchServiceTest {
         });
     }
 
+    @Test
+    void search_ShouldReturnNoResult_WhenSemanticBranchFindsNothing() {
+        when(semanticBranch.run(any(), any()))
+                .thenReturn(new SemanticBranch.Result(List.of(), MODEL));
+
+        SearchOutcome outcome = search.search(request("alpha"), SearchPolicy.S2);
+
+        assertThat(outcome.page().noRelevantResult()).isTrue();
+        assertThat(outcome.trace().policy()).isEqualTo("S2");
+        assertThat(outcome.trace().embeddingModel()).isEqualTo(MODEL);
+        verifyNoInteractions(vocabularies, candidates, assemblyService);
+    }
+
+    @Test
+    void search_ShouldSendOnlyNearCandidates_WhenPolicyIsSemantic() {
+        when(semanticBranch.run(any(), any())).thenReturn(new SemanticBranch.Result(
+                List.of(near(STRONG, 1), near(WEAK, -1)), MODEL));
+
+        search.search(request("alpha"), SearchPolicy.S2);
+
+        verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @Test
+    void search_ShouldBeUnavailable_WhenSemanticBranchCannotRun() {
+        BranchUnavailableException failure = BranchUnavailableException.modelUnavailable();
+        doThrow(failure).when(semanticBranch).run(any(), any());
+
+        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S2))
+                .isInstanceOf(RetrievalUnavailableException.class)
+                .hasCause(failure);
+        verifyNoInteractions(candidates, assemblyService);
+    }
+
     private static Stream<RuntimeException> dataFailures() {
         return Stream.of(
                 new DataAccessResourceFailureException("no database"),
@@ -243,6 +289,11 @@ class SearchServiceTest {
         typed.stream().limit(2).forEach(probe -> hits.add(hit(STRONG, probe)));
         hits.add(hit(WEAK, typed.getFirst()));
         return new LexicalCandidateService.Hits(hits, List.of());
+    }
+
+    private static RetrievalCandidate near(UUID contentId, double similarity) {
+        return RetrievalCandidate.semantic(
+                contentId, new SemanticEvidence(0, 1, similarity));
     }
 
     private static FtsHit hit(UUID contentId, SearchProbes.FtsProbe probe) {

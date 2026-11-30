@@ -38,6 +38,8 @@ public final class OnnxEmbeddingAdapter
 
     // E5 models need this prefix for stored text.
     private static final String DOCUMENT_PREFIX = "passage: ";
+    // E5 models need this prefix for a search query.
+    private static final String QUERY_PREFIX = "query: ";
     private static final String TOKEN_TYPE_INPUT = "token_type_ids";
 
     // Null when the model is unavailable.
@@ -61,6 +63,11 @@ public final class OnnxEmbeddingAdapter
     @Override
     public Embedding embedDocument(String text) {
         return embed(DOCUMENT_PREFIX + text);
+    }
+
+    @Override
+    public Embedding embedQuery(String text) {
+        return embed(QUERY_PREFIX + text);
     }
 
     @Override
@@ -195,17 +202,33 @@ public final class OnnxEmbeddingAdapter
     }
 
     private static Embedding run(LoadedModel model, String modelInput) {
-        Encoding encoding = model.tokenizer().encode(modelInput, true, false);
+        Encoding encoding = encode(model, modelInput);
         long[] ids = encoding.getIds();
         if (ids.length > ModelManifest.MAX_TOKENS) {
             throw new IllegalStateException("The input has " + ids.length
                     + " tokens. The model limit is " + ModelManifest.MAX_TOKENS);
         }
         long[] attentionMask = encoding.getAttentionMask();
+        float[][] tokenVectors =
+                tokenVectorsOf(model, ids, attentionMask, encoding.getTypeIds());
+        return new Embedding(meanPoolAndNormalize(tokenVectors, attentionMask));
+    }
+
+    // The libraries can throw their own runtime errors. Callers expect one type only.
+    private static Encoding encode(LoadedModel model, String modelInput) {
+        try {
+            return model.tokenizer().encode(modelInput, true, false);
+        } catch (RuntimeException failure) {
+            throw new IllegalStateException("The tokenizer failed to run", failure);
+        }
+    }
+
+    private static float[][] tokenVectorsOf(
+            LoadedModel model, long[] ids, long[] attentionMask, long[] typeIds) {
         // Each text goes to the model alone, so there is no padding.
         try (OnnxTensor idTensor = tensor(model, ids);
              OnnxTensor maskTensor = tensor(model, attentionMask);
-             OnnxTensor typeTensor = tensor(model, encoding.getTypeIds())) {
+             OnnxTensor typeTensor = tensor(model, typeIds)) {
             Map<String, OnnxTensor> inputs = new HashMap<>();
             inputs.put("input_ids", idTensor);
             inputs.put("attention_mask", maskTensor);
@@ -215,9 +238,9 @@ public final class OnnxEmbeddingAdapter
             try (OrtSession.Result result = model.session().run(inputs)) {
                 // The first output has one vector for each token of each text.
                 float[][][] output = (float[][][]) result.get(0).getValue();
-                return new Embedding(meanPoolAndNormalize(output[0], attentionMask));
+                return output[0];
             }
-        } catch (OrtException failure) {
+        } catch (OrtException | RuntimeException failure) {
             throw new IllegalStateException("The embedding model failed to run", failure);
         }
     }

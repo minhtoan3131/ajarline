@@ -9,6 +9,7 @@ import vn.io.ajarline.retrieval.gate.RelevanceGate;
 import vn.io.ajarline.retrieval.model.GateDecision;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
+import vn.io.ajarline.retrieval.model.SearchPolicy;
 import vn.io.ajarline.retrieval.model.SearchRequest;
 import vn.io.ajarline.retrieval.model.SearchTrace;
 import vn.io.ajarline.retrieval.query.QueryAnalysis;
@@ -25,18 +26,16 @@ import java.util.function.Supplier;
  * <p>This class has no transaction. Each read has its own one. So a failed alias read
  * does not stop the search, and the last public check sees the newest state.</p>
  *
- * <p>A data failure or a Gate failure becomes {@link RetrievalUnavailableException}. It
- * is never reported as an empty result.</p>
+ * <p>A data failure, a branch failure or a Gate failure becomes
+ * {@link RetrievalUnavailableException}. It is never reported as an empty result.</p>
  */
 @Service
 public class SearchService {
 
-    /** Lexical search only. */
-    static final String POLICY = "S1";
-
     private static final Logger log = LoggerFactory.getLogger(SearchService.class);
 
     private final LexicalBranch lexicalBranch;
+    private final SemanticBranch semanticBranch;
     private final ResultAssemblyService assemblyService;
     private final QueryAnalyzer analyzer;
     private final RelevanceGate gate;
@@ -44,11 +43,13 @@ public class SearchService {
 
     public SearchService(
             LexicalBranch lexicalBranch,
+            SemanticBranch semanticBranch,
             ResultAssemblyService assemblyService,
             QueryAnalyzer analyzer,
             RelevanceGate gate,
             RetrievalConfig config) {
         this.lexicalBranch = lexicalBranch;
+        this.semanticBranch = semanticBranch;
         this.assemblyService = assemblyService;
         this.analyzer = analyzer;
         this.gate = gate;
@@ -56,23 +57,43 @@ public class SearchService {
     }
 
     /**
-     * Returns one page of results and the trace of this run.
+     * Runs the public search policy, which is {@link SearchPolicy#S1}.
      *
      * @throws RetrievalUnavailableException when data cannot be read or the Gate fails
      */
     public SearchOutcome search(SearchRequest request) {
+        return search(request, SearchPolicy.S1);
+    }
+
+    /**
+     * Returns one page of results and the trace of this run.
+     *
+     * @throws RetrievalUnavailableException when the branch of the policy cannot run,
+     *         when data cannot be read or when the Gate fails
+     */
+    public SearchOutcome search(SearchRequest request, SearchPolicy policy) {
         long startedAt = System.nanoTime();
         QueryAnalysis analysis = analyzer.analyze(request.query());
         // Punctuation only: there is nothing to look up, so no data is read.
         if (!analysis.hasWords()) {
-            return finish(request, analysis, LexicalBranch.Result.NOT_RUN, List.of(),
-                    ResultAssemblyService.Assembly.NOTHING, startedAt);
+            return finish(request, policy, analysis,
+                    LexicalBranch.Result.NOT_RUN, SemanticBranch.Result.NOT_RUN,
+                    List.of(), ResultAssemblyService.Assembly.NOTHING, startedAt);
         }
 
-        LexicalBranch.Result lexical = readData(request, "candidates",
-                () -> lexicalBranch.run(request, analysis));
+        LexicalBranch.Result lexical = policy == SearchPolicy.S1
+                ? readData(request, "candidates",
+                        () -> lexicalBranch.run(request, analysis))
+                : LexicalBranch.Result.NOT_RUN;
+        SemanticBranch.Result semantic = policy == SearchPolicy.S2
+                ? runSemantic(request, analysis)
+                : SemanticBranch.Result.NOT_RUN;
+        List<RetrievalCandidate> ranked = switch (policy) {
+            case S1 -> lexical.candidates();
+            case S2 -> semantic.candidates();
+        };
         // The Gate reads every ranked candidate before the page is cut.
-        List<GateDecision> decisions = applyGate(request, lexical.candidates());
+        List<GateDecision> decisions = applyGate(request, ranked);
 
         List<UUID> acceptedIds = decisions.stream()
                 .filter(GateDecision::passed)
@@ -82,7 +103,17 @@ public class SearchService {
                 ? ResultAssemblyService.Assembly.NOTHING
                 : readData(request, "assembly", () -> assemblyService.assemble(
                         acceptedIds, request.types(), request.page(), request.size()));
-        return finish(request, analysis, lexical, decisions, assembly, startedAt);
+        return finish(request, policy, analysis, lexical, semantic,
+                decisions, assembly, startedAt);
+    }
+
+    private SemanticBranch.Result runSemantic(
+            SearchRequest request, QueryAnalysis analysis) {
+        try {
+            return semanticBranch.run(request, analysis);
+        } catch (BranchUnavailableException failure) {
+            throw unavailable(request, "semantic", failure);
+        }
     }
 
     // Other failures are bugs and must not look like a short outage.
@@ -113,18 +144,21 @@ public class SearchService {
 
     private SearchOutcome finish(
             SearchRequest request,
+            SearchPolicy policy,
             QueryAnalysis analysis,
             LexicalBranch.Result lexical,
+            SemanticBranch.Result semantic,
             List<GateDecision> decisions,
             ResultAssemblyService.Assembly assembly,
             long startedAt) {
         SearchResultPage page = assembly.page();
         SearchTrace trace = new SearchTrace(
                 request,
-                POLICY,
+                policy.name(),
                 config.version(),
                 lexical.vocabularyVersion(),
                 lexical.aliasFailure(),
+                semantic.embeddingModel(),
                 analysis,
                 lexical.expansions(),
                 decisions,

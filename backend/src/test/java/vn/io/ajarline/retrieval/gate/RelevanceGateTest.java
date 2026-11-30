@@ -10,6 +10,7 @@ import vn.io.ajarline.retrieval.model.GateDecision;
 import vn.io.ajarline.retrieval.model.LexicalField;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
+import vn.io.ajarline.retrieval.model.SemanticEvidence;
 import vn.io.ajarline.retrieval.query.ExpressionSourceKind;
 
 import java.util.List;
@@ -25,6 +26,8 @@ import static vn.io.ajarline.retrieval.model.LexicalHitFixture.typedExact;
 class RelevanceGateTest {
 
     private final RelevanceGate gate = new RelevanceGate(RetrievalConfig.current());
+    private final double semanticThreshold =
+            RetrievalConfig.current().semanticSimilarityThreshold();
 
     @ParameterizedTest
     @CsvSource({
@@ -126,6 +129,39 @@ class RelevanceGateTest {
                 .containsExactly(weak, strong);
         assertThat(decisions).extracting(GateDecision::passed)
                 .containsExactly(false, true);
+    }
+
+    @Test
+    void evaluate_ShouldPassSemantic_WhenSimilarityReachesThreshold() {
+        GateDecision decision = decide(near(CONTENT_ID, semanticThreshold));
+
+        assertThat(decision.routes()).containsExactly(GateDecision.Route.SEMANTIC);
+        assertThat(decision.reason()).isEqualTo(GateDecision.Reason.PASSED);
+    }
+
+    @Test
+    void evaluate_ShouldFailSemantic_WhenSimilarityIsJustBelowThreshold() {
+        GateDecision decision =
+                decide(near(CONTENT_ID, Math.nextDown(semanticThreshold)));
+
+        assertThat(decision.passed()).isFalse();
+        assertThat(decision.reason())
+                .isEqualTo(GateDecision.Reason.LOW_SEMANTIC_SIMILARITY);
+    }
+
+    @Test
+    void evaluate_ShouldFailEveryCandidate_WhenEvenTheFirstIsBelowThreshold() {
+        List<GateDecision> decisions = gate.evaluate(List.of(
+                near(new UUID(0, 1), Math.nextDown(semanticThreshold)),
+                near(new UUID(0, 2), 0)));
+
+        assertThat(decisions).extracting(GateDecision::passed)
+                .containsExactly(false, false);
+    }
+
+    private static RetrievalCandidate near(UUID contentId, double similarity) {
+        return RetrievalCandidate.semantic(
+                contentId, new SemanticEvidence(0, 1, similarity));
     }
 
     private GateDecision decide(RetrievalCandidate candidate) {

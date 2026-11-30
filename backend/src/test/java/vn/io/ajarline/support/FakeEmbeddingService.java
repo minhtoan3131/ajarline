@@ -18,6 +18,7 @@ public final class FakeEmbeddingService implements EmbeddingService, TokenCounte
     private int calls;
     private int failingCall;
     private boolean calledInTransaction;
+    private String lastQuery;
 
     /**
      * Makes the model available again and forgets all earlier calls.
@@ -27,6 +28,7 @@ public final class FakeEmbeddingService implements EmbeddingService, TokenCounte
         calls = 0;
         failingCall = 0;
         calledInTransaction = false;
+        lastQuery = null;
     }
 
     public void makeUnavailable() {
@@ -44,6 +46,13 @@ public final class FakeEmbeddingService implements EmbeddingService, TokenCounte
         return calledInTransaction;
     }
 
+    /**
+     * Returns the last query that was embedded, or null when there was none.
+     */
+    public String lastQuery() {
+        return lastQuery;
+    }
+
     @Override
     public boolean isAvailable() {
         return available;
@@ -57,6 +66,21 @@ public final class FakeEmbeddingService implements EmbeddingService, TokenCounte
 
     @Override
     public Embedding embedDocument(String text) {
+        return embed(text);
+    }
+
+    @Override
+    public Embedding embedQuery(String text) {
+        lastQuery = text;
+        return embed(text);
+    }
+
+    @Override
+    public int count(String text) {
+        return text.isBlank() ? 0 : text.strip().split("\\s+").length;
+    }
+
+    private Embedding embed(String text) {
         requireAvailable();
         calls++;
         calledInTransaction |= TransactionSynchronizationManager.isActualTransactionActive();
@@ -64,11 +88,6 @@ public final class FakeEmbeddingService implements EmbeddingService, TokenCounte
             throw new IllegalStateException("The fake model failed");
         }
         return vectorOf(text);
-    }
-
-    @Override
-    public int count(String text) {
-        return text.isBlank() ? 0 : text.strip().split("\\s+").length;
     }
 
     private void requireAvailable() {

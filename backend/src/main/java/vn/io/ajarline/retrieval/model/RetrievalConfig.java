@@ -10,8 +10,12 @@ import java.util.Set;
  * <p>The values live in code, so no environment variable can change them. Change
  * {@link #VERSION} together with any value, so a trace tells which set it used.</p>
  *
- * @param lexicalCandidateLimit how many ranked candidates reach the Gate
+ * @param lexicalCandidateLimit how many ranked lexical candidates reach the Gate
  * @param lexicalQualityThreshold the smallest share of matched query units that passes
+ * @param semanticCandidateLimit how many content items of the semantic search reach
+ *        the Gate; it does not count passages
+ * @param semanticSimilarityThreshold the smallest similarity of the best passage that
+ *        passes
  * @param lowInformationWords words that do not count as a query unit
  * @param genericTechnicalExpressions technical terms too common to pass on an exact match
  */
@@ -19,12 +23,18 @@ public record RetrievalConfig(
         String version,
         int lexicalCandidateLimit,
         double lexicalQualityThreshold,
+        int semanticCandidateLimit,
+        double semanticSimilarityThreshold,
         Set<String> lowInformationWords,
         Set<String> genericTechnicalExpressions
 ) {
 
-    /** No value in this set is measured yet. */
-    public static final String VERSION = "m1-uncalibrated-1";
+    /** No value in this set is calibrated yet. */
+    public static final String VERSION = "m1-uncalibrated-2";
+
+    // Measured by hand on a few text pairs. Not calibrated.
+    // Measure again when the model or its revision changes.
+    private static final double STARTING_SEMANTIC_THRESHOLD = 0.78;
 
     public RetrievalConfig {
         require(version != null && !version.isBlank(), "version must not be blank");
@@ -32,6 +42,9 @@ public record RetrievalConfig(
         // A NaN value fails both comparisons.
         require(lexicalQualityThreshold > 0 && lexicalQualityThreshold <= 1,
                 "lexicalQualityThreshold must be more than 0 and at most 1");
+        require(semanticCandidateLimit > 0, "semanticCandidateLimit must be more than zero");
+        require(semanticSimilarityThreshold > 0 && semanticSimilarityThreshold <= 1,
+                "semanticSimilarityThreshold must be more than 0 and at most 1");
         lowInformationWords = normalizedWords(lowInformationWords, "lowInformationWords");
         genericTechnicalExpressions = normalizedWords(
                 genericTechnicalExpressions, "genericTechnicalExpressions");
@@ -45,6 +58,8 @@ public record RetrievalConfig(
                 VERSION,
                 50,
                 0.5,
+                50,
+                STARTING_SEMANTIC_THRESHOLD,
                 // Some English words such as "in" or "to" are real Vietnamese words.
                 Set.of(
                         "là", "gì", "của", "và", "các", "những", "một", "cho", "về", "với",
