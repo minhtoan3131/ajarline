@@ -71,7 +71,7 @@ class LexicalActivationIT {
     }
 
     @Test
-    void activate_ShouldSaveSearchDataAndCompleteJob_WhenRevisionIsCurrent() {
+    void activate_ShouldSaveSearchDataAndKeepJobRunning_WhenRevisionIsCurrent() {
         ClaimedProjectionJob job = runningJob(ARTICLE_ID, 1);
 
         RevisionCheck check = activation.activate(job, documentOf(ARTICLE_ID));
@@ -87,12 +87,12 @@ class LexicalActivationIT {
         // The search words have no accents.
         assertThat(matches(ARTICLE_ID, "doc du lieu giao dich")).isTrue();
         assertThat(expressionKindsOf(ARTICLE_ID, "@Transactional")).contains("INLINE_CODE");
-        assertThat(stateOf(job)).isEqualTo("COMPLETED");
+        assertThat(stateOf(job)).isEqualTo("RUNNING");
         OffsetDateTime now = NOW.atOffset(ZoneOffset.UTC);
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM retrieval_projection_job
-                 WHERE id = ? AND lexical_activated_at = ? AND finished_at = ?
-                """, Long.class, job.id(), now, now)).isEqualTo(1);
+                 WHERE id = ? AND lexical_activated_at = ? AND finished_at IS NULL
+                """, Long.class, job.id(), now)).isEqualTo(1);
     }
 
     @Test

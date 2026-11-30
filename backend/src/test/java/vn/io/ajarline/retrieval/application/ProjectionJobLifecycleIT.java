@@ -21,6 +21,8 @@ import vn.io.ajarline.support.ProjectionTestData.StoredJob;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,7 +83,7 @@ class ProjectionJobLifecycleIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"COMPLETED", "FAILED", "CANCELLED_STALE"})
+    @ValueSource(strings = {"COMPLETED", "PARTIAL", "FAILED", "CANCELLED_STALE"})
     void claim_ShouldReturnEmpty_WhenJobHasEnded(String state) {
         UUID id = pendingJob(NOW);
         jdbc.update("UPDATE retrieval_projection_job SET state = ? WHERE id = ?", state, id);
@@ -175,12 +177,89 @@ class ProjectionJobLifecycleIT {
         assertThat(read(running.id()).state()).isEqualTo("RUNNING");
     }
 
+    @Test
+    void recordFailure_ShouldEndJobAsPartial_WhenNoAttemptIsLeftAfterLexical() {
+        ProjectionTestData.insertSearchData(jdbc, contentId, 1, "PENDING");
+        ClaimedProjectionJob running = lexicalDoneJob(4, NOW);
+
+        jobs.recordFailure(running, new IllegalStateException("Boom"));
+
+        StoredJob job = read(running.id());
+        assertThat(job.state()).isEqualTo("PARTIAL");
+        assertThat(job.finishedAt()).isEqualTo(NOW);
+        assertThat(job.errorCode()).isEqualTo("PROJECTION_FAILED");
+        assertThat(semanticState()).isEqualTo("FAILED");
+    }
+
+    @Test
+    void recordFailure_ShouldKeepSemanticState_WhenSearchDataHasAnotherRevision() {
+        ProjectionTestData.insertSearchData(jdbc, contentId, 2, "READY");
+        ClaimedProjectionJob running = lexicalDoneJob(4, NOW);
+
+        jobs.recordFailure(running, new IllegalStateException("Boom"));
+
+        assertThat(read(running.id()).state()).isEqualTo("PARTIAL");
+        assertThat(semanticState()).isEqualTo("READY");
+    }
+
+    @Test
+    void recover_ShouldEndJobAsPartial_WhenLastAttemptTimesOutAfterLexical() {
+        ProjectionTestData.insertSearchData(jdbc, contentId, 1, "PENDING");
+        ClaimedProjectionJob running = lexicalDoneJob(4, NOW.minus(TIMEOUT).minusSeconds(1));
+
+        jobs.recover();
+
+        StoredJob job = read(running.id());
+        assertThat(job.state()).isEqualTo("PARTIAL");
+        assertThat(job.finishedAt()).isEqualTo(NOW);
+        assertThat(job.errorCode()).isEqualTo("WORKER_TIMEOUT");
+        assertThat(semanticState()).isEqualTo("FAILED");
+    }
+
+    @Test
+    void partial_ShouldEndJobAtOnce_WhenAttemptsAreLeft() {
+        ProjectionTestData.insertSearchData(jdbc, contentId, 1, "PENDING");
+        ClaimedProjectionJob running = lexicalDoneJob(1, NOW);
+
+        jobs.partial(running);
+
+        StoredJob job = read(running.id());
+        assertThat(job.state()).isEqualTo("PARTIAL");
+        assertThat(job.errorCode()).isEqualTo("MODEL_UNAVAILABLE");
+        assertThat(semanticState()).isEqualTo("FAILED");
+    }
+
+    @Test
+    void partial_ShouldChangeNothing_WhenJobIsNoLongerRunning() {
+        ProjectionTestData.insertSearchData(jdbc, contentId, 1, "PENDING");
+        ClaimedProjectionJob running = lexicalDoneJob(1, NOW);
+        jdbc.update("UPDATE retrieval_projection_job SET state = 'PENDING' WHERE id = ?",
+                running.id());
+
+        jobs.partial(running);
+
+        assertThat(read(running.id()).state()).isEqualTo("PENDING");
+        assertThat(semanticState()).isEqualTo("PENDING");
+    }
+
     private UUID pendingJob(Instant availableAt) {
         return ProjectionTestData.insertPendingJob(jdbc, contentId, availableAt);
     }
 
     private ClaimedProjectionJob runningJob(int attemptCount, Instant startedAt) {
         return ProjectionTestData.insertRunningJob(jdbc, contentId, attemptCount, startedAt);
+    }
+
+    private ClaimedProjectionJob lexicalDoneJob(int attemptCount, Instant startedAt) {
+        ClaimedProjectionJob job = runningJob(attemptCount, startedAt);
+        OffsetDateTime time = startedAt.atOffset(ZoneOffset.UTC);
+        jdbc.update("UPDATE retrieval_projection_job SET lexical_activated_at = ? WHERE id = ?",
+                time, job.id());
+        return job;
+    }
+
+    private String semanticState() {
+        return ProjectionTestData.readSemanticState(jdbc, contentId);
     }
 
     private StoredJob read(UUID jobId) {

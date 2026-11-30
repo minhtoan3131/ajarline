@@ -92,6 +92,34 @@ public final class ProjectionTestData {
                 row.getString("last_error_message")), id);
     }
 
+    /**
+     * Inserts search data without any search words. The content item must exist.
+     */
+    public static void insertSearchData(JdbcTemplate jdbcTemplate, UUID contentId,
+                                        long sourceRevision, String semanticState) {
+        jdbcTemplate.update("""
+                INSERT INTO retrieval_entity
+                    (content_id, result_type, source_revision, projection_version,
+                     title_snapshot, summary_snapshot,
+                     lexical_text_a, lexical_text_b, lexical_text_c, lexical_text_d,
+                     lexical_text_code, search_vector, code_vector,
+                     semantic_state, activated_at, updated_at)
+                SELECT id, type, ?, 3,
+                       title, coalesce(summary, ''),
+                       title, '', '', '',
+                       '', ''::tsvector, ''::tsvector,
+                       ?, now(), now()
+                  FROM content_item
+                 WHERE id = ?
+                """, sourceRevision, semanticState, contentId);
+    }
+
+    public static String readSemanticState(JdbcTemplate jdbcTemplate, UUID contentId) {
+        return jdbcTemplate.queryForObject(
+                "SELECT semantic_state FROM retrieval_entity WHERE content_id = ?",
+                String.class, contentId);
+    }
+
     private static Instant instantOf(OffsetDateTime time) {
         return time == null ? null : time.toInstant();
     }

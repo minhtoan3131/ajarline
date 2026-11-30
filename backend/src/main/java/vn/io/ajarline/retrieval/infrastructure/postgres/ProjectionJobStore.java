@@ -4,6 +4,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import vn.io.ajarline.content.contract.ProjectionTarget;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -44,19 +46,42 @@ public class ProjectionJobStore {
     }
 
     /**
-     * Marks a running job as completed, with the lexical data active from {@code now}.
+     * Records that a running job made the lexical data active. The job stays running.
      *
      * @return false when no running job has this id
      */
-    public boolean complete(UUID jobId, Instant now) {
+    public boolean markLexicalActivated(UUID jobId, Instant now) {
         return jdbc.sql("""
                         UPDATE retrieval_projection_job
-                           SET state = 'COMPLETED',
-                               lexical_activated_at = :now,
-                               finished_at = :now
+                           SET lexical_activated_at = :now
                          WHERE id = :id AND state = 'RUNNING'
                         """)
                 .param("id", jobId)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .update() == 1;
+    }
+
+    /**
+     * Ends a running job as partial, only when it made the lexical data active. It is
+     * not tried again.
+     *
+     * @param errorMessage at most 500 characters
+     * @return false when no running job with active lexical data has this id
+     */
+    public boolean partial(UUID jobId, String errorCode, String errorMessage, Instant now) {
+        return jdbc.sql("""
+                        UPDATE retrieval_projection_job
+                           SET state = 'PARTIAL',
+                               last_error_code = :errorCode,
+                               last_error_message = :errorMessage,
+                               finished_at = :now
+                         WHERE id = :id
+                           AND state = 'RUNNING'
+                           AND lexical_activated_at IS NOT NULL
+                        """)
+                .param("id", jobId)
+                .param("errorCode", errorCode)
+                .param("errorMessage", errorMessage)
                 .param("now", now.atOffset(ZoneOffset.UTC))
                 .update() == 1;
     }
@@ -139,11 +164,7 @@ public class ProjectionJobStore {
                         RETURNING id, content_id, target_revision, attempt_count
                         """)
                 .param("now", now.atOffset(ZoneOffset.UTC))
-                .query((row, rowNumber) -> new ClaimedProjectionJob(
-                        row.getObject("id", UUID.class),
-                        row.getObject("content_id", UUID.class),
-                        row.getLong("target_revision"),
-                        row.getInt("attempt_count")))
+                .query(ProjectionJobStore::claimedJobOf)
                 .optional();
     }
 
@@ -172,8 +193,38 @@ public class ProjectionJobStore {
     }
 
     /**
-     * Fails the running jobs that started before {@code startedBefore} and have no
-     * attempt left.
+     * Ends as partial the running jobs that started before {@code startedBefore}, have
+     * no attempt left and made the lexical data active.
+     *
+     * @return the jobs that ended
+     */
+    public List<ClaimedProjectionJob> partialTimedOut(
+            Instant startedBefore, int maxAttempts,
+            String errorCode, String errorMessage, Instant now) {
+        return jdbc.sql("""
+                        UPDATE retrieval_projection_job
+                           SET state = 'PARTIAL',
+                               last_error_code = :errorCode,
+                               last_error_message = :errorMessage,
+                               finished_at = :now
+                         WHERE state = 'RUNNING'
+                           AND started_at < :startedBefore
+                           AND attempt_count >= :maxAttempts
+                           AND lexical_activated_at IS NOT NULL
+                        RETURNING id, content_id, target_revision, attempt_count
+                        """)
+                .param("startedBefore", startedBefore.atOffset(ZoneOffset.UTC))
+                .param("maxAttempts", maxAttempts)
+                .param("errorCode", errorCode)
+                .param("errorMessage", errorMessage)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .query(ProjectionJobStore::claimedJobOf)
+                .list();
+    }
+
+    /**
+     * Fails the running jobs that started before {@code startedBefore}, have no attempt
+     * left and never made the lexical data active.
      *
      * @return the ids of the failed jobs
      */
@@ -188,6 +239,7 @@ public class ProjectionJobStore {
                          WHERE state = 'RUNNING'
                            AND started_at < :startedBefore
                            AND attempt_count >= :maxAttempts
+                           AND lexical_activated_at IS NULL
                         RETURNING id
                         """)
                 .param("startedBefore", startedBefore.atOffset(ZoneOffset.UTC))
@@ -224,6 +276,15 @@ public class ProjectionJobStore {
                 .param("errorMessage", errorMessage)
                 .param("now", now.atOffset(ZoneOffset.UTC))
                 .update();
+    }
+
+    private static ClaimedProjectionJob claimedJobOf(ResultSet row, int rowNumber)
+            throws SQLException {
+        return new ClaimedProjectionJob(
+                row.getObject("id", UUID.class),
+                row.getObject("content_id", UUID.class),
+                row.getLong("target_revision"),
+                row.getInt("attempt_count"));
     }
 
 }

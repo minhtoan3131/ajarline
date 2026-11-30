@@ -32,9 +32,9 @@ public class LexicalActivationService {
     }
 
     /**
-     * Saves the document only when the content still has the target revision of the job,
-     * and ends the job to match. When the content is gone, nothing is written: its jobs
-     * are gone too.
+     * Saves the document only when the content still has the target revision of the job.
+     * The job then stays running for the semantic data. A job with another revision
+     * ends. When the content is gone, nothing is written: its jobs are gone too.
      *
      * @return {@link RevisionCheck#CURRENT} when the document was saved
      */
@@ -60,6 +60,6 @@ public class LexicalActivationService {
                 LexicalDocumentBuilder.PROJECTION_VERSION, document, clock.instant());
         projections.replaceExpressions(
                 job.contentId(), job.targetRevision(), document.expressions());
-        jobs.complete(job);
+        jobs.markLexicalActivated(job);
     }
 }

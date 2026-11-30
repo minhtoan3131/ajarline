@@ -6,7 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import vn.io.ajarline.retrieval.projection.LexicalDocumentBuilder;
+import vn.io.ajarline.retrieval.projection.MarkdownSectionParser;
 import vn.io.ajarline.retrieval.projection.MarkdownStructureParser;
+import vn.io.ajarline.retrieval.projection.PassageBuilder;
+import vn.io.ajarline.retrieval.projection.TokenCounter;
 import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
 
 /**
@@ -29,6 +32,16 @@ class ProjectionConfiguration {
     @Bean
     LexicalDocumentBuilder lexicalDocumentBuilder(TechnicalExpressionExtractor extractor) {
         return new LexicalDocumentBuilder(extractor);
+    }
+
+    @Bean
+    MarkdownSectionParser markdownSectionParser() {
+        return new MarkdownSectionParser();
+    }
+
+    @Bean
+    PassageBuilder passageBuilder(TechnicalExpressionExtractor extractor, TokenCounter tokens) {
+        return new PassageBuilder(extractor, tokens);
     }
 
     // Without this class, Spring ignores every @Scheduled method.

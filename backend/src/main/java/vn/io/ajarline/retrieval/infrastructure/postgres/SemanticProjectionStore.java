@@ -117,6 +117,25 @@ public class SemanticProjectionStore {
                 .update();
     }
 
+    /**
+     * Says that the passages of this revision cannot be built. Nothing changes when the
+     * search data has another revision.
+     */
+    public void markFailed(UUID contentId, long sourceRevision, Instant now) {
+        jdbc.sql("""
+                        UPDATE retrieval_entity
+                           SET semantic_state = 'FAILED',
+                               semantic_ready_at = NULL,
+                               updated_at = :now
+                         WHERE content_id = :contentId
+                           AND source_revision = :sourceRevision
+                        """)
+                .param("contentId", contentId)
+                .param("sourceRevision", sourceRevision)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .update();
+    }
+
     // pgvector reads a vector from text such as [0.1,0.2].
     private static String vectorLiteralOf(Embedding embedding) {
         StringJoiner numbers = new StringJoiner(",", "[", "]");
