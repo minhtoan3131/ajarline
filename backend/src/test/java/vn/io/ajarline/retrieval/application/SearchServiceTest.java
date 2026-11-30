@@ -11,15 +11,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.InOrder;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.TransactionSystemException;
 import vn.io.ajarline.content.contract.ContentType;
+import vn.io.ajarline.retrieval.fusion.ReciprocalRankFusion;
 import vn.io.ajarline.retrieval.gate.RelevanceGate;
 import vn.io.ajarline.retrieval.lexical.LexicalEvidenceAggregator;
 import vn.io.ajarline.retrieval.lexical.LexicalRankingPolicy;
 import vn.io.ajarline.retrieval.model.FtsHit;
+import vn.io.ajarline.retrieval.model.FusionRank;
 import vn.io.ajarline.retrieval.model.GateDecision;
 import vn.io.ajarline.retrieval.model.LexicalField;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
@@ -48,6 +51,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -399,6 +403,60 @@ class SearchServiceTest {
         verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
     }
 
+    @Test
+    void search_ShouldRunEachBranchOnceAndMergeThem_WhenPolicyIsHybrid() {
+        semanticBranchFinds(near(WEAK, 1));
+
+        SearchOutcome outcome =
+                search.search(request("alpha beta gamma"), SearchPolicy.S3);
+
+        InOrder branches = inOrder(candidates, semanticBranch);
+        branches.verify(candidates).find(any(), any());
+        branches.verify(semanticBranch).run(any(), any());
+        assertThat(outcome.degraded()).isFalse();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S3");
+        assertThat(outcome.trace().policy()).isEqualTo("S3");
+        assertThat(outcome.trace().fallbackReason()).isNull();
+        assertThat(outcome.trace().vocabularyVersion()).isEqualTo(7);
+        assertThat(outcome.trace().embeddingModel()).isEqualTo(MODEL);
+        assertThat(outcome.trace().decisions())
+                .extracting(
+                        decision -> decision.candidate().contentId(),
+                        decision -> decision.candidate().fusion(),
+                        decision -> decision.combinedStrength() != null)
+                .containsExactly(
+                        tuple(WEAK, new FusionRank(2, 1, 1.0 / 62 + 1.0 / 61), true),
+                        tuple(STRONG, new FusionRank(1, null, 1.0 / 61), false));
+        verify(assemblyService).assemble(List.of(WEAK, STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @Test
+    void search_ShouldStayHybrid_WhenOneBranchFindsNothing() {
+        semanticBranchFinds();
+
+        SearchOutcome outcome =
+                search.search(request("alpha beta gamma"), SearchPolicy.S3);
+
+        assertThat(outcome.degraded()).isFalse();
+        assertThat(outcome.trace().policy()).isEqualTo("S3");
+        assertThat(outcome.trace().decisions())
+                .extracting(decision -> decision.candidate().fusion().semanticRank())
+                .containsOnlyNulls();
+        verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @Test
+    void search_ShouldBeUnavailable_WhenOneHybridBranchCannotRun() {
+        BranchUnavailableException noModel =
+                BranchUnavailableException.modelUnavailable();
+        semanticBranchFails(noModel);
+
+        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S3))
+                .isInstanceOf(RetrievalUnavailableException.class)
+                .hasCause(noModel);
+        verifyNoInteractions(assemblyService);
+    }
+
     private SearchService searchWithDefault(SearchPolicy defaultPolicy) {
         return new SearchService(
                 new LexicalBranch(
@@ -408,6 +466,7 @@ class SearchServiceTest {
                         new LexicalEvidenceAggregator(),
                         new LexicalRankingPolicy(config)),
                 semanticBranch,
+                new ReciprocalRankFusion(config),
                 assemblyService,
                 new QueryAnalyzer(
                         new TechnicalExpressionExtractor(), config.lowInformationWords()),

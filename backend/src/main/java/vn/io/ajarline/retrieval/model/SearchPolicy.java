@@ -7,5 +7,7 @@ public enum SearchPolicy {
     /** By the words of the query. */
     S1,
     /** By the meaning of the query. */
-    S2
+    S2,
+    /** By both, merged into one ranked list. */
+    S3
 }

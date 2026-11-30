@@ -195,6 +195,15 @@ class OnnxEmbeddingModelSmokeTest {
                 .isLessThan(threshold));
     }
 
+    @Test
+    void embedQuery_ShouldStayBelowCombinedFloor_WhenPassageIsOffTopic() {
+        double floor = RetrievalConfig.current().combinedSemanticFloor();
+
+        assertThat(OFF_TOPIC).allSatisfy(pair -> assertThat(similarityOf(pair))
+                .as(pair.query())
+                .isLessThan(floor));
+    }
+
     // Both vectors have length 1, so the dot product is the cosine similarity.
     private static double similarityOf(QueryPassage pair) {
         float[] query = adapter.embedQuery(pair.query()).values();

@@ -34,7 +34,7 @@ class SearchPropertiesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "S3", "semantic"})
+    @ValueSource(strings = {"", "S9", "semantic"})
     void start_ShouldFail_WhenThePolicyIsUnknown(String value) {
         runner.withPropertyValues(KEY + "=" + value)
                 .run(context -> assertThat(context).getFailure()

@@ -3,6 +3,7 @@ package vn.io.ajarline.retrieval.application;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import vn.io.ajarline.retrieval.fusion.ReciprocalRankFusion;
 import vn.io.ajarline.retrieval.gate.RelevanceGate;
 import vn.io.ajarline.retrieval.lexical.LexicalEvidenceAggregator;
 import vn.io.ajarline.retrieval.lexical.LexicalRankingPolicy;
@@ -44,6 +45,11 @@ class SearchConfiguration {
     @Bean
     LexicalRankingPolicy lexicalRankingPolicy(RetrievalConfig config) {
         return new LexicalRankingPolicy(config);
+    }
+
+    @Bean
+    ReciprocalRankFusion reciprocalRankFusion(RetrievalConfig config) {
+        return new ReciprocalRankFusion(config);
     }
 
     @Bean

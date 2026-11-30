@@ -140,6 +140,9 @@ class LexicalCandidateServiceIT {
         LexicalRankingPolicy ranking = new LexicalRankingPolicy(new RetrievalConfig(
                 current.version(), limit, current.lexicalQualityThreshold(),
                 current.semanticCandidateLimit(), current.semanticSimilarityThreshold(),
+                current.rrfK(), current.lexicalRrfWeight(), current.semanticRrfWeight(),
+                current.combinedLexicalFloor(), current.combinedSemanticFloor(),
+                current.combinedThreshold(),
                 current.lowInformationWords(), current.genericTechnicalExpressions()));
         return ranking
                 .rankAndCut(new LexicalEvidenceAggregator().aggregate(

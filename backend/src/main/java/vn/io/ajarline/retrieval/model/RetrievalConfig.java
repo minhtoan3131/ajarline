@@ -16,6 +16,13 @@ import java.util.Set;
  *        the Gate; it does not count passages
  * @param semanticSimilarityThreshold the smallest similarity of the best passage that
  *        passes
+ * @param rrfK the constant of reciprocal rank fusion; a larger value makes the first
+ *        ranks count less
+ * @param lexicalRrfWeight how much the lexical rank counts in the fusion
+ * @param semanticRrfWeight how much the semantic rank counts in the fusion
+ * @param combinedLexicalFloor the smallest lexical quality of the combined route
+ * @param combinedSemanticFloor the smallest similarity of the combined route
+ * @param combinedThreshold the smallest combined strength that passes
  * @param lowInformationWords words that do not count as a query unit
  * @param genericTechnicalExpressions technical terms too common to pass on an exact match
  */
@@ -25,16 +32,25 @@ public record RetrievalConfig(
         double lexicalQualityThreshold,
         int semanticCandidateLimit,
         double semanticSimilarityThreshold,
+        int rrfK,
+        double lexicalRrfWeight,
+        double semanticRrfWeight,
+        double combinedLexicalFloor,
+        double combinedSemanticFloor,
+        double combinedThreshold,
         Set<String> lowInformationWords,
         Set<String> genericTechnicalExpressions
 ) {
 
     /** No value in this set is calibrated yet. */
-    public static final String VERSION = "m1-uncalibrated-2";
+    public static final String VERSION = "m1-uncalibrated-3";
 
     // Measured by hand on a few text pairs. Not calibrated.
     // Measure again when the model or its revision changes.
     private static final double STARTING_SEMANTIC_THRESHOLD = 0.78;
+
+    // Above the highest unrelated pair of the same measurement. Not calibrated.
+    private static final double STARTING_COMBINED_SEMANTIC_FLOOR = 0.775;
 
     public RetrievalConfig {
         require(version != null && !version.isBlank(), "version must not be blank");
@@ -45,6 +61,17 @@ public record RetrievalConfig(
         require(semanticCandidateLimit > 0, "semanticCandidateLimit must be more than zero");
         require(semanticSimilarityThreshold > 0 && semanticSimilarityThreshold <= 1,
                 "semanticSimilarityThreshold must be more than 0 and at most 1");
+        require(rrfK > 0, "rrfK must be more than zero");
+        require(isPositive(lexicalRrfWeight), "lexicalRrfWeight must be more than zero");
+        require(isPositive(semanticRrfWeight), "semanticRrfWeight must be more than zero");
+        // A floor is lower than its threshold. The Gate also divides by the difference.
+        require(combinedLexicalFloor > 0 && combinedLexicalFloor < lexicalQualityThreshold,
+                "combinedLexicalFloor must be between 0 and lexicalQualityThreshold");
+        require(combinedSemanticFloor > 0
+                        && combinedSemanticFloor < semanticSimilarityThreshold,
+                "combinedSemanticFloor must be between 0 and semanticSimilarityThreshold");
+        require(combinedThreshold > 0 && combinedThreshold <= 1,
+                "combinedThreshold must be more than 0 and at most 1");
         lowInformationWords = normalizedWords(lowInformationWords, "lowInformationWords");
         genericTechnicalExpressions = normalizedWords(
                 genericTechnicalExpressions, "genericTechnicalExpressions");
@@ -60,6 +87,12 @@ public record RetrievalConfig(
                 0.5,
                 50,
                 STARTING_SEMANTIC_THRESHOLD,
+                60,
+                1.0,
+                1.0,
+                0.3,
+                STARTING_COMBINED_SEMANTIC_FLOOR,
+                0.5,
                 // Some English words such as "in" or "to" are real Vietnamese words.
                 Set.of(
                         "là", "gì", "của", "và", "các", "những", "một", "cho", "về", "với",
@@ -68,6 +101,10 @@ public record RetrievalConfig(
                         "the", "a", "of", "and", "or", "for", "with", "is", "are", "what",
                         "how", "why"),
                 Set.of("java", "sql", "http", "string", "list", "map"));
+    }
+
+    private static boolean isPositive(double value) {
+        return value > 0 && Double.isFinite(value);
     }
 
     /**

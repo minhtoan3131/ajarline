@@ -6,7 +6,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import vn.io.ajarline.retrieval.model.ExactHit;
+import vn.io.ajarline.retrieval.model.FusionRank;
 import vn.io.ajarline.retrieval.model.GateDecision;
+import vn.io.ajarline.retrieval.model.LexicalEvidence;
 import vn.io.ajarline.retrieval.model.LexicalField;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
@@ -14,6 +16,7 @@ import vn.io.ajarline.retrieval.model.SemanticEvidence;
 import vn.io.ajarline.retrieval.query.ExpressionSourceKind;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -157,6 +160,115 @@ class RelevanceGateTest {
 
         assertThat(decisions).extracting(GateDecision::passed)
                 .containsExactly(false, false);
+    }
+
+    @Test
+    void evaluate_ShouldPassCombined_WhenStrengthIsExactlyAtThreshold() {
+        GateDecision decision = decideCombined(0.5, both(1, 2, 0.75));
+
+        assertThat(decision.routes()).containsExactly(GateDecision.Route.COMBINED);
+        assertThat(decision.reason()).isEqualTo(GateDecision.Reason.PASSED);
+        assertThat(decision.combinedStrength()).isEqualTo(0.5);
+    }
+
+    @Test
+    void evaluate_ShouldFailCombined_WhenStrengthIsJustBelowThreshold() {
+        GateDecision decision =
+                decideCombined(0.5, both(1, 2, Math.nextDown(0.75)));
+
+        assertThat(decision.passed()).isFalse();
+        assertThat(decision.reason())
+                .isEqualTo(GateDecision.Reason.LOW_COMBINED_EVIDENCE);
+        assertThat(decision.combinedStrength()).isLessThan(0.5);
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}/{1}, similarity={2}")
+    @CsvSource({
+            "1, 4, 0.75",
+            "1, 2, 0.625"
+    })
+    void evaluate_ShouldPassCombined_WhenOneValueIsExactlyAtItsFloor(
+            int matched, int total, double similarity) {
+        GateDecision decision =
+                decideCombined(0.25, both(matched, total, similarity));
+
+        assertThat(decision.routes()).containsExactly(GateDecision.Route.COMBINED);
+    }
+
+    @Test
+    void evaluate_ShouldFailCombined_WhenQualityIsBelowItsFloor() {
+        GateDecision decision = decideCombined(0.25, both(249, 1000, 0.86));
+
+        assertThat(decision.combinedStrength()).isGreaterThan(0.25);
+        assertThat(decision.passed()).isFalse();
+    }
+
+    @Test
+    void evaluate_ShouldFailCombined_WhenSimilarityIsBelowItsFloor() {
+        GateDecision decision =
+                decideCombined(0.25, both(1, 2, Math.nextDown(0.625)));
+
+        assertThat(decision.combinedStrength()).isEqualTo(0.25);
+        assertThat(decision.passed()).isFalse();
+    }
+
+    @Test
+    void evaluate_ShouldKeepEveryRoute_WhenCombinedAndSemanticBothHold() {
+        GateDecision decision = decideCombined(0.5, both(1, 2, 0.875));
+
+        assertThat(decision.routes()).containsExactlyInAnyOrder(
+                GateDecision.Route.SEMANTIC, GateDecision.Route.COMBINED);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "2, 2, 0.9, 1.0",
+            "0, 2, -0.5, 0.0"
+    })
+    void evaluate_ShouldKeepStrengthFromZeroToOne_WhenEvidenceIsExtreme(
+            int matched, int total, double similarity, double strength) {
+        GateDecision decision =
+                decideCombined(0.5, both(matched, total, similarity));
+
+        assertThat(decision.combinedStrength()).isEqualTo(strength);
+    }
+
+    @Test
+    void evaluate_ShouldFail_WhenBothRanksAreFirstButEvidenceIsWeak() {
+        RetrievalCandidate weak = both(1, 5, 0.1);
+        RetrievalCandidate first = new RetrievalCandidate(
+                CONTENT_ID, weak.lexical(), weak.semantic(),
+                new FusionRank(1, 1, 2.0 / 61));
+
+        GateDecision decision = decideCombined(0.5, first);
+
+        assertThat(decision.passed()).isFalse();
+        assertThat(decision.reason())
+                .isEqualTo(GateDecision.Reason.LOW_COMBINED_EVIDENCE);
+    }
+
+    @Test
+    void evaluate_ShouldHaveNoStrength_WhenOneKindOfEvidenceIsMissing() {
+        RetrievalCandidate wordsOnly = evidence().matched(2, 2).candidate(CONTENT_ID);
+
+        assertThat(decide(wordsOnly).combinedStrength()).isNull();
+        assertThat(decide(near(CONTENT_ID, 1)).combinedStrength()).isNull();
+    }
+
+    private static RetrievalCandidate both(int matched, int total, double similarity) {
+        LexicalEvidence lexical =
+                evidence().matched(matched, total).candidate(CONTENT_ID).lexical();
+        return new RetrievalCandidate(
+                CONTENT_ID, lexical, new SemanticEvidence(0, 1, similarity), null);
+    }
+
+    private static GateDecision decideCombined(
+            double combinedThreshold, RetrievalCandidate candidate) {
+        RetrievalConfig config = new RetrievalConfig(
+                "test", 50, 0.75, 50, 0.875,
+                60, 1, 1, 0.25, 0.625, combinedThreshold,
+                Set.of(), Set.of());
+        return new RelevanceGate(config).evaluate(List.of(candidate)).getFirst();
     }
 
     private static RetrievalCandidate near(UUID contentId, double similarity) {

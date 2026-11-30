@@ -15,9 +15,10 @@ import java.util.Set;
 /**
  * Decides which candidates have enough evidence to be shown.
  *
- * <p>The routes are {@code STRONG_EXACT}, {@code LEXICAL} and {@code SEMANTIC}. A route
- * is checked only when the candidate has its kind of evidence. Rank, content type and
- * matched field never make a candidate pass.</p>
+ * <p>The routes are {@code STRONG_EXACT}, {@code LEXICAL}, {@code SEMANTIC} and
+ * {@code COMBINED}. A route is checked only when the candidate has its kind of evidence.
+ * {@code COMBINED} needs both kinds. Rank, fusion score, content type and matched field
+ * never make a candidate pass.</p>
  */
 public final class RelevanceGate {
 
@@ -29,11 +30,17 @@ public final class RelevanceGate {
 
     private final double lexicalQualityThreshold;
     private final double semanticSimilarityThreshold;
+    private final double combinedLexicalFloor;
+    private final double combinedSemanticFloor;
+    private final double combinedThreshold;
     private final Set<String> genericTechnicalExpressions;
 
     public RelevanceGate(RetrievalConfig config) {
         this.lexicalQualityThreshold = config.lexicalQualityThreshold();
         this.semanticSimilarityThreshold = config.semanticSimilarityThreshold();
+        this.combinedLexicalFloor = config.combinedLexicalFloor();
+        this.combinedSemanticFloor = config.combinedSemanticFloor();
+        this.combinedThreshold = config.combinedThreshold();
         this.genericTechnicalExpressions = config.genericTechnicalExpressions();
     }
 
@@ -54,7 +61,16 @@ public final class RelevanceGate {
         if (semantic != null && semantic.similarity() >= semanticSimilarityThreshold) {
             routes.add(GateDecision.Route.SEMANTIC);
         }
-        return new GateDecision(candidate, routes, reasonOf(routes, lexical));
+        // The strength is kept for a failed candidate too, so a trace can show it.
+        Double strength = null;
+        if (lexical != null && semantic != null) {
+            strength = combinedStrength(lexical.quality(), semantic.similarity());
+            if (isCombined(lexical.quality(), semantic.similarity(), strength)) {
+                routes.add(GateDecision.Route.COMBINED);
+            }
+        }
+        return new GateDecision(
+                candidate, routes, reasonOf(routes, lexical, semantic), strength);
     }
 
     private void addLexicalRoutes(LexicalEvidence evidence, Set<GateDecision.Route> routes) {
@@ -77,10 +93,40 @@ public final class RelevanceGate {
                 && !genericTechnicalExpressions.contains(hit.caseFolded());
     }
 
+    /**
+     * Each value shows how far one kind of evidence is on the way from its floor to its
+     * threshold. The strength is the mean of the two values. Change the config version
+     * when this formula changes.
+     */
+    private double combinedStrength(double quality, double similarity) {
+        double lexical =
+                progress(quality, combinedLexicalFloor, lexicalQualityThreshold);
+        double semantic =
+                progress(similarity, combinedSemanticFloor, semanticSimilarityThreshold);
+        return (lexical + semantic) / 2;
+    }
+
+    // The config makes sure that the threshold is above the floor.
+    private static double progress(double value, double floor, double threshold) {
+        return Math.clamp((value - floor) / (threshold - floor), 0.0, 1.0);
+    }
+
+    // A high strength is not enough. Each kind of evidence must reach its floor.
+    private boolean isCombined(double quality, double similarity, double strength) {
+        return quality >= combinedLexicalFloor
+                && similarity >= combinedSemanticFloor
+                && strength >= combinedThreshold;
+    }
+
     private static GateDecision.Reason reasonOf(
-            Set<GateDecision.Route> routes, LexicalEvidence lexical) {
+            Set<GateDecision.Route> routes,
+            LexicalEvidence lexical,
+            SemanticEvidence semantic) {
         if (!routes.isEmpty()) {
             return GateDecision.Reason.PASSED;
+        }
+        if (lexical != null && semantic != null) {
+            return GateDecision.Reason.LOW_COMBINED_EVIDENCE;
         }
         if (lexical == null) {
             return GateDecision.Reason.LOW_SEMANTIC_SIMILARITY;
