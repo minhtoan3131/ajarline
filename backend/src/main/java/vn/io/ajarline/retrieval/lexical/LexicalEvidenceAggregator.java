@@ -41,7 +41,7 @@ public final class LexicalEvidenceAggregator {
                         ftsByContent.keySet().stream(), exactByContent.keySet().stream())
                 .distinct()
                 .sorted()
-                .map(contentId -> new RetrievalCandidate(contentId, evidenceOf(
+                .map(contentId -> RetrievalCandidate.lexical(contentId, evidenceOf(
                         totalUnits,
                         ftsByContent.getOrDefault(contentId, List.of()),
                         exactByContent.getOrDefault(contentId, List.of()))))

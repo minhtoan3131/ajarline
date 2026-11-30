@@ -65,18 +65,21 @@ class SearchServiceTest {
     private final ResultAssemblyService assemblyService = mock();
     private final RelevanceGate gate = spy(new RelevanceGate(config));
     private final SearchService search = new SearchService(
-            vocabularies,
-            candidates,
+            new LexicalBranch(
+                    vocabularies,
+                    candidates,
+                    new AliasExpander(),
+                    new LexicalEvidenceAggregator(),
+                    new LexicalRankingPolicy(config)),
             assemblyService,
             new QueryAnalyzer(
                     new TechnicalExpressionExtractor(), config.lowInformationWords()),
-            new AliasExpander(),
-            new LexicalEvidenceAggregator(),
-            new LexicalRankingPolicy(config),
             gate,
             config);
 
-    private final Logger logger = (Logger) LoggerFactory.getLogger(SearchService.class);
+    // The package logger also receives the events of the search branches.
+    private final Logger logger = (Logger) LoggerFactory.getLogger(
+            SearchService.class.getPackageName());
     private final Level levelBefore = logger.getLevel();
 
     @BeforeEach

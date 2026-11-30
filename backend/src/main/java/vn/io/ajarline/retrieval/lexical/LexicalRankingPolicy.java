@@ -19,20 +19,20 @@ public final class LexicalRankingPolicy {
     private static final int NO_EXACT = Integer.MAX_VALUE;
 
     private static final Comparator<RetrievalCandidate> ORDER = Comparator
-            .comparingDouble((RetrievalCandidate candidate) -> candidate.evidence().quality())
+            .comparingDouble((RetrievalCandidate candidate) -> candidate.lexical().quality())
             .reversed()
             .thenComparing(
-                    candidate -> candidate.evidence().originalUnits().size(),
+                    candidate -> candidate.lexical().originalUnits().size(),
                     Comparator.reverseOrder())
-            .thenComparingInt(candidate -> bestExactTier(candidate.evidence()))
+            .thenComparingInt(candidate -> bestExactTier(candidate.lexical()))
             .thenComparing(
-                    candidate -> candidate.evidence().phraseMatched(),
+                    candidate -> candidate.lexical().phraseMatched(),
                     Comparator.reverseOrder())
             .thenComparing(
-                    candidate -> candidate.evidence().bestField(),
+                    candidate -> candidate.lexical().bestField(),
                     Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(
-                    candidate -> candidate.evidence().ftsRank(),
+                    candidate -> candidate.lexical().ftsRank(),
                     Comparator.reverseOrder())
             // The last key makes the order the same for the same data.
             .thenComparing(RetrievalCandidate::contentId);

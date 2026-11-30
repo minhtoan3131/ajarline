@@ -36,9 +36,9 @@ class LexicalEvidenceAggregatorTest {
 
         assertThat(result).extracting(RetrievalCandidate::contentId)
                 .containsExactly(FIRST, SECOND);
-        assertThat(result.getFirst().evidence().matchedUnits()).containsExactly(0);
-        assertThat(result.getLast().evidence().matchedUnits()).containsExactly(1);
-        assertThat(result.getLast().evidence().bestField()).isNull();
+        assertThat(result.getFirst().lexical().matchedUnits()).containsExactly(0);
+        assertThat(result.getLast().lexical().matchedUnits()).containsExactly(1);
+        assertThat(result.getLast().lexical().bestField()).isNull();
     }
 
     @Test
@@ -104,14 +104,14 @@ class LexicalEvidenceAggregatorTest {
                 aggregator.aggregate(2, fts.reversed(), exact.reversed());
 
         assertThat(reversed).isEqualTo(result);
-        assertThat(result.getFirst().evidence().bestField()).isEqualTo(LexicalField.B);
-        assertThat(result.getFirst().evidence().ftsRank()).isCloseTo(0.4, within(1e-9));
+        assertThat(result.getFirst().lexical().bestField()).isEqualTo(LexicalField.B);
+        assertThat(result.getFirst().lexical().ftsRank()).isCloseTo(0.4, within(1e-9));
     }
 
     private LexicalEvidence onlyEvidence(
             int totalUnits, List<FtsHit> fts, List<ExactHit> exact) {
         List<RetrievalCandidate> result = aggregator.aggregate(totalUnits, fts, exact);
         assertThat(result).hasSize(1);
-        return result.getFirst().evidence();
+        return result.getFirst().lexical();
     }
 }

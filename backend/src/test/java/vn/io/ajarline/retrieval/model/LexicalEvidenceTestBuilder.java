@@ -60,7 +60,7 @@ public final class LexicalEvidenceTestBuilder {
     }
 
     public RetrievalCandidate candidate(UUID contentId) {
-        return new RetrievalCandidate(contentId, new LexicalEvidence(
+        return RetrievalCandidate.lexical(contentId, new LexicalEvidence(
                 firstUnits(matched),
                 firstUnits(original),
                 total,

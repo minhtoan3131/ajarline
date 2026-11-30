@@ -41,7 +41,7 @@ public final class RelevanceGate {
     }
 
     private GateDecision decide(RetrievalCandidate candidate) {
-        LexicalEvidence evidence = candidate.evidence();
+        LexicalEvidence evidence = candidate.lexical();
         Set<GateDecision.Route> routes = EnumSet.noneOf(GateDecision.Route.class);
         if (evidence.exactHits().stream().anyMatch(this::isStrong)) {
             routes.add(GateDecision.Route.STRONG_EXACT);

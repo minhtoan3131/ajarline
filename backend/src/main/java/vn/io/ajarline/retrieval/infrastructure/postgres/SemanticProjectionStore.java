@@ -15,7 +15,6 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -84,7 +83,7 @@ public class SemanticProjectionStore {
                                     passage.headingPath().toArray(String[]::new))
                             .addValue("passageText", passage.text())
                             .addValue("tokenCount", passage.tokenCount())
-                            .addValue("embedding", vectorLiteralOf(embeddings.get(index)))
+                            .addValue("embedding", PgVector.literalOf(embeddings.get(index)))
                             .addValue("embeddingModel", model.modelId())
                             .addValue("embeddingRevision", model.revision())
                             .addValue("createdAt", time);
@@ -134,14 +133,5 @@ public class SemanticProjectionStore {
                 .param("sourceRevision", sourceRevision)
                 .param("now", now.atOffset(ZoneOffset.UTC))
                 .update();
-    }
-
-    // pgvector reads a vector from text such as [0.1,0.2].
-    private static String vectorLiteralOf(Embedding embedding) {
-        StringJoiner numbers = new StringJoiner(",", "[", "]");
-        for (float value : embedding.values()) {
-            numbers.add(Float.toString(value));
-        }
-        return numbers.toString();
     }
 }
