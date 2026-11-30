@@ -80,7 +80,7 @@ class LexicalActivationIT {
         assertThat(entityOf(ARTICLE_ID))
                 .containsEntry("result_type", "ARTICLE")
                 .containsEntry("source_revision", 1L)
-                .containsEntry("projection_version", 2)
+                .containsEntry("projection_version", 3)
                 .containsEntry("title_snapshot", "Đọc dữ liệu")
                 .containsEntry("semantic_state", "PENDING")
                 .containsEntry("freshness_at", null);
