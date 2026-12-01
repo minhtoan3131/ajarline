@@ -1,0 +1,4 @@
+version: m1-cand-rrf-k-2
+semanticSimilarityThreshold: 0.82
+combinedSemanticFloor: 0.80
+rrfK: 100

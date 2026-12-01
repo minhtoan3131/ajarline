@@ -1,0 +1,4 @@
+version: m1-cand-combined-threshold-2
+semanticSimilarityThreshold: 0.82
+combinedSemanticFloor: 0.80
+combinedThreshold: 0.7

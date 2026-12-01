@@ -1,0 +1,4 @@
+version: m1-cand-lexical-threshold-1
+semanticSimilarityThreshold: 0.82
+combinedSemanticFloor: 0.80
+lexicalQualityThreshold: 0.6

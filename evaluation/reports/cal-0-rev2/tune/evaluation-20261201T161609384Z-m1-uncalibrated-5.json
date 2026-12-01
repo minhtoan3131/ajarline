@@ -1,0 +1,3475 @@
+{
+  "byFamily" : [ {
+    "family" : "HARD_NEGATIVE",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 1
+    }
+  }, {
+    "family" : "HARD_NEGATIVE",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 11
+    }
+  }, {
+    "family" : "HARD_NEGATIVE",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 16
+    }
+  }, {
+    "family" : "HARD_NEGATIVE",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 16
+    }
+  }, {
+    "family" : "HARD_NEGATIVE",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 16
+    }
+  }, {
+    "family" : "HARD_NEGATIVE",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 16
+    }
+  }, {
+    "family" : "EXACT",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9566,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 1
+    }
+  }, {
+    "family" : "EXACT",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 28
+    }
+  }, {
+    "family" : "EXACT",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 35
+    }
+  }, {
+    "family" : "EXACT",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 35
+    }
+  }, {
+    "family" : "EXACT",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 35
+    }
+  }, {
+    "family" : "EXACT",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 35
+    }
+  }, {
+    "family" : "CODE_ONLY",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 0.5313,
+      "ndcg" : 0.4783,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.5,
+      "unjudged" : 9
+    }
+  }, {
+    "family" : "CODE_ONLY",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9566,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 15
+    }
+  }, {
+    "family" : "CODE_ONLY",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9566,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 34
+    }
+  }, {
+    "family" : "CODE_ONLY",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9795,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 33
+    }
+  }, {
+    "family" : "CODE_ONLY",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9795,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 33
+    }
+  }, {
+    "family" : "CODE_ONLY",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 4,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9795,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 33
+    }
+  }, {
+    "family" : "LEARNING",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 0.25,
+      "ndcg" : 0.1822,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.25,
+      "unjudged" : 5
+    }
+  }, {
+    "family" : "LEARNING",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 0.6,
+      "ndcg" : 0.4412,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.75,
+      "unjudged" : 12
+    }
+  }, {
+    "family" : "LEARNING",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 0.75,
+      "ndcg" : 0.7838,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 11
+    }
+  }, {
+    "family" : "LEARNING",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 0.375,
+      "ndcg" : 0.5548,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 11
+    }
+  }, {
+    "family" : "LEARNING",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 0.375,
+      "ndcg" : 0.5548,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 11
+    }
+  }, {
+    "family" : "LEARNING",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.862,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 12
+    }
+  }, {
+    "family" : "TIME_NEWS",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.3333,
+      "ndcg" : 0.3333,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.3333,
+      "unjudged" : 0
+    }
+  }, {
+    "family" : "TIME_NEWS",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9193,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 17
+    }
+  }, {
+    "family" : "TIME_NEWS",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8727,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 1,
+      "recall" : 1.0,
+      "unjudged" : 24
+    }
+  }, {
+    "family" : "TIME_NEWS",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8727,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 1,
+      "recall" : 1.0,
+      "unjudged" : 24
+    }
+  }, {
+    "family" : "TIME_NEWS",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8727,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 1,
+      "recall" : 1.0,
+      "unjudged" : 24
+    }
+  }, {
+    "family" : "TIME_NEWS",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.75,
+      "ndcg" : 0.7323,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 24
+    }
+  }, {
+    "family" : "VIET_ENGLISH",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 5,
+      "excluded" : 0,
+      "mrr" : 0.7,
+      "ndcg" : 0.3965,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.3333,
+      "unjudged" : 9
+    }
+  }, {
+    "family" : "VIET_ENGLISH",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 5,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9294,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 15
+    }
+  }, {
+    "family" : "VIET_ENGLISH",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 5,
+      "excluded" : 0,
+      "mrr" : 0.8,
+      "ndcg" : 0.6861,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.8,
+      "unjudged" : 31
+    }
+  }, {
+    "family" : "VIET_ENGLISH",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 5,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9338,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 30
+    }
+  }, {
+    "family" : "VIET_ENGLISH",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 5,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9338,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 30
+    }
+  }, {
+    "family" : "VIET_ENGLISH",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 5,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9338,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 30
+    }
+  }, {
+    "family" : "DIACRITICS",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.0,
+      "ndcg" : 0.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.0,
+      "unjudged" : 0
+    }
+  }, {
+    "family" : "DIACRITICS",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.8333,
+      "ndcg" : 0.7951,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 26
+    }
+  }, {
+    "family" : "DIACRITICS",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.8333,
+      "ndcg" : 0.7837,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.8333,
+      "unjudged" : 27
+    }
+  }, {
+    "family" : "DIACRITICS",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8521,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.8333,
+      "unjudged" : 27
+    }
+  }, {
+    "family" : "DIACRITICS",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8521,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.8333,
+      "unjudged" : 27
+    }
+  }, {
+    "family" : "DIACRITICS",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8521,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.8333,
+      "unjudged" : 27
+    }
+  }, {
+    "family" : "NATURAL",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.6667,
+      "ndcg" : 0.3269,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.1667,
+      "unjudged" : 0
+    }
+  }, {
+    "family" : "NATURAL",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.8333,
+      "ndcg" : 0.7314,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.6667,
+      "unjudged" : 20
+    }
+  }, {
+    "family" : "NATURAL",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8828,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 17
+    }
+  }, {
+    "family" : "NATURAL",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8212,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 18
+    }
+  }, {
+    "family" : "NATURAL",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8195,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 18
+    }
+  }, {
+    "family" : "NATURAL",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.8195,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 18
+    }
+  }, {
+    "family" : "FILTERED",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 0.8333,
+      "ndcg" : 0.8978,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 2
+    }
+  }, {
+    "family" : "FILTERED",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 7
+    }
+  }, {
+    "family" : "FILTERED",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 12
+    }
+  }, {
+    "family" : "FILTERED",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 12
+    }
+  }, {
+    "family" : "FILTERED",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 12
+    }
+  }, {
+    "family" : "FILTERED",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 3,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 12
+    }
+  }, {
+    "family" : "NO_RESULT",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : null,
+      "ndcg" : null,
+      "nonEmptyRate" : 0.0,
+      "orderingViolations" : 0,
+      "recall" : null,
+      "unjudged" : 0
+    }
+  }, {
+    "family" : "NO_RESULT",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : null,
+      "ndcg" : null,
+      "nonEmptyRate" : 0.5,
+      "orderingViolations" : 0,
+      "recall" : null,
+      "unjudged" : 3
+    }
+  }, {
+    "family" : "NO_RESULT",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : null,
+      "ndcg" : null,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 0,
+      "recall" : null,
+      "unjudged" : 20
+    }
+  }, {
+    "family" : "NO_RESULT",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : null,
+      "ndcg" : null,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 0,
+      "recall" : null,
+      "unjudged" : 20
+    }
+  }, {
+    "family" : "NO_RESULT",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : null,
+      "ndcg" : null,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 0,
+      "recall" : null,
+      "unjudged" : 20
+    }
+  }, {
+    "family" : "NO_RESULT",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : null,
+      "ndcg" : null,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 0,
+      "recall" : null,
+      "unjudged" : 20
+    }
+  }, {
+    "family" : "BROAD_SERIES",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 0.0,
+      "ndcg" : 0.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.0,
+      "unjudged" : 3
+    }
+  }, {
+    "family" : "BROAD_SERIES",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 0.0,
+      "ndcg" : 0.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.0,
+      "unjudged" : 10
+    }
+  }, {
+    "family" : "BROAD_SERIES",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 0.5,
+      "ndcg" : 0.3357,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 9
+    }
+  }, {
+    "family" : "BROAD_SERIES",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 0.1111,
+      "ndcg" : 0.1602,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 9
+    }
+  }, {
+    "family" : "BROAD_SERIES",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 0.1111,
+      "ndcg" : 0.1602,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 9
+    }
+  }, {
+    "family" : "BROAD_SERIES",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 0.1111,
+      "ndcg" : 0.1602,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 9
+    }
+  }, {
+    "family" : "MEDIUM_MODULE",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.2021,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 0.0,
+      "unjudged" : 0
+    }
+  }, {
+    "family" : "MEDIUM_MODULE",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.6824,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 5
+    }
+  }, {
+    "family" : "MEDIUM_MODULE",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.7699,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 5
+    }
+  }, {
+    "family" : "MEDIUM_MODULE",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.7699,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 5
+    }
+  }, {
+    "family" : "MEDIUM_MODULE",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.7699,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 5
+    }
+  }, {
+    "family" : "MEDIUM_MODULE",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 1,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.7699,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 5
+    }
+  }, {
+    "family" : "SPECIFIC_ARTICLE",
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 0.9131,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 1
+    }
+  }, {
+    "family" : "SPECIFIC_ARTICLE",
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 14
+    }
+  }, {
+    "family" : "SPECIFIC_ARTICLE",
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 0.75,
+      "ndcg" : 0.7974,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 17
+    }
+  }, {
+    "family" : "SPECIFIC_ARTICLE",
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 17
+    }
+  }, {
+    "family" : "SPECIFIC_ARTICLE",
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 17
+    }
+  }, {
+    "family" : "SPECIFIC_ARTICLE",
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 2,
+      "excluded" : 0,
+      "mrr" : 1.0,
+      "ndcg" : 1.0,
+      "nonEmptyRate" : null,
+      "orderingViolations" : 0,
+      "recall" : 1.0,
+      "unjudged" : 17
+    }
+  } ],
+  "cases" : [ {
+    "caseId" : "broad-series-maven",
+    "excluded" : false,
+    "family" : "BROAD_SERIES",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 3
+  }, {
+    "caseId" : "broad-series-maven",
+    "excluded" : false,
+    "family" : "BROAD_SERIES",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 10
+  }, {
+    "caseId" : "broad-series-maven",
+    "excluded" : false,
+    "family" : "BROAD_SERIES",
+    "mrr" : 0.5,
+    "ndcg" : 0.3357,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "broad-series-maven",
+    "excluded" : false,
+    "family" : "BROAD_SERIES",
+    "mrr" : 0.1111,
+    "ndcg" : 0.1602,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "broad-series-maven",
+    "excluded" : false,
+    "family" : "BROAD_SERIES",
+    "mrr" : 0.1111,
+    "ndcg" : 0.1602,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "broad-series-maven",
+    "excluded" : false,
+    "family" : "BROAD_SERIES",
+    "mrr" : 0.1111,
+    "ndcg" : 0.1602,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "code-dependency-tree",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "code-dependency-tree",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "code-dependency-tree",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 0.8262,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "code-dependency-tree",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 0.918,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-dependency-tree",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 0.918,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-dependency-tree",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 0.918,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-dtest",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 0.8262,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "code-dtest",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 0.8262,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "code-dtest",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-dtest",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-dtest",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-dtest",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-java-jar",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 0.125,
+    "ndcg" : 0.0869,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "code-java-jar",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-java-jar",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-java-jar",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-java-jar",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-java-jar",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "code-profiles-active",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "code-profiles-active",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "code-profiles-active",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "code-profiles-active",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "code-profiles-active",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "code-profiles-active",
+    "excluded" : false,
+    "family" : "CODE_ONLY",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-handshake",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "diacritics-handshake",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-handshake",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-handshake",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-handshake",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-handshake",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-multi-module",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "diacritics-multi-module",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 0.5,
+    "ndcg" : 0.6309,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-multi-module",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-multi-module",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-multi-module",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-multi-module",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-testing",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "diacritics-testing",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 0.7545,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "diacritics-testing",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 0.5,
+    "ndcg" : 0.351,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-testing",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 0.5563,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-testing",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 0.5563,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 9
+  }, {
+    "caseId" : "diacritics-testing",
+    "excluded" : false,
+    "family" : "DIACRITICS",
+    "mrr" : 1.0,
+    "ndcg" : 0.5563,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-dependency-analyzer",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 0.8262,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "exact-dependency-analyzer",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "exact-dependency-analyzer",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "exact-dependency-analyzer",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "exact-dependency-analyzer",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "exact-dependency-analyzer",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "exact-effective-pom",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "exact-effective-pom",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-effective-pom",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-effective-pom",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-effective-pom",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-effective-pom",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-gradle-version-catalog",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "exact-gradle-version-catalog",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "exact-gradle-version-catalog",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-gradle-version-catalog",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-gradle-version-catalog",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-gradle-version-catalog",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-maven-helper",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "exact-maven-helper",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-maven-helper",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-maven-helper",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-maven-helper",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "exact-maven-helper",
+    "excluded" : false,
+    "family" : "EXACT",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "filtered-article-gradle",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 0.5,
+    "ndcg" : 0.6934,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "filtered-article-gradle",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "filtered-article-gradle",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-article-gradle",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-article-gradle",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-article-gradle",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-module-profile",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "filtered-module-profile",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-module-profile",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-module-profile",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-module-profile",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-module-profile",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "filtered-news-maven",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "filtered-news-maven",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "filtered-news-maven",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "filtered-news-maven",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "filtered-news-maven",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "filtered-news-maven",
+    "excluded" : false,
+    "family" : "FILTERED",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "hard-negative-custom-plugin",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "hard-negative-custom-plugin",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "hard-negative-custom-plugin",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "hard-negative-custom-plugin",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "hard-negative-custom-plugin",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "hard-negative-custom-plugin",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "hard-negative-gradle-dependency",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "hard-negative-gradle-dependency",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "hard-negative-gradle-dependency",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "hard-negative-gradle-dependency",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "hard-negative-gradle-dependency",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "hard-negative-gradle-dependency",
+    "excluded" : false,
+    "family" : "HARD_NEGATIVE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "learning-maven-from-start",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.5,
+    "ndcg" : 0.3644,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 3
+  }, {
+    "caseId" : "learning-maven-from-start",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 1.0,
+    "ndcg" : 0.4278,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 6
+  }, {
+    "caseId" : "learning-maven-from-start",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.5,
+    "ndcg" : 0.6789,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "learning-maven-from-start",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.5,
+    "ndcg" : 0.5816,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "learning-maven-from-start",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.5,
+    "ndcg" : 0.5816,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "learning-maven-from-start",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 1.0,
+    "ndcg" : 0.798,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "learning-websocket",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "learning-websocket",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.2,
+    "ndcg" : 0.4546,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "learning-websocket",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 1.0,
+    "ndcg" : 0.8888,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "learning-websocket",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.25,
+    "ndcg" : 0.528,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "learning-websocket",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 0.25,
+    "ndcg" : 0.528,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "learning-websocket",
+    "excluded" : false,
+    "family" : "LEARNING",
+    "mrr" : 1.0,
+    "ndcg" : 0.926,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "medium-module-archetype",
+    "excluded" : false,
+    "family" : "MEDIUM_MODULE",
+    "mrr" : 1.0,
+    "ndcg" : 0.2021,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "medium-module-archetype",
+    "excluded" : false,
+    "family" : "MEDIUM_MODULE",
+    "mrr" : 1.0,
+    "ndcg" : 0.6824,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "medium-module-archetype",
+    "excluded" : false,
+    "family" : "MEDIUM_MODULE",
+    "mrr" : 1.0,
+    "ndcg" : 0.7699,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "medium-module-archetype",
+    "excluded" : false,
+    "family" : "MEDIUM_MODULE",
+    "mrr" : 1.0,
+    "ndcg" : 0.7699,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "medium-module-archetype",
+    "excluded" : false,
+    "family" : "MEDIUM_MODULE",
+    "mrr" : 1.0,
+    "ndcg" : 0.7699,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "medium-module-archetype",
+    "excluded" : false,
+    "family" : "MEDIUM_MODULE",
+    "mrr" : 1.0,
+    "ndcg" : 0.7699,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "natural-config-per-environment",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.6733,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 0
+  }, {
+    "caseId" : "natural-config-per-environment",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.9514,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "natural-config-per-environment",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.9514,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "natural-config-per-environment",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "natural-config-per-environment",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "natural-config-per-environment",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "natural-shared-version",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.3075,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "natural-shared-version",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 0.5,
+    "ndcg" : 0.259,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "natural-shared-version",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.9816,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 4
+  }, {
+    "caseId" : "natural-shared-version",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.6664,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "natural-shared-version",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.6664,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "natural-shared-version",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.6664,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "natural-why-websocket",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "natural-why-websocket",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.9837,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "natural-why-websocket",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.7155,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "natural-why-websocket",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.7971,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "natural-why-websocket",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.792,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "natural-why-websocket",
+    "excluded" : false,
+    "family" : "NATURAL",
+    "mrr" : 1.0,
+    "ndcg" : 0.792,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "news-latest-gradle",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "news-latest-gradle",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "news-latest-gradle",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.7967,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "news-latest-gradle",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.7967,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "news-latest-gradle",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.7967,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "news-latest-gradle",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.9448,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "news-latest-jdk",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "news-latest-jdk",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.7579,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "news-latest-jdk",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.8213,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "news-latest-jdk",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.8213,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "news-latest-jdk",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.8213,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "news-latest-jdk",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 0.8213,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "news-spring-boot",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "news-spring-boot",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 2
+  }, {
+    "caseId" : "news-spring-boot",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "news-spring-boot",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "news-spring-boot",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "news-spring-boot",
+    "excluded" : false,
+    "family" : "TIME_NEWS",
+    "mrr" : 0.25,
+    "ndcg" : 0.4307,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "no-result-kubernetes",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : false,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 0
+  }, {
+    "caseId" : "no-result-kubernetes",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : false,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 0
+  }, {
+    "caseId" : "no-result-kubernetes",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "no-result-kubernetes",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "no-result-kubernetes",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "no-result-kubernetes",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "no-result-vue-composition",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : false,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 0
+  }, {
+    "caseId" : "no-result-vue-composition",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 3
+  }, {
+    "caseId" : "no-result-vue-composition",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "no-result-vue-composition",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "no-result-vue-composition",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "no-result-vue-composition",
+    "excluded" : false,
+    "family" : "NO_RESULT",
+    "mrr" : null,
+    "ndcg" : null,
+    "nonEmptyOnNoResult" : true,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : null,
+    "unjudged" : 10
+  }, {
+    "caseId" : "specific-article-custom-archetype",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "specific-article-custom-archetype",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "specific-article-custom-archetype",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 0.5,
+    "ndcg" : 0.6309,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "specific-article-custom-archetype",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "specific-article-custom-archetype",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "specific-article-custom-archetype",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "specific-article-tcp-mtu",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 0.8262,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "specific-article-tcp-mtu",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 5
+  }, {
+    "caseId" : "specific-article-tcp-mtu",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 0.9639,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "specific-article-tcp-mtu",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "specific-article-tcp-mtu",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "specific-article-tcp-mtu",
+    "excluded" : false,
+    "family" : "SPECIFIC_ARTICLE",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "viet-english-archetype",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.7171,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.6667,
+    "unjudged" : 0
+  }, {
+    "caseId" : "viet-english-archetype",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9469,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-archetype",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 0.5,
+    "ndcg" : 0.7101,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-archetype",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9503,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-archetype",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9503,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-archetype",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9503,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-bom",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.5563,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 0
+  }, {
+    "caseId" : "viet-english-bom",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "viet-english-bom",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.649,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 3
+  }, {
+    "caseId" : "viet-english-bom",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9514,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 3
+  }, {
+    "caseId" : "viet-english-bom",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9514,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 3
+  }, {
+    "caseId" : "viet-english-bom",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9514,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 3
+  }, {
+    "caseId" : "viet-english-dependency",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 0.5,
+    "ndcg" : 0.1527,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 9
+  }, {
+    "caseId" : "viet-english-dependency",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.7003,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "viet-english-dependency",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.9236,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "viet-english-dependency",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.879,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "viet-english-dependency",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.879,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "viet-english-dependency",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.879,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 8
+  }, {
+    "caseId" : "viet-english-keep-alive",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.5563,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 0
+  }, {
+    "caseId" : "viet-english-keep-alive",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 1
+  }, {
+    "caseId" : "viet-english-keep-alive",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.5563,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 0.5,
+    "unjudged" : 9
+  }, {
+    "caseId" : "viet-english-keep-alive",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.8885,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "viet-english-keep-alive",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.8885,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "viet-english-keep-alive",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 0.8885,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 7
+  }, {
+    "caseId" : "viet-english-post-quantum",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 0.0,
+    "ndcg" : 0.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S0",
+    "reason" : null,
+    "recall" : 0.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "viet-english-post-quantum",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S1",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 0
+  }, {
+    "caseId" : "viet-english-post-quantum",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 0.5,
+    "ndcg" : 0.5912,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S2",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-post-quantum",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S3",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-post-quantum",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S4",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  }, {
+    "caseId" : "viet-english-post-quantum",
+    "excluded" : false,
+    "family" : "VIET_ENGLISH",
+    "mrr" : 1.0,
+    "ndcg" : 1.0,
+    "nonEmptyOnNoResult" : null,
+    "policy" : "S5",
+    "reason" : null,
+    "recall" : 1.0,
+    "unjudged" : 6
+  } ],
+  "degradedCases" : [ ],
+  "input" : {
+    "caseCount" : 35,
+    "configChanges" : [ ],
+    "configVersion" : "m1-uncalibrated-5",
+    "corpusChecksum" : "abc6cfe272e9d14830fd36a2d4e001bb0db9a453e84f91f303beda67acfe0fc2",
+    "datasetRevision" : 2,
+    "entities" : 72,
+    "modelRevision" : "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "policies" : [ "S0", "S1", "S2", "S3", "S4", "S5" ],
+    "publicItems" : 72,
+    "semanticReady" : 72,
+    "sourceCommit" : "b2ef52d58c68068cee69355b04f408043f78a1e6",
+    "split" : "TUNE",
+    "vocabularyVersion" : 13
+  },
+  "orderingViolations" : [ {
+    "after" : "fa0291a6-6b58-4a3a-ad4e-6625ffdef2d8",
+    "before" : "40416876-5a9c-4af2-a06c-8e06dab69dee",
+    "caseId" : "news-latest-gradle",
+    "policy" : "S2"
+  }, {
+    "after" : "fa0291a6-6b58-4a3a-ad4e-6625ffdef2d8",
+    "before" : "40416876-5a9c-4af2-a06c-8e06dab69dee",
+    "caseId" : "news-latest-gradle",
+    "policy" : "S3"
+  }, {
+    "after" : "fa0291a6-6b58-4a3a-ad4e-6625ffdef2d8",
+    "before" : "40416876-5a9c-4af2-a06c-8e06dab69dee",
+    "caseId" : "news-latest-gradle",
+    "policy" : "S4"
+  } ],
+  "overall" : [ {
+    "policy" : "S0",
+    "summary" : {
+      "cases" : 35,
+      "excluded" : 0,
+      "mrr" : 0.625,
+      "ndcg" : 0.5087,
+      "nonEmptyRate" : 0.0,
+      "orderingViolations" : 0,
+      "recall" : 0.5051,
+      "unjudged" : 31
+    }
+  }, {
+    "policy" : "S1",
+    "summary" : {
+      "cases" : 35,
+      "excluded" : 0,
+      "mrr" : 0.9152,
+      "ndcg" : 0.8599,
+      "nonEmptyRate" : 0.5,
+      "orderingViolations" : 0,
+      "recall" : 0.9242,
+      "unjudged" : 183
+    }
+  }, {
+    "policy" : "S2",
+    "summary" : {
+      "cases" : 35,
+      "excluded" : 0,
+      "mrr" : 0.9091,
+      "ndcg" : 0.8528,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 1,
+      "recall" : 0.9545,
+      "unjudged" : 258
+    }
+  }, {
+    "policy" : "S3",
+    "summary" : {
+      "cases" : 35,
+      "excluded" : 0,
+      "mrr" : 0.9352,
+      "ndcg" : 0.8868,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 1,
+      "recall" : 0.9848,
+      "unjudged" : 257
+    }
+  }, {
+    "policy" : "S4",
+    "summary" : {
+      "cases" : 35,
+      "excluded" : 0,
+      "mrr" : 0.9352,
+      "ndcg" : 0.8867,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 1,
+      "recall" : 0.9848,
+      "unjudged" : 257
+    }
+  }, {
+    "policy" : "S5",
+    "summary" : {
+      "cases" : 35,
+      "excluded" : 0,
+      "mrr" : 0.9503,
+      "ndcg" : 0.8925,
+      "nonEmptyRate" : 1.0,
+      "orderingViolations" : 0,
+      "recall" : 0.9848,
+      "unjudged" : 258
+    }
+  } ],
+  "repeatCheck" : "NOT_RUN",
+  "runInfo" : {
+    "latency" : [ {
+      "p50Millis" : 48.5775,
+      "p95Millis" : 184.2868,
+      "policy" : "S0",
+      "runs" : 35
+    }, {
+      "p50Millis" : 30.9418,
+      "p95Millis" : 184.5497,
+      "policy" : "S1",
+      "runs" : 35
+    }, {
+      "p50Millis" : 38.4111,
+      "p95Millis" : 173.1311,
+      "policy" : "S2",
+      "runs" : 35
+    }, {
+      "p50Millis" : 59.7147,
+      "p95Millis" : 201.0258,
+      "policy" : "S3",
+      "runs" : 35
+    }, {
+      "p50Millis" : 57.5319,
+      "p95Millis" : 162.4195,
+      "policy" : "S4",
+      "runs" : 35
+    }, {
+      "p50Millis" : 58.3545,
+      "p95Millis" : 166.4837,
+      "policy" : "S5",
+      "runs" : 35
+    } ],
+    "machine" : {
+      "architecture" : "aarch64",
+      "javaVersion" : "25.0.5",
+      "os" : "Mac OS X",
+      "processors" : 8
+    },
+    "runAt" : "2026-12-01T16:16:09.384Z"
+  },
+  "warnings" : [ ]
+}

@@ -1,0 +1,3 @@
+version: m1-cand-semantic-gate-1
+semanticSimilarityThreshold: 0.80
+combinedSemanticFloor: 0.78
