@@ -39,9 +39,10 @@ import java.util.function.Supplier;
  * <p>Policy S1 or S2 runs one branch. When it cannot run, the other branch runs once.
  * Policies S3, S4 and S5 run both branches and merge their ranked lists. S4 then ranks
  * the merged list again by exact matches. S5 also uses what the query asks for, and
- * reads the data of a signal only when the query has that signal. When one branch cannot
- * run, the list of the other one is used alone and is not ranked again. No branch runs
- * twice. A result of another policy than the requested one is marked as degraded.</p>
+ * reads the data of a signal only when the query has that signal. When that data cannot
+ * be read, S4 ranks the list instead. When one branch cannot run, the list of the other
+ * one is used alone and is not ranked again. No branch runs twice. A result of another
+ * policy than the requested one is marked as degraded.</p>
  *
  * <p>This class has no transaction. Each read has its own one. So a failed alias read
  * does not stop the search, and the last public check sees the newest state.</p>
@@ -177,34 +178,42 @@ public class SearchService {
         List<RetrievalCandidate> pool = merged.candidates();
         // An empty list has nothing to rank, so no ranking data is read.
         if (pool.isEmpty()) {
-            return merged.reranked(requestedPolicy, pool, null);
+            return merged.reranked(requestedPolicy, pool, null, null);
         }
-        RankingContext context = requestedPolicy == SearchPolicy.S5
-                ? readRankingContext(request, analysis, pool)
-                : RankingContext.forS4(analysis.signals());
+        SearchPolicy rankedPolicy = requestedPolicy;
+        String fallbackReason = null;
+        RankingContext context = RankingContext.forS4(analysis.signals());
+        if (requestedPolicy == SearchPolicy.S5) {
+            try {
+                context = readRankingContext(analysis, pool);
+            } catch (DataAccessException | TransactionException failure) {
+                // Without the data, no rule of S5 can run. S4 needs no data.
+                rankedPolicy = SearchPolicy.S4;
+                fallbackReason = failure.getClass().getSimpleName();
+                logRankingFallback(request, fallbackReason, failure);
+            }
+        }
         // A failure of a rule is a bug, so it is not caught.
         return merged.reranked(
-                requestedPolicy,
-                reranker.rerank(pool, rulesOf(requestedPolicy), context),
-                context.now());
+                rankedPolicy,
+                reranker.rerank(pool, rulesOf(rankedPolicy), context),
+                context.now(),
+                fallbackReason);
     }
 
-    // Data is read only for the signals that this query has.
+    // Data is read only for the signals that this query has. A failed read stops the
+    // reading, so the caller can drop every rule of S5 at once.
     private RankingContext readRankingContext(
-            SearchRequest request,
-            QueryAnalysis analysis,
-            List<RetrievalCandidate> pool) {
+            QueryAnalysis analysis, List<RetrievalCandidate> pool) {
         List<UUID> ids = pool.stream().map(RetrievalCandidate::contentId).toList();
         Map<UUID, LearningPosition> positions =
                 analysis.hasSignal(QuerySignal.Type.LEARNING)
-                        ? readData(request, "positions",
-                                () -> rankingFacts.positionsOf(ids))
+                        ? rankingFacts.positionsOf(ids)
                         : Map.of();
         Map<UUID, Instant> freshness = Map.of();
         Instant now = null;
         if (analysis.hasSignal(QuerySignal.Type.TIME)) {
-            freshness = readData(request, "freshness",
-                    () -> rankingFacts.freshnessOf(ids));
+            freshness = rankingFacts.freshnessOf(ids);
             // Read one time, so every age is measured from the same moment.
             now = clock.instant();
         }
@@ -297,6 +306,13 @@ public class SearchService {
             log.warn("Search is degraded. requestId={} failedPolicy={} reason={}",
                     request.requestId(), failedPolicy, failure.reason(), failure);
         }
+    }
+
+    private static void logRankingFallback(
+            SearchRequest request, String reason, RuntimeException failure) {
+        // A failed read is not reported at startup, so each run logs it.
+        log.warn("Search is degraded. requestId={} failedPolicy={} reason={}",
+                request.requestId(), SearchPolicy.S5, reason, failure);
     }
 
     private static RetrievalUnavailableException noBranchLeft(
@@ -427,9 +443,10 @@ public class SearchService {
         CandidateRun reranked(
                 SearchPolicy rankedPolicy,
                 List<RetrievalCandidate> ranked,
-                Instant now) {
+                Instant now,
+                String reason) {
             return new CandidateRun(
-                    rankedPolicy, lexical, semantic, ranked, fallbackReason, now);
+                    rankedPolicy, lexical, semantic, ranked, reason, now);
         }
     }
 }

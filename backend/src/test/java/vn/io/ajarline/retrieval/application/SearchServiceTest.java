@@ -5,6 +5,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.read.ListAppender;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,7 @@ import vn.io.ajarline.retrieval.model.FusionRank;
 import vn.io.ajarline.retrieval.model.GateDecision;
 import vn.io.ajarline.retrieval.model.LexicalField;
 import vn.io.ajarline.retrieval.model.LexicalHitFixture;
+import vn.io.ajarline.retrieval.model.RankingRuleName;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.model.SearchPolicy;
@@ -751,13 +753,81 @@ class SearchServiceTest {
 
     @ParameterizedTest
     @MethodSource("dataFailures")
-    void search_ShouldBeUnavailable_WhenRankingDataCannotBeRead(RuntimeException failure) {
-        semanticBranchFinds(near(STRONG, 1));
+    void search_ShouldRankLikeS4_WhenPositionsCannotBeRead(RuntimeException failure) {
+        semanticBranchFinds();
+        doAnswer(invocation -> hitsWithExactMatches(invocation.getArgument(0)))
+                .when(candidates).find(any(), any());
         doThrow(failure).when(rankingFacts).positionsOf(any());
+        List<Tuple> rankedByS4 =
+                rankedOf(search.search(request("học alpha mới nhất"), SearchPolicy.S4));
 
-        assertThatThrownBy(() -> search.search(request("học alpha"), SearchPolicy.S5))
-                .isInstanceOf(RetrievalUnavailableException.class)
-                .hasCause(failure);
+        SearchOutcome outcome =
+                search.search(request("học alpha mới nhất"), SearchPolicy.S5);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S5");
+        assertThat(outcome.trace().policy()).isEqualTo("S4");
+        assertThat(outcome.trace().fallbackReason())
+                .isEqualTo(failure.getClass().getSimpleName());
+        assertThat(outcome.trace().rerankNow()).isNull();
+        assertThat(rankedOf(outcome)).isNotEmpty().isEqualTo(rankedByS4);
+        assertThat(ruleNamesOf(outcome)).containsOnly(RankingRuleName.EXACT_EVIDENCE);
+        verify(rankingFacts).positionsOf(any());
+        verify(rankingFacts, never()).freshnessOf(any());
+    }
+
+    @ParameterizedTest
+    @MethodSource("dataFailures")
+    void search_ShouldDropEveryRuleOfS5_WhenFreshnessCannotBeRead(RuntimeException failure) {
+        semanticBranchFinds();
+        doAnswer(invocation -> hitsWithExactMatches(invocation.getArgument(0)))
+                .when(candidates).find(any(), any());
+        doReturn(Map.of(WEAK, new LearningPosition(LearningPosition.Level.SERIES, null)))
+                .when(rankingFacts).positionsOf(any());
+        doThrow(failure).when(rankingFacts).freshnessOf(any());
+        List<Tuple> rankedByS4 =
+                rankedOf(search.search(request("học alpha mới nhất"), SearchPolicy.S4));
+
+        SearchOutcome outcome =
+                search.search(request("học alpha mới nhất"), SearchPolicy.S5);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().policy()).isEqualTo("S4");
+        assertThat(outcome.trace().fallbackReason())
+                .isEqualTo(failure.getClass().getSimpleName());
+        assertThat(outcome.trace().rerankNow()).isNull();
+        assertThat(rankedOf(outcome)).isNotEmpty().isEqualTo(rankedByS4);
+        assertThat(ruleNamesOf(outcome)).containsOnly(RankingRuleName.EXACT_EVIDENCE);
+        verify(rankingFacts).positionsOf(any());
+        verify(rankingFacts).freshnessOf(any());
+    }
+
+    @Test
+    void search_ShouldWarnOnce_WhenRankingDataCannotBeRead() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        semanticBranchFinds(near(STRONG, 1));
+        doThrow(new DataAccessResourceFailureException("no database"))
+                .when(rankingFacts).positionsOf(any());
+
+        search.search(request("học alpha"), SearchPolicy.S5);
+
+        assertThat(log.list).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.WARN);
+            assertThat(event.getFormattedMessage()).contains(
+                    "requestId=a-request",
+                    "failedPolicy=S5",
+                    "reason=DataAccessResourceFailureException");
+        });
+    }
+
+    @Test
+    void search_ShouldKeepTheError_WhenFreshnessDataIsBroken() {
+        IllegalStateException bug = new IllegalStateException("broken freshness");
+        semanticBranchFinds(near(STRONG, 1));
+        doThrow(bug).when(rankingFacts).freshnessOf(any());
+
+        assertThatThrownBy(() -> search.search(request("alpha mới nhất"), SearchPolicy.S5))
+                .isSameAs(bug);
         verifyNoInteractions(assemblyService);
     }
 
@@ -795,6 +865,22 @@ class SearchServiceTest {
                 config,
                 new SearchProperties(defaultPolicy),
                 Clock.fixed(NOW, ZoneOffset.UTC));
+    }
+
+    private static List<Tuple> rankedOf(SearchOutcome outcome) {
+        return outcome.trace().decisions().stream()
+                .map(decision -> tuple(
+                        decision.candidate().contentId(),
+                        decision.passed(),
+                        decision.candidate().rerank()))
+                .toList();
+    }
+
+    private static List<RankingRuleName> ruleNamesOf(SearchOutcome outcome) {
+        return outcome.trace().decisions().stream()
+                .flatMap(decision -> decision.candidate().rerank().adjustments().stream())
+                .map(Adjustment::rule)
+                .toList();
     }
 
     private void semanticBranchFinds(RetrievalCandidate... found) {
