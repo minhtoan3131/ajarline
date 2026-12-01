@@ -1,0 +1,361 @@
+datasetRevision: 1
+corpusChecksum: "abc6cfe272e9d14830fd36a2d4e001bb0db9a453e84f91f303beda67acfe0fc2"
+cases:
+  - id: exact-effective-pom
+    query: "effective pom"
+    allowedResultTypes: [ARTICLE]
+    category: exact
+    judgments:
+      - {contentId: "3e69bef0-f1f7-42a1-a427-660398908943", relevance: HIGHLY_RELEVANT}  # article/hieu-sau-ve-cau-truc-du-an-voi-effective-pom
+  - id: exact-dependency-analyzer
+    query: "dependency analyzer"
+    allowedResultTypes: [ARTICLE]
+    category: exact
+    judgments:
+      - {contentId: "d2d946b6-9cab-4fe9-83ae-4b086b184230", relevance: HIGHLY_RELEVANT}  # article/phan-tich-va-truc-quan-hoa-dependency-voi-dependency
+      - {contentId: "39e8bc76-2233-4837-a081-2ff90fe2d7c1", relevance: ACCEPTABLE}  # article/phan-tich-va-quan-ly-dependency-transitive-dependencies-va
+  - id: exact-maven-helper
+    query: "Maven Helper plugin"
+    allowedResultTypes: [ARTICLE]
+    category: exact
+    judgments:
+      - {contentId: "155cecbc-99e5-4190-b257-1f409e351083", relevance: HIGHLY_RELEVANT}  # article/toi-uu-hoa-thao-tac-voi-plugin-maven-helper
+  - id: exact-rfc-6455
+    query: "RFC 6455"
+    allowedResultTypes: [ARTICLE]
+    category: exact
+    holdout: true
+    judgments:
+      - {contentId: "56be678e-a98e-4886-84d7-456c57aa1fbf", relevance: HIGHLY_RELEVANT}  # article/lich-su-va-tieu-chuan-hoa-websocket-tu-rfc-6455-en-liv
+      - {contentId: "b0a3b239-ade3-44da-a28c-257dc03efc51", relevance: ACCEPTABLE}  # article/giai-thich-ve-quy-trinh-va-trang-thai-cua-tai-lieu-rfc
+      - {contentId: "74d7d543-a0b5-42b8-950b-c587b35d7ab6", relevance: ACCEPTABLE}  # article/tong-quan-ve-websocket-va-lo-trinh-nam-vung-toan-dien
+  - id: exact-three-way-handshake
+    query: "three-way handshake"
+    allowedResultTypes: [ARTICLE]
+    category: exact
+    holdout: true
+    judgments:
+      - {contentId: "0446213b-ccd2-43d5-bbe0-9faf2ca99974", relevance: HIGHLY_RELEVANT}  # article/quy-trinh-bat-tay-ba-buoc-cua-tcp-three-way-handshake
+      - {contentId: "466597e1-6df1-4175-8681-cb4e370d7954", relevance: ACCEPTABLE}  # article/phan-tich-goi-tin-voi-wireshark-bang-chung-ve-ket-noi
+  - id: exact-gradle-version-catalog
+    query: "Gradle version catalog"
+    allowedResultTypes: [ARTICLE]
+    category: exact
+    judgments:
+      - {contentId: "a09b12d6-64ca-44a6-80cc-6b053380d295", relevance: HIGHLY_RELEVANT}  # article/gradle-version-catalog-platform
+  - id: code-dependency-tree
+    query: "mvn dependency:tree"
+    allowedResultTypes: [ARTICLE]
+    category: code-only
+    judgments:
+      - {contentId: "39e8bc76-2233-4837-a081-2ff90fe2d7c1", relevance: HIGHLY_RELEVANT}  # article/phan-tich-va-quan-ly-dependency-transitive-dependencies-va
+      - {contentId: "d2d946b6-9cab-4fe9-83ae-4b086b184230", relevance: ACCEPTABLE}  # article/phan-tich-va-truc-quan-hoa-dependency-voi-dependency
+  - id: code-java-jar
+    query: "java -jar"
+    allowedResultTypes: [ARTICLE]
+    category: code-only
+    judgments:
+      - {contentId: "9d837211-090c-4e9f-b132-35951ef7071f", relevance: HIGHLY_RELEVANT}  # article/spring-boot-executable-jar-java-jar
+      - {contentId: "5e11407e-18b3-4808-983f-5a3d8e9f0847", relevance: ACCEPTABLE}  # article/javac-jar-khong-dung-build-tool
+  - id: code-optional-of-nullable
+    query: "Optional.ofNullable"
+    allowedResultTypes: [ARTICLE]
+    category: code-only
+    holdout: true
+    judgments:
+      - {contentId: "a0bba3e7-19bf-4b9b-bf4c-cbaaaf581869", relevance: HIGHLY_RELEVANT}  # article/java-optional-khi-nao-nen-dung
+  - id: code-dtest
+    query: "-Dtest"
+    allowedResultTypes: [ARTICLE]
+    category: code-only
+    judgments:
+      - {contentId: "ded0b33d-9159-485f-b046-f404aabd223a", relevance: HIGHLY_RELEVANT}  # article/huong-dan-nang-cao-ve-maven-test-thuc-thi-va-loc-test-case
+      - {contentId: "3a6bb0a1-8c25-4a86-8d9a-88bf6d965014", relevance: ACCEPTABLE}  # article/tu-dong-hoa-kiem-thu-voi-maven-va-junit-5
+  - id: code-profiles-active
+    query: "spring.profiles.active"
+    allowedResultTypes: [ARTICLE]
+    category: code-only
+    judgments:
+      - {contentId: "4426da9c-b194-48ca-91c5-e82f8401f265", relevance: HIGHLY_RELEVANT}  # article/spring-boot-profiles-runtime-configuration
+  - id: learning-maven-from-start
+    query: "học Maven từ đầu"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE]
+    category: learning
+    judgments:
+      - {contentId: "402e9230-a376-431f-ad20-5afcea3f98bc", relevance: HIGHLY_RELEVANT}  # series/apache-maven
+      - {contentId: "9e2b8ea7-b093-4fd9-a243-63d6ee9f2a2e", relevance: HIGHLY_RELEVANT}  # module/introduction
+      - {contentId: "703cf717-4c64-412a-ba0d-7798af3864c8", relevance: ACCEPTABLE}  # article/gioi-thieu-apache-maven-giai-phap-quan-ly-du-an-va
+      - {contentId: "69c3ab2f-387b-4c35-9b57-06133e363f5d", relevance: ACCEPTABLE}  # article/thiet-lap-moi-truong-phat-trien-va-khoi-tao-du-an-maven-co
+  - id: learning-websocket
+    query: "học WebSocket"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE]
+    category: learning
+    judgments:
+      - {contentId: "0f0c0d19-edb9-45de-872e-8c0b1afcdd0d", relevance: HIGHLY_RELEVANT}  # series/websocket-networking
+      - {contentId: "74d7d543-a0b5-42b8-950b-c587b35d7ab6", relevance: HIGHLY_RELEVANT}  # article/tong-quan-ve-websocket-va-lo-trinh-nam-vung-toan-dien
+      - {contentId: "29020f9e-2606-4c6c-8700-b31346883865", relevance: ACCEPTABLE}  # article/giao-thuc-websocket-co-che-hoat-ong-va-giao-tiep-hai-c
+      - {contentId: "d4bdb59d-c614-49d9-a893-51799b767e5f", relevance: ACCEPTABLE}  # module/giao-thuc-websocket-va-chuan-hoa
+  - id: learning-maven-profile
+    query: "cách dùng Maven profile"
+    allowedResultTypes: [ARTICLE, MODULE]
+    category: learning
+    holdout: true
+    judgments:
+      - {contentId: "844f75f8-5257-4939-a5be-6f226008d1ea", relevance: HIGHLY_RELEVANT}  # module/maven-profile
+      - {contentId: "47ac6ce6-8991-4d6d-b002-3c855d61e015", relevance: ACCEPTABLE}  # article/maven-profile-co-che-kich-hoat-tu-dong-activation
+      - {contentId: "99bf8217-248c-490a-babc-62154ff2e31f", relevance: ACCEPTABLE}  # article/maven-profiles-tuy-bien-cau-hinh-build-cho-da-moi-truong
+      - {contentId: "b51ed2a6-a4a9-4690-8d2b-bea74791034b", relevance: ACCEPTABLE}  # article/maven-profiles-thuc-hanh-quan-ly-cau-hinh-database-da-moi
+  - id: news-latest-jdk
+    query: "bản JDK mới nhất"
+    allowedResultTypes: [NEWS]
+    category: time-news
+    judgments:
+      - {contentId: "bddcdbc3-a16c-4b12-8866-692a585f76dd", relevance: HIGHLY_RELEVANT}  # news/jdk-27-release
+      - {contentId: "8aeb76d6-7258-44fa-a407-e5d22202fb8f", relevance: ACCEPTABLE}  # news/jdk-25-0-5
+      - {contentId: "0c3c9160-f543-459c-9030-a2e252873e41", relevance: ACCEPTABLE}  # news/jdk-25-0-4
+    orderingConstraints:
+      - {before: "8aeb76d6-7258-44fa-a407-e5d22202fb8f", after: "0c3c9160-f543-459c-9030-a2e252873e41"}
+  - id: news-latest-gradle
+    query: "Gradle mới ra"
+    allowedResultTypes: [NEWS]
+    category: time-news
+    judgments:
+      - {contentId: "40416876-5a9c-4af2-a06c-8e06dab69dee", relevance: HIGHLY_RELEVANT}  # news/gradle-992
+      - {contentId: "fa0291a6-6b58-4a3a-ad4e-6625ffdef2d8", relevance: ACCEPTABLE}  # news/gradle-970
+    orderingConstraints:
+      - {before: "40416876-5a9c-4af2-a06c-8e06dab69dee", after: "fa0291a6-6b58-4a3a-ad4e-6625ffdef2d8"}
+  - id: news-pgvector
+    query: "pgvector cập nhật gần đây"
+    allowedResultTypes: [NEWS]
+    category: time-news
+    holdout: true
+    judgments:
+      - {contentId: "47446637-feb7-4e1a-85fc-33eb06fda343", relevance: HIGHLY_RELEVANT}  # news/pgvector-086
+      - {contentId: "2fb2ea5e-cf8c-43e1-ab5b-518aa92eec2c", relevance: HIGHLY_RELEVANT}  # news/pgvector-084
+    orderingConstraints:
+      - {before: "47446637-feb7-4e1a-85fc-33eb06fda343", after: "2fb2ea5e-cf8c-43e1-ab5b-518aa92eec2c"}
+  - id: news-spring-boot
+    query: "Spring Boot 4.1 có gì mới"
+    allowedResultTypes: [NEWS]
+    category: time-news
+    judgments:
+      - {contentId: "a4e15f10-ae15-4d4f-86d1-efad74ae76f2", relevance: HIGHLY_RELEVANT}  # news/spring-boot-410
+  - id: viet-english-dependency
+    query: "thư viện phụ thuộc"
+    allowedResultTypes: [ARTICLE]
+    category: viet-english
+    judgments:
+      - {contentId: "d1858860-812a-48b9-9e64-bba25d7341d6", relevance: HIGHLY_RELEVANT}  # article/quan-ly-dependency-va-cau-hinh-repository-trong-apache-maven
+      - {contentId: "39e8bc76-2233-4837-a081-2ff90fe2d7c1", relevance: ACCEPTABLE}  # article/phan-tich-va-quan-ly-dependency-transitive-dependencies-va
+      - {contentId: "bc66f33d-ad3b-405b-afdb-639341226a58", relevance: ACCEPTABLE}  # article/quan-ly-phien-ban-tap-trung-voi-dependency-management
+  - id: viet-english-archetype
+    query: "khung dự án mẫu"
+    allowedResultTypes: [ARTICLE, MODULE]
+    category: viet-english
+    judgments:
+      - {contentId: "ef974c44-54ea-4aaa-b613-5af7239abc60", relevance: HIGHLY_RELEVANT}  # article/khoi-tao-du-an-nhanh-chong-voi-maven-archetype
+      - {contentId: "36539096-58c7-47f8-88a7-71e949f88dc2", relevance: HIGHLY_RELEVANT}  # article/tu-tao-custom-maven-archetype-chuan-hoa-khung-du-an
+      - {contentId: "a0f788ce-cd69-4473-8eea-fd86d12a8474", relevance: HIGHLY_RELEVANT}  # module/maven-archetype
+      - {contentId: "83325d35-6d20-47da-a974-5500624b49a9", relevance: ACCEPTABLE}  # article/chien-luoc-khoi-tao-du-an-maven-archetype-va-thuc-te-hien
+  - id: viet-english-full-duplex
+    query: "hai chiều"
+    allowedResultTypes: [ARTICLE]
+    category: viet-english
+    holdout: true
+    judgments:
+      - {contentId: "29020f9e-2606-4c6c-8700-b31346883865", relevance: HIGHLY_RELEVANT}  # article/giao-thuc-websocket-co-che-hoat-ong-va-giao-tiep-hai-c
+      - {contentId: "84c3fb0f-90c4-4fbb-938d-91008be6e9da", relevance: HIGHLY_RELEVANT}  # article/gioi-han-cua-http-va-su-ra-oi-cua-websocket-tu-ajax-en
+      - {contentId: "74d7d543-a0b5-42b8-950b-c587b35d7ab6", relevance: ACCEPTABLE}  # article/tong-quan-ve-websocket-va-lo-trinh-nam-vung-toan-dien
+      - {contentId: "c6987f99-529a-43cb-a3ec-2d255900d39f", relevance: ACCEPTABLE}  # article/cac-ung-dung-thuc-te-cua-websocket-trong-cac-he-thong
+  - id: viet-english-post-quantum
+    query: "post-quantum"
+    allowedResultTypes: [NEWS]
+    category: viet-english
+    judgments:
+      - {contentId: "bddcdbc3-a16c-4b12-8866-692a585f76dd", relevance: HIGHLY_RELEVANT}  # news/jdk-27-release
+      - {contentId: "0c3c9160-f543-459c-9030-a2e252873e41", relevance: HIGHLY_RELEVANT}  # news/jdk-25-0-4
+  - id: viet-english-keep-alive
+    query: "keep-alive"
+    allowedResultTypes: [ARTICLE, MODULE]
+    category: viet-english
+    judgments:
+      - {contentId: "91d616d8-3594-478f-bde3-bdd9a92f59bf", relevance: HIGHLY_RELEVANT}  # article/mo-hinh-yeu-cau-phan-hoi-http-va-su-tien-hoa-cua-ket-n
+      - {contentId: "32558c11-1a7d-4ecb-a8fe-174f51cda2c9", relevance: HIGHLY_RELEVANT}  # module/http-va-ket-noi-ben-bi
+      - {contentId: "466597e1-6df1-4175-8681-cb4e370d7954", relevance: ACCEPTABLE}  # article/phan-tich-goi-tin-voi-wireshark-bang-chung-ve-ket-noi
+  - id: viet-english-bom
+    query: "bill of materials"
+    allowedResultTypes: [ARTICLE]
+    category: viet-english
+    judgments:
+      - {contentId: "0d7beeff-004e-4048-b553-53c9b16b0b48", relevance: HIGHLY_RELEVANT}  # article/quan-ly-dependency-nang-cao-co-che-import-scope-va-mo-hinh
+      - {contentId: "3ccf2fc2-ba82-47d9-9d79-f911ba01d06d", relevance: HIGHLY_RELEVANT}  # article/spring-boot-quan-ly-phien-ban-dependency
+      - {contentId: "a09b12d6-64ca-44a6-80cc-6b053380d295", relevance: ACCEPTABLE}  # article/gradle-version-catalog-platform
+  - id: diacritics-handshake
+    query: "bat tay ba buoc"
+    allowedResultTypes: [ARTICLE]
+    category: diacritics
+    judgments:
+      - {contentId: "0446213b-ccd2-43d5-bbe0-9faf2ca99974", relevance: HIGHLY_RELEVANT}  # article/quy-trinh-bat-tay-ba-buoc-cua-tcp-three-way-handshake
+  - id: diacritics-lifecycle
+    query: "vong doi maven"
+    allowedResultTypes: [ARTICLE]
+    category: diacritics
+    holdout: true
+    judgments:
+      - {contentId: "858c7cf4-9953-479c-b05a-52c371f5e177", relevance: HIGHLY_RELEVANT}  # article/vong-doi-lifecycle-va-cac-lenh-thuc-thi-goals-trong-apache
+  - id: diacritics-testing
+    query: "kiem thu tu dong"
+    allowedResultTypes: [ARTICLE, MODULE]
+    category: diacritics
+    judgments:
+      - {contentId: "3a6bb0a1-8c25-4a86-8d9a-88bf6d965014", relevance: HIGHLY_RELEVANT}  # article/tu-dong-hoa-kiem-thu-voi-maven-va-junit-5
+      - {contentId: "e0fb21d6-35bc-4320-b2b1-5f5676bc6b86", relevance: HIGHLY_RELEVANT}  # module/maven-automated-testing
+      - {contentId: "ded0b33d-9159-485f-b046-f404aabd223a", relevance: ACCEPTABLE}  # article/huong-dan-nang-cao-ve-maven-test-thuc-thi-va-loc-test-case
+  - id: diacritics-multi-module
+    query: "kien truc da module"
+    allowedResultTypes: [ARTICLE]
+    category: diacritics
+    judgments:
+      - {contentId: "6112ee80-066e-4f79-a78c-c0b019c7d4c3", relevance: HIGHLY_RELEVANT}  # article/kien-truc-da-module-multi-module-project-trong-maven
+  - id: natural-shared-version
+    query: "làm sao để mọi module dùng cùng một phiên bản thư viện"
+    allowedResultTypes: [ARTICLE]
+    category: natural
+    judgments:
+      - {contentId: "bc66f33d-ad3b-405b-afdb-639341226a58", relevance: HIGHLY_RELEVANT}  # article/quan-ly-phien-ban-tap-trung-voi-dependency-management
+      - {contentId: "0d7beeff-004e-4048-b553-53c9b16b0b48", relevance: ACCEPTABLE}  # article/quan-ly-dependency-nang-cao-co-che-import-scope-va-mo-hinh
+      - {contentId: "3ccf2fc2-ba82-47d9-9d79-f911ba01d06d", relevance: ACCEPTABLE}  # article/spring-boot-quan-ly-phien-ban-dependency
+      - {contentId: "6112ee80-066e-4f79-a78c-c0b019c7d4c3", relevance: ACCEPTABLE}  # article/kien-truc-da-module-multi-module-project-trong-maven
+  - id: natural-why-websocket
+    query: "tại sao WebSocket ra đời khi đã có HTTP"
+    allowedResultTypes: [ARTICLE]
+    category: natural
+    judgments:
+      - {contentId: "84c3fb0f-90c4-4fbb-938d-91008be6e9da", relevance: HIGHLY_RELEVANT}  # article/gioi-han-cua-http-va-su-ra-oi-cua-websocket-tu-ajax-en
+      - {contentId: "74d7d543-a0b5-42b8-950b-c587b35d7ab6", relevance: ACCEPTABLE}  # article/tong-quan-ve-websocket-va-lo-trinh-nam-vung-toan-dien
+      - {contentId: "91d616d8-3594-478f-bde3-bdd9a92f59bf", relevance: ACCEPTABLE}  # article/mo-hinh-yeu-cau-phan-hoi-http-va-su-tien-hoa-cua-ket-n
+  - id: natural-run-jar-no-maven
+    query: "chạy file jar mà không cần Maven"
+    allowedResultTypes: [ARTICLE]
+    category: natural
+    holdout: true
+    judgments:
+      - {contentId: "5e11407e-18b3-4808-983f-5a3d8e9f0847", relevance: HIGHLY_RELEVANT}  # article/javac-jar-khong-dung-build-tool
+      - {contentId: "9d837211-090c-4e9f-b132-35951ef7071f", relevance: ACCEPTABLE}  # article/spring-boot-executable-jar-java-jar
+  - id: natural-config-per-environment
+    query: "đổi cấu hình theo môi trường dev và prod"
+    allowedResultTypes: [ARTICLE]
+    category: natural
+    judgments:
+      - {contentId: "b51ed2a6-a4a9-4690-8d2b-bea74791034b", relevance: HIGHLY_RELEVANT}  # article/maven-profiles-thuc-hanh-quan-ly-cau-hinh-database-da-moi
+      - {contentId: "4426da9c-b194-48ca-91c5-e82f8401f265", relevance: HIGHLY_RELEVANT}  # article/spring-boot-profiles-runtime-configuration
+      - {contentId: "99bf8217-248c-490a-babc-62154ff2e31f", relevance: ACCEPTABLE}  # article/maven-profiles-tuy-bien-cau-hinh-build-cho-da-moi-truong
+  - id: filtered-news-maven
+    query: "Maven"
+    allowedResultTypes: [NEWS]
+    category: filtered
+    judgments:
+      - {contentId: "4e06d25d-cfa0-449f-a705-59ced28492fa", relevance: HIGHLY_RELEVANT}  # news/apache-maven-3101
+      - {contentId: "303447fa-6933-49f6-8b7c-c72b8fe6c6e5", relevance: HIGHLY_RELEVANT}  # news/maven-400-rc7
+  - id: filtered-series-websocket
+    query: "WebSocket"
+    allowedResultTypes: [SERIES]
+    category: filtered
+    holdout: true
+    judgments:
+      - {contentId: "0f0c0d19-edb9-45de-872e-8c0b1afcdd0d", relevance: HIGHLY_RELEVANT}  # series/websocket-networking
+  - id: filtered-article-gradle
+    query: "Gradle"
+    allowedResultTypes: [ARTICLE]
+    category: filtered
+    judgments:
+      - {contentId: "7442c43f-b9c1-46eb-b382-0804c179b908", relevance: HIGHLY_RELEVANT}  # article/gradle-chon-dung-configuration-dependency
+      - {contentId: "a09b12d6-64ca-44a6-80cc-6b053380d295", relevance: HIGHLY_RELEVANT}  # article/gradle-version-catalog-platform
+  - id: filtered-module-profile
+    query: "Maven profile"
+    allowedResultTypes: [MODULE]
+    category: filtered
+    judgments:
+      - {contentId: "844f75f8-5257-4939-a5be-6f226008d1ea", relevance: HIGHLY_RELEVANT}  # module/maven-profile
+  - id: hard-negative-gradle-dependency
+    query: "Gradle dependency configuration"
+    allowedResultTypes: [ARTICLE]
+    category: hard-negative
+    judgments:
+      - {contentId: "7442c43f-b9c1-46eb-b382-0804c179b908", relevance: HIGHLY_RELEVANT}  # article/gradle-chon-dung-configuration-dependency
+      - {contentId: "a09b12d6-64ca-44a6-80cc-6b053380d295", relevance: ACCEPTABLE}  # article/gradle-version-catalog-platform
+      - {contentId: "d1858860-812a-48b9-9e64-bba25d7341d6", relevance: IRRELEVANT}  # article/quan-ly-dependency-va-cau-hinh-repository-trong-apache-maven
+  - id: hard-negative-spring-profiles
+    query: "Spring Boot profiles"
+    allowedResultTypes: [ARTICLE]
+    category: hard-negative
+    holdout: true
+    judgments:
+      - {contentId: "4426da9c-b194-48ca-91c5-e82f8401f265", relevance: HIGHLY_RELEVANT}  # article/spring-boot-profiles-runtime-configuration
+      - {contentId: "47ac6ce6-8991-4d6d-b002-3c855d61e015", relevance: IRRELEVANT}  # article/maven-profile-co-che-kich-hoat-tu-dong-activation
+      - {contentId: "99bf8217-248c-490a-babc-62154ff2e31f", relevance: IRRELEVANT}  # article/maven-profiles-tuy-bien-cau-hinh-build-cho-da-moi-truong
+  - id: hard-negative-custom-plugin
+    query: "custom Maven plugin"
+    allowedResultTypes: [ARTICLE]
+    category: hard-negative
+    judgments:
+      - {contentId: "64038f65-731e-49f2-87b8-e42d34033889", relevance: HIGHLY_RELEVANT}  # article/phat-trien-custom-maven-plugin-tu-dong-hoa-tac-vu-xay-dung
+      - {contentId: "b28ea959-f277-4a3c-afc6-9adfd58fd698", relevance: IRRELEVANT}  # article/quan-ly-plugin-tap-trung-voi-plugin-management
+  - id: no-result-kubernetes
+    query: "kubernetes ingress controller"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    expectNoResult: true
+  - id: no-result-vue-composition
+    query: "Vue composition API"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    expectNoResult: true
+  - id: no-result-terraform-eks
+    query: "Terraform module cho AWS EKS"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    holdout: true
+    expectNoResult: true
+  - id: broad-series-maven
+    query: "tài liệu về Apache Maven"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE]
+    category: broad-series
+    judgments:
+      - {contentId: "402e9230-a376-431f-ad20-5afcea3f98bc", relevance: HIGHLY_RELEVANT}  # series/apache-maven
+      - {contentId: "9e2b8ea7-b093-4fd9-a243-63d6ee9f2a2e", relevance: ACCEPTABLE}  # module/introduction
+  - id: broad-series-websocket-network
+    query: "nền tảng mạng cho WebSocket"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE]
+    category: broad-series
+    holdout: true
+    judgments:
+      - {contentId: "0f0c0d19-edb9-45de-872e-8c0b1afcdd0d", relevance: HIGHLY_RELEVANT}  # series/websocket-networking
+  - id: medium-module-archetype
+    query: "nhóm bài về Maven Archetype"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE]
+    category: medium-module
+    judgments:
+      - {contentId: "a0f788ce-cd69-4473-8eea-fd86d12a8474", relevance: HIGHLY_RELEVANT}  # module/maven-archetype
+      - {contentId: "402e9230-a376-431f-ad20-5afcea3f98bc", relevance: ACCEPTABLE}  # series/apache-maven
+  - id: medium-module-advanced-maven
+    query: "Maven nâng cao"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE]
+    category: medium-module
+    holdout: true
+    judgments:
+      - {contentId: "8f992101-da84-4c98-8710-94065f751902", relevance: HIGHLY_RELEVANT}  # module/advanced-maven-development
+      - {contentId: "402e9230-a376-431f-ad20-5afcea3f98bc", relevance: ACCEPTABLE}  # series/apache-maven
+  - id: specific-article-custom-archetype
+    query: "bài hướng dẫn tự tạo custom archetype"
+    allowedResultTypes: [ARTICLE]
+    category: specific-article
+    judgments:
+      - {contentId: "36539096-58c7-47f8-88a7-71e949f88dc2", relevance: HIGHLY_RELEVANT}  # article/tu-tao-custom-maven-archetype-chuan-hoa-khung-du-an
+  - id: specific-article-tcp-mtu
+    query: "giới hạn kích thước packet MTU MSS"
+    allowedResultTypes: [ARTICLE]
+    category: specific-article
+    judgments:
+      - {contentId: "573269da-01bc-459b-ba9a-4adf7f042cfe", relevance: HIGHLY_RELEVANT}  # article/gioi-han-kich-thuoc-packet-thuc-te-vai-tro-cua-mtu-va
+      - {contentId: "dc66cb7e-0f21-483c-82c8-1f033ac5ef2d", relevance: ACCEPTABLE}  # article/packet-la-gi-on-vi-co-ban-cua-truyen-thong-du-lieu-man
