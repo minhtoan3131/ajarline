@@ -23,12 +23,12 @@ import vn.io.ajarline.retrieval.ranking.LearningRule;
  * Wires the parts of public search.
  */
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(SearchProperties.class)
+@EnableConfigurationProperties({SearchProperties.class, CandidateProperties.class})
 class SearchConfiguration {
 
     @Bean
-    RetrievalConfig retrievalConfig() {
-        return RetrievalConfig.current();
+    RetrievalConfig retrievalConfig(CandidateConfigLoader loader) {
+        return loader.override().config();
     }
 
     @Bean
