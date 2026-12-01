@@ -64,8 +64,8 @@ server:
 
 ajarline:
   evaluation:
-    dataset-path: ../evaluation/cases.yaml
-    corpus-checksum-file: ../evaluation/corpus/corpus.sql.sha256
+    dataset-path: file:${user.dir}/../evaluation/cases.yaml
+    corpus-checksum-file: file:${user.dir}/../evaluation/corpus/corpus.sql.sha256
     policies:
       - S0
       - S1
@@ -73,7 +73,7 @@ ajarline:
       - S3
       - S4
       - S5
-    report-directory: ../evaluation/reports
+    report-directory: file:${user.dir}/../evaluation/reports
     projection-timeout: 10m
     repeat-check: false
     split: ALL
