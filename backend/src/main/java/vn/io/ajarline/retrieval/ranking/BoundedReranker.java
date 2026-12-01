@@ -40,11 +40,14 @@ public final class BoundedReranker {
      * @param pool merged candidates that are not ranked again yet
      * @param rules applied in the order of this list; the order of a sum can change
      *        its last digits, so one policy always passes the same order
+     * @param context given to every rule
      * @throws IllegalArgumentException when a candidate is not merged or already has a
      *         score
      */
     public List<RetrievalCandidate> rerank(
-            List<RetrievalCandidate> pool, List<RankingRule> rules) {
+            List<RetrievalCandidate> pool,
+            List<RankingRule> rules,
+            RankingContext context) {
         pool.forEach(BoundedReranker::requireMergedOnly);
         // An empty pool has no highest score. The value is then never used.
         double highest = pool.stream()
@@ -53,7 +56,7 @@ public final class BoundedReranker {
                 .orElse(0);
         return pool.stream()
                 .map(candidate -> candidate.withRerank(
-                        scoreOf(candidate, highest, rules)))
+                        scoreOf(candidate, highest, rules, context)))
                 .sorted(ORDER)
                 .toList();
     }
@@ -67,10 +70,13 @@ public final class BoundedReranker {
     }
 
     private RerankScore scoreOf(
-            RetrievalCandidate candidate, double highest, List<RankingRule> rules) {
+            RetrievalCandidate candidate,
+            double highest,
+            List<RankingRule> rules,
+            RankingContext context) {
         double base = candidate.fusion().score() / highest;
         List<Adjustment> adjustments = rules.stream()
-                .map(rule -> rule.adjust(candidate))
+                .map(rule -> rule.adjust(candidate, context))
                 .flatMap(Optional::stream)
                 .toList();
         double sum = adjustments.stream().mapToDouble(Adjustment::value).sum();

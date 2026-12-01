@@ -31,7 +31,7 @@ class BoundedRerankerTest {
 
     @Test
     void rerank_ShouldDivideByTheHighestScore_WhenNoRuleApplies() {
-        List<RetrievalCandidate> ranked = reranker.rerank(
+        List<RetrievalCandidate> ranked = rerank(
                 List.of(merged(FIRST, 0.5), merged(SECOND, 0.25), merged(THIRD, 0.125)),
                 List.of());
 
@@ -54,7 +54,7 @@ class BoundedRerankerTest {
     })
     void rerank_ShouldAddOnceAndKeepTheFactorInItsLimits_WhenTwoRulesApply(
             double first, double second, double factor) {
-        List<RetrievalCandidate> ranked = reranker.rerank(
+        List<RetrievalCandidate> ranked = rerank(
                 List.of(merged(FIRST, 0.5)),
                 List.of(boost(Map.of(FIRST, first)), boost(Map.of(FIRST, second))));
 
@@ -67,7 +67,7 @@ class BoundedRerankerTest {
 
     @Test
     void rerank_ShouldMoveACandidateUp_WhenItsFinalScoreIsHigher() {
-        List<RetrievalCandidate> ranked = reranker.rerank(
+        List<RetrievalCandidate> ranked = rerank(
                 List.of(merged(FIRST, 1.0), merged(SECOND, 0.9)),
                 List.of(boost(Map.of(SECOND, 0.25))));
 
@@ -77,7 +77,7 @@ class BoundedRerankerTest {
     @Test
     void rerank_ShouldPutTheHigherBaseFirst_WhenFinalScoresAreEqual() {
         // The weaker candidate has the smaller id, so the id alone never decides.
-        List<RetrievalCandidate> ranked = reranker.rerank(
+        List<RetrievalCandidate> ranked = rerank(
                 List.of(merged(SECOND, 1.0), merged(FIRST, 0.8)),
                 List.of(boost(Map.of(FIRST, 0.25))));
 
@@ -89,9 +89,9 @@ class BoundedRerankerTest {
 
     @Test
     void rerank_ShouldOrderById_WhenBothScoresAreEqual() {
-        List<RetrievalCandidate> oneWay = reranker.rerank(
+        List<RetrievalCandidate> oneWay = rerank(
                 List.of(merged(SECOND, 0.5), merged(FIRST, 0.5)), List.of());
-        List<RetrievalCandidate> otherWay = reranker.rerank(
+        List<RetrievalCandidate> otherWay = rerank(
                 List.of(merged(FIRST, 0.5), merged(SECOND, 0.5)), List.of());
 
         assertThat(ids(oneWay)).containsExactly(FIRST, SECOND);
@@ -103,7 +103,7 @@ class BoundedRerankerTest {
         RetrievalCandidate stays = merged(FIRST, 1.0);
         RetrievalCandidate moves = merged(SECOND, 0.9);
 
-        List<RetrievalCandidate> ranked = reranker.rerank(
+        List<RetrievalCandidate> ranked = rerank(
                 List.of(stays, moves), List.of(boost(Map.of(SECOND, 0.25))));
 
         assertThat(ranked)
@@ -123,31 +123,36 @@ class BoundedRerankerTest {
                 merged(THIRD, 0.5), merged(FIRST, 0.25), merged(SECOND, 0.25));
 
         List<RetrievalCandidate> ranked =
-                reranker.rerank(pool, List.of(boost(Map.of())));
+                rerank(pool, List.of(boost(Map.of())));
 
         assertThat(ids(ranked)).containsExactly(THIRD, FIRST, SECOND);
     }
 
     @Test
     void rerank_ShouldReturnNothing_WhenThePoolIsEmpty() {
-        assertThat(reranker.rerank(List.of(), List.of())).isEmpty();
+        assertThat(rerank(List.of(), List.of())).isEmpty();
     }
 
     @Test
     void rerank_ShouldReject_WhenACandidateIsNotMerged() {
         RetrievalCandidate oneBranch = evidence().matched(1, 2).candidate(FIRST);
 
-        assertThatThrownBy(() -> reranker.rerank(List.of(oneBranch), List.of()))
+        assertThatThrownBy(() -> rerank(List.of(oneBranch), List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void rerank_ShouldReject_WhenACandidateAlreadyHasAScore() {
         List<RetrievalCandidate> ranked =
-                reranker.rerank(List.of(merged(FIRST, 0.5)), List.of());
+                rerank(List.of(merged(FIRST, 0.5)), List.of());
 
-        assertThatThrownBy(() -> reranker.rerank(ranked, List.of()))
+        assertThatThrownBy(() -> rerank(ranked, List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private List<RetrievalCandidate> rerank(
+            List<RetrievalCandidate> pool, List<RankingRule> rules) {
+        return reranker.rerank(pool, rules, RankingContext.forS4(List.of()));
     }
 
     private static RetrievalCandidate merged(UUID contentId, double score) {
@@ -158,7 +163,7 @@ class BoundedRerankerTest {
     }
 
     private static RankingRule boost(Map<UUID, Double> values) {
-        return candidate -> Optional.ofNullable(values.get(candidate.contentId()))
+        return (candidate, context) -> Optional.ofNullable(values.get(candidate.contentId()))
                 .map(value -> new Adjustment(
                         RankingRuleName.EXACT_EVIDENCE, value, "test"));
     }

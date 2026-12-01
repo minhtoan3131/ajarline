@@ -11,6 +11,7 @@ import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.model.SemanticEvidence;
 import vn.io.ajarline.retrieval.query.ExpressionSourceKind;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,6 +27,7 @@ import static vn.io.ajarline.retrieval.query.ExpressionSourceKind.TITLE;
 class ExactEvidenceRuleTest {
 
     private final ExactEvidenceRule rule = new ExactEvidenceRule(RetrievalConfig.current());
+    private static final RankingContext NO_SIGNALS = RankingContext.forS4(List.of());
 
     @ParameterizedTest
     @CsvSource({
@@ -116,11 +118,11 @@ class ExactEvidenceRuleTest {
         RetrievalCandidate meaningOnly = RetrievalCandidate.semantic(
                 CONTENT_ID, new SemanticEvidence(0, 1, 0.9));
 
-        assertThat(rule.adjust(wordsOnly)).isEmpty();
-        assertThat(rule.adjust(meaningOnly)).isEmpty();
+        assertThat(rule.adjust(wordsOnly, NO_SIGNALS)).isEmpty();
+        assertThat(rule.adjust(meaningOnly, NO_SIGNALS)).isEmpty();
     }
 
     private Optional<Adjustment> adjust(ExactHit... hits) {
-        return rule.adjust(evidence().exact(hits).candidate(CONTENT_ID));
+        return rule.adjust(evidence().exact(hits).candidate(CONTENT_ID), NO_SIGNALS);
     }
 }

@@ -29,7 +29,8 @@ public final class ExactEvidenceRule implements RankingRule {
     }
 
     @Override
-    public Optional<Adjustment> adjust(RetrievalCandidate candidate) {
+    public Optional<Adjustment> adjust(
+            RetrievalCandidate candidate, RankingContext context) {
         LexicalEvidence lexical = candidate.lexical();
         if (lexical == null) {
             return Optional.empty();

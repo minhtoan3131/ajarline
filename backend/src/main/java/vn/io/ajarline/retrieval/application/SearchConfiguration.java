@@ -7,12 +7,17 @@ import vn.io.ajarline.retrieval.fusion.ReciprocalRankFusion;
 import vn.io.ajarline.retrieval.gate.RelevanceGate;
 import vn.io.ajarline.retrieval.lexical.LexicalEvidenceAggregator;
 import vn.io.ajarline.retrieval.lexical.LexicalRankingPolicy;
+import vn.io.ajarline.retrieval.model.RankingConfig;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.query.AliasExpander;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
+import vn.io.ajarline.retrieval.query.QuerySignalDetector;
 import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
 import vn.io.ajarline.retrieval.ranking.BoundedReranker;
 import vn.io.ajarline.retrieval.ranking.ExactEvidenceRule;
+import vn.io.ajarline.retrieval.ranking.ExactLookupRule;
+import vn.io.ajarline.retrieval.ranking.FreshnessRule;
+import vn.io.ajarline.retrieval.ranking.LearningRule;
 
 /**
  * Wires the parts of public search.
@@ -26,12 +31,24 @@ class SearchConfiguration {
         return RetrievalConfig.current();
     }
 
+    @Bean
+    QuerySignalDetector querySignalDetector(RetrievalConfig config) {
+        RankingConfig ranking = config.ranking();
+        return new QuerySignalDetector(
+                ranking.learningPhrases(),
+                ranking.timePhrases(),
+                ranking.exactLookupMaxUnits(),
+                config.genericTechnicalExpressions());
+    }
+
     // The extractor bean is the one that builds the search data, so query and index
     // find expressions in the same way.
     @Bean
     QueryAnalyzer queryAnalyzer(
-            TechnicalExpressionExtractor extractor, RetrievalConfig config) {
-        return new QueryAnalyzer(extractor, config.lowInformationWords());
+            TechnicalExpressionExtractor extractor,
+            RetrievalConfig config,
+            QuerySignalDetector signalDetector) {
+        return new QueryAnalyzer(extractor, config.lowInformationWords(), signalDetector);
     }
 
     @Bean
@@ -62,6 +79,21 @@ class SearchConfiguration {
     @Bean
     ExactEvidenceRule exactEvidenceRule(RetrievalConfig config) {
         return new ExactEvidenceRule(config);
+    }
+
+    @Bean
+    LearningRule learningRule(RetrievalConfig config) {
+        return new LearningRule(config);
+    }
+
+    @Bean
+    FreshnessRule freshnessRule(RetrievalConfig config) {
+        return new FreshnessRule(config);
+    }
+
+    @Bean
+    ExactLookupRule exactLookupRule(ExactEvidenceRule exactEvidenceRule) {
+        return new ExactLookupRule(exactEvidenceRule);
     }
 
     @Bean

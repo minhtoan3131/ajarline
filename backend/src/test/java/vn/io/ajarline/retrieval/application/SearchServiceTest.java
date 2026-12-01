@@ -9,6 +9,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
@@ -17,6 +18,7 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.TransactionSystemException;
 import vn.io.ajarline.content.contract.ContentType;
+import vn.io.ajarline.learning.contract.LearningPosition;
 import vn.io.ajarline.retrieval.fusion.ReciprocalRankFusion;
 import vn.io.ajarline.retrieval.gate.RelevanceGate;
 import vn.io.ajarline.retrieval.lexical.LexicalEvidenceAggregator;
@@ -38,14 +40,21 @@ import vn.io.ajarline.retrieval.query.AliasVocabulary;
 import vn.io.ajarline.retrieval.query.ExpressionSourceKind;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
 import vn.io.ajarline.retrieval.query.SearchProbes;
-import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
 import vn.io.ajarline.retrieval.ranking.BoundedReranker;
 import vn.io.ajarline.retrieval.ranking.ExactEvidenceRule;
+import vn.io.ajarline.retrieval.ranking.ExactLookupRule;
+import vn.io.ajarline.retrieval.ranking.FreshnessRule;
+import vn.io.ajarline.retrieval.ranking.LearningRule;
 import vn.io.ajarline.retrieval.semantic.EmbeddingModel;
+import vn.io.ajarline.support.QueryAnalyzerFixture;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -57,10 +66,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -78,12 +89,16 @@ class SearchServiceTest {
     private static final EmbeddingModel MODEL =
             new EmbeddingModel("test-model", "test-revision");
 
+    private static final Instant NOW = Instant.parse("2026-11-30T00:00:00Z");
+
     private final RetrievalConfig config = RetrievalConfig.current();
     private final AliasVocabularyService vocabularies = mock();
     private final LexicalCandidateService candidates = mock();
     private final ResultAssemblyService assemblyService = mock();
     private final RelevanceGate gate = spy(new RelevanceGate(config));
     private final SemanticBranch semanticBranch = mock();
+    private final RankingFactService rankingFacts = mock();
+
     private final SearchService search = searchWithDefault(SearchPolicy.S1);
 
     // The package logger also receives the events of the search branches.
@@ -112,7 +127,7 @@ class SearchServiceTest {
 
         assertThat(outcome.page().noRelevantResult()).isTrue();
         assertThat(outcome.degraded()).isFalse();
-        verifyNoInteractions(vocabularies, candidates, semanticBranch, assemblyService);
+        verifyNoInteractions(vocabularies, candidates, semanticBranch, rankingFacts, assemblyService);
     }
 
     @Test
@@ -656,7 +671,109 @@ class SearchServiceTest {
         });
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "alpha,              0, 0",
+            "tryLock(),          0, 0",
+            "học alpha,          1, 0",
+            "alpha mới nhất,     0, 1",
+            "học alpha mới nhất, 1, 1"
+    })
+    void search_ShouldReadOnlyWhatTheSignalsNeed_WhenPolicyUsesSignals(
+            String query, int positionReads, int freshnessReads) {
+        semanticBranchFinds(near(STRONG, 1));
+
+        SearchOutcome outcome = search.search(request(query), SearchPolicy.S5);
+
+        verify(rankingFacts, times(positionReads)).positionsOf(any());
+        verify(rankingFacts, times(freshnessReads)).freshnessOf(any());
+        assertThat(outcome.degraded()).isFalse();
+        assertThat(outcome.trace().policy()).isEqualTo("S5");
+        assertThat(outcome.trace().rerankNow())
+                .isEqualTo(freshnessReads == 0 ? null : NOW);
+    }
+
+    @Test
+    void search_ShouldReadNoRankingData_WhenNothingIsFound() {
+        doReturn(LexicalCandidateService.Hits.NONE).when(candidates).find(any(), any());
+        semanticBranchFinds();
+
+        SearchOutcome outcome =
+                search.search(request("học alpha mới nhất"), SearchPolicy.S5);
+
+        assertThat(outcome.page().noRelevantResult()).isTrue();
+        assertThat(outcome.degraded()).isFalse();
+        assertThat(outcome.trace().policy()).isEqualTo("S5");
+        assertThat(outcome.trace().rerankNow()).isNull();
+        verifyNoInteractions(rankingFacts);
+    }
+
+    @Test
+    void search_ShouldGateInTheNewOrder_WhenLearningLiftsAWeakCandidate() {
+        semanticBranchFinds();
+        doAnswer(invocation -> hitsWithExactMatches(invocation.getArgument(0)))
+                .when(candidates).find(any(), any());
+        doReturn(Map.of(WEAK, new LearningPosition(LearningPosition.Level.SERIES, null)))
+                .when(rankingFacts).positionsOf(any());
+
+        SearchOutcome outcome = search.search(
+                request("học alpha beta gamma delta"), SearchPolicy.S5);
+
+        assertThat(outcome.trace().decisions())
+                .extracting(
+                        decision -> decision.candidate().contentId(),
+                        GateDecision::passed)
+                .containsExactly(
+                        tuple(WEAK, false), tuple(BOOSTED, true), tuple(STRONG, true));
+        assertThat(outcome.trace().decisions().getFirst().candidate().rerank().adjustments())
+                .extracting(Adjustment::value)
+                .containsExactly(0.04, 0.10);
+        verify(assemblyService).assemble(List.of(BOOSTED, STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @ParameterizedTest
+    @MethodSource("branchFailures")
+    void search_ShouldReadNoRankingData_WhenFullRankingLosesABranch(
+            BranchUnavailableException failure) {
+        semanticBranchFails(failure);
+
+        SearchOutcome outcome = search.search(
+                request("học alpha beta mới nhất"), SearchPolicy.S5);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S5");
+        assertThat(outcome.trace().policy()).isEqualTo("S1");
+        assertThat(outcome.trace().decisions())
+                .extracting(decision -> decision.candidate().rerank())
+                .containsOnlyNulls();
+        verifyNoInteractions(rankingFacts);
+    }
+
+    @ParameterizedTest
+    @MethodSource("dataFailures")
+    void search_ShouldBeUnavailable_WhenRankingDataCannotBeRead(RuntimeException failure) {
+        semanticBranchFinds(near(STRONG, 1));
+        doThrow(failure).when(rankingFacts).positionsOf(any());
+
+        assertThatThrownBy(() -> search.search(request("học alpha"), SearchPolicy.S5))
+                .isInstanceOf(RetrievalUnavailableException.class)
+                .hasCause(failure);
+        verifyNoInteractions(assemblyService);
+    }
+
+    @Test
+    void search_ShouldKeepTheError_WhenRankingDataIsBroken() {
+        IllegalStateException bug = new IllegalStateException("broken hierarchy");
+        semanticBranchFinds(near(STRONG, 1));
+        doThrow(bug).when(rankingFacts).positionsOf(any());
+
+        assertThatThrownBy(() -> search.search(request("học alpha"), SearchPolicy.S5))
+                .isSameAs(bug);
+        verifyNoInteractions(assemblyService);
+    }
+
     private SearchService searchWithDefault(SearchPolicy defaultPolicy) {
+        ExactEvidenceRule exactEvidence = new ExactEvidenceRule(config);
         return new SearchService(
                 new LexicalBranch(
                         vocabularies,
@@ -667,13 +784,17 @@ class SearchServiceTest {
                 semanticBranch,
                 new ReciprocalRankFusion(config),
                 new BoundedReranker(config),
-                new ExactEvidenceRule(config),
+                exactEvidence,
+                new LearningRule(config),
+                new FreshnessRule(config),
+                new ExactLookupRule(exactEvidence),
+                rankingFacts,
                 assemblyService,
-                new QueryAnalyzer(
-                        new TechnicalExpressionExtractor(), config.lowInformationWords()),
+                QueryAnalyzerFixture.current(),
                 gate,
                 config,
-                new SearchProperties(defaultPolicy));
+                new SearchProperties(defaultPolicy),
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private void semanticBranchFinds(RetrievalCandidate... found) {

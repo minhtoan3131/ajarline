@@ -49,9 +49,9 @@ public class PublicHierarchyReader {
     }
 
     /**
-     * Reads the given Articles and Modules, the Modules and Series above them, and everything
-     * below those Series. A Series is read even when it is not published, because a Module
-     * under it needs a rank. An id that matches no item is ignored.
+     * Reads the given items, the Modules and Series above them, and everything below those
+     * Series. A Series is read even when it is not published, because a Module under it
+     * needs a rank. An id that matches no item is ignored.
      */
     public HierarchyFacts readAround(Collection<UUID> ids) {
         Map<UUID, ContentRecordSummary> known = new HashMap<>(records.summariesOf(ids));
@@ -62,8 +62,8 @@ public class PublicHierarchyReader {
                 .forEach(member -> moduleIds.add(member.getModuleId()));
         learn(known, moduleIds);
 
-        // Up from a Module to its Series.
-        Set<UUID> seriesIds = new LinkedHashSet<>();
+        // The given Series, then up from a Module to its Series.
+        Set<UUID> seriesIds = new LinkedHashSet<>(idsOfType(known, ContentType.SERIES));
         moduleRepository.findAllById(moduleIds)
                 .forEach(module -> seriesIds.add(module.getSeriesId()));
         learn(known, seriesIds);

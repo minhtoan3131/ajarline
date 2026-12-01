@@ -31,11 +31,15 @@ public final class QueryAnalyzer {
 
     private final TechnicalExpressionExtractor extractor;
     private final Set<String> lowInformationWords;
+    private final QuerySignalDetector signalDetector;
 
     public QueryAnalyzer(
-            TechnicalExpressionExtractor extractor, Set<String> lowInformationWords) {
+            TechnicalExpressionExtractor extractor,
+            Set<String> lowInformationWords,
+            QuerySignalDetector signalDetector) {
         this.extractor = extractor;
         this.lowInformationWords = Set.copyOf(lowInformationWords);
+        this.signalDetector = signalDetector;
     }
 
     public QueryAnalysis analyze(String query) {
@@ -59,13 +63,16 @@ public final class QueryAnalyzer {
                 words.add(word(expression.surface(), start, QueryUnit.Kind.TECHNICAL, units));
             }
         }
+        List<QueryUnit> orderedUnits = List.copyOf(units.values());
+        List<TechnicalExpression> expressions = List.copyOf(technical.values());
         return new QueryAnalysis(
                 query,
                 normalized,
                 words,
-                List.copyOf(units.values()),
+                orderedUnits,
                 quotedPhrases(normalized, words),
-                List.copyOf(technical.values()));
+                expressions,
+                signalDetector.detect(normalized, words, orderedUnits, expressions));
     }
 
     private static String normalize(String query) {

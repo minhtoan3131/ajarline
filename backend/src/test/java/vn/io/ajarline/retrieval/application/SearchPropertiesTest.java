@@ -30,7 +30,7 @@ class SearchPropertiesTest {
     @Test
     void start_ShouldFail_WhenThePolicyIsMissing() {
         runner.run(context -> assertThat(context).getFailure()
-                .hasStackTraceContaining(KEY + " must be S1, S2, S3 or S4"));
+                .hasStackTraceContaining(KEY + " must be S1, S2, S3, S4 or S5"));
     }
 
     @ParameterizedTest

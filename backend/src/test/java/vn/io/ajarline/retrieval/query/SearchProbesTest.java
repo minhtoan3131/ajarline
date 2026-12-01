@@ -1,20 +1,19 @@
 package vn.io.ajarline.retrieval.query;
 
 import org.junit.jupiter.api.Test;
-import vn.io.ajarline.retrieval.model.RetrievalConfig;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+
+import vn.io.ajarline.support.QueryAnalyzerFixture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 class SearchProbesTest {
 
-    private final QueryAnalyzer analyzer = new QueryAnalyzer(
-            new TechnicalExpressionExtractor(),
-            RetrievalConfig.current().lowInformationWords());
+    private final QueryAnalyzer analyzer = QueryAnalyzerFixture.current();
 
     @Test
     void from_ShouldReturnNothing_WhenQueryHasNoWord() {

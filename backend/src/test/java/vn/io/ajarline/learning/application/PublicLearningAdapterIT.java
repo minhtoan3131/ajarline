@@ -12,9 +12,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.io.ajarline.content.contract.PublicArticleContext;
 import vn.io.ajarline.content.contract.PublicContentContext;
 import vn.io.ajarline.content.contract.PublicLearningContextPort;
+import vn.io.ajarline.content.contract.PublicationStatus;
+import vn.io.ajarline.learning.contract.LearningPosition;
+import vn.io.ajarline.learning.contract.LearningPosition.Level;
+import vn.io.ajarline.learning.contract.LearningPositionReader;
 import vn.io.ajarline.learning.contract.LearningVisibility;
 import vn.io.ajarline.support.LearningTestData;
+import vn.io.ajarline.support.NewsTestData;
 import vn.io.ajarline.support.PostgreSqlTestConfiguration;
+import vn.io.ajarline.support.TopicTestData;
 
 import java.util.List;
 import java.util.Map;
@@ -23,11 +29,16 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
+import static vn.io.ajarline.content.contract.PublicationStatus.PUBLISHED;
 import static vn.io.ajarline.support.LearningTestData.ARTICLE_A1;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_A2;
 import static vn.io.ajarline.support.LearningTestData.ARTICLE_A3;
 import static vn.io.ajarline.support.LearningTestData.ARTICLE_A4;
 import static vn.io.ajarline.support.LearningTestData.ARTICLE_A5;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_B1;
 import static vn.io.ajarline.support.LearningTestData.ARTICLE_C1;
+import static vn.io.ajarline.support.LearningTestData.ARTICLE_D1;
 import static vn.io.ajarline.support.LearningTestData.ARTICLE_E;
 import static vn.io.ajarline.support.LearningTestData.MODULE_A1;
 import static vn.io.ajarline.support.LearningTestData.MODULE_A2;
@@ -55,6 +66,9 @@ class PublicLearningAdapterIT {
 
     @Autowired
     private PublicLearningContextPort port;
+
+    @Autowired
+    private LearningPositionReader positionReader;
 
     @BeforeEach
     void insertScenarios() {
@@ -179,6 +193,68 @@ class PublicLearningAdapterIT {
     @Test
     void articleIdsInPublicModules_ShouldFail_WhenCalledOutsideTransaction() {
         assertThatThrownBy(() -> port.articleIdsInPublicModules())
+                .isInstanceOf(IllegalTransactionStateException.class);
+    }
+
+    @Test
+    void publicPositionsOf_ShouldCountPublicSiblingsOnly_WhenEverySituationExists() {
+        UUID news = TopicTestData.uuid(2095);
+        NewsTestData.insertNews(jdbcTemplate, news, "a-news", PUBLISHED,
+                "Summary", "Body", "Source", "https://example.com/story");
+        List<UUID> ids = List.of(
+                SERIES_A, SERIES_B, SERIES_C, SERIES_D,
+                MODULE_A1, MODULE_A2, MODULE_A3, MODULE_B1, MODULE_C1, MODULE_D1,
+                ARTICLE_A1, ARTICLE_A2, ARTICLE_A3, ARTICLE_A4, ARTICLE_A5,
+                ARTICLE_B1, ARTICLE_C1, ARTICLE_D1, ARTICLE_E,
+                news, TopicTestData.uuid(2099));
+
+        Map<UUID, LearningPosition> positions =
+                transactions.execute(status -> positionReader.publicPositionsOf(ids));
+
+        // Module C1 has a hidden Series, so only its Article has a position.
+        assertThat(positions).containsOnly(
+                entry(SERIES_A, new LearningPosition(Level.SERIES, null)),
+                entry(MODULE_A1, new LearningPosition(Level.MODULE, 1)),
+                entry(MODULE_A2, new LearningPosition(Level.MODULE, 2)),
+                entry(ARTICLE_A1, new LearningPosition(Level.ARTICLE, 1)),
+                entry(ARTICLE_A3, new LearningPosition(Level.ARTICLE, 2)),
+                entry(ARTICLE_A4, new LearningPosition(Level.ARTICLE, 1)),
+                entry(ARTICLE_C1, new LearningPosition(Level.ARTICLE, 1)));
+    }
+
+    @Test
+    void publicPositionsOf_ShouldKnowAPublicSeries_WhenNoChildIsAsked() {
+        List<UUID> ids = List.of(SERIES_A, SERIES_B, SERIES_C, SERIES_D);
+
+        Map<UUID, LearningPosition> positions =
+                transactions.execute(status -> positionReader.publicPositionsOf(ids));
+
+        assertThat(positions).containsOnlyKeys(SERIES_A);
+    }
+
+    @Test
+    void publicPositionsOf_ShouldMoveTheNextArticleUp_WhenTheFirstOneIsHidden() {
+        jdbcTemplate.update(
+                "UPDATE content_item SET status = 'UNPUBLISHED' WHERE id = ?", ARTICLE_A1);
+
+        Map<UUID, LearningPosition> positions = transactions.execute(
+                status -> positionReader.publicPositionsOf(List.of(ARTICLE_A1, ARTICLE_A3)));
+
+        assertThat(positions).containsOnly(
+                entry(ARTICLE_A3, new LearningPosition(Level.ARTICLE, 1)));
+    }
+
+    @Test
+    void publicPositionsOf_ShouldReturnNothing_WhenNoIdIsGiven() {
+        Map<UUID, LearningPosition> positions =
+                transactions.execute(status -> positionReader.publicPositionsOf(List.of()));
+
+        assertThat(positions).isEmpty();
+    }
+
+    @Test
+    void publicPositionsOf_ShouldFail_WhenCalledOutsideTransaction() {
+        assertThatThrownBy(() -> positionReader.publicPositionsOf(List.of(SERIES_A)))
                 .isInstanceOf(IllegalTransactionStateException.class);
     }
 }

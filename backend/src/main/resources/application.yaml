@@ -30,7 +30,8 @@ ajarline:
       running-timeout: 10m
   search:
     # The search that the public API runs: S1 (by words), S2 (by meaning),
-    # S3 (by both) or S4 (S3, then ranked again by exact matches).
+    # S3 (by both), S4 (S3, then ranked again by exact matches) or S5 (S4, and
+    # also ranked by what the query asks for).
     default-policy: S1
 
 ---

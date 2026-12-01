@@ -11,5 +11,7 @@ public enum SearchPolicy {
     /** By both, merged into one ranked list. */
     S3,
     /** As S3, then ranked again by the strength of exact matches. */
-    S4
+    S4,
+    /** As S4, and also ranked by what the query asks for. */
+    S5
 }

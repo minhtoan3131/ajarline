@@ -15,7 +15,7 @@ public record SearchProperties(SearchPolicy defaultPolicy) {
         // No default in code: the environment must say which search it runs.
         if (defaultPolicy == null) {
             throw new IllegalArgumentException(
-                    "ajarline.search.default-policy must be S1, S2, S3 or S4");
+                    "ajarline.search.default-policy must be S1, S2, S3, S4 or S5");
         }
     }
 }

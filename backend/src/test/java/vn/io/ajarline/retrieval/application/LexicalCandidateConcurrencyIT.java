@@ -15,10 +15,9 @@ import vn.io.ajarline.content.contract.ArticleEditor;
 import vn.io.ajarline.content.contract.ContentType;
 import vn.io.ajarline.publication.contract.ContentPublisher;
 import vn.io.ajarline.retrieval.infrastructure.postgres.LexicalSearchStore;
-import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
 import vn.io.ajarline.retrieval.query.SearchProbes;
-import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
+import vn.io.ajarline.support.QueryAnalyzerFixture;
 import vn.io.ajarline.support.ContentApplicationTestConfiguration;
 import vn.io.ajarline.support.LearningTestData;
 import vn.io.ajarline.support.PostgreSqlTestConfiguration;
@@ -64,9 +63,7 @@ class LexicalCandidateConcurrencyIT {
         publisher.publish(id, 1);
         ProjectionRunner.runAll(worker, jdbc);
         SearchProbes probes = SearchProbes.from(
-                new QueryAnalyzer(
-                        new TechnicalExpressionExtractor(),
-                        RetrievalConfig.current().lowInformationWords())
+                QueryAnalyzerFixture.current()
                         .analyze("@Async"),
                 List.of());
         doAnswer(invocation -> {

@@ -5,6 +5,7 @@ import vn.io.ajarline.retrieval.query.QueryAnalysis;
 import vn.io.ajarline.retrieval.semantic.EmbeddingModel;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,6 +20,8 @@ import java.util.UUID;
  * @param embeddingModel the model of the query vector; null when the semantic branch
  *        did not finish
  * @param fallbackReason why the requested policy could not run; null when it ran
+ * @param rerankNow the time that News ages were measured from; null when no age was
+ *        needed
  * @param decisions every ranked candidate with its Gate result, in rank order
  * @param droppedIds accepted ids that were not public at the final check
  */
@@ -31,6 +34,7 @@ public record SearchTrace(
         String aliasFailure,
         EmbeddingModel embeddingModel,
         String fallbackReason,
+        Instant rerankNow,
         QueryAnalysis analysis,
         List<AliasExpansion> expansions,
         List<GateDecision> decisions,

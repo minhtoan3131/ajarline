@@ -10,6 +10,7 @@ import java.util.List;
  * @param words every word in query order, with repeats and low-information words
  * @param units the different meaningful units, in query order
  * @param technicalExpressions the different technical expressions; letter case matters
+ * @param signals what the query asks for; they never change the units
  */
 public record QueryAnalysis(
         String raw,
@@ -17,7 +18,8 @@ public record QueryAnalysis(
         List<QueryWord> words,
         List<QueryUnit> units,
         List<QuotedPhrase> quotedPhrases,
-        List<TechnicalExpression> technicalExpressions
+        List<TechnicalExpression> technicalExpressions,
+        List<QuerySignal> signals
 ) {
 
     public QueryAnalysis {
@@ -25,6 +27,7 @@ public record QueryAnalysis(
         units = List.copyOf(units);
         quotedPhrases = List.copyOf(quotedPhrases);
         technicalExpressions = List.copyOf(technicalExpressions);
+        signals = List.copyOf(signals);
     }
 
     /**
@@ -32,5 +35,9 @@ public record QueryAnalysis(
      */
     public boolean hasWords() {
         return !words.isEmpty();
+    }
+
+    public boolean hasSignal(QuerySignal.Type type) {
+        return signals.stream().anyMatch(signal -> signal.type() == type);
     }
 }

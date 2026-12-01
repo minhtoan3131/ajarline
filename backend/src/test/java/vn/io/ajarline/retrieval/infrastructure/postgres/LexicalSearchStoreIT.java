@@ -15,12 +15,11 @@ import vn.io.ajarline.retrieval.application.ProjectionWorker;
 import vn.io.ajarline.retrieval.model.ExactHit;
 import vn.io.ajarline.retrieval.model.FtsHit;
 import vn.io.ajarline.retrieval.model.LexicalField;
-import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.query.ExpressionSourceKind;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
 import vn.io.ajarline.retrieval.query.SearchProbes;
 import vn.io.ajarline.retrieval.query.TechnicalExpression;
-import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
+import vn.io.ajarline.support.QueryAnalyzerFixture;
 import vn.io.ajarline.support.ContentApplicationTestConfiguration;
 import vn.io.ajarline.support.LearningTestData;
 import vn.io.ajarline.support.PostgreSqlTestConfiguration;
@@ -42,9 +41,7 @@ class LexicalSearchStoreIT {
     @Autowired private ProjectionWorker worker;
     @Autowired private JdbcTemplate jdbc;
 
-    private final QueryAnalyzer analyzer = new QueryAnalyzer(
-            new TechnicalExpressionExtractor(),
-            RetrievalConfig.current().lowInformationWords());
+    private final QueryAnalyzer analyzer = QueryAnalyzerFixture.current();
 
     @BeforeEach
     void resetDatabase() {

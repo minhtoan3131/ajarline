@@ -19,7 +19,7 @@ class RetrievalConfigTest {
     void current_ShouldReturnStartingValues_WhenCalled() {
         RetrievalConfig config = RetrievalConfig.current();
 
-        assertThat(config.version()).isEqualTo("m1-uncalibrated-4");
+        assertThat(config.version()).isEqualTo("m1-uncalibrated-5");
         assertThat(config.lexicalCandidateLimit()).isEqualTo(50);
         assertThat(config.lexicalQualityThreshold()).isEqualTo(0.5);
         assertThat(config.semanticCandidateLimit()).isEqualTo(50);

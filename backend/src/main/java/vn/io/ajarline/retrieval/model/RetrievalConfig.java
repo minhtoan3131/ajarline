@@ -45,7 +45,7 @@ public record RetrievalConfig(
 ) {
 
     /** No value in this set is calibrated yet. */
-    public static final String VERSION = "m1-uncalibrated-4";
+    public static final String VERSION = "m1-uncalibrated-5";
 
     // Measured by hand on a few text pairs. Not calibrated.
     // Measure again when the model or its revision changes.

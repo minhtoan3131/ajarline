@@ -3,18 +3,17 @@ package vn.io.ajarline.retrieval.query;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import vn.io.ajarline.retrieval.model.RetrievalConfig;
 
 import java.util.Set;
+
+import vn.io.ajarline.support.QueryAnalyzerFixture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 class QueryAnalyzerTest {
 
-    private final QueryAnalyzer analyzer = new QueryAnalyzer(
-            new TechnicalExpressionExtractor(),
-            RetrievalConfig.current().lowInformationWords());
+    private final QueryAnalyzer analyzer = QueryAnalyzerFixture.current();
 
     @ParameterizedTest
     @ValueSource(strings = {
@@ -104,5 +103,16 @@ class QueryAnalyzerTest {
 
         assertThat(analysis.units()).extracting(QueryUnit::text)
                 .containsExactly(".net", "client", "server", "18.6", "Java", "C++");
+    }
+
+    @Test
+    void analyze_ShouldKeepEveryUnit_WhenQueryHasSignals() {
+        QueryAnalysis analysis = analyzer.analyze("học Java từ đầu");
+
+        assertThat(analysis.units()).extracting(QueryUnit::text)
+                .containsExactly("học", "Java", "từ", "đầu");
+        assertThat(analysis.signals()).hasSize(2);
+        assertThat(analysis.hasSignal(QuerySignal.Type.LEARNING)).isTrue();
+        assertThat(analysis.hasSignal(QuerySignal.Type.TIME)).isFalse();
     }
 }

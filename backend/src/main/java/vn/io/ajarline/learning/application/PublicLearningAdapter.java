@@ -12,6 +12,8 @@ import vn.io.ajarline.content.contract.PublicContentContext;
 import vn.io.ajarline.content.contract.PublicLearningContextPort;
 import vn.io.ajarline.content.contract.PublicModuleRef;
 import vn.io.ajarline.content.contract.PublicSeriesRef;
+import vn.io.ajarline.learning.contract.LearningPosition;
+import vn.io.ajarline.learning.contract.LearningPositionReader;
 import vn.io.ajarline.learning.contract.LearningVisibility;
 import vn.io.ajarline.learning.infrastructure.persistence.ModuleJpaRepository;
 
@@ -20,6 +22,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -33,7 +36,8 @@ import java.util.stream.Collectors;
  * or slug has no way out.</p>
  */
 @Component
-public class PublicLearningAdapter implements LearningVisibility, PublicLearningContextPort {
+public class PublicLearningAdapter
+        implements LearningVisibility, PublicLearningContextPort, LearningPositionReader {
     private final PublicHierarchyReader reader;
     private final PublicHierarchyPolicy policy;
     private final ContentRecordReader records;
@@ -127,6 +131,19 @@ public class PublicLearningAdapter implements LearningVisibility, PublicLearning
                 .collect(Collectors.toUnmodifiableSet());
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public Map<UUID, LearningPosition> publicPositionsOf(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        PublicHierarchy hierarchy = policy.judge(reader.readAround(ids));
+        Map<UUID, LearningPosition> positions = new HashMap<>();
+        ids.forEach(id -> positionOf(hierarchy, id)
+                .ifPresent(position -> positions.put(id, position)));
+        return positions;
+    }
+
     /**
      * Finds the parents that readers can see. An Article has a Module only when the Module is
      * public, and a Series only when both are public. A Module has a Series only when it is public.
@@ -178,6 +195,29 @@ public class PublicLearningAdapter implements LearningVisibility, PublicLearning
         }
         ContentRecordSummary text = texts.get(child.id());
         return new PublicArticleRef(text.id(), text.slug(), text.title(), child.position());
+    }
+
+    private Optional<LearningPosition> positionOf(PublicHierarchy hierarchy, UUID id) {
+        ContentType type = hierarchy.typeOf(id).orElse(null);
+        if (type == null) {
+            return Optional.empty();
+        }
+        return switch (type) {
+            case SERIES -> hierarchy.isPublic(id)
+                    ? Optional.of(new LearningPosition(LearningPosition.Level.SERIES, null))
+                    : Optional.empty();
+            case MODULE -> childPositionOf(hierarchy, id, LearningPosition.Level.MODULE);
+            case ARTICLE -> childPositionOf(hierarchy, id, LearningPosition.Level.ARTICLE);
+            case NEWS -> Optional.empty();
+        };
+    }
+
+    // Empty when the parent is hidden or does not list this item as public.
+    private Optional<LearningPosition> childPositionOf(
+            PublicHierarchy hierarchy, UUID id, LearningPosition.Level level) {
+        return hierarchy.publicParentOf(id)
+                .flatMap(parentId -> policy.siblingsOf(hierarchy, parentId, id))
+                .map(siblings -> new LearningPosition(level, siblings.self().position()));
     }
 
     /**

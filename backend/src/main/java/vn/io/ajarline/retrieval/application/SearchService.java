@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionException;
+import vn.io.ajarline.learning.contract.LearningPosition;
 import vn.io.ajarline.retrieval.fusion.ReciprocalRankFusion;
 import vn.io.ajarline.retrieval.gate.RelevanceGate;
 import vn.io.ajarline.retrieval.model.GateDecision;
@@ -15,11 +16,20 @@ import vn.io.ajarline.retrieval.model.SearchRequest;
 import vn.io.ajarline.retrieval.model.SearchTrace;
 import vn.io.ajarline.retrieval.query.QueryAnalysis;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
+import vn.io.ajarline.retrieval.query.QuerySignal;
 import vn.io.ajarline.retrieval.ranking.BoundedReranker;
 import vn.io.ajarline.retrieval.ranking.ExactEvidenceRule;
+import vn.io.ajarline.retrieval.ranking.ExactLookupRule;
+import vn.io.ajarline.retrieval.ranking.FreshnessRule;
+import vn.io.ajarline.retrieval.ranking.LearningRule;
+import vn.io.ajarline.retrieval.ranking.RankingContext;
+import vn.io.ajarline.retrieval.ranking.RankingRule;
 
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -27,10 +37,11 @@ import java.util.function.Supplier;
  * Runs one search over the search data. This is the only entry point of search.
  *
  * <p>Policy S1 or S2 runs one branch. When it cannot run, the other branch runs once.
- * Policies S3 and S4 run both branches and merge their ranked lists. S4 then ranks the
- * merged list again. When one branch cannot run, the list of the other one is used
- * alone and is not ranked again. No branch runs twice. A result of another policy than
- * the requested one is marked as degraded.</p>
+ * Policies S3, S4 and S5 run both branches and merge their ranked lists. S4 then ranks
+ * the merged list again by exact matches. S5 also uses what the query asks for, and
+ * reads the data of a signal only when the query has that signal. When one branch cannot
+ * run, the list of the other one is used alone and is not ranked again. No branch runs
+ * twice. A result of another policy than the requested one is marked as degraded.</p>
  *
  * <p>This class has no transaction. Each read has its own one. So a failed alias read
  * does not stop the search, and the last public check sees the newest state.</p>
@@ -49,11 +60,16 @@ public class SearchService {
     private final ReciprocalRankFusion fusion;
     private final BoundedReranker reranker;
     private final ExactEvidenceRule exactEvidenceRule;
+    private final LearningRule learningRule;
+    private final FreshnessRule freshnessRule;
+    private final ExactLookupRule exactLookupRule;
+    private final RankingFactService rankingFacts;
     private final ResultAssemblyService assemblyService;
     private final QueryAnalyzer analyzer;
     private final RelevanceGate gate;
     private final RetrievalConfig config;
     private final SearchProperties properties;
+    private final Clock clock;
 
     public SearchService(
             LexicalBranch lexicalBranch,
@@ -61,21 +77,31 @@ public class SearchService {
             ReciprocalRankFusion fusion,
             BoundedReranker reranker,
             ExactEvidenceRule exactEvidenceRule,
+            LearningRule learningRule,
+            FreshnessRule freshnessRule,
+            ExactLookupRule exactLookupRule,
+            RankingFactService rankingFacts,
             ResultAssemblyService assemblyService,
             QueryAnalyzer analyzer,
             RelevanceGate gate,
             RetrievalConfig config,
-            SearchProperties properties) {
+            SearchProperties properties,
+            Clock clock) {
         this.lexicalBranch = lexicalBranch;
         this.semanticBranch = semanticBranch;
         this.fusion = fusion;
         this.reranker = reranker;
         this.exactEvidenceRule = exactEvidenceRule;
+        this.learningRule = learningRule;
+        this.freshnessRule = freshnessRule;
+        this.exactLookupRule = exactLookupRule;
+        this.rankingFacts = rankingFacts;
         this.assemblyService = assemblyService;
         this.analyzer = analyzer;
         this.gate = gate;
         this.config = config;
         this.properties = properties;
+        this.clock = clock;
     }
 
     /**
@@ -126,7 +152,7 @@ public class SearchService {
         return switch (requestedPolicy) {
             case S1, S2 -> runOneBranch(request, requestedPolicy, analysis);
             case S3 -> runBothBranches(request, requestedPolicy, analysis);
-            case S4 -> runAndRank(request, requestedPolicy, analysis);
+            case S4, S5 -> runAndRank(request, requestedPolicy, analysis);
         };
     }
 
@@ -148,9 +174,48 @@ public class SearchService {
         if (merged.policy() != SearchPolicy.S3) {
             return merged;
         }
-        // A failure here is a bug, so it is not caught.
-        return merged.reranked(requestedPolicy,
-                reranker.rerank(merged.candidates(), List.of(exactEvidenceRule)));
+        List<RetrievalCandidate> pool = merged.candidates();
+        // An empty list has nothing to rank, so no ranking data is read.
+        if (pool.isEmpty()) {
+            return merged.reranked(requestedPolicy, pool, null);
+        }
+        RankingContext context = requestedPolicy == SearchPolicy.S5
+                ? readRankingContext(request, analysis, pool)
+                : RankingContext.forS4(analysis.signals());
+        // A failure of a rule is a bug, so it is not caught.
+        return merged.reranked(
+                requestedPolicy,
+                reranker.rerank(pool, rulesOf(requestedPolicy), context),
+                context.now());
+    }
+
+    // Data is read only for the signals that this query has.
+    private RankingContext readRankingContext(
+            SearchRequest request,
+            QueryAnalysis analysis,
+            List<RetrievalCandidate> pool) {
+        List<UUID> ids = pool.stream().map(RetrievalCandidate::contentId).toList();
+        Map<UUID, LearningPosition> positions =
+                analysis.hasSignal(QuerySignal.Type.LEARNING)
+                        ? readData(request, "positions",
+                                () -> rankingFacts.positionsOf(ids))
+                        : Map.of();
+        Map<UUID, Instant> freshness = Map.of();
+        Instant now = null;
+        if (analysis.hasSignal(QuerySignal.Type.TIME)) {
+            freshness = readData(request, "freshness",
+                    () -> rankingFacts.freshnessOf(ids));
+            // Read one time, so every age is measured from the same moment.
+            now = clock.instant();
+        }
+        return RankingContext.forS5(analysis.signals(), positions, freshness, now);
+    }
+
+    // The order of the rules is fixed, so the same input always gives the same sum.
+    private List<RankingRule> rulesOf(SearchPolicy policy) {
+        return policy == SearchPolicy.S5
+                ? List.of(exactEvidenceRule, learningRule, freshnessRule, exactLookupRule)
+                : List.of(exactEvidenceRule);
     }
 
     // The lexical branch runs first because it needs no model.
@@ -209,7 +274,7 @@ public class SearchService {
         return switch (policy) {
             case S1 -> CandidateRun.byWords(lexicalBranch.run(request, analysis));
             case S2 -> CandidateRun.byMeaning(semanticBranch.run(request, analysis));
-            case S3, S4 -> throw new IllegalStateException(
+            case S3, S4, S5 -> throw new IllegalStateException(
                     policy + " does not run one branch.");
         };
     }
@@ -218,7 +283,7 @@ public class SearchService {
         return switch (policy) {
             case S1 -> SearchPolicy.S2;
             case S2 -> SearchPolicy.S1;
-            case S3, S4 -> throw new IllegalStateException(
+            case S3, S4, S5 -> throw new IllegalStateException(
                     policy + " has no other branch.");
         };
     }
@@ -291,6 +356,7 @@ public class SearchService {
                 run.lexical().aliasFailure(),
                 run.semantic().embeddingModel(),
                 run.fallbackReason(),
+                run.rerankNow(),
                 analysis,
                 run.lexical().expansions(),
                 decisions,
@@ -320,27 +386,29 @@ public class SearchService {
      *
      * @param candidates what the Gate reads, in rank order
      * @param fallbackReason why the requested policy did not run; null when it ran
+     * @param rerankNow the time that ranking measured ages from; null when it did not
      */
     private record CandidateRun(
             SearchPolicy policy,
             LexicalBranch.Result lexical,
             SemanticBranch.Result semantic,
             List<RetrievalCandidate> candidates,
-            String fallbackReason) {
+            String fallbackReason,
+            Instant rerankNow) {
 
         static CandidateRun nothing(SearchPolicy policy) {
             return new CandidateRun(policy, LexicalBranch.Result.NOT_RUN,
-                    SemanticBranch.Result.NOT_RUN, List.of(), null);
+                    SemanticBranch.Result.NOT_RUN, List.of(), null, null);
         }
 
         static CandidateRun byWords(LexicalBranch.Result result) {
             return new CandidateRun(SearchPolicy.S1, result,
-                    SemanticBranch.Result.NOT_RUN, result.candidates(), null);
+                    SemanticBranch.Result.NOT_RUN, result.candidates(), null, null);
         }
 
         static CandidateRun byMeaning(SemanticBranch.Result result) {
             return new CandidateRun(SearchPolicy.S2, LexicalBranch.Result.NOT_RUN,
-                    result, result.candidates(), null);
+                    result, result.candidates(), null, null);
         }
 
         static CandidateRun hybrid(
@@ -348,18 +416,20 @@ public class SearchService {
                 SemanticBranch.Result byMeaning,
                 List<RetrievalCandidate> merged) {
             return new CandidateRun(
-                    SearchPolicy.S3, byWords, byMeaning, merged, null);
+                    SearchPolicy.S3, byWords, byMeaning, merged, null, null);
         }
 
         CandidateRun after(BranchUnavailableException failure) {
             return new CandidateRun(
-                    policy, lexical, semantic, candidates, failure.reason());
+                    policy, lexical, semantic, candidates, failure.reason(), rerankNow);
         }
 
         CandidateRun reranked(
-                SearchPolicy rankedPolicy, List<RetrievalCandidate> ranked) {
+                SearchPolicy rankedPolicy,
+                List<RetrievalCandidate> ranked,
+                Instant now) {
             return new CandidateRun(
-                    rankedPolicy, lexical, semantic, ranked, fallbackReason);
+                    rankedPolicy, lexical, semantic, ranked, fallbackReason, now);
         }
     }
 }
