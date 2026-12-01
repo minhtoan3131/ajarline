@@ -25,6 +25,7 @@ import java.util.Set;
  * @param combinedThreshold the smallest combined strength that passes
  * @param lowInformationWords words that do not count as a query unit
  * @param genericTechnicalExpressions technical terms too common to pass on an exact match
+ * @param ranking the values that rank a merged list again
  */
 public record RetrievalConfig(
         String version,
@@ -39,11 +40,12 @@ public record RetrievalConfig(
         double combinedSemanticFloor,
         double combinedThreshold,
         Set<String> lowInformationWords,
-        Set<String> genericTechnicalExpressions
+        Set<String> genericTechnicalExpressions,
+        RankingConfig ranking
 ) {
 
     /** No value in this set is calibrated yet. */
-    public static final String VERSION = "m1-uncalibrated-3";
+    public static final String VERSION = "m1-uncalibrated-4";
 
     // Measured by hand on a few text pairs. Not calibrated.
     // Measure again when the model or its revision changes.
@@ -75,6 +77,7 @@ public record RetrievalConfig(
         lowInformationWords = normalizedWords(lowInformationWords, "lowInformationWords");
         genericTechnicalExpressions = normalizedWords(
                 genericTechnicalExpressions, "genericTechnicalExpressions");
+        require(ranking != null, "ranking must not be missing");
     }
 
     /**
@@ -100,7 +103,8 @@ public record RetrievalConfig(
                         "khi", "để",
                         "the", "a", "of", "and", "or", "for", "with", "is", "are", "what",
                         "how", "why"),
-                Set.of("java", "sql", "http", "string", "list", "map"));
+                Set.of("java", "sql", "http", "string", "list", "map"),
+                RankingConfig.current());
     }
 
     private static boolean isPositive(double value) {

@@ -21,10 +21,13 @@ import vn.io.ajarline.retrieval.fusion.ReciprocalRankFusion;
 import vn.io.ajarline.retrieval.gate.RelevanceGate;
 import vn.io.ajarline.retrieval.lexical.LexicalEvidenceAggregator;
 import vn.io.ajarline.retrieval.lexical.LexicalRankingPolicy;
+import vn.io.ajarline.retrieval.model.Adjustment;
+import vn.io.ajarline.retrieval.model.ExactHit;
 import vn.io.ajarline.retrieval.model.FtsHit;
 import vn.io.ajarline.retrieval.model.FusionRank;
 import vn.io.ajarline.retrieval.model.GateDecision;
 import vn.io.ajarline.retrieval.model.LexicalField;
+import vn.io.ajarline.retrieval.model.LexicalHitFixture;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.model.SearchPolicy;
@@ -32,9 +35,12 @@ import vn.io.ajarline.retrieval.model.SearchRequest;
 import vn.io.ajarline.retrieval.model.SemanticEvidence;
 import vn.io.ajarline.retrieval.query.AliasExpander;
 import vn.io.ajarline.retrieval.query.AliasVocabulary;
+import vn.io.ajarline.retrieval.query.ExpressionSourceKind;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
 import vn.io.ajarline.retrieval.query.SearchProbes;
 import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
+import vn.io.ajarline.retrieval.ranking.BoundedReranker;
+import vn.io.ajarline.retrieval.ranking.ExactEvidenceRule;
 import vn.io.ajarline.retrieval.semantic.EmbeddingModel;
 
 import java.util.ArrayList;
@@ -50,6 +56,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -64,6 +71,7 @@ class SearchServiceTest {
     private static final Set<ContentType> ALL_TYPES = EnumSet.allOf(ContentType.class);
     private static final UUID STRONG = new UUID(0, 1);
     private static final UUID WEAK = new UUID(0, 2);
+    private static final UUID BOOSTED = new UUID(0, 3);
     private static final ResultAssemblyService.Assembly ASSEMBLED =
             new ResultAssemblyService.Assembly(
                     new SearchResultPage(List.of(), false, false), List.of());
@@ -568,6 +576,86 @@ class SearchServiceTest {
         });
     }
 
+    @Test
+    void search_ShouldGateInTheNewOrder_WhenRankingLiftsAWeakCandidate() {
+        semanticBranchFinds();
+        doAnswer(invocation -> hitsWithExactMatches(invocation.getArgument(0)))
+                .when(candidates).find(any(), any());
+
+        SearchOutcome outcome = search.search(
+                request("alpha beta gamma delta epsilon"), SearchPolicy.S4);
+
+        assertThat(outcome.degraded()).isFalse();
+        assertThat(outcome.trace().policy()).isEqualTo("S4");
+        assertThat(outcome.trace().decisions())
+                .extracting(
+                        decision -> decision.candidate().contentId(),
+                        GateDecision::passed)
+                .containsExactly(
+                        tuple(BOOSTED, true), tuple(WEAK, false), tuple(STRONG, true));
+        assertThat(outcome.trace().decisions().get(1).candidate().rerank().adjustments())
+                .extracting(Adjustment::value)
+                .containsExactly(0.04);
+        verify(assemblyService).assemble(List.of(BOOSTED, STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @ParameterizedTest
+    @MethodSource("branchFailures")
+    void search_ShouldNotRankAgain_WhenRankedSearchCannotSearchByMeaning(
+            BranchUnavailableException failure) {
+        semanticBranchFails(failure);
+
+        SearchOutcome outcome =
+                search.search(request("alpha beta gamma"), SearchPolicy.S4);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S4");
+        assertThat(outcome.trace().policy()).isEqualTo("S1");
+        assertThat(outcome.trace().fallbackReason()).isEqualTo(failure.reason());
+        assertThat(outcome.trace().decisions())
+                .extracting(
+                        decision -> decision.candidate().contentId(),
+                        decision -> decision.candidate().fusion(),
+                        decision -> decision.candidate().rerank())
+                .containsExactly(tuple(STRONG, null, null), tuple(WEAK, null, null));
+        verify(assemblyService).assemble(List.of(STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @ParameterizedTest
+    @MethodSource("dataFailures")
+    void search_ShouldNotRankAgain_WhenRankedSearchCannotReadWords(
+            RuntimeException failure) {
+        doThrow(failure).when(candidates).find(any(), any());
+        semanticBranchFinds(near(WEAK, 1), near(STRONG, 1));
+
+        SearchOutcome outcome = search.search(request("alpha"), SearchPolicy.S4);
+
+        assertThat(outcome.degraded()).isTrue();
+        assertThat(outcome.trace().requestedPolicy()).isEqualTo("S4");
+        assertThat(outcome.trace().policy()).isEqualTo("S2");
+        assertThat(outcome.trace().decisions())
+                .extracting(
+                        decision -> decision.candidate().contentId(),
+                        decision -> decision.candidate().rerank())
+                .containsExactly(tuple(WEAK, null), tuple(STRONG, null));
+        verify(assemblyService).assemble(List.of(WEAK, STRONG), ALL_TYPES, 0, 10);
+    }
+
+    @Test
+    void search_ShouldNameTheRequestedPolicy_WhenARankedSearchLosesABranch() {
+        ListAppender<ILoggingEvent> log = recordLog(Level.INFO);
+        doThrow(new DataAccessResourceFailureException("no database"))
+                .when(candidates).find(any(), any());
+        semanticBranchFinds();
+
+        search.search(request("secretword"), SearchPolicy.S4);
+
+        assertThat(log.list).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.WARN);
+            assertThat(event.getFormattedMessage()).contains("failedPolicy=S4");
+        });
+    }
+
     private SearchService searchWithDefault(SearchPolicy defaultPolicy) {
         return new SearchService(
                 new LexicalBranch(
@@ -578,6 +666,8 @@ class SearchServiceTest {
                         new LexicalRankingPolicy(config)),
                 semanticBranch,
                 new ReciprocalRankFusion(config),
+                new BoundedReranker(config),
+                new ExactEvidenceRule(config),
                 assemblyService,
                 new QueryAnalyzer(
                         new TechnicalExpressionExtractor(), config.lowInformationWords()),
@@ -618,6 +708,25 @@ class SearchServiceTest {
         typed.stream().limit(2).forEach(probe -> hits.add(hit(STRONG, probe)));
         hits.add(hit(WEAK, typed.getFirst()));
         return new LexicalCandidateService.Hits(hits, List.of());
+    }
+
+    /**
+     * STRONG matches four units, BOOSTED three and WEAK one, so the merged list has
+     * this order. BOOSTED and WEAK also have an exact title match in another letter
+     * case, which is not enough for the strong exact route.
+     */
+    private static LexicalCandidateService.Hits hitsWithExactMatches(SearchProbes probes) {
+        List<SearchProbes.FtsProbe> typed = probes.ftsProbes();
+        List<FtsHit> hits = new ArrayList<>();
+        typed.stream().limit(4).forEach(probe -> hits.add(hit(STRONG, probe)));
+        typed.stream().limit(3).forEach(probe -> hits.add(hit(BOOSTED, probe)));
+        return new LexicalCandidateService.Hits(
+                hits, List.of(otherCaseTitleHit(BOOSTED), otherCaseTitleHit(WEAK)));
+    }
+
+    private static ExactHit otherCaseTitleHit(UUID contentId) {
+        return LexicalHitFixture.exactHit(
+                contentId, "alpha", "Alpha", ExpressionSourceKind.TITLE, false, 0);
     }
 
     private static RetrievalCandidate near(UUID contentId, double similarity) {

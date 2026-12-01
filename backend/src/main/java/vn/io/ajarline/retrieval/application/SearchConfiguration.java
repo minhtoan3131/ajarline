@@ -11,6 +11,8 @@ import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.query.AliasExpander;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
 import vn.io.ajarline.retrieval.query.TechnicalExpressionExtractor;
+import vn.io.ajarline.retrieval.ranking.BoundedReranker;
+import vn.io.ajarline.retrieval.ranking.ExactEvidenceRule;
 
 /**
  * Wires the parts of public search.
@@ -50,6 +52,16 @@ class SearchConfiguration {
     @Bean
     ReciprocalRankFusion reciprocalRankFusion(RetrievalConfig config) {
         return new ReciprocalRankFusion(config);
+    }
+
+    @Bean
+    BoundedReranker boundedReranker(RetrievalConfig config) {
+        return new BoundedReranker(config);
+    }
+
+    @Bean
+    ExactEvidenceRule exactEvidenceRule(RetrievalConfig config) {
+        return new ExactEvidenceRule(config);
     }
 
     @Bean

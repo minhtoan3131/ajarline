@@ -19,7 +19,7 @@ class RetrievalConfigTest {
     void current_ShouldReturnStartingValues_WhenCalled() {
         RetrievalConfig config = RetrievalConfig.current();
 
-        assertThat(config.version()).isEqualTo("m1-uncalibrated-3");
+        assertThat(config.version()).isEqualTo("m1-uncalibrated-4");
         assertThat(config.lexicalCandidateLimit()).isEqualTo(50);
         assertThat(config.lexicalQualityThreshold()).isEqualTo(0.5);
         assertThat(config.semanticCandidateLimit()).isEqualTo(50);
@@ -33,6 +33,7 @@ class RetrievalConfigTest {
         assertThat(config.combinedThreshold()).isEqualTo(0.5);
         assertThat(config.lowInformationWords()).contains("là", "gì", "the");
         assertThat(config.genericTechnicalExpressions()).contains("java", "http");
+        assertThat(config.ranking()).isEqualTo(RankingConfig.current());
     }
 
     @Test
@@ -100,6 +101,11 @@ class RetrievalConfigTest {
     }
 
     @Test
+    void create_ShouldReject_WhenRankingIsMissing() {
+        assertRejected(values -> values.ranking = null);
+    }
+
+    @Test
     void create_ShouldKeepOwnCopy_WhenCallerChangesTheSet() {
         Set<String> words = new HashSet<>(Set.of("là"));
         Values values = new Values();
@@ -134,6 +140,7 @@ class RetrievalConfigTest {
         private double combinedThreshold = 0.5;
         private Set<String> lowInformationWords = Set.of();
         private Set<String> genericExpressions = Set.of();
+        private RankingConfig ranking = RankingConfig.current();
 
         private RetrievalConfig create() {
             return new RetrievalConfig(
@@ -149,7 +156,8 @@ class RetrievalConfigTest {
                     semanticFloor,
                     combinedThreshold,
                     lowInformationWords,
-                    genericExpressions);
+                    genericExpressions,
+                    ranking);
         }
     }
 }

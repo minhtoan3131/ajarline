@@ -5,6 +5,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static vn.io.ajarline.retrieval.model.LexicalEvidenceTestBuilder.evidence;
@@ -24,6 +26,29 @@ class RetrievalCandidateTest {
                 new RetrievalCandidate(CONTENT_ID, lexical, semantic, fusion);
 
         assertThat(candidate.fusion()).isEqualTo(fusion);
+    }
+
+    @Test
+    void withRerank_ShouldKeepEvidenceAndRank_WhenCandidateIsMerged() {
+        RetrievalCandidate merged = new RetrievalCandidate(
+                CONTENT_ID, lexical, semantic, new FusionRank(1, 2, 0.1));
+        RerankScore score = new RerankScore(1, List.of(), 1, 1);
+
+        RetrievalCandidate ranked = merged.withRerank(score);
+
+        assertThat(merged.rerank()).isNull();
+        assertThat(ranked.rerank()).isEqualTo(score);
+        assertThat(ranked.lexical()).isEqualTo(lexical);
+        assertThat(ranked.semantic()).isEqualTo(semantic);
+        assertThat(ranked.fusion()).isEqualTo(merged.fusion());
+    }
+
+    @Test
+    void withRerank_ShouldReject_WhenCandidateIsNotMerged() {
+        RetrievalCandidate oneBranch = RetrievalCandidate.lexical(CONTENT_ID, lexical);
+
+        assertThatThrownBy(() -> oneBranch.withRerank(new RerankScore(1, List.of(), 1, 1)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

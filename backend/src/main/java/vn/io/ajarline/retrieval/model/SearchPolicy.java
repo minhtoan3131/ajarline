@@ -9,5 +9,7 @@ public enum SearchPolicy {
     /** By the meaning of the query. */
     S2,
     /** By both, merged into one ranked list. */
-    S3
+    S3,
+    /** As S3, then ranked again by the strength of exact matches. */
+    S4
 }

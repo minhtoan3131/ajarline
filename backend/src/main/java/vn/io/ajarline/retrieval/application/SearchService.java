@@ -15,6 +15,8 @@ import vn.io.ajarline.retrieval.model.SearchRequest;
 import vn.io.ajarline.retrieval.model.SearchTrace;
 import vn.io.ajarline.retrieval.query.QueryAnalysis;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
+import vn.io.ajarline.retrieval.ranking.BoundedReranker;
+import vn.io.ajarline.retrieval.ranking.ExactEvidenceRule;
 
 import java.time.Duration;
 import java.util.List;
@@ -25,9 +27,10 @@ import java.util.function.Supplier;
  * Runs one search over the search data. This is the only entry point of search.
  *
  * <p>Policy S1 or S2 runs one branch. When it cannot run, the other branch runs once.
- * Policy S3 runs both branches and merges their ranked lists. When one of them cannot
- * run, the list of the other one is used alone. No branch runs twice. A result of
- * another policy than the requested one is marked as degraded.</p>
+ * Policies S3 and S4 run both branches and merge their ranked lists. S4 then ranks the
+ * merged list again. When one branch cannot run, the list of the other one is used
+ * alone and is not ranked again. No branch runs twice. A result of another policy than
+ * the requested one is marked as degraded.</p>
  *
  * <p>This class has no transaction. Each read has its own one. So a failed alias read
  * does not stop the search, and the last public check sees the newest state.</p>
@@ -44,6 +47,8 @@ public class SearchService {
     private final LexicalBranch lexicalBranch;
     private final SemanticBranch semanticBranch;
     private final ReciprocalRankFusion fusion;
+    private final BoundedReranker reranker;
+    private final ExactEvidenceRule exactEvidenceRule;
     private final ResultAssemblyService assemblyService;
     private final QueryAnalyzer analyzer;
     private final RelevanceGate gate;
@@ -54,6 +59,8 @@ public class SearchService {
             LexicalBranch lexicalBranch,
             SemanticBranch semanticBranch,
             ReciprocalRankFusion fusion,
+            BoundedReranker reranker,
+            ExactEvidenceRule exactEvidenceRule,
             ResultAssemblyService assemblyService,
             QueryAnalyzer analyzer,
             RelevanceGate gate,
@@ -62,6 +69,8 @@ public class SearchService {
         this.lexicalBranch = lexicalBranch;
         this.semanticBranch = semanticBranch;
         this.fusion = fusion;
+        this.reranker = reranker;
+        this.exactEvidenceRule = exactEvidenceRule;
         this.assemblyService = assemblyService;
         this.analyzer = analyzer;
         this.gate = gate;
@@ -116,7 +125,8 @@ public class SearchService {
             SearchRequest request, SearchPolicy requestedPolicy, QueryAnalysis analysis) {
         return switch (requestedPolicy) {
             case S1, S2 -> runOneBranch(request, requestedPolicy, analysis);
-            case S3 -> runBothBranches(request, analysis);
+            case S3 -> runBothBranches(request, requestedPolicy, analysis);
+            case S4 -> runAndRank(request, requestedPolicy, analysis);
         };
     }
 
@@ -131,19 +141,32 @@ public class SearchService {
         }
     }
 
+    // Only a merged list can be ranked again. A result of one branch stays as it is.
+    private CandidateRun runAndRank(
+            SearchRequest request, SearchPolicy requestedPolicy, QueryAnalysis analysis) {
+        CandidateRun merged = runBothBranches(request, requestedPolicy, analysis);
+        if (merged.policy() != SearchPolicy.S3) {
+            return merged;
+        }
+        // A failure here is a bug, so it is not caught.
+        return merged.reranked(requestedPolicy,
+                reranker.rerank(merged.candidates(), List.of(exactEvidenceRule)));
+    }
+
     // The lexical branch runs first because it needs no model.
-    private CandidateRun runBothBranches(SearchRequest request, QueryAnalysis analysis) {
+    private CandidateRun runBothBranches(
+            SearchRequest request, SearchPolicy requestedPolicy, QueryAnalysis analysis) {
         LexicalBranch.Result byWords;
         try {
             byWords = lexicalBranch.run(request, analysis);
         } catch (BranchUnavailableException wordsFailure) {
-            return runByMeaningAlone(request, analysis, wordsFailure);
+            return runByMeaningAlone(request, requestedPolicy, analysis, wordsFailure);
         }
         SemanticBranch.Result byMeaning;
         try {
             byMeaning = semanticBranch.run(request, analysis);
         } catch (BranchUnavailableException meaningFailure) {
-            logFallback(request, SearchPolicy.S3, meaningFailure);
+            logFallback(request, requestedPolicy, meaningFailure);
             return CandidateRun.byWords(byWords).after(meaningFailure);
         }
         return CandidateRun.hybrid(byWords, byMeaning,
@@ -152,6 +175,7 @@ public class SearchService {
 
     private CandidateRun runByMeaningAlone(
             SearchRequest request,
+            SearchPolicy requestedPolicy,
             QueryAnalysis analysis,
             BranchUnavailableException wordsFailure) {
         CandidateRun run;
@@ -161,7 +185,7 @@ public class SearchService {
             throw noBranchLeft(request, wordsFailure, meaningFailure);
         }
         // Log only now: the search is degraded only when this branch has answered.
-        logFallback(request, SearchPolicy.S3, wordsFailure);
+        logFallback(request, requestedPolicy, wordsFailure);
         return run.after(wordsFailure);
     }
 
@@ -185,7 +209,8 @@ public class SearchService {
         return switch (policy) {
             case S1 -> CandidateRun.byWords(lexicalBranch.run(request, analysis));
             case S2 -> CandidateRun.byMeaning(semanticBranch.run(request, analysis));
-            case S3 -> throw new IllegalStateException("S3 does not run one branch.");
+            case S3, S4 -> throw new IllegalStateException(
+                    policy + " does not run one branch.");
         };
     }
 
@@ -193,7 +218,8 @@ public class SearchService {
         return switch (policy) {
             case S1 -> SearchPolicy.S2;
             case S2 -> SearchPolicy.S1;
-            case S3 -> throw new IllegalStateException("S3 has no other branch.");
+            case S3, S4 -> throw new IllegalStateException(
+                    policy + " has no other branch.");
         };
     }
 
@@ -328,6 +354,12 @@ public class SearchService {
         CandidateRun after(BranchUnavailableException failure) {
             return new CandidateRun(
                     policy, lexical, semantic, candidates, failure.reason());
+        }
+
+        CandidateRun reranked(
+                SearchPolicy rankedPolicy, List<RetrievalCandidate> ranked) {
+            return new CandidateRun(
+                    rankedPolicy, lexical, semantic, ranked, fallbackReason);
         }
     }
 }

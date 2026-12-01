@@ -143,7 +143,8 @@ class LexicalCandidateServiceIT {
                 current.rrfK(), current.lexicalRrfWeight(), current.semanticRrfWeight(),
                 current.combinedLexicalFloor(), current.combinedSemanticFloor(),
                 current.combinedThreshold(),
-                current.lowInformationWords(), current.genericTechnicalExpressions()));
+                current.lowInformationWords(), current.genericTechnicalExpressions(),
+                current.ranking()));
         return ranking
                 .rankAndCut(new LexicalEvidenceAggregator().aggregate(
                         analysis.units().size(), hits.ftsHits(), hits.exactHits()))

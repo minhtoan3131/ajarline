@@ -10,6 +10,7 @@ import vn.io.ajarline.retrieval.model.FusionRank;
 import vn.io.ajarline.retrieval.model.GateDecision;
 import vn.io.ajarline.retrieval.model.LexicalEvidence;
 import vn.io.ajarline.retrieval.model.LexicalField;
+import vn.io.ajarline.retrieval.model.RankingConfig;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.model.SemanticEvidence;
@@ -267,7 +268,7 @@ class RelevanceGateTest {
         RetrievalConfig config = new RetrievalConfig(
                 "test", 50, 0.75, 50, 0.875,
                 60, 1, 1, 0.25, 0.625, combinedThreshold,
-                Set.of(), Set.of());
+                Set.of(), Set.of(), RankingConfig.current());
         return new RelevanceGate(config).evaluate(List.of(candidate)).getFirst();
     }
 

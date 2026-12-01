@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import vn.io.ajarline.retrieval.model.FusionRank;
+import vn.io.ajarline.retrieval.model.RankingConfig;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.model.SemanticEvidence;
@@ -141,7 +142,7 @@ class ReciprocalRankFusionTest {
         return new ReciprocalRankFusion(new RetrievalConfig(
                 "test", 50, 0.5, 50, 0.8,
                 60, lexicalWeight, semanticWeight, 0.3, 0.7, 0.5,
-                Set.of(), Set.of()));
+                Set.of(), Set.of(), RankingConfig.current()));
     }
 
     private static RetrievalCandidate byWords(UUID contentId) {

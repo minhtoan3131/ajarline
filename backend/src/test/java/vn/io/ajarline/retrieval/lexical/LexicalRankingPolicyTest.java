@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import vn.io.ajarline.retrieval.model.LexicalEvidenceTestBuilder;
 import vn.io.ajarline.retrieval.model.LexicalField;
+import vn.io.ajarline.retrieval.model.RankingConfig;
 import vn.io.ajarline.retrieval.model.RetrievalCandidate;
 import vn.io.ajarline.retrieval.model.RetrievalConfig;
 
@@ -92,7 +93,8 @@ class LexicalRankingPolicyTest {
     @Test
     void rankAndCut_ShouldKeepOnlyBestCandidates_WhenThereAreMoreThanTheLimit() {
         LexicalRankingPolicy small = new LexicalRankingPolicy(new RetrievalConfig(
-                "test", 2, 0.5, 50, 0.8, 60, 1, 1, 0.3, 0.7, 0.5, Set.of(), Set.of()));
+                "test", 2, 0.5, 50, 0.8, 60, 1, 1, 0.3, 0.7, 0.5, Set.of(), Set.of(),
+                RankingConfig.current()));
         RetrievalCandidate best = evidence().matched(2, 2).candidate(new UUID(0, 3));
         RetrievalCandidate middle = evidence().matched(1, 2).candidate(new UUID(0, 2));
         RetrievalCandidate last = evidence().candidate(new UUID(0, 1));
