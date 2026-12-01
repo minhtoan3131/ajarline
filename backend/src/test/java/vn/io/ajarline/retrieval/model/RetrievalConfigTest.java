@@ -16,20 +16,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class RetrievalConfigTest {
 
     @Test
-    void current_ShouldReturnStartingValues_WhenCalled() {
+    void current_ShouldReturnTheCalibratedValues_WhenCalled() {
         RetrievalConfig config = RetrievalConfig.current();
 
-        assertThat(config.version()).isEqualTo("m1-uncalibrated-5");
+        assertThat(config.version()).isEqualTo("m1-1");
         assertThat(config.lexicalCandidateLimit()).isEqualTo(50);
         assertThat(config.lexicalQualityThreshold()).isEqualTo(0.5);
         assertThat(config.semanticCandidateLimit()).isEqualTo(50);
-        assertThat(config.semanticSimilarityThreshold()).isBetween(0.0, 1.0);
+        assertThat(config.semanticSimilarityThreshold()).isEqualTo(0.82);
         assertThat(config.rrfK()).isEqualTo(60);
         assertThat(config.lexicalRrfWeight()).isEqualTo(1.0);
         assertThat(config.semanticRrfWeight()).isEqualTo(1.0);
         assertThat(config.combinedLexicalFloor()).isEqualTo(0.3);
-        assertThat(config.combinedSemanticFloor())
-                .isStrictlyBetween(0.0, config.semanticSimilarityThreshold());
+        assertThat(config.combinedSemanticFloor()).isEqualTo(0.8);
         assertThat(config.combinedThreshold()).isEqualTo(0.5);
         assertThat(config.lowInformationWords()).contains("là", "gì", "the");
         assertThat(config.genericTechnicalExpressions()).contains("java", "http");

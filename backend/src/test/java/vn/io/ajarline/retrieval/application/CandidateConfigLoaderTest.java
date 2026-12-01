@@ -72,20 +72,20 @@ class CandidateConfigLoaderTest {
     void load_ShouldChangeOnlyTheGivenValues_WhenValuesAreGiven() throws IOException {
         Path file = write("""
                 version: m1-cand-semantic-1
-                semanticSimilarityThreshold: 0.82
-                combinedSemanticFloor: 0.8
+                semanticSimilarityThreshold: 0.84
+                combinedSemanticFloor: 0.82
                 """);
 
         CandidateOverride override = load(file, true);
 
         RetrievalConfig builtIn = RetrievalConfig.current();
-        assertThat(override.config().semanticSimilarityThreshold()).isEqualTo(0.82);
-        assertThat(override.config().combinedSemanticFloor()).isEqualTo(0.8);
+        assertThat(override.config().semanticSimilarityThreshold()).isEqualTo(0.84);
+        assertThat(override.config().combinedSemanticFloor()).isEqualTo(0.82);
         assertThat(override.config().rrfK()).isEqualTo(builtIn.rrfK());
         assertThat(override.config().ranking()).isEqualTo(builtIn.ranking());
         assertThat(override.changes()).containsExactly(
-                new ConfigChange("combinedSemanticFloor", "0.775", "0.8"),
-                new ConfigChange("semanticSimilarityThreshold", "0.78", "0.82"));
+                new ConfigChange("combinedSemanticFloor", "0.8", "0.82"),
+                new ConfigChange("semanticSimilarityThreshold", "0.82", "0.84"));
     }
 
     @Test

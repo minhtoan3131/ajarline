@@ -44,15 +44,17 @@ public record RetrievalConfig(
         RankingConfig ranking
 ) {
 
-    /** No value in this set is calibrated yet. */
-    public static final String VERSION = "m1-uncalibrated-5";
+    /** The values were measured on the evaluation dataset. */
+    public static final String VERSION = "m1-1";
 
-    // Measured by hand on a few text pairs. Not calibrated.
+    // Calibrated on the evaluation dataset.
     // Measure again when the model or its revision changes.
-    private static final double STARTING_SEMANTIC_THRESHOLD = 0.78;
+    private static final double SEMANTIC_THRESHOLD = 0.82;
 
-    // Above the highest unrelated pair of the same measurement. Not calibrated.
-    private static final double STARTING_COMBINED_SEMANTIC_FLOOR = 0.775;
+    // Below the semantic threshold. Calibrated together with it.
+    private static final double COMBINED_SEMANTIC_FLOOR = 0.80;
+
+    private static final int RRF_K = 60;
 
     public RetrievalConfig {
         require(version != null && !version.isBlank(), "version must not be blank");
@@ -89,12 +91,12 @@ public record RetrievalConfig(
                 50,
                 0.5,
                 50,
-                STARTING_SEMANTIC_THRESHOLD,
-                60,
+                SEMANTIC_THRESHOLD,
+                RRF_K,
                 1.0,
                 1.0,
                 0.3,
-                STARTING_COMBINED_SEMANTIC_FLOOR,
+                COMBINED_SEMANTIC_FLOOR,
                 0.5,
                 // Some English words such as "in" or "to" are real Vietnamese words.
                 Set.of(
