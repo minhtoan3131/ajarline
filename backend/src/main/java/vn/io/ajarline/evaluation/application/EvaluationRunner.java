@@ -19,6 +19,7 @@ import vn.io.ajarline.evaluation.model.LatencySummary;
 import vn.io.ajarline.evaluation.model.OverallScore;
 import vn.io.ajarline.evaluation.model.QueryFamily;
 import vn.io.ajarline.retrieval.contract.CorpusProjection;
+import vn.io.ajarline.retrieval.contract.EvaluationConfigInfo;
 import vn.io.ajarline.retrieval.contract.EvaluationResult;
 import vn.io.ajarline.retrieval.contract.EvaluationSearch;
 import vn.io.ajarline.retrieval.contract.EvaluationUnavailableException;
@@ -63,6 +64,7 @@ public class EvaluationRunner implements ApplicationRunner {
     private final DatasetReader datasets;
     private final CorpusProjection projection;
     private final EvaluationSearch search;
+    private final EvaluationConfigInfo configInfo;
     private final ReportWriter writer;
     private final Clock clock;
 
@@ -71,12 +73,14 @@ public class EvaluationRunner implements ApplicationRunner {
             DatasetReader datasets,
             CorpusProjection projection,
             EvaluationSearch search,
+            EvaluationConfigInfo configInfo,
             ReportWriter writer,
             Clock clock) {
         this.properties = properties;
         this.datasets = datasets;
         this.projection = projection;
         this.search = search;
+        this.configInfo = configInfo;
         this.writer = writer;
         this.clock = clock;
     }
@@ -113,8 +117,10 @@ public class EvaluationRunner implements ApplicationRunner {
     }
 
     private int evaluateOnce() {
-        EvaluationDataset dataset = datasets.read(properties.datasetPath());
-        checkChecksum(dataset);
+        EvaluationDataset full = datasets.read(properties.datasetPath());
+        checkChecksum(full);
+        // Only the cases of the split are checked and run.
+        EvaluationDataset dataset = full.select(properties.split());
 
         ProjectionOutcome corpus = projection.projectAndAwait(properties.projectionTimeout());
         checkCorpus(corpus);
@@ -284,7 +290,9 @@ public class EvaluationRunner implements ApplicationRunner {
                 properties.sourceCommit(),
                 single(runs, EvaluationResult::configVersion, "config version"),
                 single(runs, EvaluationResult::vocabularyVersion, "vocabulary version"),
-                properties.policies());
+                properties.policies(),
+                properties.split(),
+                configInfo.changes());
 
         List<LatencySummary> latency = properties.policies().stream()
                 .map(policy -> LatencySummary.of(policy, runs.stream()

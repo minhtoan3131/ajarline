@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
  *
  * @param types the types that the search may return
  * @param ordering pairs that must keep their order in the results
+ * @param holdout true when the case is kept for the final check and is not used to choose values
  */
 public record EvaluationCase(
         String id,
@@ -24,7 +25,8 @@ public record EvaluationCase(
         QueryFamily family,
         List<Judgment> judgments,
         List<OrderingConstraint> ordering,
-        boolean expectNoResult
+        boolean expectNoResult,
+        boolean holdout
 ) {
 
     public EvaluationCase {

@@ -36,7 +36,7 @@ public class DatasetReader {
             Set.of("datasetRevision", "corpusChecksum", "cases");
     private static final Set<String> CASE_FIELDS = Set.of(
             "id", "query", "allowedResultTypes", "category",
-            "judgments", "orderingConstraints", "expectNoResult");
+            "judgments", "orderingConstraints", "expectNoResult", "holdout");
     private static final Set<String> JUDGMENT_FIELDS = Set.of("contentId", "relevance");
     private static final Set<String> ORDERING_FIELDS = Set.of("before", "after");
 
@@ -102,7 +102,8 @@ public class DatasetReader {
                 family,
                 judgments,
                 ordering,
-                flag(map, "expectNoResult", caseId));
+                flag(map, "expectNoResult", caseId),
+                flag(map, "holdout", caseId));
     }
 
     private static Object load(String yamlText) {

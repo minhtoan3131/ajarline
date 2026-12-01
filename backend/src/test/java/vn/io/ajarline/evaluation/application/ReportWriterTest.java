@@ -5,12 +5,14 @@ import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
+import vn.io.ajarline.evaluation.model.DatasetSplit;
 import vn.io.ajarline.evaluation.model.EvaluationReport;
 import vn.io.ajarline.evaluation.model.FamilyScore;
 import vn.io.ajarline.evaluation.model.LatencySummary;
 import vn.io.ajarline.evaluation.model.OverallScore;
 import vn.io.ajarline.evaluation.model.QueryFamily;
 import vn.io.ajarline.evaluation.model.ScoreSummary;
+import vn.io.ajarline.retrieval.contract.ConfigChange;
 import vn.io.ajarline.retrieval.contract.SearchPolicy;
 
 import java.io.IOException;
@@ -59,11 +61,16 @@ class ReportWriterTest {
                 "byFamily", "degradedCases", "input", "orderingViolations", "overall",
                 "repeatCheck", "runInfo", "warnings");
         assertThat(report.get("input").propertyNames()).containsExactly(
-                "caseCount", "configVersion", "corpusChecksum", "datasetRevision", "entities",
-                "modelRevision", "policies", "publicItems", "semanticReady", "sourceCommit",
-                "vocabularyVersion");
+                "caseCount", "configChanges", "configVersion", "corpusChecksum",
+                "datasetRevision", "entities", "modelRevision", "policies", "publicItems",
+                "semanticReady", "sourceCommit", "split", "vocabularyVersion");
         assertThat(report.get("input").get("configVersion").asString()).isEqualTo("m1-uncalibrated-5");
         assertThat(report.get("input").get("modelRevision").isNull()).isTrue();
+        assertThat(report.get("input").get("split").asString()).isEqualTo("TUNE");
+        JsonNode change = report.get("input").get("configChanges").get(0);
+        assertThat(change.get("field").asString()).isEqualTo("ranking.timeWeight");
+        assertThat(change.get("from").asString()).isEqualTo("0.1");
+        assertThat(change.get("to").asString()).isEqualTo("0.2");
         assertThat(report.get("byFamily").get(0).get("summary").get("ndcg").asDouble()).isEqualTo(0.8333);
         assertThat(report.get("byFamily").get(0).get("summary").get("recall").isNull()).isTrue();
     }
@@ -84,6 +91,8 @@ class ReportWriterTest {
         assertThat(markdown).contains("The config is uncalibrated.");
         assertThat(markdown).contains("| exact | S1 | 2 | 0 | 0.8333 | n/a | 1.0000 | 1 | 0 | n/a |");
         assertThat(markdown).contains("| case-2 | S1 | " + FIRST + " | " + SECOND + " |");
+        assertThat(markdown).contains("| Split | TUNE |");
+        assertThat(markdown).contains("| ranking.timeWeight | 0.1 | 0.2 |");
     }
 
     @Test
@@ -107,18 +116,25 @@ class ReportWriterTest {
     @Test
     void input_ShouldRejectMissingFields_WhenARequiredFieldIsNull() {
         List<SearchPolicy> policies = List.of(SearchPolicy.S1);
+        List<ConfigChange> none = List.of();
 
         assertThatThrownBy(() -> new EvaluationReport.Input(
-                1, null, 1, 1, 1, 1, null, "abc", "m1", null, policies))
+                1, null, 1, 1, 1, 1, null, "abc", "m1", null, policies, DatasetSplit.ALL, none))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new EvaluationReport.Input(
-                1, CHECKSUM, 1, 1, 1, 1, null, null, "m1", null, policies))
+                1, CHECKSUM, 1, 1, 1, 1, null, null, "m1", null, policies, DatasetSplit.ALL, none))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new EvaluationReport.Input(
-                1, CHECKSUM, 1, 1, 1, 1, null, "abc", null, null, policies))
+                1, CHECKSUM, 1, 1, 1, 1, null, "abc", null, null, policies, DatasetSplit.ALL, none))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new EvaluationReport.Input(
-                1, CHECKSUM, 1, 1, 1, 1, null, "abc", "m1", null, null))
+                1, CHECKSUM, 1, 1, 1, 1, null, "abc", "m1", null, null, DatasetSplit.ALL, none))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new EvaluationReport.Input(
+                1, CHECKSUM, 1, 1, 1, 1, null, "abc", "m1", null, policies, null, none))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new EvaluationReport.Input(
+                1, CHECKSUM, 1, 1, 1, 1, null, "abc", "m1", null, policies, DatasetSplit.ALL, null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -135,7 +151,8 @@ class ReportWriterTest {
     private static EvaluationReport sampleReport(String runAt, double p50Millis) {
         EvaluationReport.Input input = new EvaluationReport.Input(
                 3, CHECKSUM, 2, 72, 72, 72, null, "0123abc", "m1-uncalibrated-5", null,
-                List.of(SearchPolicy.S1));
+                List.of(SearchPolicy.S1), DatasetSplit.TUNE,
+                List.of(new ConfigChange("ranking.timeWeight", "0.1", "0.2")));
         ScoreSummary summary = new ScoreSummary(2, 0, 0.8333, null, 1.0, 1, 0, null);
         return new EvaluationReport(
                 input,

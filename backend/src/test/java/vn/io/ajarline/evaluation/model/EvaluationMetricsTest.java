@@ -106,7 +106,7 @@ class EvaluationMetricsTest {
         EvaluationCase evaluationCase = new EvaluationCase(
                 "case-1", "a query", Set.of(ContentType.ARTICLE), QueryFamily.EXACT,
                 List.of(acceptable(A), acceptable(B)),
-                List.of(new OrderingConstraint(A, B)), false);
+                List.of(new OrderingConstraint(A, B)), false, false);
 
         CaseScore.Scored score = scored(run(evaluationCase, ids));
 
@@ -208,12 +208,12 @@ class EvaluationMetricsTest {
 
     private static EvaluationCase exactCase(Judgment... judgments) {
         return new EvaluationCase("case-1", "a query", Set.of(ContentType.ARTICLE),
-                QueryFamily.EXACT, List.of(judgments), List.of(), false);
+                QueryFamily.EXACT, List.of(judgments), List.of(), false, false);
     }
 
     private static EvaluationCase noResultCase() {
         return new EvaluationCase("none-1", "a query", Set.of(ContentType.ARTICLE),
-                QueryFamily.NO_RESULT, List.of(), List.of(), true);
+                QueryFamily.NO_RESULT, List.of(), List.of(), true, false);
     }
 
     private static Judgment highly(UUID id) {

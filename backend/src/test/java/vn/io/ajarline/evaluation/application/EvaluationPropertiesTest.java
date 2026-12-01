@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
+import vn.io.ajarline.evaluation.model.DatasetSplit;
 import vn.io.ajarline.retrieval.contract.SearchPolicy;
 
 import java.nio.file.Path;
@@ -25,7 +26,8 @@ class EvaluationPropertiesTest {
             PREFIX + "report-directory=reports",
             PREFIX + "projection-timeout=5m",
             PREFIX + "repeat-check=true",
-            PREFIX + "source-commit=abc123"
+            PREFIX + "source-commit=abc123",
+            PREFIX + "split=TUNE"
     };
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
@@ -42,12 +44,13 @@ class EvaluationPropertiesTest {
             assertThat(properties.projectionTimeout()).isEqualTo(Duration.ofMinutes(5));
             assertThat(properties.repeatCheck()).isTrue();
             assertThat(properties.sourceCommit()).isEqualTo("abc123");
+            assertThat(properties.split()).isEqualTo(DatasetSplit.TUNE);
         });
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"dataset-path", "corpus-checksum-file", "policies",
-            "report-directory", "projection-timeout", "repeat-check", "source-commit"})
+            "report-directory", "projection-timeout", "repeat-check", "source-commit", "split"})
     void start_ShouldFail_WhenASettingIsMissing(String key) {
         runner.withPropertyValues(without(key))
                 .run(context -> assertThat(context).getFailure()
@@ -71,6 +74,14 @@ class EvaluationPropertiesTest {
     }
 
     @Test
+    void start_ShouldFail_WhenTheSplitIsNotKnown() {
+        runner.withPropertyValues(VALID)
+                .withPropertyValues(PREFIX + "split=SOME")
+                .run(context -> assertThat(context).getFailure()
+                        .hasStackTraceContaining(PREFIX + "split"));
+    }
+
+    @Test
     void usesMeaning_ShouldBeTrue_WhenAPolicyReadsTheMeaning() {
         EvaluationProperties onlyWords = properties(List.of(SearchPolicy.S0, SearchPolicy.S1));
         EvaluationProperties withMeaning = properties(List.of(SearchPolicy.S1, SearchPolicy.S3));
@@ -82,7 +93,7 @@ class EvaluationPropertiesTest {
     private static EvaluationProperties properties(List<SearchPolicy> policies) {
         return new EvaluationProperties(
                 Path.of("cases.yaml"), Path.of("corpus.sql.sha256"), policies,
-                Path.of("reports"), Duration.ofMinutes(1), false, "abc123");
+                Path.of("reports"), Duration.ofMinutes(1), false, "abc123", DatasetSplit.ALL);
     }
 
     private static String[] without(String key) {

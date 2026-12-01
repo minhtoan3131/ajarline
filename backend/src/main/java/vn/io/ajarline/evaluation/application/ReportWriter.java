@@ -113,6 +113,12 @@ public class ReportWriter {
         row(text, "Config version", input.configVersion());
         row(text, "Vocabulary version", orNone(input.vocabularyVersion()));
         row(text, "Policies", input.policies());
+        row(text, "Split", input.split());
+
+        text.append("\n## Config changes\n\n");
+        header(text, "Value", "Built-in set", "This run");
+        input.configChanges().forEach(change ->
+                row(text, change.field(), change.from(), change.to()));
 
         text.append("\n## Scores by family\n\n");
         scoreHeader(text, "Family");

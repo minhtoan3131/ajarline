@@ -5,6 +5,8 @@ import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vn.io.ajarline.content.contract.ContentType;
+import vn.io.ajarline.evaluation.model.DatasetSplit;
+import vn.io.ajarline.retrieval.contract.ConfigChange;
 import vn.io.ajarline.retrieval.contract.CorpusProjection;
 import vn.io.ajarline.retrieval.contract.EvaluationResult;
 import vn.io.ajarline.retrieval.contract.EvaluationSearch;
@@ -54,10 +56,14 @@ class EvaluationRunnerTest {
                 allowedResultTypes: [ARTICLE]
                 category: no-result
                 expectNoResult: true
+                holdout: true
             """.formatted(CHECKSUM, FIRST, SECOND);
 
     @TempDir
     Path directory;
+
+    private DatasetSplit split = DatasetSplit.ALL;
+    private List<ConfigChange> configChanges = List.of();
 
     @Test
     void evaluate_ShouldWriteTheReportAndReturnZero_WhenEverythingIsReady() throws IOException {
@@ -72,6 +78,9 @@ class EvaluationRunnerTest {
         assertThat(report.get("input").get("sourceCommit").asString()).isEqualTo("test-commit");
         assertThat(report.get("input").get("configVersion").asString()).isEqualTo("m1-test");
         assertThat(report.get("repeatCheck").asString()).isEqualTo("NOT_RUN");
+        assertThat(report.get("input").get("split").asString()).isEqualTo("ALL");
+        assertThat(report.get("input").get("caseCount").asInt()).isEqualTo(2);
+        assertThat(report.get("input").get("configChanges").size()).isZero();
         assertThat(report.get("degradedCases").size()).isZero();
         assertThat(overall(report, "S1").get("summary").get("ndcg").asDouble()).isEqualTo(1.0);
     }
@@ -255,6 +264,65 @@ class EvaluationRunnerTest {
         assertThatThrownBy(runner::evaluate).isInstanceOf(IllegalStateException.class);
     }
 
+    @Test
+    void evaluate_ShouldRunOnlyTheCasesOutsideTheHoldout_WhenTheSplitIsTune() throws IOException {
+        split = DatasetSplit.TUNE;
+        StubEvaluationSearch search = new StubEvaluationSearch(EvaluationRunnerTest::goodAnswer);
+
+        int exit = runner(search, readyCorpus(), false).evaluate();
+
+        assertThat(exit).isEqualTo(EvaluationRunner.OK);
+        assertThat(search.calls).isEqualTo(2);
+        JsonNode input = readReport().get("input");
+        assertThat(input.get("split").asString()).isEqualTo("TUNE");
+        assertThat(input.get("caseCount").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void evaluate_ShouldRunOnlyTheHeldOutCases_WhenTheSplitIsHoldout() throws IOException {
+        split = DatasetSplit.HOLDOUT;
+        StubEvaluationSearch search = new StubEvaluationSearch(EvaluationRunnerTest::goodAnswer);
+
+        int exit = runner(search, readyCorpus(), false).evaluate();
+
+        assertThat(exit).isEqualTo(EvaluationRunner.OK);
+        assertThat(search.calls).isEqualTo(2);
+        JsonNode input = readReport().get("input");
+        assertThat(input.get("split").asString()).isEqualTo("HOLDOUT");
+        assertThat(input.get("caseCount").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void evaluate_ShouldStopBeforeRetrieval_WhenNoCaseIsInTheSplit() throws IOException {
+        split = DatasetSplit.HOLDOUT;
+        StubEvaluationSearch search = new StubEvaluationSearch(EvaluationRunnerTest::goodAnswer);
+        StubCorpusProjection corpus = readyCorpus();
+        EvaluationRunner runner = runner(search, corpus, false);
+        Files.writeString(directory.resolve("cases.yaml"),
+                DATASET.replace("holdout: true", "holdout: false"));
+
+        int exit = runner.evaluate();
+
+        assertThat(exit).isEqualTo(EvaluationRunner.DATASET_ERROR);
+        assertThat(corpus.calls).isZero();
+        assertThat(search.calls).isZero();
+    }
+
+    @Test
+    void evaluate_ShouldWriteTheChangedConfigValues_WhenTheConfigDiffers() throws IOException {
+        configChanges = List.of(new ConfigChange("ranking.timeWeight", "0.1", "0.2"));
+        StubEvaluationSearch search = new StubEvaluationSearch(EvaluationRunnerTest::goodAnswer);
+
+        int exit = runner(search, readyCorpus(), false).evaluate();
+
+        assertThat(exit).isEqualTo(EvaluationRunner.OK);
+        JsonNode changes = readReport().get("input").get("configChanges");
+        assertThat(changes.size()).isEqualTo(1);
+        assertThat(changes.get(0).get("field").asString()).isEqualTo("ranking.timeWeight");
+        assertThat(changes.get(0).get("from").asString()).isEqualTo("0.1");
+        assertThat(changes.get(0).get("to").asString()).isEqualTo("0.2");
+    }
+
     private EvaluationRunner runner(EvaluationSearch search, CorpusProjection corpus, boolean repeat) {
         return runner(search, corpus, repeat, POLICIES);
     }
@@ -279,9 +347,10 @@ class EvaluationRunnerTest {
                 reports,
                 Duration.ofSeconds(5),
                 repeat,
-                "test-commit");
+                "test-commit", split);
         return new EvaluationRunner(properties, new DatasetReader(), corpus, search,
-                new ReportWriter(), Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC));
+                () -> configChanges, new ReportWriter(),
+                Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC));
     }
 
     private static StubCorpusProjection readyCorpus() {

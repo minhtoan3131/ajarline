@@ -1,6 +1,7 @@
 package vn.io.ajarline.evaluation.application;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import vn.io.ajarline.evaluation.model.DatasetSplit;
 import vn.io.ajarline.retrieval.contract.SearchPolicy;
 
 import java.nio.file.Path;
@@ -17,6 +18,7 @@ import java.util.Set;
  * @param policies the policies to compare, in the order of the report
  * @param sourceCommit the commit of the code that runs (written in the report)
  * @param repeatCheck whether to run every case twice and compare the ids
+ * @param split which cases the run uses
  */
 @ConfigurationProperties("ajarline.evaluation")
 public record EvaluationProperties(
@@ -26,7 +28,8 @@ public record EvaluationProperties(
         Path reportDirectory,
         Duration projectionTimeout,
         Boolean repeatCheck,
-        String sourceCommit
+        String sourceCommit,
+        DatasetSplit split
 ) {
 
     private static final Set<SearchPolicy> USE_MEANING = Set.of(
@@ -54,6 +57,9 @@ public record EvaluationProperties(
         }
         if (sourceCommit == null || sourceCommit.isBlank()) {
             throw invalid("source-commit", "is required");
+        }
+        if (split == null) {
+            throw invalid("split", "must be ALL, TUNE or HOLDOUT");
         }
         policies = List.copyOf(policies);
     }

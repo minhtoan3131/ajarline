@@ -76,6 +76,7 @@ ajarline:
     report-directory: ../evaluation/reports
     projection-timeout: 10m
     repeat-check: false
+    split: ALL
 
 ---
 

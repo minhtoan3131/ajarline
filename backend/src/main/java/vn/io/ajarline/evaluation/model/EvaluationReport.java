@@ -1,5 +1,6 @@
 package vn.io.ajarline.evaluation.model;
 
+import vn.io.ajarline.retrieval.contract.ConfigChange;
 import vn.io.ajarline.retrieval.contract.SearchPolicy;
 
 import java.time.Instant;
@@ -48,6 +49,9 @@ public record EvaluationReport(
      *
      * @param modelRevision null when no policy used the embedding model
      * @param vocabularyVersion null when the alias vocabulary was not read
+     * @param split which cases the run used
+     * @param configChanges the config values that differ from the built-in set, sorted by
+     *        field; empty when the run used the built-in set
      */
     public record Input(
             int datasetRevision,
@@ -60,16 +64,20 @@ public record EvaluationReport(
             String sourceCommit,
             String configVersion,
             Long vocabularyVersion,
-            List<SearchPolicy> policies
+            List<SearchPolicy> policies,
+            DatasetSplit split,
+            List<ConfigChange> configChanges
     ) {
 
         public Input {
             if (corpusChecksum == null || sourceCommit == null || configVersion == null
-                    || policies == null) {
+                    || policies == null || split == null || configChanges == null) {
                 throw new IllegalArgumentException(
-                        "corpusChecksum, sourceCommit, configVersion and policies are required.");
+                        "corpusChecksum, sourceCommit, configVersion, policies, split and "
+                                + "configChanges are required.");
             }
             policies = List.copyOf(policies);
+            configChanges = List.copyOf(configChanges);
         }
     }
 

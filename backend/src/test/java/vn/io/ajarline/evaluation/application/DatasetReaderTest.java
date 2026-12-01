@@ -95,6 +95,22 @@ class DatasetReaderTest {
     }
 
     @Test
+    void parse_ShouldReadTheHoldoutFlag_WhenItIsSet() {
+        String held = VALID_CASE.replace("  category: exact\n", "  category: exact\n  holdout: true\n");
+
+        EvaluationDataset dataset = reader.parse(withCases(held));
+
+        assertThat(dataset.cases().getFirst().holdout()).isTrue();
+    }
+
+    @Test
+    void parse_ShouldNotHoldOutTheCase_WhenTheFlagIsOmitted() {
+        EvaluationDataset dataset = reader.parse(withCases(VALID_CASE));
+
+        assertThat(dataset.cases().getFirst().holdout()).isFalse();
+    }
+
+    @Test
     void parse_ShouldSortCasesById_WhenTheyAreInAnotherOrder() {
         String later = VALID_CASE.replace("exact-1", "b-case");
         String earlier = VALID_CASE.replace("exact-1", "a-case");
@@ -150,6 +166,10 @@ class DatasetReaderTest {
                 arguments("misspelled field",
                         withCases(VALID_CASE.replace("judgments:", "judgements:")),
                         "judgements"),
+                arguments("holdout is text",
+                        withCases(VALID_CASE.replace("  category: exact\n",
+                                "  category: exact\n  holdout: \"true\"\n")),
+                        "holdout"),
                 arguments("duplicate key",
                         withCases(VALID_CASE.replace("  query: kafka retention\n",
                                 "  query: a\n  query: b\n")),

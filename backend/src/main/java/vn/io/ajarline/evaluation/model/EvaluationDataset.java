@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -34,5 +35,23 @@ public record EvaluationDataset(int revision, String corpusChecksum, List<Evalua
             }
         }
         cases = cases.stream().sorted(Comparator.comparing(EvaluationCase::id)).toList();
+    }
+
+    /**
+     * Returns the cases of one split with the same revision and checksum.
+     *
+     * @throws DatasetException when no case belongs to the split
+     */
+    public EvaluationDataset select(DatasetSplit split) {
+        Predicate<EvaluationCase> belongs = switch (split) {
+            case ALL -> evaluationCase -> true;
+            case TUNE -> evaluationCase -> !evaluationCase.holdout();
+            case HOLDOUT -> EvaluationCase::holdout;
+        };
+        List<EvaluationCase> chosen = cases.stream().filter(belongs).toList();
+        if (chosen.isEmpty()) {
+            throw new DatasetException(null, "split", "has no case in " + split);
+        }
+        return new EvaluationDataset(revision, corpusChecksum, chosen);
     }
 }

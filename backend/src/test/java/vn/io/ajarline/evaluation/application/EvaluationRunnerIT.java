@@ -13,8 +13,10 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 import vn.io.ajarline.content.contract.ArticleContentInput;
 import vn.io.ajarline.content.contract.ArticleCreator;
+import vn.io.ajarline.evaluation.model.DatasetSplit;
 import vn.io.ajarline.publication.contract.ContentPublisher;
 import vn.io.ajarline.retrieval.contract.CorpusProjection;
+import vn.io.ajarline.retrieval.contract.EvaluationConfigInfo;
 import vn.io.ajarline.retrieval.contract.EvaluationSearch;
 import vn.io.ajarline.retrieval.contract.SearchPolicy;
 import vn.io.ajarline.support.ContentApplicationTestConfiguration;
@@ -50,6 +52,7 @@ class EvaluationRunnerIT {
 
     @Autowired private CorpusProjection corpus;
     @Autowired private EvaluationSearch search;
+    @Autowired private EvaluationConfigInfo configInfo;
     @Autowired private DatasetReader datasets;
     @Autowired private ReportWriter writer;
     @Autowired private Clock clock;
@@ -106,6 +109,8 @@ class EvaluationRunnerIT {
         assertThat(report.get("overall").size()).isEqualTo(6);
         assertThat(report.get("degradedCases").size()).isZero();
         assertThat(report.get("input").get("configVersion").asString()).startsWith("m1-");
+        assertThat(report.get("input").get("split").asString()).isEqualTo("ALL");
+        assertThat(report.get("input").get("configChanges").size()).isZero();
     }
 
     @Test
@@ -143,8 +148,8 @@ class EvaluationRunnerIT {
                 directory.resolve(reportFolder),
                 Duration.ofSeconds(60),
                 repeat,
-                "test-commit");
-        return new EvaluationRunner(properties, datasets, corpus, search, writer, clock);
+                "test-commit", DatasetSplit.ALL);
+        return new EvaluationRunner(properties, datasets, corpus, search, configInfo, writer, clock);
     }
 
     private UUID publishedArticle(String title, String slug, String body) {
