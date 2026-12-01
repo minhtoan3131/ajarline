@@ -1,7 +1,7 @@
 package vn.io.ajarline.retrieval.application;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import vn.io.ajarline.retrieval.model.SearchPolicy;
+import vn.io.ajarline.retrieval.contract.SearchPolicy;
 
 /**
  * Settings of search. They may differ between environments.

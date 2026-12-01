@@ -1,0 +1,73 @@
+id	type	slug	title
+c6987f99-529a-43cb-a3ec-2d255900d39f	ARTICLE	cac-ung-dung-thuc-te-cua-websocket-trong-cac-he-thong	Các Ứng Dụng Thực Tế Của WebSocket trong Các Hệ Thống Hiện Đại
+83325d35-6d20-47da-a974-5500624b49a9	ARTICLE	chien-luoc-khoi-tao-du-an-maven-archetype-va-thuc-te-hien	Chiến Lược Khởi Tạo Dự Án: Maven Archetype và Thực Tế Hiện Đại
+4b2df677-3d89-4001-87c8-e83e67db2ed0	ARTICLE	docker-multi-stage-build-java	Build ứng dụng Java bằng Docker multi-stage
+609cce63-a69d-41ae-9d81-3d6fa0092d64	ARTICLE	giai-ma-khai-niem-giao-thuc-trong-boi-canh-websocket-v	Giải Mã Khái Niệm "Giao Thức" trong Bối Cảnh WebSocket và TCP
+b0a3b239-ade3-44da-a28c-257dc03efc51	ARTICLE	giai-thich-ve-quy-trinh-va-trang-thai-cua-tai-lieu-rfc	Giải Thích về Quy Trình và Trạng Thái của Tài Liệu RFC
+29020f9e-2606-4c6c-8700-b31346883865	ARTICLE	giao-thuc-websocket-co-che-hoat-ong-va-giao-tiep-hai-c	Giao Thức WebSocket: Cơ Chế Hoạt Động và Giao Tiếp Hai Chiều
+84c3fb0f-90c4-4fbb-938d-91008be6e9da	ARTICLE	gioi-han-cua-http-va-su-ra-oi-cua-websocket-tu-ajax-en	Giới Hạn Của HTTP và Sự Ra Đời Của WebSocket: Từ Ajax Đến Truyền Dữ Liệu Hai Chiều
+573269da-01bc-459b-ba9a-4adf7f042cfe	ARTICLE	gioi-han-kich-thuoc-packet-thuc-te-vai-tro-cua-mtu-va	Giới Hạn Kích Thước Packet Thực Tế: Vai Trò của MTU và MSS
+703cf717-4c64-412a-ba0d-7798af3864c8	ARTICLE	gioi-thieu-apache-maven-giai-phap-quan-ly-du-an-va	Giới Thiệu Apache Maven: Giải Pháp Quản Lý Dự Án Và Dependency
+7442c43f-b9c1-46eb-b382-0804c179b908	ARTICLE	gradle-chon-dung-configuration-dependency	Chọn đúng configuration dependency trong Gradle
+a09b12d6-64ca-44a6-80cc-6b053380d295	ARTICLE	gradle-version-catalog-platform	Gradle version catalog và platform trong build nhiều module
+3e69bef0-f1f7-42a1-a427-660398908943	ARTICLE	hieu-sau-ve-cau-truc-du-an-voi-effective-pom	Hiểu Sâu Về Cấu Trúc Dự Án Với Effective POM
+ded0b33d-9159-485f-b046-f404aabd223a	ARTICLE	huong-dan-nang-cao-ve-maven-test-thuc-thi-va-loc-test-case	Hướng Dẫn Nâng Cao Về Maven Test: Thực Thi Và Lọc Test Case
+5e11407e-18b3-4808-983f-5a3d8e9f0847	ARTICLE	javac-jar-khong-dung-build-tool	Tự biên dịch và đóng gói Java bằng JDK
+a0bba3e7-19bf-4b9b-bf4c-cbaaaf581869	ARTICLE	java-optional-khi-nao-nen-dung	Optional trong Java: khi nào nên trả về và cách dùng an toàn
+ef974c44-54ea-4aaa-b613-5af7239abc60	ARTICLE	khoi-tao-du-an-nhanh-chong-voi-maven-archetype	Khởi Tạo Dự Án Nhanh Chóng Với Maven Archetype
+6112ee80-066e-4f79-a78c-c0b019c7d4c3	ARTICLE	kien-truc-da-module-multi-module-project-trong-maven	Kiến Trúc Đa Module (Multi-Module Project) Trong Maven
+cf3742be-68b2-4d84-930c-7f58b03f6970	ARTICLE	lich-su-hinh-thanh-internet-va-cac-to-chuc-quan-ly-nen	Lịch Sử Hình Thành Internet và Các Tổ Chức Quản Lý: Nền Tảng Cho WebSocket
+56be678e-a98e-4886-84d7-456c57aa1fbf	ARTICLE	lich-su-va-tieu-chuan-hoa-websocket-tu-rfc-6455-en-liv	Lịch Sử và Tiêu Chuẩn Hóa WebSocket: Từ RFC 6455 đến Living Standard
+47ac6ce6-8991-4d6d-b002-3c855d61e015	ARTICLE	maven-profile-co-che-kich-hoat-tu-dong-activation	Maven Profile: Cơ Chế Kích Hoạt Tự Động (Activation)
+b51ed2a6-a4a9-4690-8d2b-bea74791034b	ARTICLE	maven-profiles-thuc-hanh-quan-ly-cau-hinh-database-da-moi	Maven Profiles Thực Hành: Quản Lý Cấu Hình Database Đa Môi Trường (Dev/Prod)
+99bf8217-248c-490a-babc-62154ff2e31f	ARTICLE	maven-profiles-tuy-bien-cau-hinh-build-cho-da-moi-truong	Maven Profiles: Tùy Biến Cấu Hình Build Cho Đa Môi Trường
+729d59bb-300d-40a3-bb77-bbab45d2baf6	ARTICLE	minh-hoa-thuc-te-giao-thuc-http-su-dung-devtools-va-cu	Minh Họa Thực Tế Giao Thức HTTP: Sử Dụng DevTools và cURL
+91d616d8-3594-478f-bde3-bdd9a92f59bf	ARTICLE	mo-hinh-yeu-cau-phan-hoi-http-va-su-tien-hoa-cua-ket-n	Mô Hình Yêu Cầu-Phản Hồi HTTP và Sự Tiến Hóa Của Kết Nối Bền Bỉ (Persistent Connections)
+8b1358da-de79-4e00-b893-43b810bcd879	ARTICLE	moi-quan-he-phan-tang-giua-cac-giao-thuc-websocket-tcp	Mối Quan Hệ Phân Tầng Giữa Các Giao Thức: WebSocket, TCP và IP
+dc66cb7e-0f21-483c-82c8-1f033ac5ef2d	ARTICLE	packet-la-gi-on-vi-co-ban-cua-truyen-thong-du-lieu-man	Packet là gì? Đơn Vị Cơ Bản Của Truyền Thông Dữ Liệu Mạng
+466597e1-6df1-4175-8681-cb4e370d7954	ARTICLE	phan-tich-goi-tin-voi-wireshark-bang-chung-ve-ket-noi	Phân Tích Gói Tin với Wireshark: Bằng Chứng về Kết Nối TCP Bền Bỉ
+39e8bc76-2233-4837-a081-2ff90fe2d7c1	ARTICLE	phan-tich-va-quan-ly-dependency-transitive-dependencies-va	Phân Tích Và Quản Lý Dependency: Transitive Dependencies và Maven Dependency Plugin
+d2d946b6-9cab-4fe9-83ae-4b086b184230	ARTICLE	phan-tich-va-truc-quan-hoa-dependency-voi-dependency	Phân Tích Và Trực Quan Hóa Dependency Với Dependency Analyzer
+64038f65-731e-49f2-87b8-e42d34033889	ARTICLE	phat-trien-custom-maven-plugin-tu-dong-hoa-tac-vu-xay-dung	Phát Triển Custom Maven Plugin: Tự Động Hóa Tác Vụ Xây Dựng
+4aedd46c-d18b-49f5-b630-576829ca1ed7	ARTICLE	quan-ly-cau-hinh-tap-trung-voi-maven-properties	Quản Lý Cấu Hình Tập Trung Với Maven Properties
+0d7beeff-004e-4048-b553-53c9b16b0b48	ARTICLE	quan-ly-dependency-nang-cao-co-che-import-scope-va-mo-hinh	Quản Lý Dependency Nâng Cao: Cơ Chế Import Scope Và Mô Hình BOM
+d1858860-812a-48b9-9e64-bba25d7341d6	ARTICLE	quan-ly-dependency-va-cau-hinh-repository-trong-apache-maven	Quản Lý Dependency Và Cấu Hình Repository Trong Apache Maven
+bc66f33d-ad3b-405b-afdb-639341226a58	ARTICLE	quan-ly-phien-ban-tap-trung-voi-dependency-management	Quản Lý Phiên Bản Tập Trung Với Dependency Management
+b28ea959-f277-4a3c-afc6-9adfd58fd698	ARTICLE	quan-ly-plugin-tap-trung-voi-plugin-management	Quản Lý Plugin Tập Trung Với Plugin Management
+0446213b-ccd2-43d5-bbe0-9faf2ca99974	ARTICLE	quy-trinh-bat-tay-ba-buoc-cua-tcp-three-way-handshake	Quy Trình Bắt Tay Ba Bước Của TCP (Three-Way Handshake)
+9d837211-090c-4e9f-b132-35951ef7071f	ARTICLE	spring-boot-executable-jar-java-jar	Vì sao Spring Boot JAR chạy được bằng java -jar?
+4426da9c-b194-48ca-91c5-e82f8401f265	ARTICLE	spring-boot-profiles-runtime-configuration	Một JAR, nhiều cấu hình: dùng Spring Boot profiles
+3ccf2fc2-ba82-47d9-9d79-f911ba01d06d	ARTICLE	spring-boot-quan-ly-phien-ban-dependency	Spring Boot quản lý phiên bản dependency ra sao?
+28a9b7b1-0a58-4774-a014-bf0ff31f545c	ARTICLE	su-dung-maven-plugins-nang-cao-javadoc-resources-va-enforcer	Sử Dụng Maven Plugins Nâng Cao: Javadoc, Resources và Enforcer
+69c3ab2f-387b-4c35-9b57-06133e363f5d	ARTICLE	thiet-lap-moi-truong-phat-trien-va-khoi-tao-du-an-maven-co	Thiết Lập Môi Trường Phát Triển Và Khởi Tạo Dự Án Maven Cơ Bản
+a583ce2f-bbec-4f87-82cf-4b2be9aa8e59	ARTICLE	toi-uu-hoa-cau-hinh-pom-va-cac-tham-so-dong-lenh-maven-cli	Tối Ưu Hóa Cấu Hình POM Và Các Tham Số Dòng Lệnh Maven (CLI Options)
+155cecbc-99e5-4190-b257-1f409e351083	ARTICLE	toi-uu-hoa-thao-tac-voi-plugin-maven-helper	Tối Ưu Hóa Thao Tác Với Plugin Maven Helper
+74d7d543-a0b5-42b8-950b-c587b35d7ab6	ARTICLE	tong-quan-ve-websocket-va-lo-trinh-nam-vung-toan-dien	Tổng Quan về WebSocket và Lộ Trình Nắm Vững Toàn Diện
+3a6bb0a1-8c25-4a86-8d9a-88bf6d965014	ARTICLE	tu-dong-hoa-kiem-thu-voi-maven-va-junit-5	Tự Động Hóa Kiểm Thử Với Maven Và JUnit 5
+36539096-58c7-47f8-88a7-71e949f88dc2	ARTICLE	tu-tao-custom-maven-archetype-chuan-hoa-khung-du-an	Tự Tạo Custom Maven Archetype: Chuẩn Hóa Khung Dự Án
+858c7cf4-9953-479c-b05a-52c371f5e177	ARTICLE	vong-doi-lifecycle-va-cac-lenh-thuc-thi-goals-trong-apache	Vòng Đời (Lifecycle) Và Các Lệnh Thực Thi (Goals) Trong Apache Maven
+8f992101-da84-4c98-8710-94065f751902	MODULE	advanced-maven-development	Maven nâng cao (Advanced Maven Development)
+cadf2308-c8f6-478a-ac09-13b58f94cfc2	MODULE	giao-thuc-packet-va-phan-tang	Giao Thức, Packet Và Mô Hình Phân Tầng
+d4bdb59d-c614-49d9-a893-51799b767e5f	MODULE	giao-thuc-websocket-va-chuan-hoa	Giao Thức WebSocket Và Chuẩn Hóa
+32558c11-1a7d-4ecb-a8fe-174f51cda2c9	MODULE	http-va-ket-noi-ben-bi	HTTP Và Kết Nối Bền Bỉ
+9e2b8ea7-b093-4fd9-a243-63d6ee9f2a2e	MODULE	introduction	Nhập môn Maven (Introduction)
+a0f788ce-cd69-4473-8eea-fd86d12a8474	MODULE	maven-archetype	Maven Archetype
+e0fb21d6-35bc-4320-b2b1-5f5676bc6b86	MODULE	maven-automated-testing	Kiểm thử tự động với Maven (Automated Testing)
+ef481612-5d82-40d1-918c-7b6bddd0f621	MODULE	maven-other-configurations	Cấu hình Maven khác (Other Configurations)
+844f75f8-5257-4939-a5be-6f226008d1ea	MODULE	maven-profile	Maven Profile
+8e6a42f2-e7b7-4c1a-ad11-ad2095b9ac6f	MODULE	tong-quan-va-lich-su-internet	Tổng Quan Và Lịch Sử Internet
+4e06d25d-cfa0-449f-a705-59ced28492fa	NEWS	apache-maven-3101	Apache Maven 3.10.1 sửa hồi quy và bổ sung profile tùy chọn
+fa0291a6-6b58-4a3a-ad4e-6625ffdef2d8	NEWS	gradle-970	Gradle 9.7.0 đưa Isolated Projects sang trạng thái incubating
+40416876-5a9c-4af2-a06c-8e06dab69dee	NEWS	gradle-992	Gradle 9.9.2 vá lỗi xác minh dependency và cải thiện Kotlin DSL
+0c3c9160-f543-459c-9030-a2e252873e41	NEWS	jdk-25-0-4	JDK 25.0.4 cập nhật mã hóa khóa hậu lượng tử
+8aeb76d6-7258-44fa-a407-e5d22202fb8f	NEWS	jdk-25-0-5	JDK 25.0.5 phát hành bản cập nhật bảo trì và bảo mật
+bddcdbc3-a16c-4b12-8866-692a585f76dd	NEWS	jdk-27-release	JDK 27 bổ sung TLS hậu lượng tử và các API concurrency dạng preview
+303447fa-6933-49f6-8b7c-c72b8fe6c6e5	NEWS	maven-400-rc7	Maven 4.0.0-rc-7 tối ưu reactor và bật PathConflictResolver mặc định
+2fb2ea5e-cf8c-43e1-ab5b-518aa92eec2c	NEWS	pgvector-084	pgvector 0.8.4 sửa lỗi bảo trì chỉ mục HNSW
+47446637-feb7-4e1a-85fc-33eb06fda343	NEWS	pgvector-086	pgvector 0.8.6 vá lỗi dựng IVFFlat trên hệ 32-bit
+7c403f38-b1fd-429e-bdfe-a7042de15628	NEWS	postgresql-19-ga	PostgreSQL 19 bổ sung lệnh REPACK và thay đổi replication
+a4e15f10-ae15-4d4f-86d1-efad74ae76f2	NEWS	spring-boot-410	Spring Boot 4.1.0 bổ sung hỗ trợ Spring gRPC
+48795351-b1a9-4761-b59f-31f45e9e9d1c	NEWS	spring-data-202602	Spring Data 2026.0.2 phát hành bản service update
+3fa4c82c-f338-45f0-aaca-8abb6d91380f	NEWS	spring-data-20261-m1	Spring Data 2026.1 M1 bổ sung RedisJsonTemplate
+402e9230-a376-431f-ad20-5afcea3f98bc	SERIES	apache-maven	Apache Maven
+0f0c0d19-edb9-45de-872e-8c0b1afcdd0d	SERIES	websocket-networking	Nền Tảng Mạng Cho WebSocket

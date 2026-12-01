@@ -1,4 +1,4 @@
-package vn.io.ajarline.retrieval.model;
+package vn.io.ajarline.retrieval.contract;
 
 /**
  * Which way one search finds its candidates.

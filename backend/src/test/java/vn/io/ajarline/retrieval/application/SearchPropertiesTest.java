@@ -7,7 +7,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
-import vn.io.ajarline.retrieval.model.SearchPolicy;
+import vn.io.ajarline.retrieval.contract.SearchPolicy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

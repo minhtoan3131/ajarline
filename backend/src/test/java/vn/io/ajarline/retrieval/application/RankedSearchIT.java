@@ -20,7 +20,7 @@ import vn.io.ajarline.learning.contract.ModuleCreator;
 import vn.io.ajarline.learning.contract.SeriesContentInput;
 import vn.io.ajarline.learning.contract.SeriesCreator;
 import vn.io.ajarline.publication.contract.ContentPublisher;
-import vn.io.ajarline.retrieval.model.SearchPolicy;
+import vn.io.ajarline.retrieval.contract.SearchPolicy;
 import vn.io.ajarline.retrieval.model.SearchRequest;
 import vn.io.ajarline.retrieval.query.QueryAnalyzer;
 import vn.io.ajarline.retrieval.semantic.Embedding;
