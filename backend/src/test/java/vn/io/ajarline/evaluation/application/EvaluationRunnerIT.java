@@ -107,6 +107,7 @@ class EvaluationRunnerIT {
         assertThat(report.get("input").get("policies").size()).isEqualTo(6);
         assertThat(report.get("input").get("publicItems").asInt()).isEqualTo(3);
         assertThat(report.get("overall").size()).isEqualTo(6);
+        assertThat(report.get("cases").size()).isEqualTo(12);
         assertThat(report.get("degradedCases").size()).isZero();
         assertThat(report.get("input").get("configVersion").asString()).startsWith("m1-");
         assertThat(report.get("input").get("split").asString()).isEqualTo("ALL");

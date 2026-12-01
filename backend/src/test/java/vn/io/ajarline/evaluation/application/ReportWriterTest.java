@@ -58,7 +58,7 @@ class ReportWriterTest {
         JsonNode report = JSON.readTree(writer.toJson(sampleReport("2026-12-01T10:15:30.123Z")));
 
         assertThat(report.propertyNames()).containsExactly(
-                "byFamily", "degradedCases", "input", "orderingViolations", "overall",
+                "byFamily", "cases", "degradedCases", "input", "orderingViolations", "overall",
                 "repeatCheck", "runInfo", "warnings");
         assertThat(report.get("input").propertyNames()).containsExactly(
                 "caseCount", "configChanges", "configVersion", "corpusChecksum",
@@ -81,6 +81,30 @@ class ReportWriterTest {
         JsonNode second = withoutRunInfo(sampleReport("2026-12-02T08:00:00.000Z", 9.5));
 
         assertThat(first).isEqualTo(second);
+    }
+
+    @Test
+    void toJson_ShouldWriteOneRowForEveryCaseAndPolicy_WhenTheReportHasCaseRows() {
+        JsonNode cases = JSON.readTree(writer.toJson(sampleReport("2026-12-01T10:15:30.123Z")))
+                .get("cases");
+
+        assertThat(cases.size()).isEqualTo(2);
+        assertThat(cases.get(0).propertyNames()).containsExactly(
+                "caseId", "excluded", "family", "mrr", "ndcg", "nonEmptyOnNoResult",
+                "policy", "reason", "recall", "unjudged");
+        JsonNode scored = cases.get(0);
+        assertThat(scored.get("caseId").asString()).isEqualTo("case-1");
+        assertThat(scored.get("family").asString()).isEqualTo("EXACT");
+        assertThat(scored.get("excluded").asBoolean()).isFalse();
+        assertThat(scored.get("ndcg").asDouble()).isEqualTo(1.0);
+        assertThat(scored.get("mrr").asDouble()).isEqualTo(0.5);
+        assertThat(scored.get("recall").isNull()).isTrue();
+        assertThat(scored.get("reason").isNull()).isTrue();
+        JsonNode excluded = cases.get(1);
+        assertThat(excluded.get("excluded").asBoolean()).isTrue();
+        assertThat(excluded.get("reason").asString()).contains("Requested S5");
+        assertThat(excluded.get("ndcg").isNull()).isTrue();
+        assertThat(excluded.get("unjudged").isNull()).isTrue();
     }
 
     @Test
@@ -160,6 +184,14 @@ class ReportWriterTest {
                 EvaluationReport.RepeatCheck.NOT_RUN,
                 List.of(new FamilyScore(QueryFamily.EXACT, SearchPolicy.S1, summary)),
                 List.of(new OverallScore(SearchPolicy.S1, summary)),
+                List.of(
+                        new EvaluationReport.CaseResult(
+                                "case-1", QueryFamily.EXACT, SearchPolicy.S1,
+                                false, null, 1.0, null, 0.5, 1, null),
+                        new EvaluationReport.CaseResult(
+                                "case-2", QueryFamily.EXACT, SearchPolicy.S5,
+                                true, "Degraded search. Requested S5, ran S1.",
+                                null, null, null, null, null)),
                 List.of(new EvaluationReport.OrderingViolation(
                         "case-2", SearchPolicy.S1, FIRST, SECOND)),
                 List.of(),

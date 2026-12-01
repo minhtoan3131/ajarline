@@ -33,6 +33,7 @@ import java.nio.file.Files;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -252,6 +253,13 @@ public class EvaluationRunner implements ApplicationRunner {
                         scores.stream().filter(score -> score.policy() == policy).toList())))
                 .toList();
 
+        // Q4.4: the rows are sorted here, so the order does not depend on the order of the policies.
+        List<EvaluationReport.CaseResult> cases = scores.stream()
+                .map(EvaluationReport.CaseResult::from)
+                .sorted(Comparator.comparing(EvaluationReport.CaseResult::caseId)
+                        .thenComparing(EvaluationReport.CaseResult::policy))
+                .toList();
+
         List<EvaluationReport.OrderingViolation> violations = new ArrayList<>();
         List<EvaluationReport.DegradedCase> degraded = new ArrayList<>();
         for (CaseScore score : scores) {
@@ -310,7 +318,7 @@ public class EvaluationRunner implements ApplicationRunner {
                 latency);
 
         return new EvaluationReport(
-                input, warnings, repeat, byFamily, overall, violations, degraded, info);
+                input, warnings, repeat, byFamily, overall, cases, violations, degraded, info);
     }
 
     // The run must see one value. A second value means the data changed during the run.

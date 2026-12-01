@@ -13,6 +13,7 @@ import java.util.UUID;
  *
  * @param warnings shown first in the report
  * @param repeatCheck whether a second run gave the same ids (A3)
+ * @param cases the score of every case and policy, sorted by case id and then by policy
  */
 public record EvaluationReport(
         Input input,
@@ -20,6 +21,7 @@ public record EvaluationReport(
         RepeatCheck repeatCheck,
         List<FamilyScore> byFamily,
         List<OverallScore> overall,
+        List<CaseResult> cases,
         List<OrderingViolation> orderingViolations,
         List<DegradedCase> degradedCases,
         RunInfo runInfo
@@ -27,13 +29,14 @@ public record EvaluationReport(
 
     public EvaluationReport {
         if (input == null || warnings == null || repeatCheck == null || byFamily == null
-                || overall == null || orderingViolations == null || degradedCases == null
-                || runInfo == null) {
+                || overall == null || cases == null || orderingViolations == null
+                || degradedCases == null || runInfo == null) {
             throw new IllegalArgumentException("All parts of the report are required.");
         }
         warnings = List.copyOf(warnings);
         byFamily = List.copyOf(byFamily);
         overall = List.copyOf(overall);
+        cases = List.copyOf(cases);
         orderingViolations = List.copyOf(orderingViolations);
         degradedCases = List.copyOf(degradedCases);
     }
@@ -85,6 +88,59 @@ public record EvaluationReport(
     }
 
     public record DegradedCase(String caseId, SearchPolicy policy, String reason) {
+    }
+
+    /**
+     * The score of one case with one policy. A null number means "not applicable", not zero.
+     * An excluded run has no numbers: the search was degraded, so it did not run the policy.
+     *
+     * @param mrr the mean reciprocal rank of this one case
+     * @param unjudged how many of the first 10 results have no judgment; null when excluded
+     * @param nonEmptyOnNoResult null unless the case expects no result
+     * @param reason why the run is excluded; null when it is scored
+     */
+    public record CaseResult(
+            String caseId,
+            QueryFamily family,
+            SearchPolicy policy,
+            boolean excluded,
+            String reason,
+            Double ndcg,
+            Double recall,
+            Double mrr,
+            Integer unjudged,
+            Boolean nonEmptyOnNoResult
+    ) {
+
+        public CaseResult {
+            if (caseId == null || family == null || policy == null) {
+                throw new IllegalArgumentException("caseId, family and policy are required.");
+            }
+        }
+
+        /**
+         * Copies the numbers that the runner already computed. Nothing is scored again.
+         */
+        public static CaseResult from(CaseScore score) {
+            return switch (score) {
+                case CaseScore.Scored scored -> new CaseResult(
+                        scored.caseId(), scored.family(), scored.policy(),
+                        false, null,
+                        rounded(scored.ndcg()),
+                        rounded(scored.recall()),
+                        rounded(scored.reciprocalRank()),
+                        scored.unjudged(),
+                        scored.nonEmptyOnNoResult());
+                case CaseScore.Excluded excluded -> new CaseResult(
+                        excluded.caseId(), excluded.family(), excluded.policy(),
+                        true, excluded.reason(),
+                        null, null, null, null, null);
+            };
+        }
+
+        private static Double rounded(Double value) {
+            return value == null ? null : EvaluationMetrics.round(value);
+        }
     }
 
     /**

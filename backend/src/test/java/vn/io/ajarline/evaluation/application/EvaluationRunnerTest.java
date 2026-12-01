@@ -31,6 +31,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 class EvaluationRunnerTest {
 
@@ -58,6 +59,26 @@ class EvaluationRunnerTest {
                 expectNoResult: true
                 holdout: true
             """.formatted(CHECKSUM, FIRST, SECOND);
+
+    private static final String TWO_EXACT_CASES = """
+            datasetRevision: 4
+            corpusChecksum: "%s"
+            cases:
+              - id: a-case
+                query: alpha
+                allowedResultTypes: [ARTICLE]
+                category: exact
+                judgments:
+                  - {contentId: "%s", relevance: HIGHLY_RELEVANT}
+                  - {contentId: "%s", relevance: ACCEPTABLE}
+              - id: b-case
+                query: beta
+                allowedResultTypes: [ARTICLE]
+                category: exact
+                judgments:
+                  - {contentId: "%s", relevance: HIGHLY_RELEVANT}
+                  - {contentId: "%s", relevance: ACCEPTABLE}
+            """.formatted(CHECKSUM, FIRST, SECOND, FIRST, SECOND);
 
     @TempDir
     Path directory;
@@ -323,6 +344,74 @@ class EvaluationRunnerTest {
         assertThat(changes.get(0).get("to").asString()).isEqualTo("0.2");
     }
 
+    @Test
+    void evaluate_ShouldWriteRowsSortedByCaseAndPolicy_WhenThePoliciesAreInAnotherOrder() throws IOException {
+        StubEvaluationSearch search = new StubEvaluationSearch(EvaluationRunnerTest::goodAnswer);
+
+        int exit = runner(search, readyCorpus(), false,
+                List.of(SearchPolicy.S5, SearchPolicy.S1)).evaluate();
+
+        assertThat(exit).isEqualTo(EvaluationRunner.OK);
+        JsonNode cases = readReport().get("cases");
+        assertThat(rowKeys(cases)).containsExactly(
+                "a-case S1", "a-case S5", "b-case S1", "b-case S5");
+        JsonNode found = cases.get(0);
+        assertThat(found.get("family").asString()).isEqualTo("EXACT");
+        assertThat(found.get("excluded").asBoolean()).isFalse();
+        assertThat(found.get("ndcg").asDouble()).isEqualTo(1.0);
+        assertThat(found.get("reason").isNull()).isTrue();
+        JsonNode noResult = cases.get(2);
+        assertThat(noResult.get("ndcg").isNull()).isTrue();
+        assertThat(noResult.get("nonEmptyOnNoResult").asBoolean()).isFalse();
+    }
+
+    @Test
+    void evaluate_ShouldMarkTheRowAsExcludedWithNoNumbers_WhenAPolicyFallsBack() throws IOException {
+        StubEvaluationSearch search = new StubEvaluationSearch((call, query, policy) ->
+                policy == SearchPolicy.S5
+                        ? result(List.of(SECOND), SearchPolicy.S1, true)
+                        : goodAnswer(call, query, policy));
+
+        runner(search, readyCorpus(), false).evaluate();
+
+        JsonNode cases = readReport().get("cases");
+        assertThat(cases.size()).isEqualTo(4);
+        JsonNode scored = cases.get(0);
+        assertThat(scored.get("policy").asString()).isEqualTo("S1");
+        assertThat(scored.get("excluded").asBoolean()).isFalse();
+        JsonNode excluded = cases.get(1);
+        assertThat(excluded.get("policy").asString()).isEqualTo("S5");
+        assertThat(excluded.get("excluded").asBoolean()).isTrue();
+        assertThat(excluded.get("reason").asString()).contains("Requested S5");
+        assertThat(excluded.get("ndcg").isNull()).isTrue();
+        assertThat(excluded.get("unjudged").isNull()).isTrue();
+    }
+
+    @Test
+    void evaluate_ShouldGiveTheFamilyScoreAsTheMeanOfItsRows_WhenAFamilyHasTwoCases() throws IOException {
+        StubEvaluationSearch search = new StubEvaluationSearch((call, query, policy) ->
+                result(query.equals("alpha") ? List.of(FIRST, SECOND) : List.of(SECOND), policy, false));
+        EvaluationRunner runner = runner(search, readyCorpus(), false);
+        Files.writeString(directory.resolve("cases.yaml"), TWO_EXACT_CASES);
+
+        runner.evaluate();
+
+        JsonNode report = readReport();
+        List<Double> rowScores = report.get("cases").values().stream()
+                .filter(row -> row.get("policy").asString().equals("S1"))
+                .map(row -> row.get("ndcg").asDouble())
+                .toList();
+        assertThat(rowScores).hasSize(2);
+        assertThat(rowScores.get(0)).isEqualTo(1.0);
+        assertThat(rowScores.get(1)).isLessThan(1.0);
+        JsonNode family = report.get("byFamily").values().stream()
+                .filter(item -> item.get("policy").asString().equals("S1"))
+                .findFirst()
+                .orElseThrow();
+        double mean = rowScores.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
+        assertThat(family.get("summary").get("ndcg").asDouble()).isCloseTo(mean, within(0.0001));
+    }
+
     private EvaluationRunner runner(EvaluationSearch search, CorpusProjection corpus, boolean repeat) {
         return runner(search, corpus, repeat, POLICIES);
     }
@@ -379,6 +468,12 @@ class EvaluationRunnerTest {
                 .filter(item -> item.get("policy").asString().equals(policy))
                 .findFirst()
                 .orElseThrow();
+    }
+
+    private static List<String> rowKeys(JsonNode cases) {
+        return cases.values().stream()
+                .map(row -> row.get("caseId").asString() + " " + row.get("policy").asString())
+                .toList();
     }
 
     @FunctionalInterface
