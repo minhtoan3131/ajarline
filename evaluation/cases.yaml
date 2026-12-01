@@ -1,4 +1,4 @@
-datasetRevision: 1
+datasetRevision: 2
 corpusChecksum: "abc6cfe272e9d14830fd36a2d4e001bb0db9a453e84f91f303beda67acfe0fc2"
 cases:
   - id: exact-effective-pom
@@ -86,6 +86,8 @@ cases:
       - {contentId: "9e2b8ea7-b093-4fd9-a243-63d6ee9f2a2e", relevance: HIGHLY_RELEVANT}  # module/introduction
       - {contentId: "703cf717-4c64-412a-ba0d-7798af3864c8", relevance: ACCEPTABLE}  # article/gioi-thieu-apache-maven-giai-phap-quan-ly-du-an-va
       - {contentId: "69c3ab2f-387b-4c35-9b57-06133e363f5d", relevance: ACCEPTABLE}  # article/thiet-lap-moi-truong-phat-trien-va-khoi-tao-du-an-maven-co
+      - {contentId: "858c7cf4-9953-479c-b05a-52c371f5e177", relevance: ACCEPTABLE}  # article/vong-doi-lifecycle-va-cac-lenh-thuc-thi-goals-trong-apache
+      - {contentId: "d1858860-812a-48b9-9e64-bba25d7341d6", relevance: ACCEPTABLE}  # article/quan-ly-dependency-va-cau-hinh-repository-trong-apache-maven
   - id: learning-websocket
     query: "học WebSocket"
     allowedResultTypes: [ARTICLE, SERIES, MODULE]
@@ -226,6 +228,8 @@ cases:
       - {contentId: "0d7beeff-004e-4048-b553-53c9b16b0b48", relevance: ACCEPTABLE}  # article/quan-ly-dependency-nang-cao-co-che-import-scope-va-mo-hinh
       - {contentId: "3ccf2fc2-ba82-47d9-9d79-f911ba01d06d", relevance: ACCEPTABLE}  # article/spring-boot-quan-ly-phien-ban-dependency
       - {contentId: "6112ee80-066e-4f79-a78c-c0b019c7d4c3", relevance: ACCEPTABLE}  # article/kien-truc-da-module-multi-module-project-trong-maven
+      - {contentId: "4aedd46c-d18b-49f5-b630-576829ca1ed7", relevance: ACCEPTABLE}  # article/quan-ly-cau-hinh-tap-trung-voi-maven-properties
+      - {contentId: "a09b12d6-64ca-44a6-80cc-6b053380d295", relevance: ACCEPTABLE}  # article/gradle-version-catalog-platform
   - id: natural-why-websocket
     query: "tại sao WebSocket ra đời khi đã có HTTP"
     allowedResultTypes: [ARTICLE]
@@ -234,6 +238,7 @@ cases:
       - {contentId: "84c3fb0f-90c4-4fbb-938d-91008be6e9da", relevance: HIGHLY_RELEVANT}  # article/gioi-han-cua-http-va-su-ra-oi-cua-websocket-tu-ajax-en
       - {contentId: "74d7d543-a0b5-42b8-950b-c587b35d7ab6", relevance: ACCEPTABLE}  # article/tong-quan-ve-websocket-va-lo-trinh-nam-vung-toan-dien
       - {contentId: "91d616d8-3594-478f-bde3-bdd9a92f59bf", relevance: ACCEPTABLE}  # article/mo-hinh-yeu-cau-phan-hoi-http-va-su-tien-hoa-cua-ket-n
+      - {contentId: "56be678e-a98e-4886-84d7-456c57aa1fbf", relevance: ACCEPTABLE}  # article/lich-su-va-tieu-chuan-hoa-websocket-tu-rfc-6455-en-liv
   - id: natural-run-jar-no-maven
     query: "chạy file jar mà không cần Maven"
     allowedResultTypes: [ARTICLE]
@@ -324,6 +329,11 @@ cases:
     judgments:
       - {contentId: "402e9230-a376-431f-ad20-5afcea3f98bc", relevance: HIGHLY_RELEVANT}  # series/apache-maven
       - {contentId: "9e2b8ea7-b093-4fd9-a243-63d6ee9f2a2e", relevance: ACCEPTABLE}  # module/introduction
+      - {contentId: "8f992101-da84-4c98-8710-94065f751902", relevance: ACCEPTABLE}  # module/advanced-maven-development
+      - {contentId: "e0fb21d6-35bc-4320-b2b1-5f5676bc6b86", relevance: ACCEPTABLE}  # module/maven-automated-testing
+      - {contentId: "844f75f8-5257-4939-a5be-6f226008d1ea", relevance: ACCEPTABLE}  # module/maven-profile
+      - {contentId: "a0f788ce-cd69-4473-8eea-fd86d12a8474", relevance: ACCEPTABLE}  # module/maven-archetype
+      - {contentId: "ef481612-5d82-40d1-918c-7b6bddd0f621", relevance: ACCEPTABLE}  # module/maven-other-configurations
   - id: broad-series-websocket-network
     query: "nền tảng mạng cho WebSocket"
     allowedResultTypes: [ARTICLE, SERIES, MODULE]
@@ -331,6 +341,10 @@ cases:
     holdout: true
     judgments:
       - {contentId: "0f0c0d19-edb9-45de-872e-8c0b1afcdd0d", relevance: HIGHLY_RELEVANT}  # series/websocket-networking
+      - {contentId: "cadf2308-c8f6-478a-ac09-13b58f94cfc2", relevance: ACCEPTABLE}  # module/giao-thuc-packet-va-phan-tang
+      - {contentId: "32558c11-1a7d-4ecb-a8fe-174f51cda2c9", relevance: ACCEPTABLE}  # module/http-va-ket-noi-ben-bi
+      - {contentId: "8e6a42f2-e7b7-4c1a-ad11-ad2095b9ac6f", relevance: ACCEPTABLE}  # module/tong-quan-va-lich-su-internet
+      - {contentId: "d4bdb59d-c614-49d9-a893-51799b767e5f", relevance: ACCEPTABLE}  # module/giao-thuc-websocket-va-chuan-hoa
   - id: medium-module-archetype
     query: "nhóm bài về Maven Archetype"
     allowedResultTypes: [ARTICLE, SERIES, MODULE]
@@ -338,6 +352,9 @@ cases:
     judgments:
       - {contentId: "a0f788ce-cd69-4473-8eea-fd86d12a8474", relevance: HIGHLY_RELEVANT}  # module/maven-archetype
       - {contentId: "402e9230-a376-431f-ad20-5afcea3f98bc", relevance: ACCEPTABLE}  # series/apache-maven
+      - {contentId: "ef974c44-54ea-4aaa-b613-5af7239abc60", relevance: ACCEPTABLE}  # article/khoi-tao-du-an-nhanh-chong-voi-maven-archetype
+      - {contentId: "36539096-58c7-47f8-88a7-71e949f88dc2", relevance: ACCEPTABLE}  # article/tu-tao-custom-maven-archetype-chuan-hoa-khung-du-an
+      - {contentId: "83325d35-6d20-47da-a974-5500624b49a9", relevance: ACCEPTABLE}  # article/chien-luoc-khoi-tao-du-an-maven-archetype-va-thuc-te-hien
   - id: medium-module-advanced-maven
     query: "Maven nâng cao"
     allowedResultTypes: [ARTICLE, SERIES, MODULE]
@@ -346,6 +363,12 @@ cases:
     judgments:
       - {contentId: "8f992101-da84-4c98-8710-94065f751902", relevance: HIGHLY_RELEVANT}  # module/advanced-maven-development
       - {contentId: "402e9230-a376-431f-ad20-5afcea3f98bc", relevance: ACCEPTABLE}  # series/apache-maven
+      - {contentId: "6112ee80-066e-4f79-a78c-c0b019c7d4c3", relevance: ACCEPTABLE}  # article/kien-truc-da-module-multi-module-project-trong-maven
+      - {contentId: "bc66f33d-ad3b-405b-afdb-639341226a58", relevance: ACCEPTABLE}  # article/quan-ly-phien-ban-tap-trung-voi-dependency-management
+      - {contentId: "b28ea959-f277-4a3c-afc6-9adfd58fd698", relevance: ACCEPTABLE}  # article/quan-ly-plugin-tap-trung-voi-plugin-management
+      - {contentId: "0d7beeff-004e-4048-b553-53c9b16b0b48", relevance: ACCEPTABLE}  # article/quan-ly-dependency-nang-cao-co-che-import-scope-va-mo-hinh
+      - {contentId: "39e8bc76-2233-4837-a081-2ff90fe2d7c1", relevance: ACCEPTABLE}  # article/phan-tich-va-quan-ly-dependency-transitive-dependencies-va
+      - {contentId: "64038f65-731e-49f2-87b8-e42d34033889", relevance: ACCEPTABLE}  # article/phat-trien-custom-maven-plugin-tu-dong-hoa-tac-vu-xay-dung
   - id: specific-article-custom-archetype
     query: "bài hướng dẫn tự tạo custom archetype"
     allowedResultTypes: [ARTICLE]
