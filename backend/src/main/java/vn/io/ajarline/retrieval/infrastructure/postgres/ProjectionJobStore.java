@@ -9,9 +9,11 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Reads and writes projection jobs. The caller owns the transaction.
@@ -43,6 +45,21 @@ public class ProjectionJobStore {
                 .param("targetRevision", target.revision())
                 .param("now", time)
                 .update();
+    }
+
+    /**
+     * A state without a job has no key.
+     */
+    public Map<String, Long> countByState() {
+        return jdbc.sql("""
+                        SELECT state, count(*) AS total
+                          FROM retrieval_projection_job
+                         GROUP BY state
+                        """)
+                .query((row, rowNumber) -> Map.entry(row.getString("state"), row.getLong("total")))
+                .list()
+                .stream()
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     /**

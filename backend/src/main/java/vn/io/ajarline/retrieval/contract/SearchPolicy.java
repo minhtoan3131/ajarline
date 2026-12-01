@@ -4,6 +4,8 @@ package vn.io.ajarline.retrieval.contract;
  * Which way one search finds its candidates.
  */
 public enum SearchPolicy {
+    /** By simple word matching. It is only for comparison and public search never runs it. */
+    S0,
     /** By the words of the query. */
     S1,
     /** By the meaning of the query. */

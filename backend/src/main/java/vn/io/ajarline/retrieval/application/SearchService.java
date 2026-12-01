@@ -36,6 +36,9 @@ import java.util.function.Supplier;
 /**
  * Runs one search over the search data. This is the only entry point of search.
  *
+ * <p>Policy S0 is only for comparison. It skips the Gate and never falls back to
+ * another policy.</p>
+ *
  * <p>Policy S1 or S2 runs one branch. When it cannot run, the other branch runs once.
  * Policies S3, S4 and S5 run both branches and merge their ranked lists. S4 then ranks
  * the merged list again by exact matches. S5 also uses what the query asks for, and
@@ -58,6 +61,7 @@ public class SearchService {
 
     private final LexicalBranch lexicalBranch;
     private final SemanticBranch semanticBranch;
+    private final SimpleBranch simpleBranch;
     private final ReciprocalRankFusion fusion;
     private final BoundedReranker reranker;
     private final ExactEvidenceRule exactEvidenceRule;
@@ -75,6 +79,7 @@ public class SearchService {
     public SearchService(
             LexicalBranch lexicalBranch,
             SemanticBranch semanticBranch,
+            SimpleBranch simpleBranch,
             ReciprocalRankFusion fusion,
             BoundedReranker reranker,
             ExactEvidenceRule exactEvidenceRule,
@@ -90,6 +95,7 @@ public class SearchService {
             Clock clock) {
         this.lexicalBranch = lexicalBranch;
         this.semanticBranch = semanticBranch;
+        this.simpleBranch = simpleBranch;
         this.fusion = fusion;
         this.reranker = reranker;
         this.exactEvidenceRule = exactEvidenceRule;
@@ -133,13 +139,18 @@ public class SearchService {
         }
 
         CandidateRun run = findCandidates(request, requestedPolicy, analysis);
+        // S0 is only for comparison. It skips the Gate, so it has no Gate decisions.
+        boolean skipsGate = requestedPolicy == SearchPolicy.S0;
         // The Gate reads every ranked candidate before the page is cut.
-        List<GateDecision> decisions = applyGate(request, run.candidates());
+        List<GateDecision> decisions =
+                skipsGate ? List.of() : applyGate(request, run.candidates());
 
-        List<UUID> acceptedIds = decisions.stream()
-                .filter(GateDecision::passed)
-                .map(decision -> decision.candidate().contentId())
-                .toList();
+        List<UUID> acceptedIds = skipsGate
+                ? run.candidates().stream().map(RetrievalCandidate::contentId).toList()
+                : decisions.stream()
+                        .filter(GateDecision::passed)
+                        .map(decision -> decision.candidate().contentId())
+                        .toList();
         ResultAssemblyService.Assembly assembly = acceptedIds.isEmpty()
                 ? ResultAssemblyService.Assembly.NOTHING
                 : readData(request, "assembly", () -> assemblyService.assemble(
@@ -151,10 +162,17 @@ public class SearchService {
     private CandidateRun findCandidates(
             SearchRequest request, SearchPolicy requestedPolicy, QueryAnalysis analysis) {
         return switch (requestedPolicy) {
+            case S0 -> runSimple(request);
             case S1, S2 -> runOneBranch(request, requestedPolicy, analysis);
             case S3 -> runBothBranches(request, requestedPolicy, analysis);
             case S4, S5 -> runAndRank(request, requestedPolicy, analysis);
         };
+    }
+
+    // S0 has no other branch to fall back to, so a failed read ends the search.
+    private CandidateRun runSimple(SearchRequest request) {
+        return CandidateRun.bySimpleWords(
+                readData(request, "simple", () -> simpleBranch.run(request)));
     }
 
     // A branch that finds nothing gives a normal answer. Only a branch that cannot run
@@ -283,7 +301,7 @@ public class SearchService {
         return switch (policy) {
             case S1 -> CandidateRun.byWords(lexicalBranch.run(request, analysis));
             case S2 -> CandidateRun.byMeaning(semanticBranch.run(request, analysis));
-            case S3, S4, S5 -> throw new IllegalStateException(
+            case S0, S3, S4, S5 -> throw new IllegalStateException(
                     policy + " does not run one branch.");
         };
     }
@@ -292,7 +310,7 @@ public class SearchService {
         return switch (policy) {
             case S1 -> SearchPolicy.S2;
             case S2 -> SearchPolicy.S1;
-            case S3, S4, S5 -> throw new IllegalStateException(
+            case S0, S3, S4, S5 -> throw new IllegalStateException(
                     policy + " has no other branch.");
         };
     }
@@ -433,6 +451,11 @@ public class SearchService {
                 List<RetrievalCandidate> merged) {
             return new CandidateRun(
                     SearchPolicy.S3, byWords, byMeaning, merged, null, null);
+        }
+
+        static CandidateRun bySimpleWords(List<RetrievalCandidate> found) {
+            return new CandidateRun(SearchPolicy.S0, LexicalBranch.Result.NOT_RUN,
+                    SemanticBranch.Result.NOT_RUN, found, null, null);
         }
 
         CandidateRun after(BranchUnavailableException failure) {

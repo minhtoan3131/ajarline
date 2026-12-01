@@ -30,6 +30,7 @@ import vn.io.ajarline.retrieval.model.ExactHit;
 import vn.io.ajarline.retrieval.model.FtsHit;
 import vn.io.ajarline.retrieval.model.FusionRank;
 import vn.io.ajarline.retrieval.model.GateDecision;
+import vn.io.ajarline.retrieval.model.LexicalEvidence;
 import vn.io.ajarline.retrieval.model.LexicalField;
 import vn.io.ajarline.retrieval.model.LexicalHitFixture;
 import vn.io.ajarline.retrieval.model.RankingRuleName;
@@ -67,6 +68,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -99,6 +101,7 @@ class SearchServiceTest {
     private final ResultAssemblyService assemblyService = mock();
     private final RelevanceGate gate = spy(new RelevanceGate(config));
     private final SemanticBranch semanticBranch = mock();
+    private final SimpleBranch simpleBranch = mock();
     private final RankingFactService rankingFacts = mock();
 
     private final SearchService search = searchWithDefault(SearchPolicy.S1);
@@ -129,7 +132,8 @@ class SearchServiceTest {
 
         assertThat(outcome.page().noRelevantResult()).isTrue();
         assertThat(outcome.degraded()).isFalse();
-        verifyNoInteractions(vocabularies, candidates, semanticBranch, rankingFacts, assemblyService);
+        verifyNoInteractions(
+                vocabularies, candidates, semanticBranch, simpleBranch, rankingFacts, assemblyService);
     }
 
     @Test
@@ -143,6 +147,30 @@ class SearchServiceTest {
         assertThat(outcome.trace().policy()).isEqualTo("S2");
         assertThat(outcome.degraded()).isFalse();
         verifyNoInteractions(candidates);
+    }
+
+    @Test
+    void search_ShouldSkipTheGate_WhenPolicyIsS0() {
+        when(simpleBranch.run(any())).thenReturn(List.of(simpleCandidate(STRONG)));
+
+        SearchOutcome outcome = search.search(request("alpha"), SearchPolicy.S0);
+
+        assertThat(outcome.degraded()).isFalse();
+        assertThat(outcome.trace().policy()).isEqualTo("S0");
+        assertThat(outcome.trace().decisions()).isEmpty();
+        verify(gate, never()).evaluate(any());
+        verify(assemblyService).assemble(eq(List.of(STRONG)), eq(ALL_TYPES), eq(0), eq(10));
+        verifyNoInteractions(vocabularies, candidates, semanticBranch, rankingFacts);
+    }
+
+    @Test
+    void search_ShouldBeUnavailable_WhenTheS0ReadFails() {
+        when(simpleBranch.run(any()))
+                .thenThrow(new DataAccessResourceFailureException("no database"));
+
+        assertThatThrownBy(() -> search.search(request("alpha"), SearchPolicy.S0))
+                .isInstanceOf(RetrievalUnavailableException.class);
+        verifyNoInteractions(semanticBranch, assemblyService);
     }
 
     @ParameterizedTest
@@ -852,6 +880,7 @@ class SearchServiceTest {
                         new LexicalEvidenceAggregator(),
                         new LexicalRankingPolicy(config)),
                 semanticBranch,
+                simpleBranch,
                 new ReciprocalRankFusion(config),
                 new BoundedReranker(config),
                 exactEvidence,
@@ -890,6 +919,11 @@ class SearchServiceTest {
 
     private void semanticBranchFails(RuntimeException failure) {
         doThrow(failure).when(semanticBranch).run(any(), any());
+    }
+
+    private static RetrievalCandidate simpleCandidate(UUID contentId) {
+        return RetrievalCandidate.lexical(contentId,
+                new LexicalEvidence(Set.of(0), Set.of(0), 1, List.of(), false, null, 0));
     }
 
     private static Stream<BranchUnavailableException> branchFailures() {

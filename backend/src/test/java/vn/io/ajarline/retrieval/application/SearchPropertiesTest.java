@@ -19,7 +19,7 @@ class SearchPropertiesTest {
             .withUserConfiguration(OnlyProperties.class);
 
     @ParameterizedTest
-    @EnumSource(SearchPolicy.class)
+    @EnumSource(value = SearchPolicy.class, names = "S0", mode = EnumSource.Mode.EXCLUDE)
     void bind_ShouldSetThePolicy_WhenTheNameIsKnown(SearchPolicy policy) {
         runner.withPropertyValues(KEY + "=" + policy.name())
                 .run(context -> assertThat(
@@ -31,6 +31,13 @@ class SearchPropertiesTest {
     void start_ShouldFail_WhenThePolicyIsMissing() {
         runner.run(context -> assertThat(context).getFailure()
                 .hasStackTraceContaining(KEY + " must be S1, S2, S3, S4 or S5"));
+    }
+
+    @Test
+    void start_ShouldFail_WhenThePolicyIsTheComparisonPolicy() {
+        runner.withPropertyValues(KEY + "=S0")
+                .run(context -> assertThat(context).getFailure()
+                        .hasStackTraceContaining(KEY + " must be S1, S2, S3, S4 or S5"));
     }
 
     @ParameterizedTest
