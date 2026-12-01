@@ -1,6 +1,7 @@
 package vn.io.ajarline.retrieval.infrastructure.postgres;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.SqlArrayValue;
 import org.springframework.stereotype.Repository;
 import vn.io.ajarline.content.contract.ProjectionTarget;
 
@@ -9,6 +10,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import java.util.List;
@@ -48,14 +50,23 @@ public class ProjectionJobStore {
     }
 
     /**
+     * Counts the jobs of the given targets by state. A job of another revision is not counted.
      * A state without a job has no key.
      */
-    public Map<String, Long> countByState() {
+    public Map<String, Long> countByState(Collection<ProjectionTarget> targets) {
+        Object[] contentIds = targets.stream().map(ProjectionTarget::contentId).toArray();
+        Object[] revisions = targets.stream().map(ProjectionTarget::revision).toArray();
         return jdbc.sql("""
-                        SELECT state, count(*) AS total
-                          FROM retrieval_projection_job
-                         GROUP BY state
+                        SELECT job.state, count(*) AS total
+                          FROM retrieval_projection_job job
+                          JOIN unnest(CAST(:contentIds AS uuid[]), CAST(:revisions AS int8[]))
+                               AS target(content_id, revision)
+                            ON job.content_id = target.content_id
+                           AND job.target_revision = target.revision
+                         GROUP BY job.state
                         """)
+                .param("contentIds", new SqlArrayValue("uuid", contentIds))
+                .param("revisions", new SqlArrayValue("int8", revisions))
                 .query((row, rowNumber) -> Map.entry(row.getString("state"), row.getLong("total")))
                 .list()
                 .stream()

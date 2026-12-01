@@ -1,5 +1,7 @@
 package vn.io.ajarline.architecture;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
@@ -38,7 +40,8 @@ class CapabilityBoundaryTest {
             ROOT + ".administration..",
             ROOT + ".topic..",
             ROOT + ".learning..",
-            ROOT + ".retrieval.."
+            ROOT + ".retrieval..",
+            ROOT + ".evaluation.."
     };
 
     // Importing classes is slow, so all rules share one import.
@@ -86,7 +89,13 @@ class CapabilityBoundaryTest {
             "retrieval,      publication",
             "retrieval,      content",
             "retrieval,      topic",
-            "retrieval,      learning"
+            "retrieval,      learning",
+            "administration, evaluation",
+            "publication,    evaluation",
+            "content,        evaluation",
+            "topic,          evaluation",
+            "learning,       evaluation",
+            "retrieval,      evaluation"
     })
     void access_ShouldUseOnlyContract_WhenCapabilityUsesAnotherCapability(
             String consumer, String provider) {
@@ -169,6 +178,41 @@ class CapabilityBoundaryTest {
                         ROOT + ".administration..",
                         ROOT + ".publication..",
                         ROOT + ".topic..");
+
+        rule.check(PRODUCTION_CLASSES);
+    }
+
+    @Test
+    void evaluation_ShouldUseOnlyRetrievalAndContentContracts_WhenEvaluationNeedsSearch() {
+        // Evaluation runs the same search as public search, through the retrieval contract.
+        // It may use ContentType from the content contract. Nothing else.
+        ArchRule rule = noClasses()
+                .that().resideInAPackage(ROOT + ".evaluation..")
+                .should().dependOnClassesThat(
+                        resideInAnyPackage(
+                                ROOT + ".administration..",
+                                ROOT + ".publication..",
+                                ROOT + ".topic..",
+                                ROOT + ".learning..",
+                                ROOT + ".content..",
+                                ROOT + ".retrieval..")
+                                .and(resideOutsideOfPackages(
+                                        ROOT + ".content.contract..",
+                                        ROOT + ".retrieval.contract..")));
+
+        rule.check(PRODUCTION_CLASSES);
+    }
+
+    @Test
+    void evaluation_ShouldNotUsePersistence_WhenEvaluationNeedsSearchResults() {
+        // Evaluation never reads a table. It asks retrieval through its contract.
+        ArchRule rule = noClasses()
+                .that().resideInAPackage(ROOT + ".evaluation..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "jakarta.persistence..",
+                        "org.springframework.data..",
+                        "org.springframework.jdbc..",
+                        "javax.sql..");
 
         rule.check(PRODUCTION_CLASSES);
     }

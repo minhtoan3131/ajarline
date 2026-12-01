@@ -59,25 +59,25 @@ public class CorpusProjectionService implements CorpusProjection {
         if (timeout == null || timeout.isZero() || timeout.isNegative()) {
             throw new IllegalArgumentException("timeout must be more than zero.");
         }
-        Set<UUID> publicIds = requestJobs();
+        RequestedJobs requested = requestJobs();
 
         long deadline = System.nanoTime() + timeout.toNanos();
-        Map<String, Long> jobsByState = jobs.countByState();
+        Map<String, Long> jobsByState = jobs.countByState(requested.targets());
         while (hasOpenJob(jobsByState)) {
             if (System.nanoTime() - deadline > 0) {
                 throw new ProjectionTimeoutException(jobsByState);
             }
             pause();
-            jobsByState = jobs.countByState();
+            jobsByState = jobs.countByState(requested.targets());
         }
 
-        CorpusStateStore.EntityCounts counts = state.countEntities(publicIds);
+        CorpusStateStore.EntityCounts counts = state.countEntities(requested.publicIds());
         return new ProjectionOutcome(
-                publicIds, counts.entities(), counts.semanticReady(), jobsByState);
+                requested.publicIds(), counts.entities(), counts.semanticReady(), jobsByState);
     }
 
     // The request port needs the transaction of its caller.
-    private Set<UUID> requestJobs() {
+    private RequestedJobs requestJobs() {
         return transactions.execute(status -> {
             Set<UUID> publicIds = publicContent.findAllPublicIds(EnumSet.allOf(ContentType.class));
             List<ProjectionTarget> targets = new ArrayList<>();
@@ -87,8 +87,11 @@ public class CorpusProjectionService implements CorpusProjection {
                         revision -> targets.add(new ProjectionTarget(contentId, revision)));
             }
             requests.request(targets);
-            return publicIds;
+            return new RequestedJobs(publicIds, targets);
         });
+    }
+
+    private record RequestedJobs(Set<UUID> publicIds, List<ProjectionTarget> targets) {
     }
 
     private static boolean hasOpenJob(Map<String, Long> jobsByState) {

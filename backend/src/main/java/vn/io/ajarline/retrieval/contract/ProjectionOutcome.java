@@ -7,7 +7,8 @@ import java.util.UUID;
 /**
  * The state of the search data after every projection job has ended.
  *
- * @param jobsByState the number of jobs for each state name
+ * @param jobsByState the number of jobs for each state name, for the jobs of the revisions
+ *                    that were requested
  */
 public record ProjectionOutcome(
         Set<UUID> publicIds,

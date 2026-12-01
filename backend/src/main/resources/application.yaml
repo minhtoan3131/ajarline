@@ -53,6 +53,32 @@ ajarline:
 
 ---
 
+spring:
+  config:
+    activate:
+      on-profile: evaluation
+
+server:
+  # The runner ends the process itself. A random port cannot clash with the dev server.
+  port: 0
+
+ajarline:
+  evaluation:
+    dataset-path: ../evaluation/cases.yaml
+    corpus-checksum-file: ../evaluation/corpus/corpus.sql.sha256
+    policies:
+      - S0
+      - S1
+      - S2
+      - S3
+      - S4
+      - S5
+    report-directory: ../evaluation/reports
+    projection-timeout: 10m
+    repeat-check: false
+
+---
+
 springdoc:
   api-docs:
     path: /v3/api-docs

@@ -107,6 +107,30 @@ class CorpusProjectionServiceIT {
     }
 
     @Test
+    void projectAndAwait_ShouldNotCountTheJobsOfAnotherRevision_WhenTheyFailedOrWereCancelled() {
+        UUID id = publishedArticle("an-article");
+        long other = currentRevision(id) + 1;
+        insertJob(id, other, "FAILED");
+        insertJob(id, other, "CANCELLED_STALE");
+
+        ProjectionOutcome outcome = corpus.projectAndAwait(LONG_ENOUGH);
+
+        assertThat(outcome.jobsByState()).doesNotContainKeys("FAILED", "CANCELLED_STALE");
+        assertThat(outcome.entityCount()).isEqualTo(1);
+    }
+
+    @Test
+    void projectAndAwait_ShouldNotWaitForAJobOfAnotherRevision_WhenItIsStillPending() {
+        UUID id = publishedArticle("an-article");
+        insertJob(id, currentRevision(id) + 1, "PENDING");
+
+        ProjectionOutcome outcome = corpus.projectAndAwait(LONG_ENOUGH);
+
+        assertThat(outcome.entityCount()).isEqualTo(1);
+        assertThat(outcome.jobsByState()).doesNotContainKey("PENDING");
+    }
+
+    @Test
     void projectAndAwait_ShouldReject_WhenTheTimeoutIsNotPositive() {
         assertThatThrownBy(() -> corpus.projectAndAwait(Duration.ZERO))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -123,14 +147,23 @@ class CorpusProjectionServiceIT {
                 "Title " + slug, slug, "A summary", "A body", List.of())).id();
     }
 
-    // A job that is due in the year 2100 is never taken by the worker.
     private void insertJob(UUID contentId, String state) {
+        insertJob(contentId, currentRevision(contentId), state);
+    }
+
+    // A job that is due in the year 2100 is never taken by the worker.
+    private void insertJob(UUID contentId, long revision, String state) {
         jdbc.update("""
                 INSERT INTO retrieval_projection_job
                     (id, content_id, target_revision, state, attempt_count,
                      available_at, created_at)
-                VALUES (?, ?, 1, ?, 0, ?, now())
-                """, UUID.randomUUID(), contentId, state, NEVER_DUE);
+                VALUES (?, ?, ?, ?, 0, ?, now())
+                """, UUID.randomUUID(), contentId, revision, state, NEVER_DUE);
+    }
+
+    private long currentRevision(UUID contentId) {
+        return jdbc.queryForObject(
+                "SELECT revision FROM content_item WHERE id = ?", Long.class, contentId);
     }
 
     private long count(String table) {
