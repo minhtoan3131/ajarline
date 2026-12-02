@@ -25,31 +25,31 @@ export function TopicList({ topics, editDisabled, onEdit }: TopicListProps) {
       {topics.length === 0 ? (
         <p className="admin-status">Chưa có Topic nào.</p>
       ) : (
-        <table className="admin-entity-table" aria-labelledby={titleId}>
-          <thead>
-            <tr>
-              <th scope="col">Tên</th>
-              <th scope="col">Slug</th>
-              <th scope="col">Trạng thái</th>
-              <th scope="col">
+        <table className="admin-entity-table" role="table" aria-labelledby={titleId}>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Tên</th>
+              <th scope="col" role="columnheader">Slug</th>
+              <th scope="col" role="columnheader">Trạng thái</th>
+              <th scope="col" role="columnheader">
                 <span className="admin-visually-hidden">Thao tác</span>
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {topics.map((topic) => (
-              <tr key={topic.id}>
-                <td>
+              <tr key={topic.id} role="row">
+                <td role="cell">
                   <strong className="admin-entity-name">{topic.name}</strong>
                   <p className="admin-entity-description">{topic.description ?? 'Không có mô tả.'}</p>
                 </td>
-                <td>
+                <td role="cell">
                   <code>{topic.slug}</code>
                 </td>
-                <td>
+                <td role="cell">
                   <ActiveBadge active={topic.active} />
                 </td>
-                <td>
+                <td role="cell">
                   <button
                     type="button"
                     className="admin-button"

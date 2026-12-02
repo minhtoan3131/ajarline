@@ -25,32 +25,32 @@ export function ConceptList({ concepts, editDisabled, onEdit }: ConceptListProps
       {concepts.length === 0 ? (
         <p className="admin-status">Chưa có Concept nào. Bấm “Tạo Concept” để thêm Concept đầu tiên.</p>
       ) : (
-        <table className="admin-entity-table" aria-labelledby={titleId}>
-          <thead>
-            <tr>
-              <th scope="col">Key</th>
-              <th scope="col">Tên</th>
-              <th scope="col">Trạng thái</th>
-              <th scope="col">Expression</th>
-              <th scope="col">
+        <table className="admin-entity-table" role="table" aria-labelledby={titleId}>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Key</th>
+              <th scope="col" role="columnheader">Tên</th>
+              <th scope="col" role="columnheader">Trạng thái</th>
+              <th scope="col" role="columnheader">Expression</th>
+              <th scope="col" role="columnheader">
                 <span className="admin-visually-hidden">Thao tác</span>
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {concepts.map((concept) => (
-              <tr key={concept.id}>
-                <td>
+              <tr key={concept.id} role="row">
+                <td role="cell">
                   <code>{concept.key}</code>
                 </td>
-                <td>
+                <td role="cell">
                   <strong className="admin-entity-name">{concept.displayName}</strong>
                 </td>
-                <td>
+                <td role="cell">
                   <ActiveBadge active={concept.active} />
                 </td>
-                <td>{concept.expressions.length}</td>
-                <td>
+                <td role="cell">{concept.expressions.length}</td>
+                <td role="cell">
                   <button
                     type="button"
                     className="admin-button"

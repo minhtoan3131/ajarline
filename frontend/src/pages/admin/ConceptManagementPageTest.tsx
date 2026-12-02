@@ -73,6 +73,22 @@ describe('ConceptManagementPage', () => {
     expect(second[3]).toHaveTextContent('0')
   })
 
+  it('render_ShouldKeepTableRolesExplicit_WhenCssTurnsTheTableIntoBlocksOnNarrowScreens', async () => {
+    givenSignedInAdmin(new StubApiServer())
+      .on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList(activeConcept())))
+      .install()
+
+    renderAppRoute(ROUTE)
+
+    const table = await screen.findByRole('table', { name: 'Danh sách Concept' })
+    expect(table).toHaveAttribute('role', 'table')
+    expect(table.querySelector('thead')).toHaveAttribute('role', 'rowgroup')
+    expect(table.querySelector('tbody')).toHaveAttribute('role', 'rowgroup')
+    expect(Array.from(table.querySelectorAll('tr')).every((row) => row.getAttribute('role') === 'row')).toBe(true)
+    expect(Array.from(table.querySelectorAll('th')).every((cell) => cell.getAttribute('role') === 'columnheader')).toBe(true)
+    expect(Array.from(table.querySelectorAll('td')).every((cell) => cell.getAttribute('role') === 'cell')).toBe(true)
+  })
+
   it('render_ShouldShowEmptyMessage_WhenNoConceptExists', async () => {
     givenSignedInAdmin(new StubApiServer()).on('GET', CONCEPTS_PATH, jsonResponse(200, conceptList())).install()
 

@@ -924,6 +924,8 @@ body.scroll-locked {
 }
 
 @media (max-width: 820px) {
+  /* display: block can drop the table meaning for screen readers, so the
+     markup keeps explicit roles (table, rowgroup, row, cell). */
   .admin-entity-table,
   .admin-entity-table tbody { display: block; }
 
