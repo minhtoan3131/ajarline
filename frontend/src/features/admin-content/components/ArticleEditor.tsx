@@ -179,7 +179,8 @@ export function ArticleEditor({ initial, initialNotice, onCreated, renderPlaceme
           <section className="article-editor-preview" aria-label="Xem trước trực tiếp">
             <p className="article-editor-preview-label">{PREVIEW_LABEL}</p>
             <div className="article-editor-preview-body">
-              <ArticlePreview fields={previewFields} />
+              {/* Not shown under the full preview: two copies would repeat every heading id on the page. */}
+              {!previewOpen && <ArticlePreview fields={previewFields} />}
             </div>
           </section>
         </div>

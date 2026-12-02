@@ -14,6 +14,26 @@ const FOCUSABLE =
 
 const DEFAULT_CLOSE_LABEL = 'Đóng'
 
+// How many dialogs are open now. The scroll lock ends only when the last one closes,
+// so closing an inner dialog does not unlock the page under the outer one.
+let openDialogCount = 0
+
+/**
+ * Makes everything else in the body unreachable while a dialog is open: no focus, no
+ * clicks, hidden from screen readers. Returns the function that undoes only what it did,
+ * so an outer dialog made inert by an inner one wakes up when the inner one closes.
+ */
+function silenceOutside(layer: HTMLElement): () => void {
+  const silenced: Element[] = []
+  for (const child of Array.from(document.body.children)) {
+    if (child !== layer && !child.hasAttribute('inert')) {
+      child.setAttribute('inert', '')
+      silenced.push(child)
+    }
+  }
+  return () => silenced.forEach((child) => child.removeAttribute('inert'))
+}
+
 export type AdminDialogSize = 'small' | 'medium' | 'large' | 'full'
 
 export interface AdminDialogProps {
@@ -52,6 +72,7 @@ export function AdminDialog({
   descriptionId,
   children,
 }: AdminDialogProps) {
+  const layerRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
@@ -59,12 +80,19 @@ export function AdminDialog({
   // Runs once, when the dialog opens.
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    openDialogCount += 1
     document.body.classList.add('scroll-locked')
+    const wakeOutside = layerRef.current === null ? () => {} : silenceOutside(layerRef.current)
     // A locked × button cannot take focus, so the panel itself is the last choice.
     const target = initialFocus?.current ?? (closeDisabled ? null : closeRef.current) ?? panelRef.current
     target?.focus()
     return () => {
-      document.body.classList.remove('scroll-locked')
+      openDialogCount -= 1
+      if (openDialogCount === 0) {
+        document.body.classList.remove('scroll-locked')
+      }
+      // The opener is inert until the page wakes up, and an inert element cannot take focus.
+      wakeOutside()
       opener?.focus()
     }
   }, [])
@@ -107,7 +135,7 @@ export function AdminDialog({
 
   // The root carries the token class, because the portal is outside .admin-scope.
   return createPortal(
-    <div className="admin-layer admin-dialog-backdrop" onMouseDown={handleBackdropPress}>
+    <div ref={layerRef} className="admin-layer admin-dialog-backdrop" onMouseDown={handleBackdropPress}>
       <div
         ref={panelRef}
         className={`admin-dialog admin-dialog-${size}`}

@@ -83,6 +83,46 @@ describe('Article editor preview', () => {
     expect(screen.getByText('Trạng thái: Bản nháp')).toBeInTheDocument()
   })
 
+  it('openPreview_ShouldKeepEveryHeadingIdUniqueOnThePage_WhenOverlayOpensOverInlinePreview', async () => {
+    // Given
+    givenLoadedDraft()
+    const user = userEvent.setup()
+    renderAppRoute(EDIT_ROUTE)
+    const body = await screen.findByLabelText('Nội dung Markdown')
+    await user.clear(body)
+    await user.paste('## Phần mới\n\nChữ.[^1]\n\n[^1]: Chú thích.')
+    const preview = screen.getByRole('region', { name: 'Xem trước trực tiếp' })
+    await within(preview).findByRole('heading', { name: 'Phần mới' })
+
+    // When
+    await user.click(screen.getByRole('button', { name: 'Xem trước toàn màn hình' }))
+
+    // Then
+    const dialog = screen.getByRole('dialog', { name: 'Xem trước bài viết' })
+    expect(within(dialog).getByRole('heading', { name: 'Phần mới' })).toBeInTheDocument()
+    const ids = Array.from(document.querySelectorAll('[id]')).map((element) => element.id)
+    expect(ids.length).toBeGreaterThan(0)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('closePreview_ShouldShowInlinePreviewAgain_WhenOverlayCloses', async () => {
+    // Given
+    givenLoadedDraft()
+    const user = userEvent.setup()
+    renderAppRoute(EDIT_ROUTE)
+    const body = await screen.findByLabelText('Nội dung Markdown')
+    await user.clear(body)
+    await user.paste('## Phần mới')
+    await user.click(screen.getByRole('button', { name: 'Xem trước toàn màn hình' }))
+
+    // When
+    await user.keyboard('{Escape}')
+
+    // Then
+    const preview = screen.getByRole('region', { name: 'Xem trước trực tiếp' })
+    expect(within(preview).getByRole('heading', { level: 2, name: 'Phần mới' })).toBeInTheDocument()
+  })
+
   it('closePreview_ShouldRestoreFocusAndScroll_WhenEscapeIsPressed', async () => {
     // Given
     givenLoadedDraft()

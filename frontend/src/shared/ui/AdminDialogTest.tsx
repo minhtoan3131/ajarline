@@ -141,4 +141,50 @@ describe('AdminDialog', () => {
     expect(opener).toHaveFocus()
     expect(document.body).not.toHaveClass('scroll-locked')
   })
+
+  it('render_ShouldMakeThePageBehindInertAndWakeItOnClose_WhenDialogOpensAndCloses', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Harness />)
+    const opener = screen.getByRole('button', { name: 'Mở' })
+
+    await user.click(opener)
+
+    expect(container).toHaveAttribute('inert')
+    expect(screen.getByRole('dialog').parentElement).not.toHaveAttribute('inert')
+
+    await user.keyboard('{Escape}')
+
+    expect(container).not.toHaveAttribute('inert')
+    expect(opener).toHaveFocus()
+  })
+
+  it('close_ShouldKeepScrollLockedAndOuterDialogInert_WhenOnlyTheInnerOfTwoDialogsCloses', async () => {
+    const user = userEvent.setup()
+    function Stacked() {
+      const [inner, setInner] = useState(false)
+      return (
+        <AdminDialog title="Ngoài" onClose={() => {}}>
+          <button type="button" onClick={() => setInner(true)}>
+            Mở trong
+          </button>
+          {inner && (
+            <AdminDialog title="Trong" onClose={() => setInner(false)}>
+              <p>Nội dung</p>
+            </AdminDialog>
+          )}
+        </AdminDialog>
+      )
+    }
+    render(<Stacked />)
+    const outer = screen.getByRole('dialog', { name: 'Ngoài' })
+    await user.click(screen.getByRole('button', { name: 'Mở trong' }))
+
+    expect(outer.parentElement).toHaveAttribute('inert')
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog', { name: 'Trong' })).toBeNull()
+    expect(outer.parentElement).not.toHaveAttribute('inert')
+    expect(document.body).toHaveClass('scroll-locked')
+  })
 })
