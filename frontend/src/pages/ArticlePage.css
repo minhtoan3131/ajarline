@@ -285,12 +285,14 @@
 .reader-article-home .onward-head h2 {
   font-size: var(--reader-fs-h3-lg);
   letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 .reader-article-home .onward-head p {
   margin-top: 4px;
   color: var(--reader-muted);
   font-size: var(--reader-fs-small);
+  overflow-wrap: anywhere;
 }
 
 .reader-article-home .onward-head p a {

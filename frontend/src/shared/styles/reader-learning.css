@@ -47,6 +47,7 @@
   color: var(--reader-ink-soft);
   font-size: var(--reader-fs-lead);
   line-height: 1.62;
+  overflow-wrap: anywhere;
 }
 
 .reader-learning .kicker {
@@ -80,6 +81,8 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 3px;
+  /* A long name with no space must wrap instead of widening the page. */
+  overflow-wrap: anywhere;
 }
 
 .reader-learning .crumbs a:hover {
@@ -109,6 +112,7 @@
   font-size: var(--reader-fs-meta);
   font-weight: 600;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .reader-learning .reader-topic-chip::before {
