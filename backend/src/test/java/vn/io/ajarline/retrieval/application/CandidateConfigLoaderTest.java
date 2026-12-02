@@ -106,7 +106,7 @@ class CandidateConfigLoaderTest {
                 .isEqualTo(RetrievalConfig.current().ranking().minFactor());
         assertThat(override.changes()).containsExactly(
                 new ConfigChange("ranking.timeHalfLife", "PT720H", "PT1440H"),
-                new ConfigChange("ranking.timeWeight", "0.15", "0.2"));
+                new ConfigChange("ranking.timeWeight", "0.02", "0.2"));
     }
 
     @Test

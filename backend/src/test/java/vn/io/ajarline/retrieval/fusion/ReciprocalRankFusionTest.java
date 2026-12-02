@@ -141,7 +141,7 @@ class ReciprocalRankFusionTest {
             double lexicalWeight, double semanticWeight) {
         return new ReciprocalRankFusion(new RetrievalConfig(
                 "test", 50, 0.5, 50, 0.8,
-                60, lexicalWeight, semanticWeight, 0.3, 0.7, 0.5,
+                60, lexicalWeight, semanticWeight, 0.3, 0.7, 0.5, 0.0,
                 Set.of(), Set.of(), RankingConfig.current()));
     }
 

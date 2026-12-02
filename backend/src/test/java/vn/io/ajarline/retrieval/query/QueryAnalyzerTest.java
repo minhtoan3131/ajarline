@@ -110,7 +110,7 @@ class QueryAnalyzerTest {
         QueryAnalysis analysis = analyzer.analyze("học Java từ đầu");
 
         assertThat(analysis.units()).extracting(QueryUnit::text)
-                .containsExactly("học", "Java", "từ", "đầu");
+                .containsExactly("học", "Java", "đầu");
         assertThat(analysis.signals()).hasSize(2);
         assertThat(analysis.hasSignal(QuerySignal.Type.LEARNING)).isTrue();
         assertThat(analysis.hasSignal(QuerySignal.Type.TIME)).isFalse();

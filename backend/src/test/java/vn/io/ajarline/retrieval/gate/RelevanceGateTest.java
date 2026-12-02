@@ -256,6 +256,86 @@ class RelevanceGateTest {
         assertThat(decide(near(CONTENT_ID, 1)).combinedStrength()).isNull();
     }
 
+    // The spread rule uses values that a double keeps exactly: 0.125 is a power of two.
+    private static final double MIN_SPREAD = 0.125;
+
+    private static RelevanceGate spreadGate(double minSpread) {
+        return new RelevanceGate(new RetrievalConfig(
+                "test", 50, 0.75, 50, 0.875,
+                60, 1, 1, 0.25, 0.625, 0.5, minSpread,
+                Set.of(), Set.of(), RankingConfig.current()));
+    }
+
+    // Ten candidates: the first has the top value, the other nine have the same lower value.
+    private static List<RetrievalCandidate> pool(int size, double top, double rest) {
+        return java.util.stream.IntStream.range(0, size)
+                .mapToObj(i -> near(new UUID(0, i), i == 0 ? top : rest))
+                .toList();
+    }
+
+    @Test
+    void evaluate_ShouldFailEverySemanticRoute_WhenTheSpreadIsBelowTheMinimum() {
+        // Spread 0.109375, below 0.125, although the best value is far above the threshold.
+        List<GateDecision> decisions =
+                spreadGate(MIN_SPREAD).evaluate(pool(10, 0.9375, 0.828125));
+
+        assertThat(decisions).noneMatch(GateDecision::passed);
+        assertThat(decisions).extracting(GateDecision::reason)
+                .containsOnly(GateDecision.Reason.LOW_SEMANTIC_SPREAD);
+    }
+
+    @Test
+    void evaluate_ShouldPassSemantic_WhenTheSpreadIsExactlyTheMinimum() {
+        List<GateDecision> decisions =
+                spreadGate(MIN_SPREAD).evaluate(pool(10, 0.9375, 0.8125));
+
+        assertThat(decisions.getFirst().routes()).containsExactly(GateDecision.Route.SEMANTIC);
+    }
+
+    @Test
+    void evaluate_ShouldNotApplySpread_WhenFewerThanTenCandidatesHaveSemanticEvidence() {
+        List<GateDecision> decisions =
+                spreadGate(MIN_SPREAD).evaluate(pool(9, 0.9375, 0.9375));
+
+        assertThat(decisions.getFirst().passed()).isTrue();
+    }
+
+    @Test
+    void evaluate_ShouldNotApplySpread_WhenTheMinimumIsZero() {
+        List<GateDecision> decisions =
+                spreadGate(0.0).evaluate(pool(10, 0.9375, 0.9375));
+
+        assertThat(decisions).allMatch(GateDecision::passed);
+    }
+
+    @Test
+    void evaluate_ShouldKeepLexicalAndStrongExact_WhenTheSpreadIsFlat() {
+        RetrievalCandidate exact = evidence()
+                .exact(typedExact("Transactional", "Transactional", ExpressionSourceKind.TITLE))
+                .candidate(new UUID(1, 1));
+        java.util.ArrayList<RetrievalCandidate> candidates =
+                new java.util.ArrayList<>(pool(10, 0.9375, 0.9375));
+        candidates.add(exact);
+
+        List<GateDecision> decisions = spreadGate(MIN_SPREAD).evaluate(candidates);
+
+        assertThat(decisions.getLast().routes()).containsExactly(GateDecision.Route.STRONG_EXACT);
+        assertThat(decisions.subList(0, 10)).noneMatch(GateDecision::passed);
+    }
+
+    @Test
+    void evaluate_ShouldFailCombined_WhenTheSpreadIsFlat() {
+        RetrievalCandidate combined = both(2, 2, 0.9375);
+        java.util.ArrayList<RetrievalCandidate> candidates =
+                new java.util.ArrayList<>(pool(9, 0.9375, 0.9375));
+        candidates.add(combined);
+
+        GateDecision decision = spreadGate(MIN_SPREAD).evaluate(candidates).getLast();
+
+        assertThat(decision.routes()).doesNotContain(
+                GateDecision.Route.COMBINED, GateDecision.Route.SEMANTIC);
+    }
+
     private static RetrievalCandidate both(int matched, int total, double similarity) {
         LexicalEvidence lexical =
                 evidence().matched(matched, total).candidate(CONTENT_ID).lexical();
@@ -267,7 +347,7 @@ class RelevanceGateTest {
             double combinedThreshold, RetrievalCandidate candidate) {
         RetrievalConfig config = new RetrievalConfig(
                 "test", 50, 0.75, 50, 0.875,
-                60, 1, 1, 0.25, 0.625, combinedThreshold,
+                60, 1, 1, 0.25, 0.625, combinedThreshold, 0.0,
                 Set.of(), Set.of(), RankingConfig.current());
         return new RelevanceGate(config).evaluate(List.of(candidate)).getFirst();
     }

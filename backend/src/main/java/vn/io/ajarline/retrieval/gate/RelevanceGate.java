@@ -8,6 +8,7 @@ import vn.io.ajarline.retrieval.model.RetrievalConfig;
 import vn.io.ajarline.retrieval.model.SemanticEvidence;
 import vn.io.ajarline.retrieval.query.ExpressionSourceKind;
 
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -28,11 +29,15 @@ public final class RelevanceGate {
             ExpressionSourceKind.TOPIC,
             ExpressionSourceKind.INLINE_CODE);
 
+    // The tenth best similarity marks the end of the group that the spread looks at.
+    private static final int SPREAD_RANK = 10;
+
     private final double lexicalQualityThreshold;
     private final double semanticSimilarityThreshold;
     private final double combinedLexicalFloor;
     private final double combinedSemanticFloor;
     private final double combinedThreshold;
+    private final double semanticMinSpread;
     private final Set<String> genericTechnicalExpressions;
 
     public RelevanceGate(RetrievalConfig config) {
@@ -41,6 +46,7 @@ public final class RelevanceGate {
         this.combinedLexicalFloor = config.combinedLexicalFloor();
         this.combinedSemanticFloor = config.combinedSemanticFloor();
         this.combinedThreshold = config.combinedThreshold();
+        this.semanticMinSpread = config.semanticMinSpread();
         this.genericTechnicalExpressions = config.genericTechnicalExpressions();
     }
 
@@ -48,29 +54,53 @@ public final class RelevanceGate {
      * Returns one decision for each candidate, in the same order.
      */
     public List<GateDecision> evaluate(List<RetrievalCandidate> candidates) {
-        return candidates.stream().map(this::decide).toList();
+        boolean flat = isFlat(candidates);
+        return candidates.stream().map(candidate -> decide(candidate, flat)).toList();
     }
 
-    private GateDecision decide(RetrievalCandidate candidate) {
+    /**
+     * A query that has no real answer gets nearly the same similarity from many passages.
+     * The gap between the best and the tenth similarity is then small, and no semantic
+     * route may pass for any candidate of the query. With fewer than ten, there is not
+     * enough data to tell, so the rule does not apply.
+     */
+    private boolean isFlat(List<RetrievalCandidate> candidates) {
+        if (semanticMinSpread <= 0) {
+            return false;
+        }
+        List<Double> similarities = candidates.stream()
+                .map(RetrievalCandidate::semantic)
+                .filter(semantic -> semantic != null)
+                .map(SemanticEvidence::similarity)
+                .sorted(Comparator.reverseOrder())
+                .toList();
+        if (similarities.size() < SPREAD_RANK) {
+            return false;
+        }
+        return similarities.getFirst() - similarities.get(SPREAD_RANK - 1) < semanticMinSpread;
+    }
+
+    private GateDecision decide(RetrievalCandidate candidate, boolean flat) {
         Set<GateDecision.Route> routes = EnumSet.noneOf(GateDecision.Route.class);
         LexicalEvidence lexical = candidate.lexical();
         if (lexical != null) {
             addLexicalRoutes(lexical, routes);
         }
         SemanticEvidence semantic = candidate.semantic();
-        if (semantic != null && semantic.similarity() >= semanticSimilarityThreshold) {
+        if (!flat && semantic != null
+                && semantic.similarity() >= semanticSimilarityThreshold) {
             routes.add(GateDecision.Route.SEMANTIC);
         }
         // The strength is kept for a failed candidate too, so a trace can show it.
         Double strength = null;
         if (lexical != null && semantic != null) {
             strength = combinedStrength(lexical.quality(), semantic.similarity());
-            if (isCombined(lexical.quality(), semantic.similarity(), strength)) {
+            if (!flat && isCombined(lexical.quality(), semantic.similarity(), strength)) {
                 routes.add(GateDecision.Route.COMBINED);
             }
         }
         return new GateDecision(
-                candidate, routes, reasonOf(routes, lexical, semantic), strength);
+                candidate, routes, reasonOf(routes, lexical, semantic, flat), strength);
     }
 
     private void addLexicalRoutes(LexicalEvidence evidence, Set<GateDecision.Route> routes) {
@@ -118,12 +148,26 @@ public final class RelevanceGate {
                 && strength >= combinedThreshold;
     }
 
-    private static GateDecision.Reason reasonOf(
+    private boolean lexicalHasRoute(LexicalEvidence lexical) {
+        if (lexical == null) {
+            return false;
+        }
+        Set<GateDecision.Route> own = EnumSet.noneOf(GateDecision.Route.class);
+        addLexicalRoutes(lexical, own);
+        return !own.isEmpty();
+    }
+
+    private GateDecision.Reason reasonOf(
             Set<GateDecision.Route> routes,
             LexicalEvidence lexical,
-            SemanticEvidence semantic) {
+            SemanticEvidence semantic,
+            boolean flat) {
         if (!routes.isEmpty()) {
             return GateDecision.Reason.PASSED;
+        }
+        // A candidate that fails only because the spread is flat shows that reason.
+        if (flat && semantic != null && !lexicalHasRoute(lexical)) {
+            return GateDecision.Reason.LOW_SEMANTIC_SPREAD;
         }
         if (lexical != null && semantic != null) {
             return GateDecision.Reason.LOW_COMBINED_EVIDENCE;

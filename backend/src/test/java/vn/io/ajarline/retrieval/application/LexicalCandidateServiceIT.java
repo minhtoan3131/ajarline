@@ -140,7 +140,7 @@ class LexicalCandidateServiceIT {
                 current.semanticCandidateLimit(), current.semanticSimilarityThreshold(),
                 current.rrfK(), current.lexicalRrfWeight(), current.semanticRrfWeight(),
                 current.combinedLexicalFloor(), current.combinedSemanticFloor(),
-                current.combinedThreshold(),
+                current.combinedThreshold(), current.semanticMinSpread(),
                 current.lowInformationWords(), current.genericTechnicalExpressions(),
                 current.ranking()));
         return ranking

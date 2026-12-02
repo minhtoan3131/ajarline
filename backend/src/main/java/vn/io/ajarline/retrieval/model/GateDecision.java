@@ -27,7 +27,8 @@ public record GateDecision(
         NO_MEANINGFUL_UNIT,
         LOW_LEXICAL_QUALITY,
         LOW_SEMANTIC_SIMILARITY,
-        LOW_COMBINED_EVIDENCE
+        LOW_COMBINED_EVIDENCE,
+        LOW_SEMANTIC_SPREAD
     }
 
     public GateDecision {

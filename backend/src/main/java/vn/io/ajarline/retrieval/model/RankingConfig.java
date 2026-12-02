@@ -85,7 +85,7 @@ public record RankingConfig(
                 0.10,
                 0.08,
                 0.05,
-                0.15,
+                0.02,
                 Duration.ofDays(30),
                 Set.of(
                         "học", "bắt đầu", "từ đầu", "cơ bản", "nhập môn", "người mới",

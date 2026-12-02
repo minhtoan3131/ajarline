@@ -27,7 +27,7 @@ class RankingConfigTest {
         assertThat(config.learningSeriesWeight()).isEqualTo(0.10);
         assertThat(config.learningFirstModuleWeight()).isEqualTo(0.08);
         assertThat(config.learningFirstArticleWeight()).isEqualTo(0.05);
-        assertThat(config.timeWeight()).isEqualTo(0.15);
+        assertThat(config.timeWeight()).isEqualTo(0.02);
         assertThat(config.timeHalfLife()).isEqualTo(Duration.ofDays(30));
         assertThat(config.learningPhrases()).contains("từ đầu", "người mới", "beginner");
         assertThat(config.timePhrases()).contains("mới nhất", "mới", "latest");

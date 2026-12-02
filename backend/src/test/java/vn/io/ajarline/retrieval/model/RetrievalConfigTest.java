@@ -19,7 +19,7 @@ class RetrievalConfigTest {
     void current_ShouldReturnTheCalibratedValues_WhenCalled() {
         RetrievalConfig config = RetrievalConfig.current();
 
-        assertThat(config.version()).isEqualTo("m1-1");
+        assertThat(config.version()).isEqualTo("m1-2");
         assertThat(config.lexicalCandidateLimit()).isEqualTo(50);
         assertThat(config.lexicalQualityThreshold()).isEqualTo(0.5);
         assertThat(config.semanticCandidateLimit()).isEqualTo(50);
@@ -154,6 +154,7 @@ class RetrievalConfigTest {
                     lexicalFloor,
                     semanticFloor,
                     combinedThreshold,
+                    0.0,
                     lowInformationWords,
                     genericExpressions,
                     ranking);

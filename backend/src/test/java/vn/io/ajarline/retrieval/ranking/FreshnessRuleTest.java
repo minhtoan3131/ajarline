@@ -35,11 +35,11 @@ class FreshnessRuleTest {
     // 360 hours are 15 days, half of one half-life.
     @ParameterizedTest
     @CsvSource({
-            "0,    0.15",
-            "360,  0.10606601717798213",
-            "720,  0.075",
-            "1440, 0.0375",
-            "-240, 0.15"
+            "0,    0.02",
+            "360,  0.014142135623730951",
+            "720,  0.01",
+            "1440, 0.005",
+            "-240, 0.02"
     })
     void adjust_ShouldHalveWithEachHalfLife_WhenItemGetsOlder(long ageHours, double value) {
         Optional<Adjustment> adjustment =

@@ -23,6 +23,8 @@ import java.util.Set;
  * @param combinedLexicalFloor the smallest lexical quality of the combined route
  * @param combinedSemanticFloor the smallest similarity of the combined route
  * @param combinedThreshold the smallest combined strength that passes
+ * @param semanticMinSpread the smallest gap between the best and the tenth similarity;
+ *        a smaller gap switches off the semantic routes for the whole query, and 0 never does
  * @param lowInformationWords words that do not count as a query unit
  * @param genericTechnicalExpressions technical terms too common to pass on an exact match
  * @param ranking the values that rank a merged list again
@@ -39,13 +41,14 @@ public record RetrievalConfig(
         double combinedLexicalFloor,
         double combinedSemanticFloor,
         double combinedThreshold,
+        double semanticMinSpread,
         Set<String> lowInformationWords,
         Set<String> genericTechnicalExpressions,
         RankingConfig ranking
 ) {
 
     /** The values were measured on the evaluation dataset. */
-    public static final String VERSION = "m1-1";
+    public static final String VERSION = "m1-2";
 
     // Calibrated on the evaluation dataset.
     // Measure again when the model or its revision changes.
@@ -55,6 +58,10 @@ public record RetrievalConfig(
     private static final double COMBINED_SEMANTIC_FLOOR = 0.80;
 
     private static final int RRF_K = 60;
+
+    // Between the largest spread of a query with no answer (0.0149) and the smallest
+    // spread of a query with an answer (0.0184) on the TUNE split. Zero switches the rule off.
+    private static final double SEMANTIC_MIN_SPREAD = 0.016;
 
     public RetrievalConfig {
         require(version != null && !version.isBlank(), "version must not be blank");
@@ -76,6 +83,8 @@ public record RetrievalConfig(
                 "combinedSemanticFloor must be between 0 and semanticSimilarityThreshold");
         require(combinedThreshold > 0 && combinedThreshold <= 1,
                 "combinedThreshold must be more than 0 and at most 1");
+        require(semanticMinSpread >= 0 && semanticMinSpread < 1,
+                "semanticMinSpread must be at least 0 and less than 1");
         lowInformationWords = normalizedWords(lowInformationWords, "lowInformationWords");
         genericTechnicalExpressions = normalizedWords(
                 genericTechnicalExpressions, "genericTechnicalExpressions");
@@ -98,14 +107,17 @@ public record RetrievalConfig(
                 0.3,
                 COMBINED_SEMANTIC_FLOOR,
                 0.5,
+                SEMANTIC_MIN_SPREAD,
                 // Some English words such as "in" or "to" are real Vietnamese words.
                 Set.of(
                         "là", "gì", "của", "và", "các", "những", "một", "cho", "về", "với",
                         "trong", "thì", "mà", "thế", "nào", "sao", "như", "hay", "hoặc",
                         "khi", "để",
+                        "bằng", "từ", "ra", "vào", "có", "được", "không", "đã", "sẽ",
+                        "đang", "cũng",
                         "the", "a", "of", "and", "or", "for", "with", "is", "are", "what",
                         "how", "why"),
-                Set.of("java", "sql", "http", "string", "list", "map"),
+                Set.of("java", "sql", "http", "string", "list", "map", "api"),
                 RankingConfig.current());
     }
 
