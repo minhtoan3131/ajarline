@@ -1,4 +1,4 @@
-datasetRevision: 2
+datasetRevision: 3
 corpusChecksum: "abc6cfe272e9d14830fd36a2d4e001bb0db9a453e84f91f303beda67acfe0fc2"
 cases:
   - id: exact-effective-pom
@@ -318,6 +318,39 @@ cases:
     expectNoResult: true
   - id: no-result-terraform-eks
     query: "Terraform module cho AWS EKS"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    holdout: true
+    expectNoResult: true
+  - id: no-result-pandas-csv
+    query: "đọc file CSV bằng pandas trong Python"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    expectNoResult: true
+  - id: no-result-flutter-state
+    query: "Flutter state management"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    expectNoResult: true
+  - id: no-result-rust-ownership
+    query: "Rust ownership và borrowing"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    expectNoResult: true
+  - id: no-result-pytorch-train
+    query: "huấn luyện mô hình với PyTorch"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    holdout: true
+    expectNoResult: true
+  - id: no-result-goroutine-channel
+    query: "goroutine và channel trong Go"
+    allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
+    category: no-result
+    holdout: true
+    expectNoResult: true
+  - id: no-result-ansible-playbook
+    query: "Ansible playbook triển khai server"
     allowedResultTypes: [ARTICLE, SERIES, MODULE, NEWS]
     category: no-result
     holdout: true

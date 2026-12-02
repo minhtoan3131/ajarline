@@ -1,0 +1,2 @@
+version: m1-cand-generic-api-1
+genericTechnicalExpressions: [java, sql, http, string, list, map, api]

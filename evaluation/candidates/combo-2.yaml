@@ -1,0 +1,6 @@
+version: m1-cand-combo-2
+semanticMinSpread: 0.016
+genericTechnicalExpressions: [java, sql, http, string, list, map, api]
+lowInformationWords: ["là", "gì", "của", "và", "các", "những", "một", "cho", "về", "với", "trong", "thì", "mà", "thế", "nào", "sao", "như", "hay", "hoặc", "khi", "để", "the", "a", "of", "and", "or", "for", "with", "is", "are", "what", "how", "why", "bằng", "từ", "ra", "vào", "có", "được", "không", "đã", "sẽ", "đang", "cũng"]
+ranking:
+  timeWeight: 0.02
