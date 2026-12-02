@@ -36,7 +36,12 @@ import vn.io.ajarline.support.ProjectionRunner;
 
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "ajarline.projection.worker.enabled=false")
+        // Pinned to S1: this test checks the response of the search by words. The test
+        // environment has no model, so a hybrid default would answer as degraded.
+        properties = {
+                "ajarline.projection.worker.enabled=false",
+                "ajarline.search.default-policy=S1"
+        })
 @Import({
         PostgreSqlTestConfiguration.class,
         AbstractAdminAuthenticationIT.ProbeConfiguration.class
