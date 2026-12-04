@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+<!--
+  topic-spring-boot v2 · CHỐT 2026-11-26 · Thẻ, danh sách, Topic Hub, Topic Home · viewBox 120×120 · tự có nền đêm
+  Đồ vật: chậu mầm non mới nhú, tua cuốn xoắn như lò xo (spring: mùa xuân và lò xo; boot: lúc vừa khởi động).
+  Khuôn chung các hình Chủ đề (topic-template-v2.svg): góc phòng đêm, tường phẳng; đèn nằm ngoài khung ở phải trên,
+  quầng sáng trên tường và chùm sáng chéo xuống một bàn con ở giữa; đồ vật biểu trưng đứng trên mặt bàn (y 84), tâm x 54,
+  cao tối đa 50; ánh viền ở phía phải (quay về đèn); bóng đổ về trái. Không có khe cửa: khe dành cho hero, About, đầu con đường.
+  Mép trái chỉ có tường và sàn phẳng, để ghép vào khung bìa rộng khi Series chưa có bìa riêng (ux/illustration.md §4).
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439 #244850
+    teal     #2f7775 #3a8a87
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <radialGradient id="topic-spring-boot-halo">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="topic-spring-boot-beam" x1="1" y1="0" x2=".3" y2="1">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".42"/><stop offset=".55" stop-color="#a5714a" stop-opacity=".18"/><stop offset="1" stop-color="#f2b84b" stop-opacity=".04"/>
+  </linearGradient>
+  <filter id="topic-spring-boot-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>
+  <filter id="topic-spring-boot-blur-m" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="topic-spring-boot-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="topic-spring-boot-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+</defs>
+
+<!-- L0 · tường phẳng, quầng đèn (đèn ngoài khung, phải trên), chân tường, sàn -->
+<rect width="120" height="120" fill="#13252a"/>
+<ellipse cx="112" cy="6" rx="96" ry="92" fill="url(#topic-spring-boot-halo)"/>
+<circle cx="118" cy="0" r="16" fill="#fff2cf" opacity=".55" filter="url(#topic-spring-boot-blur-l)"/>
+<rect x="0" y="96" width="120" height="24" fill="#0c1a1e"/>
+<rect x="0" y="93" width="120" height="3" fill="#1b3439"/>
+<ellipse cx="66" cy="104" rx="34" ry="5" fill="#ffd88a" opacity=".16" filter="url(#topic-spring-boot-blur-s)"/>
+
+<!-- chùm sáng chéo xuống bàn -->
+<path d="M100 0 L120 0 L120 8 L90 84 L36 84Z" fill="url(#topic-spring-boot-beam)" filter="url(#topic-spring-boot-blur-m)"/>
+
+<!-- L2 · bàn con; bóng đổ về trái, xa đèn -->
+<ellipse cx="46" cy="100" rx="30" ry="2.6" fill="#0c1a1e" opacity=".9"/>
+<rect x="28" y="88" width="4" height="12" fill="#a5714a"/>
+<rect x="28" y="88" width="4" height="12" fill="#0c1a1e" opacity=".3"/>
+<rect x="76" y="88" width="4" height="12" fill="#a5714a"/>
+<rect x="24" y="84" width="60" height="5" rx="1.5" fill="#a5714a"/>
+<rect x="24" y="84" width="60" height="1.4" fill="#e9d3bd"/>
+<rect x="82" y="84" width="2" height="5" fill="#ffd88a" opacity=".55"/>
+
+<!-- L3 · đồ vật biểu trưng -->
+<path d="M54 66 C54 58 55 50 56 42" fill="none" stroke="#2f7775" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M55 54 C46 52 38 46 34 36 C46 36 53 44 55 54Z" fill="#2f7775"/>
+<path d="M56 46 C60 38 68 32 78 32 C76 42 66 48 56 46Z" fill="#3a8a87"/>
+<path d="M56 42 C54 36 55 30 58 26 C62 31 61 37 56 42Z" fill="#244850"/>
+<!-- tua cuốn xoắn lò xo -->
+<path d="M56 60 C59 60 61 59 62 57 C64 53 69 53 68 57 C67 61 62 60 64 56 C66 51 72 51 71 55 C70 59 65 58 67 54 C69 49 75 49 75 53 C75 56 71 56 72 52 C73 48 77 45 80 44" fill="none" stroke="#3a8a87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M78 32 C77 39 72 44 66 46 M80 44 C78 45 77 46 76 48" fill="none" stroke="#ffd88a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+<!-- chậu -->
+<path d="M40 66 H68 L65 84 H43Z" fill="#c79a6b"/>
+<path d="M40 66 H68 V71 H40Z" fill="#a5714a"/>
+<path d="M66 66 H68 L65 84 H63.5Z" fill="#ffd88a" opacity=".5"/>
+
+<!-- grain phủ cả cảnh -->
+<rect width="120" height="120" filter="url(#topic-spring-boot-grain)" opacity=".36"/>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+<!--
+  topic-ai v2 · CHỐT 2026-11-26 · Thẻ, danh sách, Topic Hub, Topic Home · viewBox 120×120 · tự có nền đêm
+  Đồ vật: lọ thủy tinh nắp gỗ, bên trong các đốm sáng nối với nhau thành mạng (như lọ đom đóm; mạng nút gợi mô hình học máy).
+  Đốm sáng nhất là nguồn sáng phụ; khe cửa vẫn là nguồn chính.
+  Khuôn chung các hình Chủ đề (topic-template-v2.svg): góc phòng đêm, tường phẳng; đèn nằm ngoài khung ở phải trên,
+  quầng sáng trên tường và chùm sáng chéo xuống một bàn con ở giữa; đồ vật biểu trưng đứng trên mặt bàn (y 84), tâm x 54,
+  cao tối đa 50; ánh viền ở phía phải (quay về đèn); bóng đổ về trái. Không có khe cửa: khe dành cho hero, About, đầu con đường.
+  Mép trái chỉ có tường và sàn phẳng, để ghép vào khung bìa rộng khi Series chưa có bìa riêng (ux/illustration.md §4).
+  Màu đã dùng (ux/illustration.md §3):
+    ánh đèn  #f2b84b #ffd88a #fff2cf
+    đêm      #13252a #0c1a1e #1b3439 #244850
+    giấy     #fffdf8
+    teal     #2f7775
+    gỗ       #a5714a #c79a6b #e9d3bd
+-->
+<defs>
+  <radialGradient id="topic-ai-halo">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".5"/><stop offset=".18" stop-color="#f2b84b" stop-opacity=".34"/><stop offset=".5" stop-color="#a5714a" stop-opacity=".22"/><stop offset="1" stop-color="#a5714a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="topic-ai-beam" x1="1" y1="0" x2=".3" y2="1">
+    <stop offset="0" stop-color="#ffd88a" stop-opacity=".42"/><stop offset=".55" stop-color="#a5714a" stop-opacity=".18"/><stop offset="1" stop-color="#f2b84b" stop-opacity=".04"/>
+  </linearGradient>
+  <filter id="topic-ai-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>
+  <filter id="topic-ai-blur-m" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="topic-ai-blur-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="topic-ai-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .12  2.4 0 0 0 -1.1" result="dark"/>
+    <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .81  -2.4 0 0 0 .98" result="light"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+  </filter>
+</defs>
+
+<!-- L0 · tường phẳng, quầng đèn (đèn ngoài khung, phải trên), chân tường, sàn -->
+<rect width="120" height="120" fill="#13252a"/>
+<ellipse cx="112" cy="6" rx="96" ry="92" fill="url(#topic-ai-halo)"/>
+<circle cx="118" cy="0" r="16" fill="#fff2cf" opacity=".55" filter="url(#topic-ai-blur-l)"/>
+<rect x="0" y="96" width="120" height="24" fill="#0c1a1e"/>
+<rect x="0" y="93" width="120" height="3" fill="#1b3439"/>
+<ellipse cx="66" cy="104" rx="34" ry="5" fill="#ffd88a" opacity=".16" filter="url(#topic-ai-blur-s)"/>
+
+<!-- chùm sáng chéo xuống bàn -->
+<path d="M100 0 L120 0 L120 8 L90 84 L36 84Z" fill="url(#topic-ai-beam)" filter="url(#topic-ai-blur-m)"/>
+
+<!-- L2 · bàn con; bóng đổ về trái, xa đèn -->
+<ellipse cx="46" cy="100" rx="30" ry="2.6" fill="#0c1a1e" opacity=".9"/>
+<rect x="28" y="88" width="4" height="12" fill="#a5714a"/>
+<rect x="28" y="88" width="4" height="12" fill="#0c1a1e" opacity=".3"/>
+<rect x="76" y="88" width="4" height="12" fill="#a5714a"/>
+<rect x="24" y="84" width="60" height="5" rx="1.5" fill="#a5714a"/>
+<rect x="24" y="84" width="60" height="1.4" fill="#e9d3bd"/>
+<rect x="82" y="84" width="2" height="5" fill="#ffd88a" opacity=".55"/>
+
+<!-- L3 · đồ vật biểu trưng -->
+<circle cx="54" cy="64" r="20" fill="#ffd88a" opacity=".22" filter="url(#topic-ai-blur-l)"/>
+<!-- lọ -->
+<path d="M38 48 H70 Q74 48 74 52 V80 Q74 84 70 84 H38 Q34 84 34 80 V52 Q34 48 38 48Z" fill="#244850" opacity=".75"/>
+<rect x="38" y="51" width="3" height="28" rx="1.5" fill="#fffdf8" opacity=".2"/>
+<rect x="72" y="50" width="2" height="32" fill="#ffd88a" opacity=".5"/>
+<!-- mạng đốm sáng -->
+<g stroke="#ffd88a" stroke-opacity=".5" stroke-width="1.2" fill="none">
+  <path d="M44 74 L52 60 L64 66 L60 78 L44 74 M52 60 L66 55 L64 66 M44 74 L46 60 L52 60"/>
+</g>
+<circle cx="64" cy="66" r="6" fill="#fff2cf" opacity=".7" filter="url(#topic-ai-blur-s)"/>
+<g fill="#ffd88a"><circle cx="44" cy="74" r="2.2"/><circle cx="52" cy="60" r="2.4"/><circle cx="60" cy="78" r="2"/><circle cx="66" cy="55" r="2"/><circle cx="46" cy="60" r="1.6"/></g>
+<circle cx="64" cy="66" r="3.2" fill="#fff2cf"/>
+<!-- cổ lọ, nắp gỗ -->
+<rect x="40" y="44" width="28" height="5" rx="1.5" fill="#2f7775"/>
+<rect x="38" y="37" width="32" height="8" rx="1.5" fill="#a5714a"/>
+<rect x="38" y="37" width="32" height="1.6" fill="#c79a6b"/>
+<rect x="68" y="37" width="2" height="8" fill="#ffd88a" opacity=".55"/>
+
+<!-- grain phủ cả cảnh -->
+<rect width="120" height="120" filter="url(#topic-ai-grain)" opacity=".36"/>
+</svg>

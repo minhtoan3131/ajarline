@@ -1,0 +1,11 @@
+package vn.io.ajarline.media.contract;
+
+public enum MediaFailureCode {
+    VALIDATION_FAILED,
+    UNSUPPORTED_IMAGE_TYPE,
+    IMAGE_UNREADABLE,
+    IMAGE_TOO_LARGE_DIMENSIONS,
+    SVG_NOT_ALLOWED,
+    STORAGE_FAILURE,
+    IMAGE_PROCESSING_FAILED
+}

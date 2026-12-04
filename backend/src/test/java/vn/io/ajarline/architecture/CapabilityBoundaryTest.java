@@ -41,7 +41,8 @@ class CapabilityBoundaryTest {
             ROOT + ".topic..",
             ROOT + ".learning..",
             ROOT + ".retrieval..",
-            ROOT + ".evaluation.."
+            ROOT + ".evaluation..",
+            ROOT + ".media.."
     };
 
     // Importing classes is slow, so all rules share one import.
@@ -95,7 +96,21 @@ class CapabilityBoundaryTest {
             "content,        evaluation",
             "topic,          evaluation",
             "learning,       evaluation",
-            "retrieval,      evaluation"
+            "retrieval,      evaluation",
+            "administration, media",
+            "publication,    media",
+            "content,        media",
+            "topic,          media",
+            "learning,       media",
+            "retrieval,      media",
+            "evaluation,     media",
+            "media,          administration",
+            "media,          publication",
+            "media,          content",
+            "media,          topic",
+            "media,          learning",
+            "media,          retrieval",
+            "media,          evaluation"
     })
     void access_ShouldUseOnlyContract_WhenCapabilityUsesAnotherCapability(
             String consumer, String provider) {
