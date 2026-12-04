@@ -9,8 +9,14 @@ spring:
   sql:
     init:
       mode: never
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 15MB
 
 server:
+  tomcat:
+    max-swallow-size: 32MB
   servlet:
     session:
       timeout: 2h
@@ -111,6 +117,7 @@ springdoc:
     - /api/admin/v1/concepts/**
     - /api/admin/v1/content
     - /api/admin/v1/content/**
+    - /api/admin/v1/media
     - /api/v1/articles/**
     - /api/v1/search
     - /api/v1/news

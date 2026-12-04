@@ -72,6 +72,8 @@ class ApiDocumentationIT {
                     "post", "publishContent")),
             Map.entry("/api/admin/v1/content/{id}/unpublish", Map.of(
                     "post", "unpublishContent")),
+            Map.entry("/api/admin/v1/media", Map.of(
+                    "post", "uploadMedia")),
             Map.entry("/api/v1/articles", Map.of(
                     "get", "listStandaloneArticles")),
             Map.entry("/api/v1/articles/{slug}", Map.of(

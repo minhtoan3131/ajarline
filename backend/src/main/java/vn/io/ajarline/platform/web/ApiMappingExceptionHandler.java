@@ -7,9 +7,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
- * Maps request-mapping failures that occur before any controller is selected,
+ * Maps request-mapping and upload size failures that occur before any controller is selected,
  * so controller-scoped advices cannot handle them.
  */
 @Order(Ordered.LOWEST_PRECEDENCE)
@@ -26,5 +27,11 @@ public class ApiMappingExceptionHandler {
     ResponseEntity<ApiProblem> unsupportedMediaType(HttpServletRequest request) {
         return problems.response(request, 415, "UNSUPPORTED_MEDIA_TYPE",
                 "Unsupported media type", "Use application/json.");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ResponseEntity<ApiProblem> uploadTooLarge(HttpServletRequest request) {
+        return problems.response(request, 413, "REQUEST_TOO_LARGE",
+                "Request is too large", "The upload is larger than 15 MiB.");
     }
 }

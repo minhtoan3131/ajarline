@@ -257,6 +257,19 @@ class CapabilityBoundaryTest {
     }
 
     @Test
+    void mediaInfrastructure_ShouldBeUsedOnlyByMedia_WhenOtherPackagesNeedImages() {
+        // Contracts and API types are not in the allowed list, so an entity
+        // can never leak through them.
+        ArchRule rule = classes()
+                .that().resideInAPackage(ROOT + ".media.infrastructure..")
+                .should().onlyBeAccessed().byAnyPackage(
+                        ROOT + ".media.application..",
+                        ROOT + ".media.infrastructure..");
+
+        rule.check(PRODUCTION_CLASSES);
+    }
+
+    @Test
     void content_ShouldNotDependOnLearning_WhenContentNeedsHierarchyBehavior() {
         // Content reaches Learning only through ports that it defines itself,
         // so it must not import even the Learning contract.

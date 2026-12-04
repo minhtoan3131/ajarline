@@ -214,6 +214,14 @@ public abstract class AbstractAdminAuthenticationIT {
         protected HttpResponse<String> send(
                 String method, String path, String body, String token,
                 String contentType, String ifMatch) throws Exception {
+            return sendBody(method, path, body == null
+                    ? HttpRequest.BodyPublishers.noBody()
+                    : HttpRequest.BodyPublishers.ofString(body), token, contentType, ifMatch);
+        }
+
+        protected HttpResponse<String> sendBody(
+                String method, String path, HttpRequest.BodyPublisher body, String token,
+                String contentType, String ifMatch) throws Exception {
             HttpRequest.Builder request = HttpRequest.newBuilder()
                     .uri(URI.create("http://127.0.0.1:" + port + path))
                     .timeout(Duration.ofSeconds(10));
@@ -229,9 +237,7 @@ public abstract class AbstractAdminAuthenticationIT {
             if (ifMatch != null) {
                 request.header("If-Match", ifMatch);
             }
-            request.method(method, body == null
-                    ? HttpRequest.BodyPublishers.noBody()
-                    : HttpRequest.BodyPublishers.ofString(body));
+            request.method(method, body);
             HttpResponse<String> response = client.send(
                     request.build(), HttpResponse.BodyHandlers.ofString());
             for (String value : response.headers().allValues("Set-Cookie")) {
@@ -240,6 +246,12 @@ public abstract class AbstractAdminAuthenticationIT {
                 }
             }
             return response;
+        }
+
+        public HttpResponse<String> postMultipart(
+                String path, MultipartBody body, String token) throws Exception {
+            return sendBody("POST", path, HttpRequest.BodyPublishers.ofByteArray(body.bytes()),
+                    token, body.contentType(), null);
         }
     }
 
