@@ -33,6 +33,12 @@ ajarline:
     # S3 (by both), S4 (S3, then ranked again by exact matches) or S5 (S4, and
     # also ranked by what the query asks for).
     default-policy: S5
+  media:
+    storage-root: ./data/media
+    temp-dir: ./data/media-tmp
+    vipsheader-command: vipsheader
+    vipsthumbnail-command: vipsthumbnail
+    processing-timeout: 60s
 
 ---
 

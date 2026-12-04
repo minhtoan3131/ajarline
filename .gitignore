@@ -98,6 +98,8 @@ pnpm-debug.log*
 /infra/.state/
 /infra/volumes/
 
+backend/data/
+
 *.pid
 *.log
 
