@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -19,11 +20,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -85,7 +90,8 @@ class MediaServiceTest {
         return new MediaService(assets, new MediaMetadataPolicy(), tempFiles, new MediaTypeSniffer(),
                 new MediaImagePolicy(), new SvgAllowlistPolicy(), new MediaVariantPolicy(), processor, storage,
                 new MediaFileNaming(), Clock.fixed(Instant.parse("2026-12-04T00:00:00Z"), ZoneOffset.UTC),
-                TransactionOperations.withoutTransaction(), deletions, usageSources);
+                TransactionOperations.withoutTransaction(), deletions, usageSources,
+                new MediaRefFactory(new MediaFileNaming(), new MediaVariantPolicy()));
     }
 
     @Test
@@ -222,8 +228,9 @@ class MediaServiceTest {
     void delete_ShouldKeepRowAndWriteNoMark_WhenAnySourceReportsUse() {
         MediaAssetEntity asset = existingAsset("credit");
         when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
-        usageSources.add(id -> List.of());
-        usageSources.add(id -> List.of(new MediaUsage(MediaUsageKind.COVER, UUID.randomUUID(), null, "A cover")));
+        usageSources.add(ids -> Map.of());
+        usageSources.add(ids -> Map.of(asset.getId(),
+                List.of(new MediaUsage(MediaUsageKind.COVER, UUID.randomUUID(), null, "A cover"))));
         service = newService();
 
         assertFailure(() -> service.delete(asset.getId()), MediaFailureCode.MEDIA_IN_USE);
@@ -281,8 +288,10 @@ class MediaServiceTest {
     void get_ShouldListUsagesOfEverySource_WhenImageExists() {
         MediaAssetEntity asset = existingAsset("credit");
         when(assets.findById(asset.getId())).thenReturn(Optional.of(asset));
-        usageSources.add(id -> List.of(new MediaUsage(MediaUsageKind.COVER, UUID.randomUUID(), null, "A cover")));
-        usageSources.add(id -> List.of(new MediaUsage(MediaUsageKind.TOPIC_PICTURE, null, UUID.randomUUID(), "A topic")));
+        usageSources.add(ids -> Map.of(asset.getId(),
+                List.of(new MediaUsage(MediaUsageKind.COVER, UUID.randomUUID(), null, "A cover"))));
+        usageSources.add(ids -> Map.of(asset.getId(),
+                List.of(new MediaUsage(MediaUsageKind.TOPIC_PICTURE, null, UUID.randomUUID(), "A topic"))));
         service = newService();
 
         MediaView view = service.get(asset.getId());
@@ -330,6 +339,65 @@ class MediaServiceTest {
         service.list(new MediaListQuery(Set.of(MediaLicense.CC0), "lamp", 0, 10));
 
         verify(assets).findLibraryWindow(argThat(licenses -> licenses.equals(List.of("CC0"))), eq("lamp"), eq(10), eq(0L));
+    }
+
+    @Test
+    void list_ShouldAskEverySourceOnceForTheWholePage_WhenPageHasManyImages() {
+        List<MediaAssetEntity> window = List.of(existingAsset("a"), existingAsset("b"), existingAsset("c"));
+        when(assets.findLibraryWindow(any(), any(), anyInt(), anyLong())).thenReturn(window);
+        when(assets.countLibrary(any(), any())).thenReturn(3L);
+        CountingSource source = new CountingSource();
+        usageSources.add(source);
+        service = newService();
+
+        service.list(new MediaListQuery(Set.of(), null, 0, 24));
+
+        assertThat(source.calls).isEqualTo(1);
+    }
+
+    @Test
+    void list_ShouldPropagateTheFailure_WhenASourceFails() {
+        when(assets.findLibraryWindow(any(), any(), anyInt(), anyLong())).thenReturn(List.of(existingAsset("a")));
+        usageSources.add(ids -> {
+            throw new IllegalStateException("source failed");
+        });
+        service = newService();
+
+        assertThatThrownBy(() -> service.list(new MediaListQuery(Set.of(), null, 0, 24)))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void delete_ShouldReportInUse_WhenTheDatabaseRejectsTheDeleteWithAForeignKeyError() {
+        MediaAssetEntity asset = existingAsset("credit");
+        when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
+        doThrow(new DataIntegrityViolationException("fk", new SQLException("violates foreign key", "23503")))
+                .when(assets).flush();
+
+        assertFailure(() -> service.delete(asset.getId()), MediaFailureCode.MEDIA_IN_USE);
+
+        verify(deletions, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void delete_ShouldRethrow_WhenTheDatabaseRejectsTheDeleteForAnotherReason() {
+        MediaAssetEntity asset = existingAsset("credit");
+        when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
+        doThrow(new DataIntegrityViolationException("other", new SQLException("not null", "23502")))
+                .when(assets).flush();
+
+        assertThatThrownBy(() -> service.delete(asset.getId()))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private static final class CountingSource implements MediaUsageSource {
+        private int calls;
+
+        @Override
+        public Map<UUID, List<MediaUsage>> usagesOf(Collection<UUID> mediaIds) {
+            calls++;
+            return new HashMap<>();
+        }
     }
 
     private void assertFailure(org.assertj.core.api.ThrowableAssert.ThrowingCallable call, MediaFailureCode code) {

@@ -6,6 +6,8 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -154,8 +156,14 @@ class AdminMediaDeleteIT extends AbstractAdminAuthenticationIT {
         private final Map<UUID, List<MediaUsage>> usages = new ConcurrentHashMap<>();
 
         @Override
-        public List<MediaUsage> usagesOf(UUID mediaId) {
-            return usages.getOrDefault(mediaId, List.of());
+        public Map<UUID, List<MediaUsage>> usagesOf(Collection<UUID> mediaIds) {
+            Map<UUID, List<MediaUsage>> found = new HashMap<>();
+            for (UUID id : mediaIds) {
+                if (usages.containsKey(id)) {
+                    found.put(id, usages.get(id));
+                }
+            }
+            return found;
         }
     }
 

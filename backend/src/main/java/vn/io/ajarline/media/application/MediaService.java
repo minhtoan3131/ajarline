@@ -4,9 +4,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.time.Clock;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -14,7 +18,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
-import vn.io.ajarline.media.contract.MediaCredit;
 import vn.io.ajarline.media.contract.MediaEditor;
 import vn.io.ajarline.media.contract.MediaFailureCode;
 import vn.io.ajarline.media.contract.MediaKind;
@@ -24,7 +27,6 @@ import vn.io.ajarline.media.contract.MediaMetadataInput;
 import vn.io.ajarline.media.contract.MediaOperationException;
 import vn.io.ajarline.media.contract.MediaPage;
 import vn.io.ajarline.media.contract.MediaReader;
-import vn.io.ajarline.media.contract.MediaRef;
 import vn.io.ajarline.media.contract.MediaRemover;
 import vn.io.ajarline.media.contract.MediaUploadInput;
 import vn.io.ajarline.media.contract.MediaUploadResult;
@@ -66,6 +68,7 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
     private final TransactionOperations transactions;
     private final MediaDeletionJpaRepository deletions;
     private final List<MediaUsageSource> usageSources;
+    private final MediaRefFactory refFactory;
 
     @SuppressWarnings("java:S107")
     public MediaService(MediaAssetJpaRepository assets, MediaMetadataPolicy metadataPolicy,
@@ -73,7 +76,8 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
                         SvgAllowlistPolicy svgPolicy, MediaVariantPolicy variantPolicy,
                         MediaImageProcessor processor, MediaStorage storage, MediaFileNaming naming,
                         Clock clock, TransactionOperations transactions,
-                        MediaDeletionJpaRepository deletions, List<MediaUsageSource> usageSources) {
+                        MediaDeletionJpaRepository deletions, List<MediaUsageSource> usageSources,
+                        MediaRefFactory refFactory) {
         this.assets = assets;
         this.metadataPolicy = metadataPolicy;
         this.tempFiles = tempFiles;
@@ -88,6 +92,7 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
         this.transactions = transactions;
         this.deletions = deletions;
         this.usageSources = List.copyOf(usageSources);
+        this.refFactory = refFactory;
     }
 
     @Override
@@ -130,10 +135,13 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
         List<String> licenseNames = licenses.stream().map(Enum::name).toList();
         String text = query.q() == null ? "" : query.q();
 
-        List<MediaView> items = assets.findLibraryWindow(
-                        licenseNames, text, query.pageSize(), (long) query.page() * query.pageSize())
-                .stream()
-                .map(this::toView)
+        List<MediaAssetEntity> window = assets.findLibraryWindow(
+                licenseNames, text, query.pageSize(), (long) query.page() * query.pageSize());
+        // One call for the whole page, so the number of queries does not grow with the page size.
+        Map<UUID, List<MediaUsage>> usages = usagesOf(
+                window.stream().map(MediaAssetEntity::getId).toList());
+        List<MediaView> items = window.stream()
+                .map(asset -> toView(asset, usages.getOrDefault(asset.getId(), List.of())))
                 .toList();
         long totalItems = assets.countLibrary(licenseNames, text);
         return new MediaPage(items, query.page(), query.pageSize(), totalItems);
@@ -164,21 +172,55 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
     @Transactional
     public void delete(UUID id) {
         MediaAssetEntity asset = assets.findByIdForUpdate(id).orElseThrow(() -> notFound(id));
-        if (!usagesOf(id).isEmpty()) {
-            throw new MediaOperationException(
-                    MediaFailureCode.MEDIA_IN_USE, "The image is still in use: " + id);
+        if (!usagesOfOne(id).isEmpty()) {
+            throw inUse(id, null);
         }
 
-        assets.delete(asset);
-        assets.flush();
+        try {
+            assets.delete(asset);
+            assets.flush();
+        } catch (DataIntegrityViolationException exception) {
+            // Someone may have used the image since the check. A foreign key stops the delete.
+            if (isForeignKeyViolation(exception)) {
+                throw inUse(id, exception);
+            }
+            throw exception;
+        }
         // Same transaction as the delete: the row and its mark exist together or not at all.
         deletions.saveAndFlush(new MediaDeletionEntity(asset.getSha256(), clock.instant()));
     }
 
-    private List<MediaUsage> usagesOf(UUID id) {
-        return usageSources.stream()
-                .flatMap(source -> source.usagesOf(id).stream())
-                .toList();
+    private Map<UUID, List<MediaUsage>> usagesOf(Collection<UUID> ids) {
+        Map<UUID, List<MediaUsage>> merged = new HashMap<>();
+        for (MediaUsageSource source : usageSources) {
+            source.usagesOf(ids).forEach((id, usages) ->
+                    merged.computeIfAbsent(id, key -> new ArrayList<>()).addAll(usages));
+        }
+        return merged;
+    }
+
+    private List<MediaUsage> usagesOfOne(UUID id) {
+        return usagesOf(List.of(id)).getOrDefault(id, List.of());
+    }
+
+    private MediaOperationException inUse(UUID id, Throwable cause) {
+        return new MediaOperationException(
+                MediaFailureCode.MEDIA_IN_USE, "The image is still in use: " + id, cause);
+    }
+
+    /**
+     * SQLState 23503 is a foreign key violation. The name of the key is not checked: media does
+     * not know the tables of other capabilities.
+     */
+    private boolean isForeignKeyViolation(Throwable failure) {
+        Throwable current = failure;
+        while (current != null) {
+            if (current instanceof SQLException sql && "23503".equals(sql.getSQLState())) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     private MediaOperationException notFound(UUID id) {
@@ -251,24 +293,14 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
     }
 
     private MediaView toView(MediaAssetEntity asset) {
-        String sha256 = asset.getSha256();
-        VariantPlan plan = variantPolicy.plan(asset.getVariantPolicy(), asset.getKind(), asset.getWidth());
-        String url;
-        String srcset;
-        if (asset.getKind() == MediaKind.SVG) {
-            url = naming.svgUrl(sha256);
-            srcset = null;
-        } else {
-            url = naming.variantUrl(sha256, plan.defaultWidth());
-            srcset = naming.srcset(sha256, plan.widths());
-        }
-        MediaCredit credit = asset.getCredit() == null
-                ? null
-                : new MediaCredit(asset.getCredit(), asset.getSourceUrl());
-        MediaRef ref = new MediaRef(asset.getId(), url, srcset, asset.getWidth(), asset.getHeight(), credit);
-        return new MediaView(ref, asset.getKind(), asset.getOriginalMime(), asset.getBytes(), sha256,
-                asset.getLicense(), asset.getSourceUrl(), asset.getAltDefault(), asset.getNote(),
-                asset.getVariantPolicy(), usagesOf(asset.getId()), asset.getCreatedAt(), asset.getUpdatedAt());
+        return toView(asset, usagesOfOne(asset.getId()));
+    }
+
+    private MediaView toView(MediaAssetEntity asset, List<MediaUsage> usages) {
+        return new MediaView(refFactory.create(asset), asset.getKind(), asset.getOriginalMime(),
+                asset.getBytes(), asset.getSha256(), asset.getLicense(), asset.getSourceUrl(),
+                asset.getAltDefault(), asset.getNote(), asset.getVariantPolicy(), usages,
+                asset.getCreatedAt(), asset.getUpdatedAt());
     }
 
     private record Size(int width, int height) {
