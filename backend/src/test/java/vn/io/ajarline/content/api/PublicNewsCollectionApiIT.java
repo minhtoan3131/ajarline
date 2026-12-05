@@ -69,7 +69,7 @@ class PublicNewsCollectionApiIT extends AbstractAdminAuthenticationIT {
 
         JsonNode item = body.get("items").get(0);
         assertThat(item.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "topics", "publishedAt", "updatedAt");
+                "id", "type", "slug", "title", "summary", "cover", "topics", "publishedAt", "updatedAt");
         assertThat(item.get("id").asString()).isEqualTo(uuid(1).toString());
         assertThat(item.get("type").asString()).isEqualTo("news");
         assertThat(item.get("title").asString()).isEqualTo("News only-news");
@@ -169,7 +169,7 @@ class PublicNewsCollectionApiIT extends AbstractAdminAuthenticationIT {
         // Topics are ordered by name: Java before Spring.
         assertThat(slugs(items.get(0).get("topics"))).containsExactly("java", "spring");
         assertThat(items.get(0).get("topics").get(0).propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name");
+                .containsExactlyInAnyOrder("id", "slug", "name", "picture");
         assertThat(slugs(items.get(1).get("topics"))).containsExactly("spring");
         assertThat(items.get(2).get("topics").isEmpty()).isTrue();
     }

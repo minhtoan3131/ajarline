@@ -171,6 +171,13 @@ public class ContentItemEntity {
         return coverMediaId;
     }
 
+    /**
+     * Returns the cover that readers may see. Only a Series and a News item have one.
+     */
+    public UUID publicCoverMediaId() {
+        return type == ContentType.SERIES || type == ContentType.NEWS ? coverMediaId : null;
+    }
+
     public PublicationStatus getStatus() {
         return status;
     }

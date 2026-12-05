@@ -57,7 +57,7 @@ class PublicNewsViewTest {
     private static PublicNewsView view(
             String summary, String body, String sourceName, String sourceUrl) {
         return new PublicNewsView(
-                UUID.randomUUID(), "a-news", "A news", summary, body,
+                UUID.randomUUID(), "a-news", "A news", summary, null, body,
                 new NewsSource(sourceName, sourceUrl, null),
                 List.of(), TIME, TIME);
     }

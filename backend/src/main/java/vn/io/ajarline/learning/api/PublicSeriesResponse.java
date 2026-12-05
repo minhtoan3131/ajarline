@@ -1,5 +1,7 @@
 package vn.io.ajarline.learning.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.PublicContentSummary;
 import vn.io.ajarline.learning.application.ModuleEntry;
@@ -13,7 +15,7 @@ import java.util.UUID;
  * Represents one public Series with its public Modules and their public Articles.
  */
 @Schema(requiredProperties = {
-        "id", "type", "slug", "title", "summary", "overviewMarkdown",
+        "id", "type", "slug", "title", "summary", "cover", "overviewMarkdown",
         "topics", "modules", "publishedAt", "updatedAt"
 })
 public record PublicSeriesResponse(
@@ -22,6 +24,7 @@ public record PublicSeriesResponse(
         String slug,
         String title,
         String summary,
+            @Schema(nullable = true) MediaRef cover,
         String overviewMarkdown,
         List<LearningTopicReference> topics,
         List<ModuleListItem> modules,
@@ -42,6 +45,7 @@ public record PublicSeriesResponse(
                 series.slug(),
                 series.title(),
                 series.summary(),
+                series.cover(),
                 view.overviewMarkdown(),
                 view.topics().stream().map(LearningTopicReference::from).toList(),
                 view.modules().stream().map(ModuleListItem::from).toList(),

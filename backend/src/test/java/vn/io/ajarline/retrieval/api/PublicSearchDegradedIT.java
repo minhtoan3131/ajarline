@@ -71,7 +71,7 @@ class PublicSearchDegradedIT extends AbstractAdminAuthenticationIT {
         assertThat(body.get("degraded").asBoolean()).isTrue();
         assertThat(body.get("results")).hasSize(1);
         assertThat(body.get("results").get(0).propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary",
+                "id", "type", "slug", "title", "summary", "cover",
                 "topics", "publishedAt", "updatedAt", "context");
     }
 

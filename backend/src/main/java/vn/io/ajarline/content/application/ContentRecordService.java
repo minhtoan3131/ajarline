@@ -1,5 +1,7 @@
 package vn.io.ajarline.content.application;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -104,6 +106,20 @@ public class ContentRecordService
             summaries.put(item.getId(), toSummary(item));
         }
         return summaries;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<UUID, MediaRef> coversOf(Collection<UUID> ids) {
+        if (ids.isEmpty()) return Map.of();
+        Map<UUID, UUID> mediaByContent = new HashMap<>();
+        for (ContentItemEntity item : contentRepository.findAllById(ids)) {
+            if (item.publicCoverMediaId() != null) mediaByContent.put(item.getId(), item.publicCoverMediaId());
+        }
+        Map<UUID, MediaRef> refs = media.refsOf(mediaByContent.values());
+        Map<UUID, MediaRef> covers = new HashMap<>();
+        mediaByContent.forEach((id, mediaId) -> { if (refs.get(mediaId) != null) covers.put(id, refs.get(mediaId)); });
+        return covers;
     }
 
     @Override

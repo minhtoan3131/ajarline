@@ -1,5 +1,7 @@
 package vn.io.ajarline.content.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
@@ -11,7 +13,7 @@ import vn.io.ajarline.content.contract.PublicNewsView;
  * Represents one public News item returned by the public API.
  */
 @Schema(requiredProperties = {
-        "id", "type", "slug", "title", "summary", "bodyMarkdown",
+        "id", "type", "slug", "title", "summary", "cover", "bodyMarkdown",
         "topics", "source", "publishedAt", "updatedAt"
 })
 public record PublicNewsResponse(
@@ -20,6 +22,7 @@ public record PublicNewsResponse(
         String slug,
         String title,
         String summary,
+            @Schema(nullable = true) MediaRef cover,
         String bodyMarkdown,
         List<PublicArticleResponse.TopicReference> topics,
         NewsSourcePublic source,
@@ -38,6 +41,7 @@ public record PublicNewsResponse(
                 view.slug(),
                 view.title(),
                 view.summary(),
+                view.cover(),
                 view.bodyMarkdown(),
                 view.topics().stream().map(PublicArticleResponse.TopicReference::from).toList(),
                 NewsSourcePublic.from(view.source()),

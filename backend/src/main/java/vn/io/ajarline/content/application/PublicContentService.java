@@ -1,5 +1,8 @@
 package vn.io.ajarline.content.application;
 
+import vn.io.ajarline.media.contract.MediaRef;
+import vn.io.ajarline.media.contract.MediaLookup;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.io.ajarline.content.contract.ContentType;
@@ -21,6 +24,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -33,14 +37,16 @@ public class PublicContentService implements PublicContentQuery {
     private final ContentItemJpaRepository contentRepository;
     private final TopicAssignmentPort topicAssignments;
     private final PublicLearningContextPort learning;
+    private final MediaLookup media;
 
     public PublicContentService(
             ContentItemJpaRepository contentRepository,
             TopicAssignmentPort topicAssignments,
-            PublicLearningContextPort learning) {
+            PublicLearningContextPort learning, MediaLookup media) {
         this.contentRepository = contentRepository;
         this.topicAssignments = topicAssignments;
         this.learning = learning;
+        this.media = media;
     }
 
     @Override
@@ -141,10 +147,10 @@ public class PublicContentService implements PublicContentQuery {
         List<ContentItemEntity> window = contentRepository.findWindowOfTypeWithStatusNewestFirst(
                 ContentType.NEWS.name(), PUBLIC_STATUS.name(), size + 1, offset);
 
-        List<PublicContentSummary> news = window.stream()
-                .limit(size)
-                .map(PublicContentService::toSummary)
-                .toList();
+        List<ContentItemEntity> pageItems = window.stream().limit(size).toList();
+        Map<UUID, MediaRef> covers = coversOf(pageItems);
+        List<PublicContentSummary> news = pageItems.stream()
+                .map(item -> toSummary(item).withCover(coverOf(item, covers))).toList();
         if (news.isEmpty()) {
             return PublicNewsPage.empty();
         }
@@ -219,16 +225,25 @@ public class PublicContentService implements PublicContentQuery {
 
     private List<PublicContentSummary> withContexts(List<ContentItemEntity> items) {
         Map<UUID, PublicContentContext> contexts = contextsOf(items);
+        Map<UUID, MediaRef> covers = coversOf(items);
         return items.stream()
-                .map(item -> toSummary(item).withContext(
+                .map(item -> toSummary(item).withCover(coverOf(item, covers)).withContext(
                         contexts.getOrDefault(item.getId(), PublicContentContext.EMPTY)))
                 .toList();
     }
 
-    /**
-     * Reads the learning context of the Articles and Modules on the page with one call.
-     * A Series has no parent, so it is not asked.
-     */
+    /** Reads the covers of the whole page with one call to the media library. */
+    private Map<UUID, MediaRef> coversOf(List<ContentItemEntity> items) {
+        return media.refsOf(items.stream().map(ContentItemEntity::publicCoverMediaId)
+                .filter(Objects::nonNull).collect(Collectors.toSet()));
+    }
+
+    private static MediaRef coverOf(ContentItemEntity item, Map<UUID, MediaRef> covers) {
+        UUID id = item.publicCoverMediaId();
+        return id == null ? null : covers.get(id);
+    }
+
+    /** Reads the learning context of Articles and Modules on the page with one call. */
     private Map<UUID, PublicContentContext> contextsOf(List<ContentItemEntity> items) {
         List<UUID> ids = items.stream()
                 .filter(item -> item.getType() == ContentType.ARTICLE || item.getType() == ContentType.MODULE)
@@ -250,6 +265,7 @@ public class PublicContentService implements PublicContentQuery {
                 content.getSlug(),
                 content.getTitle(),
                 content.getSummary(),
+                null,
                 content.getPublishedAt(),
                 content.getUpdatedAt(),
                 PublicContentContext.EMPTY);

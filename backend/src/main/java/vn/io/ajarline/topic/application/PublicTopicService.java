@@ -31,10 +31,12 @@ public class PublicTopicService {
 
     private final TopicJpaRepository topics;
     private final PublicContentQuery publicContent;
+    private final TopicPictures pictures;
 
-    public PublicTopicService(TopicJpaRepository topics, PublicContentQuery publicContent) {
+    public PublicTopicService(TopicJpaRepository topics, PublicContentQuery publicContent, TopicPictures pictures) {
         this.topics = topics;
         this.publicContent = publicContent;
+        this.pictures = pictures;
     }
 
     /**
@@ -46,9 +48,7 @@ public class PublicTopicService {
         if (publicContentIds.isEmpty()) {
             return List.of();
         }
-        return topics.findAssignedToAnyContent(publicContentIds).stream()
-                .map(topic -> new TopicLabel(topic.getId(), topic.getSlug(), topic.getName()))
-                .toList();
+        return pictures.labelsOf(topics.findAssignedToAnyContent(publicContentIds));
     }
 
     /**
@@ -94,10 +94,7 @@ public class PublicTopicService {
             return Map.of();
         }
         List<UUID> contentIds = items.stream().map(PublicContentSummary::id).toList();
-        return topics.findLabelsOfContent(contentIds).stream()
-                .collect(Collectors.groupingBy(
-                        TopicLabelRow::getContentId,
-                        Collectors.mapping(TopicLabelRow::toLabel, Collectors.toList())));
+        return pictures.labelsByContent(topics.findLabelsOfContent(contentIds));
     }
 
     private PublicTopicView toView(TopicEntity topic) {
@@ -105,7 +102,8 @@ public class PublicTopicService {
                 topic.getId(),
                 topic.getSlug(),
                 topic.getName(),
-                topic.getDescription());
+                topic.getDescription(),
+                pictures.pictureOf(topic));
     }
 
     private record PublicTopic(TopicEntity topic, List<UUID> assignedContentIds) {

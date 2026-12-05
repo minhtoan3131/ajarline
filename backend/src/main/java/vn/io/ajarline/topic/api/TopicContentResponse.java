@@ -3,6 +3,7 @@ package vn.io.ajarline.topic.api;
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.PublicContentContext;
 import vn.io.ajarline.content.contract.PublicContentSummary;
+import vn.io.ajarline.media.contract.MediaRef;
 import vn.io.ajarline.topic.application.PublicTopicContent;
 
 import java.time.Instant;
@@ -46,7 +47,7 @@ public record TopicContentResponse(
     }
 
     @Schema(requiredProperties = {
-            "id", "type", "slug", "title", "summary",
+            "id", "type", "slug", "title", "summary", "cover",
             "topics", "publishedAt", "updatedAt", "context"
     })
     public record TopicContentItem(
@@ -55,6 +56,7 @@ public record TopicContentResponse(
             String slug,
             String title,
             String summary,
+            @Schema(nullable = true) MediaRef cover,
             List<TopicRef> topics,
             Instant publishedAt,
             Instant updatedAt,
@@ -72,6 +74,7 @@ public record TopicContentResponse(
                     content.slug(),
                     content.title(),
                     content.summary(),
+                    content.cover(),
                     entry.topics().stream().map(TopicRef::from).toList(),
                     content.publishedAt(),
                     content.updatedAt(),

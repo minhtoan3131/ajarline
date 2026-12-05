@@ -376,7 +376,7 @@ class ApiDocumentationIT {
         JsonNode schemas = document.get("components").get("schemas");
         JsonNode properties = schemas.get("PublicNewsResponse").get("properties");
         assertThat(properties.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "bodyMarkdown",
+                "id", "type", "slug", "title", "summary", "cover", "bodyMarkdown",
                 "topics", "source", "publishedAt", "updatedAt");
         assertThat(schemas.get("NewsSourcePublic").get("properties").propertyNames())
                 .containsExactlyInAnyOrder("name", "url", "publishedAt");
@@ -510,7 +510,7 @@ class ApiDocumentationIT {
 
         JsonNode schemas = document.get("components").get("schemas");
         assertThat(schemas.get("PublicTopicResponse").get("properties").propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name", "description");
+                .containsExactlyInAnyOrder("id", "slug", "name", "description", "picture");
     }
 
     @Test
@@ -557,7 +557,7 @@ class ApiDocumentationIT {
                 .containsExactlyInAnyOrder("page", "size", "hasMore", "items");
         assertThat(schemas.get("NewsSummary").get("properties").propertyNames())
                 .containsExactlyInAnyOrder(
-                        "id", "type", "slug", "title", "summary",
+                        "id", "type", "slug", "title", "summary", "cover",
                         "topics", "publishedAt", "updatedAt");
     }
 
@@ -581,7 +581,7 @@ class ApiDocumentationIT {
                 .containsExactlyInAnyOrder("page", "size", "hasMore", "items");
         assertThat(schemas.get("SeriesSummary").get("properties").propertyNames())
                 .containsExactlyInAnyOrder(
-                        "id", "type", "slug", "title", "summary",
+                        "id", "type", "slug", "title", "summary", "cover",
                         "topics", "publishedAt", "updatedAt");
     }
 
@@ -606,7 +606,7 @@ class ApiDocumentationIT {
         JsonNode schemas = document.get("components").get("schemas");
         assertThat(schemas.get("PublicSeriesResponse").get("properties").propertyNames())
                 .containsExactlyInAnyOrder(
-                        "id", "type", "slug", "title", "summary", "overviewMarkdown",
+                        "id", "type", "slug", "title", "summary", "cover", "overviewMarkdown",
                         "topics", "modules", "publishedAt", "updatedAt");
         assertThat(schemas.get("PublicModuleResponse").get("properties").propertyNames())
                 .containsExactlyInAnyOrder(

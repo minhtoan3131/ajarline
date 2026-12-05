@@ -1,5 +1,7 @@
 package vn.io.ajarline.learning.application;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.io.ajarline.content.contract.ContentRecordReader;
@@ -112,17 +114,18 @@ public class PublicLearningService {
             articles.forEach(article -> everyId.add(article.id()));
         }
         Map<UUID, ContentRecordSummary> texts = records.summariesOf(everyId);
+        Map<UUID, MediaRef> covers = records.coversOf(List.of(seriesId));
 
         SeriesEntity series = seriesRepository.findById(seriesId).orElseThrow(
                 () -> new IllegalStateException("Series subtype row is missing for " + seriesId));
         List<ModuleEntry> moduleEntries = modules.stream()
                 .map(module -> new ModuleEntry(
-                        toPublic(texts.get(module.id())),
+                        toPublic(texts.get(module.id()), null),
                         module.position(),
                         articleEntries(articlesOfModule.get(module.id()), texts)))
                 .toList();
         return Optional.of(new PublicSeriesView(
-                toPublic(texts.get(seriesId)),
+                toPublic(texts.get(seriesId), covers.get(seriesId)),
                 requireOverview(series.getOverviewMarkdown(), seriesId),
                 topicAssignments.topicLabelsOf(seriesId),
                 moduleEntries));
@@ -162,7 +165,7 @@ public class PublicLearningService {
                 ? null
                 : new PublicSeriesRef(seriesId, texts.get(seriesId).slug(), texts.get(seriesId).title());
         return Optional.of(new PublicModuleView(
-                toPublic(texts.get(moduleId)),
+                toPublic(texts.get(moduleId), null),
                 requireOverview(module.getOverviewMarkdown(), moduleId),
                 topicAssignments.topicLabelsOf(moduleId),
                 series,
@@ -172,7 +175,7 @@ public class PublicLearningService {
     private static List<ArticleEntry> articleEntries(List<RankedChild> articles,
                                                      Map<UUID, ContentRecordSummary> texts) {
         return articles.stream()
-                .map(article -> new ArticleEntry(toPublic(texts.get(article.id())), article.position()))
+                .map(article -> new ArticleEntry(toPublic(texts.get(article.id()), null), article.position()))
                 .toList();
     }
 
@@ -180,7 +183,7 @@ public class PublicLearningService {
      * Checks that a public item has what the contract requires, then drops the fields that
      * readers must not see. A missing summary means broken data, so it is not hidden.
      */
-    private static PublicContentSummary toPublic(ContentRecordSummary text) {
+    private static PublicContentSummary toPublic(ContentRecordSummary text, MediaRef cover) {
         if (text.summary() == null || text.summary().isBlank() || text.publishedAt() == null) {
             throw new IllegalStateException(
                     "A public item has no summary or no publication time: " + text.id());
@@ -191,6 +194,7 @@ public class PublicLearningService {
                 text.slug(),
                 text.title(),
                 text.summary(),
+                cover,
                 text.publishedAt(),
                 text.updatedAt(),
                 PublicContentContext.EMPTY);

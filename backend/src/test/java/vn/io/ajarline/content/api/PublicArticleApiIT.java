@@ -174,7 +174,7 @@ class PublicArticleApiIT extends AbstractAdminAuthenticationIT {
         JsonNode topics = JSON.readTree(response.body()).get("topics");
         assertThat(topics.size()).isEqualTo(3);
         assertThat(topics.get(0).propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name");
+                .containsExactlyInAnyOrder("id", "slug", "name", "picture");
         assertThat(List.of(
                 topics.get(0).get("slug").asString(),
                 topics.get(1).get("slug").asString(),

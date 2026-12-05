@@ -94,12 +94,12 @@ class PublicSearchApiIT extends AbstractAdminAuthenticationIT {
 
         JsonNode result = body.get("results").get(0);
         assertThat(result.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary",
+                "id", "type", "slug", "title", "summary", "cover",
                 "topics", "publishedAt", "updatedAt", "context");
         assertThat(result.get("type").asString()).isEqualTo("article");
         assertThat(result.get("slug").asString()).isEqualTo("kotlin-coroutines");
         assertThat(result.get("topics").get(0).propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name");
+                .containsExactlyInAnyOrder("id", "slug", "name", "picture");
         assertThat(result.get("context").propertyNames()).containsExactlyInAnyOrder("series", "module");
         assertThat(result.get("context").get("series").isNull()).isTrue();
         assertThat(result.get("context").get("module").isNull()).isTrue();

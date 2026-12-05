@@ -1,5 +1,7 @@
 package vn.io.ajarline.content.contract;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +22,7 @@ public record PublicNewsView(
         String slug,
         String title,
         String summary,
+        MediaRef cover,
         String bodyMarkdown,
         NewsSource source,
         List<TopicLabel> topics,

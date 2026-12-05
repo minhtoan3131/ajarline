@@ -1,5 +1,7 @@
 package vn.io.ajarline.content.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.application.PublicNewsPage;
 import vn.io.ajarline.content.contract.PublicContentSummary;
@@ -34,7 +36,7 @@ public record NewsCollectionResponse(
     }
 
     @Schema(requiredProperties = {
-            "id", "type", "slug", "title", "summary",
+            "id", "type", "slug", "title", "summary", "cover",
             "topics", "publishedAt", "updatedAt"
     })
     public record NewsSummary(
@@ -43,6 +45,7 @@ public record NewsCollectionResponse(
             String slug,
             String title,
             String summary,
+            @Schema(nullable = true) MediaRef cover,
             List<PublicArticleResponse.TopicReference> topics,
             Instant publishedAt,
             Instant updatedAt
@@ -60,6 +63,7 @@ public record NewsCollectionResponse(
                     news.slug(),
                     news.title(),
                     news.summary(),
+                news.cover(),
                     entry.topics().stream().map(PublicArticleResponse.TopicReference::from).toList(),
                     news.publishedAt(),
                     news.updatedAt());

@@ -23,9 +23,11 @@ import java.util.stream.Collectors;
 public class TopicAssignmentService implements TopicAssignmentPort {
 
     private final TopicJpaRepository topics;
+    private final TopicPictures pictures;
 
-    public TopicAssignmentService(TopicJpaRepository topics) {
+    public TopicAssignmentService(TopicJpaRepository topics, TopicPictures pictures) {
         this.topics = topics;
+        this.pictures = pictures;
     }
 
     @Override
@@ -37,9 +39,8 @@ public class TopicAssignmentService implements TopicAssignmentPort {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public List<TopicLabel> topicLabelsOf(UUID contentId) {
-        return topics.findLabelsOfContent(List.of(contentId)).stream()
-                .map(TopicLabelRow::toLabel)
-                .toList();
+        return pictures.labelsByContent(topics.findLabelsOfContent(List.of(contentId)))
+                .getOrDefault(contentId, List.of());
     }
 
     @Override
@@ -49,10 +50,7 @@ public class TopicAssignmentService implements TopicAssignmentPort {
             return Map.of();
         }
         // The rows come ordered by name and id, and grouping keeps that order for each item.
-        return topics.findLabelsOfContent(contentIds).stream()
-                .collect(Collectors.groupingBy(
-                        TopicLabelRow::getContentId,
-                        Collectors.mapping(TopicLabelRow::toLabel, Collectors.toList())));
+        return pictures.labelsByContent(topics.findLabelsOfContent(contentIds));
     }
 
     @Override

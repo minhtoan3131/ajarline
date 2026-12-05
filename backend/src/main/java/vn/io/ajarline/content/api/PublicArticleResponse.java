@@ -1,5 +1,7 @@
 package vn.io.ajarline.content.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
@@ -59,14 +61,15 @@ public record PublicArticleResponse(
                 article.updatedAt());
     }
 
-    @Schema(requiredProperties = {"id", "slug", "name"})
+    @Schema(requiredProperties = {"id", "slug", "name", "picture"})
     public record TopicReference(
             UUID id,
             String slug,
-            String name
+            String name,
+            @Schema(nullable = true) MediaRef picture
     ) {
         static TopicReference from(TopicLabel label) {
-            return new TopicReference(label.id(), label.slug(), label.name());
+            return new TopicReference(label.id(), label.slug(), label.name(), label.picture());
         }
     }
 

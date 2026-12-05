@@ -63,7 +63,8 @@ public interface TopicJpaRepository extends JpaRepository<TopicEntity, UUID> {
             SELECT assignment.content_id AS "contentId",
                    t.id                  AS "id",
                    t.slug                AS "slug",
-                   t.name                AS "name"
+                   t.name                AS "name",
+                   t.picture_media_id    AS "pictureMediaId"
               FROM content_topic assignment
               JOIN topic t ON t.id = assignment.topic_id
              WHERE assignment.content_id IN (:contentIds)

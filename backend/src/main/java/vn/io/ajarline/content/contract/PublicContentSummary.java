@@ -1,5 +1,7 @@
 package vn.io.ajarline.content.contract;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
@@ -17,6 +19,7 @@ public record PublicContentSummary(
         String slug,
         String title,
         String summary,
+        MediaRef cover,
         Instant publishedAt,
         Instant updatedAt,
         PublicContentContext context
@@ -31,6 +34,10 @@ public record PublicContentSummary(
      */
     public PublicContentSummary withContext(PublicContentContext context) {
         return new PublicContentSummary(
-                id, type, slug, title, summary, publishedAt, updatedAt, context);
+                id, type, slug, title, summary, cover, publishedAt, updatedAt, context);
+    }
+
+    public PublicContentSummary withCover(MediaRef cover) {
+        return new PublicContentSummary(id, type, slug, title, summary, cover, publishedAt, updatedAt, context);
     }
 }

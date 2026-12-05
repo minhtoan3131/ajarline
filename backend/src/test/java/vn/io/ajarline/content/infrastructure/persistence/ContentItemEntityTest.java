@@ -49,6 +49,17 @@ class ContentItemEntityTest {
         assertThat(item.getRevision()).isEqualTo(2);
     }
 
+    @Test
+    void publicCoverMediaId_ShouldReturnCoverOnlyForNewsAndSeries() {
+        UUID cover = UUID.randomUUID();
+        for (ContentType type : ContentType.values()) {
+            ContentItemEntity item = ContentItemEntity.draft(
+                    UUID.randomUUID(), type, "slug", "Title", "Summary", cover, CREATED);
+            assertThat(item.publicCoverMediaId())
+                    .isEqualTo(type == ContentType.NEWS || type == ContentType.SERIES ? cover : null);
+        }
+    }
+
     private static ContentItemEntity news(UUID cover) {
         return ContentItemEntity.draft(
                 UUID.randomUUID(), ContentType.NEWS, "slug", "Title", "Summary", cover, CREATED);

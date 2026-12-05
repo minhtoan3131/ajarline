@@ -1,7 +1,5 @@
 package vn.io.ajarline.topic.infrastructure.persistence;
 
-import vn.io.ajarline.content.contract.TopicLabel;
-
 import java.util.UUID;
 
 /**
@@ -18,7 +16,5 @@ public interface TopicLabelRow {
 
     String getName();
 
-    default TopicLabel toLabel() {
-        return new TopicLabel(getId(), getSlug(), getName());
-    }
+    UUID getPictureMediaId();
 }

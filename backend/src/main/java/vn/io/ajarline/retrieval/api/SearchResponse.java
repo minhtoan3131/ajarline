@@ -1,5 +1,7 @@
 package vn.io.ajarline.retrieval.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.PublicContentContext;
 import vn.io.ajarline.content.contract.PublicContentSummary;
@@ -57,7 +59,7 @@ public record SearchResponse(
     }
 
     @Schema(requiredProperties = {
-            "id", "type", "slug", "title", "summary",
+            "id", "type", "slug", "title", "summary", "cover",
             "topics", "publishedAt", "updatedAt", "context"
     })
     public record SearchResult(
@@ -66,6 +68,7 @@ public record SearchResponse(
             String slug,
             String title,
             String summary,
+            @Schema(nullable = true) MediaRef cover,
             List<SearchTopicRef> topics,
             Instant publishedAt,
             Instant updatedAt,
@@ -83,6 +86,7 @@ public record SearchResponse(
                     content.slug(),
                     content.title(),
                     content.summary(),
+                content.cover(),
                     entry.topics().stream().map(SearchTopicRef::from).toList(),
                     content.publishedAt(),
                     content.updatedAt(),
@@ -130,14 +134,15 @@ public record SearchResponse(
     ) {
     }
 
-    @Schema(requiredProperties = {"id", "slug", "name"})
+    @Schema(requiredProperties = {"id", "slug", "name", "picture"})
     public record SearchTopicRef(
             UUID id,
             String slug,
-            String name
+            String name,
+            @Schema(nullable = true) MediaRef picture
     ) {
         static SearchTopicRef from(TopicLabel label) {
-            return new SearchTopicRef(label.id(), label.slug(), label.name());
+            return new SearchTopicRef(label.id(), label.slug(), label.name(), label.picture());
         }
     }
 }

@@ -83,7 +83,7 @@ class PublicArticleCollectionApiIT extends AbstractAdminAuthenticationIT {
         assertThat(first.get("updatedAt").isNull()).isFalse();
         assertThat(slugs(first.get("topics"))).containsExactly("java", "spring");
         assertThat(first.get("topics").get(0).propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name");
+                .containsExactlyInAnyOrder("id", "slug", "name", "picture");
         assertThat(body.get("items").get(1).get("topics").isEmpty()).isTrue();
     }
 

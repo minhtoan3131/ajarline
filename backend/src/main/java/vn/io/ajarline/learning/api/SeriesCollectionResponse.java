@@ -1,5 +1,7 @@
 package vn.io.ajarline.learning.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.PublicContentSummary;
 import vn.io.ajarline.learning.application.PublicSeriesPage;
@@ -34,7 +36,7 @@ public record SeriesCollectionResponse(
     }
 
     @Schema(requiredProperties = {
-            "id", "type", "slug", "title", "summary", "topics", "publishedAt"
+            "id", "type", "slug", "title", "summary", "cover", "topics", "publishedAt"
     })
     public record SeriesSummary(
             UUID id,
@@ -42,6 +44,7 @@ public record SeriesCollectionResponse(
             String slug,
             String title,
             String summary,
+            @Schema(nullable = true) MediaRef cover,
             List<LearningTopicReference> topics,
             Instant publishedAt,
             Instant updatedAt
@@ -59,6 +62,7 @@ public record SeriesCollectionResponse(
                     series.slug(),
                     series.title(),
                     series.summary(),
+                series.cover(),
                     entry.topics().stream().map(LearningTopicReference::from).toList(),
                     series.publishedAt(),
                     series.updatedAt());

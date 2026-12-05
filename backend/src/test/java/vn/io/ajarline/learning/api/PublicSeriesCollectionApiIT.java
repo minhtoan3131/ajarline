@@ -65,13 +65,13 @@ class PublicSeriesCollectionApiIT extends AbstractAdminAuthenticationIT {
         assertThat(body.get("hasMore").asBoolean()).isFalse();
         JsonNode item = body.get("items").get(0);
         assertThat(item.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "topics", "publishedAt", "updatedAt");
+                "id", "type", "slug", "title", "summary", "cover", "topics", "publishedAt", "updatedAt");
         assertThat(item.get("type").asString()).isEqualTo("series");
         assertThat(item.get("slug").asString()).isEqualTo("series-a");
         assertThat(item.get("title").asString()).isEqualTo("Fixture series-a");
         assertThat(item.get("summary").asString()).isEqualTo("Fixture summary");
         assertThat(item.get("topics").get(0).propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name");
+                .containsExactlyInAnyOrder("id", "slug", "name", "picture");
         assertThat(item.get("topics").get(0).get("slug").asString()).isEqualTo("java");
     }
 

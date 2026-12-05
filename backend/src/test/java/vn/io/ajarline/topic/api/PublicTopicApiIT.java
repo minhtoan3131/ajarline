@@ -72,7 +72,7 @@ class PublicTopicApiIT extends AbstractAdminAuthenticationIT {
         assertThat(body.propertyNames()).containsExactly("topics");
         assertThat(slugs(body.get("topics"))).containsExactly("java", "legacy");
         assertThat(body.get("topics").get(0).propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name");
+                .containsExactlyInAnyOrder("id", "slug", "name", "picture");
     }
 
     @Test
@@ -82,7 +82,7 @@ class PublicTopicApiIT extends AbstractAdminAuthenticationIT {
         assertThat(response.statusCode()).isEqualTo(200);
         JsonNode body = JSON.readTree(response.body());
         assertThat(body.propertyNames())
-                .containsExactlyInAnyOrder("id", "slug", "name", "description");
+                .containsExactlyInAnyOrder("id", "slug", "name", "description", "picture");
         assertThat(body.get("id").asString()).isEqualTo(LEGACY.toString());
         assertThat(body.get("slug").asString()).isEqualTo("legacy");
         assertThat(body.get("name").asString()).isEqualTo("Legacy");
@@ -120,7 +120,7 @@ class PublicTopicApiIT extends AbstractAdminAuthenticationIT {
 
         JsonNode first = body.get("items").get(0);
         assertThat(first.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary",
+                "id", "type", "slug", "title", "summary", "cover",
                 "topics", "publishedAt", "updatedAt", "context");
         assertThat(first.get("id").asString()).isEqualTo(ALPHA.toString());
         assertThat(first.get("type").asString()).isEqualTo("article");

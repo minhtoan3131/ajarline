@@ -1,5 +1,7 @@
 package vn.io.ajarline.content.contract;
 
+import vn.io.ajarline.media.contract.MediaRef;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -33,4 +35,7 @@ public interface ContentRecordReader {
      * so a slug of another type is the same as an unknown slug.
      */
     Optional<UUID> idOf(ContentType type, String slug);
+
+    /** Reads the covers visible to readers in one batch. */
+    Map<UUID, MediaRef> coversOf(Collection<UUID> ids);
 }
