@@ -118,6 +118,7 @@ springdoc:
     - /api/admin/v1/content
     - /api/admin/v1/content/**
     - /api/admin/v1/media
+    - /api/admin/v1/media/**
     - /api/v1/articles/**
     - /api/v1/search
     - /api/v1/news

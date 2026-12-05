@@ -73,7 +73,12 @@ class ApiDocumentationIT {
             Map.entry("/api/admin/v1/content/{id}/unpublish", Map.of(
                     "post", "unpublishContent")),
             Map.entry("/api/admin/v1/media", Map.of(
+                    "get", "listAdminMedia",
                     "post", "uploadMedia")),
+            Map.entry("/api/admin/v1/media/{id}", Map.of(
+                    "get", "getAdminMedia",
+                    "put", "updateMedia",
+                    "delete", "deleteMedia")),
             Map.entry("/api/v1/articles", Map.of(
                     "get", "listStandaloneArticles")),
             Map.entry("/api/v1/articles/{slug}", Map.of(
@@ -407,6 +412,38 @@ class ApiDocumentationIT {
         assertThat(schemas.propertyNames()).contains(
                 "TopicCreatable", "TopicEditable", "TopicAdminItem", "TopicAdminList");
         assertThat(schemas.get("TopicEditable").get("properties").has("slug")).isFalse();
+    }
+
+    @Test
+    void openApi_ShouldExposeMediaMetadata_WhenDocumentIsGenerated()
+            throws Exception {
+        JsonNode document = openApiDocument();
+        JsonNode paths = document.get("paths");
+        JsonNode list = operation(paths, "/api/admin/v1/media", "get");
+        JsonNode upload = operation(paths, "/api/admin/v1/media", "post");
+        JsonNode get = operation(paths, "/api/admin/v1/media/{id}", "get");
+        JsonNode update = operation(paths, "/api/admin/v1/media/{id}", "put");
+        JsonNode delete = operation(paths, "/api/admin/v1/media/{id}", "delete");
+
+        for (JsonNode mediaOperation : new JsonNode[]{list, upload, get, update, delete}) {
+            assertThat(hasSecurity(mediaOperation, OpenApiConfiguration.ADMIN_SESSION)).isTrue();
+        }
+        for (JsonNode mutation : new JsonNode[]{upload, update, delete}) {
+            assertThat(parameterNames(mutation)).contains("X-CSRF-TOKEN");
+        }
+        assertThat(parameterNames(list)).contains("licenses", "q", "page", "pageSize");
+        assertThat(responseSchemaRef(list, "200")).endsWith("/MediaAdminListResponse");
+        assertThat(responseSchemaRef(get, "200")).endsWith("/MediaAdminResponse");
+        assertThat(requestSchemaRef(update)).endsWith("/MediaMetadataEditable");
+        assertThat(update.get("responses").has("404")).isTrue();
+        assertThat(update.get("responses").has("422")).isTrue();
+        assertThat(delete.get("responses").has("204")).isTrue();
+        assertThat(delete.get("responses").has("409")).isTrue();
+
+        JsonNode schemas = document.get("components").get("schemas");
+        assertThat(schemas.propertyNames()).contains(
+                "MediaAdminResponse", "MediaAdminListResponse", "MediaMetadataEditable", "MediaUsage", "MediaCredit");
+        assertThat(schemas.get("MediaMetadataEditable").get("properties").has("sha256")).isFalse();
     }
 
     @Test

@@ -5,24 +5,37 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
 import vn.io.ajarline.media.contract.MediaCredit;
+import vn.io.ajarline.media.contract.MediaEditor;
 import vn.io.ajarline.media.contract.MediaFailureCode;
 import vn.io.ajarline.media.contract.MediaKind;
+import vn.io.ajarline.media.contract.MediaLicense;
+import vn.io.ajarline.media.contract.MediaListQuery;
 import vn.io.ajarline.media.contract.MediaMetadataInput;
 import vn.io.ajarline.media.contract.MediaOperationException;
+import vn.io.ajarline.media.contract.MediaPage;
+import vn.io.ajarline.media.contract.MediaReader;
 import vn.io.ajarline.media.contract.MediaRef;
+import vn.io.ajarline.media.contract.MediaRemover;
 import vn.io.ajarline.media.contract.MediaUploadInput;
 import vn.io.ajarline.media.contract.MediaUploadResult;
 import vn.io.ajarline.media.contract.MediaUploader;
+import vn.io.ajarline.media.contract.MediaUsage;
+import vn.io.ajarline.media.contract.MediaUsageSource;
 import vn.io.ajarline.media.contract.MediaView;
 import vn.io.ajarline.media.infrastructure.persistence.MediaAssetEntity;
 import vn.io.ajarline.media.infrastructure.persistence.MediaAssetJpaRepository;
+import vn.io.ajarline.media.infrastructure.persistence.MediaDeletionEntity;
+import vn.io.ajarline.media.infrastructure.persistence.MediaDeletionJpaRepository;
 
 /**
  * Runs the media library use cases.
@@ -31,9 +44,12 @@ import vn.io.ajarline.media.infrastructure.persistence.MediaAssetJpaRepository;
  * files, so only the insert of the row is a short transaction. Files are stored before the row,
  * so a row never points to a missing file. An upload never deletes a file in the store: a
  * leftover file is removed later by the cleanup job.</p>
+ *
+ * <p>Reading, editing and deleting are one transaction each. Deleting removes only the row and
+ * marks the time of the deletion; the files stay until the cleanup job removes them.</p>
  */
 @Service
-public class MediaService implements MediaUploader {
+public class MediaService implements MediaUploader, MediaReader, MediaEditor, MediaRemover {
     private static final String SHA256_CONSTRAINT = "uk_media_asset_sha256";
 
     private final MediaAssetJpaRepository assets;
@@ -48,13 +64,16 @@ public class MediaService implements MediaUploader {
     private final MediaFileNaming naming;
     private final Clock clock;
     private final TransactionOperations transactions;
+    private final MediaDeletionJpaRepository deletions;
+    private final List<MediaUsageSource> usageSources;
 
     @SuppressWarnings("java:S107")
     public MediaService(MediaAssetJpaRepository assets, MediaMetadataPolicy metadataPolicy,
                         MediaTempFiles tempFiles, MediaTypeSniffer sniffer, MediaImagePolicy imagePolicy,
                         SvgAllowlistPolicy svgPolicy, MediaVariantPolicy variantPolicy,
                         MediaImageProcessor processor, MediaStorage storage, MediaFileNaming naming,
-                        Clock clock, TransactionOperations transactions) {
+                        Clock clock, TransactionOperations transactions,
+                        MediaDeletionJpaRepository deletions, List<MediaUsageSource> usageSources) {
         this.assets = assets;
         this.metadataPolicy = metadataPolicy;
         this.tempFiles = tempFiles;
@@ -67,6 +86,8 @@ public class MediaService implements MediaUploader {
         this.naming = naming;
         this.clock = clock;
         this.transactions = transactions;
+        this.deletions = deletions;
+        this.usageSources = List.copyOf(usageSources);
     }
 
     @Override
@@ -97,6 +118,72 @@ public class MediaService implements MediaUploader {
                     metadata.sourceUrl(), metadata.note(), clock.instant());
             return insert(entity);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MediaPage list(MediaListQuery query) {
+        // An empty set means every license, and "IN ()" is not valid SQL.
+        Set<MediaLicense> licenses = query.licenses().isEmpty()
+                ? EnumSet.allOf(MediaLicense.class)
+                : query.licenses();
+        List<String> licenseNames = licenses.stream().map(Enum::name).toList();
+        String text = query.q() == null ? "" : query.q();
+
+        List<MediaView> items = assets.findLibraryWindow(
+                        licenseNames, text, query.pageSize(), (long) query.page() * query.pageSize())
+                .stream()
+                .map(this::toView)
+                .toList();
+        long totalItems = assets.countLibrary(licenseNames, text);
+        return new MediaPage(items, query.page(), query.pageSize(), totalItems);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MediaView get(UUID id) {
+        return toView(assets.findById(id).orElseThrow(() -> notFound(id)));
+    }
+
+    @Override
+    @Transactional
+    public MediaView replace(UUID id, MediaMetadataInput input) {
+        MediaMetadataInput metadata = metadataPolicy.normalize(input);
+        MediaAssetEntity asset = assets.findByIdForUpdate(id).orElseThrow(() -> notFound(id));
+
+        boolean same = asset.hasSameEditableState(metadata.licenseValue(), metadata.altDefault(),
+                metadata.credit(), metadata.sourceUrl(), metadata.note());
+        if (!same) {
+            asset.replaceEditableState(metadata.licenseValue(), metadata.altDefault(),
+                    metadata.credit(), metadata.sourceUrl(), metadata.note(), clock.instant());
+        }
+        return toView(asset);
+    }
+
+    @Override
+    @Transactional
+    public void delete(UUID id) {
+        MediaAssetEntity asset = assets.findByIdForUpdate(id).orElseThrow(() -> notFound(id));
+        if (!usagesOf(id).isEmpty()) {
+            throw new MediaOperationException(
+                    MediaFailureCode.MEDIA_IN_USE, "The image is still in use: " + id);
+        }
+
+        assets.delete(asset);
+        assets.flush();
+        // Same transaction as the delete: the row and its mark exist together or not at all.
+        deletions.saveAndFlush(new MediaDeletionEntity(asset.getSha256(), clock.instant()));
+    }
+
+    private List<MediaUsage> usagesOf(UUID id) {
+        return usageSources.stream()
+                .flatMap(source -> source.usagesOf(id).stream())
+                .toList();
+    }
+
+    private MediaOperationException notFound(UUID id) {
+        return new MediaOperationException(
+                MediaFailureCode.MEDIA_NOT_FOUND, "Image was not found: " + id);
     }
 
     private Size inspectRaster(TempMediaFile original) {
@@ -181,7 +268,7 @@ public class MediaService implements MediaUploader {
         MediaRef ref = new MediaRef(asset.getId(), url, srcset, asset.getWidth(), asset.getHeight(), credit);
         return new MediaView(ref, asset.getKind(), asset.getOriginalMime(), asset.getBytes(), sha256,
                 asset.getLicense(), asset.getAltDefault(), asset.getNote(), asset.getVariantPolicy(),
-                List.of(), asset.getCreatedAt(), asset.getUpdatedAt());
+                usagesOf(asset.getId()), asset.getCreatedAt(), asset.getUpdatedAt());
     }
 
     private record Size(int width, int height) {

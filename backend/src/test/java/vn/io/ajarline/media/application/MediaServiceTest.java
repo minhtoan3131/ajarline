@@ -3,6 +3,11 @@ package vn.io.ajarline.media.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -20,22 +25,33 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.support.TransactionOperations;
 import vn.io.ajarline.media.contract.MediaFailureCode;
 import vn.io.ajarline.media.contract.MediaKind;
 import vn.io.ajarline.media.contract.MediaLicense;
+import vn.io.ajarline.media.contract.MediaListQuery;
 import vn.io.ajarline.media.contract.MediaMetadataInput;
 import vn.io.ajarline.media.contract.MediaOperationException;
+import vn.io.ajarline.media.contract.MediaPage;
 import vn.io.ajarline.media.contract.MediaUploadInput;
 import vn.io.ajarline.media.contract.MediaUploadResult;
+import vn.io.ajarline.media.contract.MediaUsage;
+import vn.io.ajarline.media.contract.MediaUsageKind;
+import vn.io.ajarline.media.contract.MediaUsageSource;
+import vn.io.ajarline.media.contract.MediaView;
 import vn.io.ajarline.media.infrastructure.persistence.MediaAssetEntity;
 import vn.io.ajarline.media.infrastructure.persistence.MediaAssetJpaRepository;
+import vn.io.ajarline.media.infrastructure.persistence.MediaDeletionEntity;
+import vn.io.ajarline.media.infrastructure.persistence.MediaDeletionJpaRepository;
 import vn.io.ajarline.support.MediaTestData;
 
 class MediaServiceTest {
@@ -47,6 +63,8 @@ class MediaServiceTest {
     Path directory;
 
     private final MediaAssetJpaRepository assets = mock(MediaAssetJpaRepository.class);
+    private final MediaDeletionJpaRepository deletions = mock(MediaDeletionJpaRepository.class);
+    private final List<MediaUsageSource> usageSources = new ArrayList<>();
     private RecordingMediaStorage storage;
     private StubMediaImageProcessor processor;
     private MediaService service;
@@ -66,7 +84,7 @@ class MediaServiceTest {
         return new MediaService(assets, new MediaMetadataPolicy(), tempFiles, new MediaTypeSniffer(),
                 new MediaImagePolicy(), new SvgAllowlistPolicy(), new MediaVariantPolicy(), processor, storage,
                 new MediaFileNaming(), Clock.fixed(Instant.parse("2026-12-04T00:00:00Z"), ZoneOffset.UTC),
-                TransactionOperations.withoutTransaction());
+                TransactionOperations.withoutTransaction(), deletions, usageSources);
     }
 
     @Test
@@ -181,6 +199,123 @@ class MediaServiceTest {
                 MediaFailureCode.UNSUPPORTED_IMAGE_TYPE);
 
         assertTempDirectoryEmpty();
+    }
+
+    @Test
+    void delete_ShouldRemoveRowAndWriteDeletionMark_WhenImageIsNotUsed() {
+        MediaAssetEntity asset = existingAsset("credit");
+        when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
+
+        service.delete(asset.getId());
+
+        InOrder order = inOrder(assets, deletions);
+        order.verify(assets).delete(asset);
+        order.verify(assets).flush();
+        ArgumentCaptor<MediaDeletionEntity> mark = ArgumentCaptor.forClass(MediaDeletionEntity.class);
+        order.verify(deletions).saveAndFlush(mark.capture());
+        assertThat(mark.getValue().getSha256()).isEqualTo(asset.getSha256());
+        assertThat(mark.getValue().getDeletedAt()).isEqualTo(Instant.parse("2026-12-04T00:00:00Z"));
+    }
+
+    @Test
+    void delete_ShouldKeepRowAndWriteNoMark_WhenAnySourceReportsUse() {
+        MediaAssetEntity asset = existingAsset("credit");
+        when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
+        usageSources.add(id -> List.of());
+        usageSources.add(id -> List.of(new MediaUsage(MediaUsageKind.COVER, UUID.randomUUID(), null, "A cover")));
+        service = newService();
+
+        assertFailure(() -> service.delete(asset.getId()), MediaFailureCode.MEDIA_IN_USE);
+
+        verify(assets, never()).delete(any(MediaAssetEntity.class));
+        verify(deletions, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void delete_ShouldFailWithNotFound_WhenNoImageHasTheId() {
+        when(assets.findByIdForUpdate(any())).thenReturn(Optional.empty());
+
+        assertFailure(() -> service.delete(UUID.randomUUID()), MediaFailureCode.MEDIA_NOT_FOUND);
+
+        verify(deletions, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void replace_ShouldChangeValuesAndUpdatedAt_WhenValuesDiffer() {
+        MediaAssetEntity asset = existingAsset("old credit");
+        when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
+        MediaMetadataInput input = new MediaMetadataInput(
+                "CC0", " New credit ", "https://example.com/b", "A lamp", null);
+
+        MediaView view = service.replace(asset.getId(), input);
+
+        assertThat(view.license()).isEqualTo(MediaLicense.CC0);
+        assertThat(view.ref().credit().text()).isEqualTo("New credit");
+        assertThat(view.altDefault()).isEqualTo("A lamp");
+        assertThat(view.updatedAt()).isEqualTo(Instant.parse("2026-12-04T00:00:00Z"));
+        assertThat(view.createdAt()).isEqualTo(Instant.parse("2026-12-01T00:00:00Z"));
+    }
+
+    @Test
+    void replace_ShouldKeepUpdatedAt_WhenValuesAreTheSame() {
+        MediaAssetEntity asset = existingAsset("existing");
+        when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
+        MediaMetadataInput same = new MediaMetadataInput("CC_BY", "existing", "https://example.com/a", null, null);
+
+        MediaView view = service.replace(asset.getId(), same);
+
+        assertThat(view.updatedAt()).isEqualTo(Instant.parse("2026-12-01T00:00:00Z"));
+    }
+
+    @Test
+    void replace_ShouldRejectBeforeLookup_WhenValuesAreInvalid() {
+        MediaMetadataInput invalid = new MediaMetadataInput("UNSPLASH", null, null, null, null);
+
+        assertFailure(() -> service.replace(UUID.randomUUID(), invalid), MediaFailureCode.VALIDATION_FAILED);
+
+        verify(assets, never()).findByIdForUpdate(any());
+    }
+
+    @Test
+    void get_ShouldListUsagesOfEverySource_WhenImageExists() {
+        MediaAssetEntity asset = existingAsset("credit");
+        when(assets.findById(asset.getId())).thenReturn(Optional.of(asset));
+        usageSources.add(id -> List.of(new MediaUsage(MediaUsageKind.COVER, UUID.randomUUID(), null, "A cover")));
+        usageSources.add(id -> List.of(new MediaUsage(MediaUsageKind.TOPIC_PICTURE, null, UUID.randomUUID(), "A topic")));
+        service = newService();
+
+        MediaView view = service.get(asset.getId());
+
+        assertThat(view.usages()).extracting(MediaUsage::kind)
+                .containsExactly(MediaUsageKind.COVER, MediaUsageKind.TOPIC_PICTURE);
+    }
+
+    @Test
+    void get_ShouldFailWithNotFound_WhenNoImageHasTheId() {
+        when(assets.findById(any())).thenReturn(Optional.empty());
+
+        assertFailure(() -> service.get(UUID.randomUUID()), MediaFailureCode.MEDIA_NOT_FOUND);
+    }
+
+    @Test
+    void list_ShouldUseEveryLicenseAndComputeOffset_WhenQueryHasNoFilter() {
+        when(assets.findLibraryWindow(any(), any(), anyInt(), anyLong())).thenReturn(List.of(existingAsset("credit")));
+        when(assets.countLibrary(any(), any())).thenReturn(50L);
+
+        MediaPage page = service.list(new MediaListQuery(Set.of(), null, 2, 24));
+
+        verify(assets).findLibraryWindow(
+                argThat(licenses -> licenses.size() == MediaLicense.values().length), eq(""), eq(24), eq(48L));
+        assertThat(page.items()).hasSize(1);
+        assertThat(page.totalItems()).isEqualTo(50);
+        assertThat(page.totalPages()).isEqualTo(3);
+    }
+
+    @Test
+    void list_ShouldPassTheChosenLicensesAndText_WhenQueryHasFilter() {
+        service.list(new MediaListQuery(Set.of(MediaLicense.CC0), "lamp", 0, 10));
+
+        verify(assets).findLibraryWindow(argThat(licenses -> licenses.equals(List.of("CC0"))), eq("lamp"), eq(10), eq(0L));
     }
 
     private void assertFailure(org.assertj.core.api.ThrowableAssert.ThrowingCallable call, MediaFailureCode code) {

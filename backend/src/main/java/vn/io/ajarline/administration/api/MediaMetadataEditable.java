@@ -25,11 +25,11 @@ public record MediaMetadataEditable(
 
     static MediaMetadataEditable parse(JsonNode body) {
         if (body == null || !body.isObject()) {
-            throw AdminApiException.invalidRequest("The metadata part must be a JSON object.");
+            throw AdminApiException.invalidRequest("The metadata must be a JSON object.");
         }
         if (!Set.copyOf(body.propertyNames()).equals(FIELD_NAMES)) {
             throw AdminApiException.invalidRequest(
-                    "The metadata part must contain exactly these fields: "
+                    "The metadata must contain exactly these fields: "
                             + String.join(", ", FIELD_NAMES.stream().sorted().toList()) + ".");
         }
         return new MediaMetadataEditable(
