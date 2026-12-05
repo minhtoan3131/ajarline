@@ -130,7 +130,7 @@ class HierarchyPlacementConcurrencyIT {
 
     private void moveTo(UUID moduleId, String slug, UUID seriesId) {
         moduleEditor.replace(moduleId, 1, new ModuleContentInput(
-                new ContentRecordInput("Fixture " + slug, slug, "Fixture summary", List.of()),
+                new ContentRecordInput("Fixture " + slug, slug, "Fixture summary", List.of(), vn.io.ajarline.content.contract.CoverSelection.keep()),
                 "Fixture overview",
                 seriesId,
                 1));

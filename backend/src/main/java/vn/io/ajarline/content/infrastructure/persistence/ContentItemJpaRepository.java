@@ -204,4 +204,16 @@ public interface ContentItemJpaRepository extends JpaRepository<ContentItemEntit
             @Param("q") String q,
             @Param("limit") int limit,
             @Param("offset") long offset);
+    /**
+     * Returns the content items that use one of the images as a cover, in any status.
+     */
+    @Query(value = """
+            SELECT item.cover_media_id AS "mediaId",
+                   item.id             AS "contentId",
+                   item.title          AS "title"
+              FROM content_item item
+             WHERE item.cover_media_id IN (:mediaIds)
+             ORDER BY item.title, item.id
+            """, nativeQuery = true)
+    List<CoverUsageRow> findCoverUsages(@Param("mediaIds") Collection<UUID> mediaIds);
 }

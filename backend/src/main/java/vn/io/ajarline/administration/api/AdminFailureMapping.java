@@ -1,5 +1,7 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.platform.web.ApiFieldError;
+import java.util.List;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import vn.io.ajarline.platform.web.ApiProblem;
@@ -47,5 +49,16 @@ final class AdminFailureMapping {
     }
 
     private record Problem(int status, String title, String detail) {
+    }
+    /**
+     * Builds the failure for an image id that is not in the library. The field name belongs to
+     * HTTP, so the caller gives it.
+     */
+    static ResponseEntity<ApiProblem> mediaNotFound(
+            ApiProblemWriter problems, HttpServletRequest request, String field) {
+        return problems.response(
+                request, 422, "VALIDATION_FAILED", "Request validation failed",
+                "One or more fields are invalid.",
+                List.of(new ApiFieldError(field, "MEDIA_NOT_FOUND", "The image is not in the library.")));
     }
 }

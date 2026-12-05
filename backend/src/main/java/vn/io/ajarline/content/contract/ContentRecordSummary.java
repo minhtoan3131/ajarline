@@ -12,6 +12,7 @@ public record ContentRecordSummary(
         String title,
         String slug,
         String summary,
+        UUID coverMediaId,
         PublicationStatus status,
         long revision,
         Instant publishedAt,

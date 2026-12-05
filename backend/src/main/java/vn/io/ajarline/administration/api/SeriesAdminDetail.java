@@ -1,5 +1,6 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.ContentRecordView;
 import vn.io.ajarline.content.contract.PublicationStatus;
@@ -13,7 +14,7 @@ import java.util.UUID;
  * Series data of the Admin API, with its Modules in order. The Module list is read-only.
  */
 @Schema(requiredProperties = {
-        "id", "type", "title", "slug", "summary", "overviewMarkdown", "topicIds",
+        "id", "type", "title", "slug", "summary", "overviewMarkdown", "coverMediaId", "cover", "topicIds",
         "status", "revision", "publishedAt", "unpublishedAt", "createdAt", "updatedAt",
         "modules"
 })
@@ -24,6 +25,8 @@ public record SeriesAdminDetail(
         String slug,
         String summary,
         String overviewMarkdown,
+        @Schema(nullable = true) UUID coverMediaId,
+        @Schema(nullable = true) MediaRef cover,
         List<UUID> topicIds,
         PublicationStatus status,
         long revision,
@@ -33,7 +36,7 @@ public record SeriesAdminDetail(
         Instant updatedAt,
         List<AdminChildItem> modules
 ) {
-    static SeriesAdminDetail from(SeriesView view) {
+    static SeriesAdminDetail from(SeriesView view, MediaRef cover) {
         ContentRecordView record = view.record();
         return new SeriesAdminDetail(
                 record.id(),
@@ -42,6 +45,8 @@ public record SeriesAdminDetail(
                 record.slug(),
                 record.summary(),
                 view.overviewMarkdown(),
+                record.coverMediaId(),
+                cover,
                 view.topicIds(),
                 record.status(),
                 record.revision(),

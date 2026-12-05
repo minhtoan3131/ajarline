@@ -1,5 +1,8 @@
 package vn.io.ajarline.administration.api;
 
+import java.util.List;
+import vn.io.ajarline.media.contract.MediaRef;
+import vn.io.ajarline.media.contract.MediaLookup;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -43,13 +46,15 @@ public class AdminNewsController {
     private final NewsReader reader;
     private final NewsEditor editor;
     private final NewsRemover remover;
+    private final MediaLookup mediaLookup;
 
     public AdminNewsController(NewsCreator creator, NewsReader reader, NewsEditor editor,
-                               NewsRemover remover) {
+                               NewsRemover remover, MediaLookup mediaLookup) {
         this.creator = creator;
         this.reader = reader;
         this.editor = editor;
         this.remover = remover;
+        this.mediaLookup = mediaLookup;
     }
 
     @Operation(
@@ -105,7 +110,7 @@ public class AdminNewsController {
         return ResponseEntity.created(location)
                 .eTag(RevisionHttpHeaders.etag(created.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(NewsAdminDetail.from(created));
+                .body(NewsAdminDetail.from(created, coverOf(created)));
     }
 
     @Operation(
@@ -135,7 +140,7 @@ public class AdminNewsController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(news.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(NewsAdminDetail.from(news));
+                .body(NewsAdminDetail.from(news, coverOf(news)));
     }
 
     @Operation(
@@ -208,7 +213,7 @@ public class AdminNewsController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(updated.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(NewsAdminDetail.from(updated));
+                .body(NewsAdminDetail.from(updated, coverOf(updated)));
     }
 
     @Operation(
@@ -259,5 +264,9 @@ public class AdminNewsController {
         return ResponseEntity.noContent()
                 .cacheControl(CacheControl.noStore())
                 .build();
+    }
+    private MediaRef coverOf(NewsView view) {
+        UUID coverId = view.record().coverMediaId();
+        return coverId == null ? null : mediaLookup.refsOf(List.of(coverId)).get(coverId);
     }
 }

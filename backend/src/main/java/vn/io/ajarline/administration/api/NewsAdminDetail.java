@@ -1,5 +1,6 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.media.contract.MediaRef;
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.ContentRecordView;
 import vn.io.ajarline.content.contract.NewsView;
@@ -13,8 +14,8 @@ import java.util.UUID;
  * News data of the Admin API.
  */
 @Schema(requiredProperties = {
-        "id", "type", "title", "slug", "summary", "bodyMarkdown", "source", "topicIds",
-        "status", "revision", "publishedAt", "unpublishedAt", "createdAt", "updatedAt"
+        "id", "type", "title", "slug", "summary", "bodyMarkdown", "source", "coverMediaId", "cover",
+        "topicIds", "status", "revision", "publishedAt", "unpublishedAt", "createdAt", "updatedAt"
 })
 public record NewsAdminDetail(
         UUID id,
@@ -24,6 +25,8 @@ public record NewsAdminDetail(
         String summary,
         String bodyMarkdown,
         NewsSourceEditable source,
+        @Schema(nullable = true) UUID coverMediaId,
+        @Schema(nullable = true) MediaRef cover,
         List<UUID> topicIds,
         PublicationStatus status,
         long revision,
@@ -32,7 +35,7 @@ public record NewsAdminDetail(
         Instant createdAt,
         Instant updatedAt
 ) {
-    static NewsAdminDetail from(NewsView view) {
+    static NewsAdminDetail from(NewsView view, MediaRef cover) {
         ContentRecordView record = view.record();
         return new NewsAdminDetail(
                 record.id(),
@@ -42,6 +45,8 @@ public record NewsAdminDetail(
                 record.summary(),
                 view.bodyMarkdown(),
                 NewsSourceEditable.from(view.source()),
+                record.coverMediaId(),
+                cover,
                 view.topicIds(),
                 record.status(),
                 record.revision(),

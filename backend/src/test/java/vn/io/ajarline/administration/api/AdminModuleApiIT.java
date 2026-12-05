@@ -317,6 +317,7 @@ class AdminModuleApiIT extends AbstractAdminAuthenticationIT {
         body.put("slug", slug);
         body.put("summary", "Series summary.");
         body.put("overviewMarkdown", "# Series overview");
+        body.putNull("coverMediaId");
         body.putArray("topicIds");
         return JSON.writeValueAsString(body);
     }

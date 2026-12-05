@@ -4,6 +4,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import vn.io.ajarline.content.contract.CoverSelection;
+import vn.io.ajarline.media.contract.MediaLookup;
 import vn.io.ajarline.content.contract.ContentEligibility;
 import vn.io.ajarline.content.contract.ContentFailureCode;
 import vn.io.ajarline.content.contract.ContentOperationException;
@@ -44,6 +46,7 @@ import java.util.UUID;
 @Service
 public class ContentRecordService
         implements ContentRecordReader, ContentRecordWriter, ContentPublicationAccess, ContentEligibility {
+    private static final String COVER_CONSTRAINT = "fk_content_item_cover_media";
     private static final String SLUG_CONSTRAINT = "uk_content_item_type_slug";
 
     private final ContentItemJpaRepository contentRepository;
@@ -55,6 +58,7 @@ public class ContentRecordService
     private final Clock clock;
     private final TopicAssignmentPort topicAssignment;
     private final ProjectionRequestPort projections;
+    private final MediaLookup media;
 
     public ContentRecordService(ContentItemJpaRepository contentRepository,
                                 ArticleJpaRepository articleRepository,
@@ -64,7 +68,7 @@ public class ContentRecordService
                                 NewsPolicy newsPolicy,
                                 Clock clock,
                                 TopicAssignmentPort topicAssignment,
-                                ProjectionRequestPort projections) {
+                                ProjectionRequestPort projections, MediaLookup media) {
         this.contentRepository = contentRepository;
         this.articleRepository = articleRepository;
         this.newsRepository = newsRepository;
@@ -74,6 +78,7 @@ public class ContentRecordService
         this.clock = clock;
         this.topicAssignment = topicAssignment;
         this.projections = projections;
+        this.media = media;
     }
 
     @Override
@@ -120,18 +125,20 @@ public class ContentRecordService
         String slug = policy.normalizeSlug(input.slug());
         String summary = policy.normalizeSummary(input.summary());
         policy.requireDistinctTopicIds(input.topicIds());
-        return new ContentRecordInput(input.title(), slug, summary, input.topicIds());
+        return new ContentRecordInput(input.title(), slug, summary, input.topicIds(), input.cover());
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public ContentRecordView create(ContentType type, ContentRecordInput input) {
+        requireCoverExists(input.cover(), null);
         UUID id = UUID.randomUUID();
         ContentItemEntity item = ContentItemEntity.draft(
-                id, type, input.slug(), input.title(), input.summary(), clock.instant());
+                id, type, input.slug(), input.title(), input.summary(),
+                input.cover().valueOver(null), clock.instant());
 
         contentRepository.save(item);
-        flushSlugConflicts();
+        flushConflicts();
         // The content row must exist before an assignment can point at it.
         topicAssignment.replaceAssignments(id, input.topicIds());
         requestProjection(item);
@@ -230,8 +237,12 @@ public class ContentRecordService
         ContentItemEntity item = contentRepository.findById(id)
                 .orElseThrow(() -> new IllegalStateException("The locked content item disappeared: " + id));
 
+        // The image is checked before any write, so a missing image leaves nothing behind.
+        requireCoverExists(input.cover(), item.getCoverMediaId());
+        UUID cover = input.cover().valueOver(item.getCoverMediaId());
+
         boolean hasCommonChanged = !item.hasSameEditableContent(
-                input.title(), input.slug(), input.summary());
+                input.title(), input.slug(), input.summary(), cover);
         // The assignment is written here, before any decision to return early, so
         // that one failure rolls back the whole save.
         boolean hasTopicsChanged = topicAssignment.replaceAssignments(id, input.topicIds());
@@ -239,8 +250,8 @@ public class ContentRecordService
             return toView(item);
         }
 
-        item.replaceEditTableContent(input.title(), input.slug(), input.summary(), clock.instant());
-        flushSlugConflicts();
+        item.replaceEditTableContent(input.title(), input.slug(), input.summary(), cover, clock.instant());
+        flushConflicts();
         requestProjection(item);
         return toView(item);
     }
@@ -311,9 +322,10 @@ public class ContentRecordService
     }
 
     /**
-     * Flushes pending changes, so a duplicate slug fails here. It turns that failure into a content failure.
+     * Flushes pending changes, so a database rule fails here. It turns a duplicate slug and a
+     * missing cover image into content failures.
      */
-    private void flushSlugConflicts() {
+    private void flushConflicts() {
         try {
             contentRepository.flush();
         } catch (DataIntegrityViolationException exception) {
@@ -323,7 +335,29 @@ public class ContentRecordService
                         "Content of this type with this slug already exists.",
                         exception);
             }
+            if (containsConstraint(exception, COVER_CONSTRAINT)) {
+                throw new ContentOperationException(
+                        ContentFailureCode.COVER_MEDIA_NOT_FOUND,
+                        "The cover image is not in the library.",
+                        exception);
+            }
             throw exception;
+        }
+    }
+
+    /**
+     * Asks the media library only when the cover really changes to an image. An unchanged cover
+     * is kept alive by the foreign key.
+     */
+    private void requireCoverExists(CoverSelection cover, UUID current) {
+        if (!cover.changes(current)) {
+            return;
+        }
+        UUID target = cover.valueOver(current);
+        if (target != null && !media.exists(target)) {
+            throw new ContentOperationException(
+                    ContentFailureCode.COVER_MEDIA_NOT_FOUND,
+                    "The cover image is not in the library: " + target);
         }
     }
 
@@ -349,6 +383,7 @@ public class ContentRecordService
                 item.getTitle(),
                 item.getSlug(),
                 item.getSummary(),
+                item.getCoverMediaId(),
                 item.getStatus(),
                 item.getRevision(),
                 item.getPublishedAt(),
@@ -367,6 +402,7 @@ public class ContentRecordService
                 item.getTitle(),
                 item.getSlug(),
                 item.getSummary(),
+                item.getCoverMediaId(),
                 item.getStatus(),
                 item.getRevision(),
                 item.getPublishedAt(),

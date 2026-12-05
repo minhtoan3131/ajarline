@@ -42,7 +42,7 @@ class NewsEditableTest {
     void parse_ShouldRejectBody_WhenAKeyIsMissing() {
         String body = """
                 {"title": "A title", "slug": "a-title", "summary": null,
-                 "bodyMarkdown": null, "topicIds": []}
+                 "bodyMarkdown": null, "coverMediaId": null, "topicIds": []}
                 """;
 
         assertInvalid(body);
@@ -87,10 +87,36 @@ class NewsEditableTest {
         assertThat(editable.toContentInput().source().name()).isEqualTo("A source");
     }
 
+    @Test
+    void parse_ShouldReadTheCover_WhenCoverIsAUuid() {
+        String id = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+        NewsEditable editable = NewsEditable.parse(json(complete(
+                "{\"name\": null, \"url\": null, \"publishedAt\": null}")
+                .replace("\"coverMediaId\": null", "\"coverMediaId\": \"" + id + "\"")));
+
+        assertThat(editable.coverMediaId()).hasToString(id);
+    }
+
+    @Test
+    void parse_ShouldRejectBody_WhenCoverKeyIsMissing() {
+        assertInvalid(complete("{\"name\": null, \"url\": null, \"publishedAt\": null}")
+                .replace("\"coverMediaId\": null, ", ""));
+    }
+
+    @Test
+    void parse_ShouldRejectBodyAsInvalidUuid_WhenCoverIsNotAUuid() {
+        String body = complete("{\"name\": null, \"url\": null, \"publishedAt\": null}")
+                .replace("\"coverMediaId\": null", "\"coverMediaId\": \"not-a-uuid\"");
+
+        assertThatThrownBy(() -> NewsEditable.parse(json(body)))
+                .isInstanceOfSatisfying(AdminApiException.class,
+                        exception -> assertThat(exception.code()).isEqualTo("INVALID_UUID"));
+    }
+
     private static String complete(String source) {
         return """
                 {"title": "A title", "slug": "a-title", "summary": "A summary",
-                 "bodyMarkdown": "# Body", "source": %s, "topicIds": []}
+                 "bodyMarkdown": "# Body", "source": %s, "coverMediaId": null, "topicIds": []}
                 """.formatted(source);
     }
 

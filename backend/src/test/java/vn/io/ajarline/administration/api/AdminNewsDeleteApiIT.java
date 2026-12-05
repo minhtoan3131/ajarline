@@ -223,6 +223,7 @@ class AdminNewsDeleteApiIT extends AbstractAdminAuthenticationIT {
         source.put("name", "A source");
         source.put("url", "https://example.com/story");
         source.putNull("publishedAt");
+        body.putNull("coverMediaId");
         body.putArray("topicIds");
         return body;
     }

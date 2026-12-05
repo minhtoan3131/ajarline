@@ -380,6 +380,18 @@ class MediaServiceTest {
     }
 
     @Test
+    void delete_ShouldReportInUse_WhenTheDatabaseRejectsTheDeleteWithARestrictError() {
+        MediaAssetEntity asset = existingAsset("credit");
+        when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));
+        doThrow(new DataIntegrityViolationException("fk", new SQLException("violates foreign key", "23001")))
+                .when(assets).flush();
+
+        assertFailure(() -> service.delete(asset.getId()), MediaFailureCode.MEDIA_IN_USE);
+
+        verify(deletions, never()).saveAndFlush(any());
+    }
+
+    @Test
     void delete_ShouldRethrow_WhenTheDatabaseRejectsTheDeleteForAnotherReason() {
         MediaAssetEntity asset = existingAsset("credit");
         when(assets.findByIdForUpdate(asset.getId())).thenReturn(Optional.of(asset));

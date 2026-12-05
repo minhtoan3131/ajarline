@@ -90,7 +90,7 @@ class ProjectionRequestRollbackIT {
     @Test
     void createSeries_ShouldSaveNothing_WhenProjectionRequestFails() {
         SeriesContentInput input = new SeriesContentInput(
-                new ContentRecordInput("A series", "a-series", "Summary", List.of()), "# Overview");
+                new ContentRecordInput("A series", "a-series", "Summary", List.of(), vn.io.ajarline.content.contract.CoverSelection.keep()), "# Overview");
 
         assertPortFailure(() -> seriesCreator.create(input));
 
@@ -125,7 +125,7 @@ class ProjectionRequestRollbackIT {
     void replaceNews_ShouldKeepOldState_WhenProjectionRequestFails() {
         NewsTestData.insertCompleteDraft(jdbc, CONTENT_ID, "a-news");
         NewsContentInput input = new NewsContentInput(
-                new ContentRecordInput("New title", "a-news", "Summary", List.of()),
+                new ContentRecordInput("New title", "a-news", "Summary", List.of(), vn.io.ajarline.content.contract.CoverSelection.keep()),
                 "# New body",
                 new NewsSource("A source", "https://example.com/story", null));
 

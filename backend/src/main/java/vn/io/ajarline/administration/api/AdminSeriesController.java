@@ -1,5 +1,8 @@
 package vn.io.ajarline.administration.api;
 
+import java.util.List;
+import vn.io.ajarline.media.contract.MediaRef;
+import vn.io.ajarline.media.contract.MediaLookup;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -46,14 +49,16 @@ public class AdminSeriesController {
     private final SeriesEditor editor;
     private final ModuleOrderEditor orderEditor;
     private final SeriesRemover remover;
+    private final MediaLookup mediaLookup;
 
     public AdminSeriesController(SeriesCreator creator, SeriesReader reader, SeriesEditor editor,
-                                 ModuleOrderEditor orderEditor, SeriesRemover remover) {
+                                 ModuleOrderEditor orderEditor, SeriesRemover remover, MediaLookup mediaLookup) {
         this.creator = creator;
         this.reader = reader;
         this.editor = editor;
         this.orderEditor = orderEditor;
         this.remover = remover;
+        this.mediaLookup = mediaLookup;
     }
 
     @Operation(
@@ -109,7 +114,7 @@ public class AdminSeriesController {
         return ResponseEntity.created(location)
                 .eTag(RevisionHttpHeaders.etag(created.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(SeriesAdminDetail.from(created));
+                .body(SeriesAdminDetail.from(created, coverOf(created)));
     }
 
     @Operation(
@@ -139,7 +144,7 @@ public class AdminSeriesController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(series.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(SeriesAdminDetail.from(series));
+                .body(SeriesAdminDetail.from(series, coverOf(series)));
     }
 
     @Operation(
@@ -211,7 +216,7 @@ public class AdminSeriesController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(updated.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(SeriesAdminDetail.from(updated));
+                .body(SeriesAdminDetail.from(updated, coverOf(updated)));
     }
 
     @Operation(
@@ -336,5 +341,9 @@ public class AdminSeriesController {
                 .eTag(RevisionHttpHeaders.etag(order.parentRevision()))
                 .cacheControl(CacheControl.noStore())
                 .body(ModuleOrderResponse.from(order));
+    }
+    private MediaRef coverOf(SeriesView view) {
+        UUID coverId = view.record().coverMediaId();
+        return coverId == null ? null : mediaLookup.refsOf(List.of(coverId)).get(coverId);
     }
 }

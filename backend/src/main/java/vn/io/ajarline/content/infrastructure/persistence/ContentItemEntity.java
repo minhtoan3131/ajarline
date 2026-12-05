@@ -29,6 +29,9 @@ public class ContentItemEntity {
     @Column(name = "summary", columnDefinition = "text")
     private String summary;
 
+    @Column(name = "cover_media_id")
+    private UUID coverMediaId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 16)
     private PublicationStatus status;
@@ -56,12 +59,14 @@ public class ContentItemEntity {
     }
 
     private ContentItemEntity(UUID id, ContentType type, String slug, String title, String summary,
-                              PublicationStatus status, long revision, Instant createdAt, Instant updatedAt) {
+                              UUID coverMediaId, PublicationStatus status, long revision,
+                              Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.type = type;
         this.slug = slug;
         this.title = title;
         this.summary = summary;
+        this.coverMediaId = coverMediaId;
         this.status = status;
         this.revision = revision;
         this.createdAt = createdAt;
@@ -77,24 +82,36 @@ public class ContentItemEntity {
     public static ContentItemEntity draft(
             UUID id, ContentType type, String slug, String title, String summary, Instant now
     ) {
-        return new ContentItemEntity(id, type, slug, title, summary, PublicationStatus.DRAFT,
-                1, now, now);
+        return draft(id, type, slug, title, summary, null, now);
+    }
+
+    public static ContentItemEntity draft(
+            UUID id, ContentType type, String slug, String title, String summary,
+            UUID coverMediaId, Instant now
+    ) {
+        return new ContentItemEntity(id, type, slug, title, summary, coverMediaId,
+                PublicationStatus.DRAFT, 1, now, now);
     }
 
     public boolean hasSameEditableContent(
-            String title, String slug, String summary
+            String title, String slug, String summary, UUID coverMediaId
     ) {
         return Objects.equals(this.title, title)
                 && Objects.equals(this.slug, slug)
-                && Objects.equals(this.summary, summary);
+                && Objects.equals(this.summary, summary)
+                && Objects.equals(this.coverMediaId, coverMediaId);
     }
 
+    /**
+     * Changes the four common fields together and raises the revision once.
+     */
     public void replaceEditTableContent(
-            String title, String slug, String summary, Instant now
+            String title, String slug, String summary, UUID coverMediaId, Instant now
     ) {
         this.title = title;
         this.slug = slug;
         this.summary = summary;
+        this.coverMediaId = coverMediaId;
         this.updatedAt = now;
         this.revision++;
     }
@@ -148,6 +165,10 @@ public class ContentItemEntity {
 
     public String getSummary() {
         return summary;
+    }
+
+    public UUID getCoverMediaId() {
+        return coverMediaId;
     }
 
     public PublicationStatus getStatus() {

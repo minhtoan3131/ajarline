@@ -18,10 +18,10 @@ public class DatabaseMigrationIT {
     private Flyway flyway;
 
     @Test
-    void migration_ShouldReachVersionThirteen_WhenDatabaseStartsEmpty() {
+    void migration_ShouldReachVersionFourteen_WhenDatabaseStartsEmpty() {
         MigrationInfo current = flyway.info().current();
         assertThat(current).isNotNull();
-        assertThat(current.getVersion().getVersion()).isEqualTo("13");
+        assertThat(current.getVersion().getVersion()).isEqualTo("14");
         assertThat(flyway.info().pending()).isEmpty();
     }
 

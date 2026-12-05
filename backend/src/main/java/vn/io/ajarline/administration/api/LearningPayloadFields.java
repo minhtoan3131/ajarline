@@ -51,6 +51,16 @@ final class LearningPayloadFields {
         return value.asInt();
     }
 
+    static UUID nullableUuid(JsonNode value, String field) {
+        if (value == null) {
+            throw AdminApiException.invalidRequest(field + " is required.");
+        }
+        if (value.isNull()) {
+            return null;
+        }
+        return uuid(value, field);
+    }
+
     static UUID uuid(JsonNode value, String field) {
         if (value == null || !value.isString() || value.asString().length() != 36) {
             throw AdminApiException.invalidUuid(field);

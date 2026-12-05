@@ -1,5 +1,6 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.content.contract.CoverSelection;
 import io.swagger.v3.oas.annotations.media.Schema;
 import tools.jackson.databind.JsonNode;
 import vn.io.ajarline.content.contract.ContentRecordInput;
@@ -46,7 +47,7 @@ public record ModuleEditable(
 
     ModuleContentInput toContentInput() {
         return new ModuleContentInput(
-                new ContentRecordInput(title, slug, summary, topicIds),
+                new ContentRecordInput(title, slug, summary, topicIds, CoverSelection.keep()),
                 overviewMarkdown,
                 seriesId,
                 position);

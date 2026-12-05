@@ -209,13 +209,14 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
     }
 
     /**
-     * SQLState 23503 is a foreign key violation. The name of the key is not checked: media does
+     * SQLState 23503 is a foreign key violation; 23001 is a RESTRICT violation. The key name is not checked: media does
      * not know the tables of other capabilities.
      */
     private boolean isForeignKeyViolation(Throwable failure) {
         Throwable current = failure;
         while (current != null) {
-            if (current instanceof SQLException sql && "23503".equals(sql.getSQLState())) {
+            if (current instanceof SQLException sql
+                    && ("23503".equals(sql.getSQLState()) || "23001".equals(sql.getSQLState()))) {
                 return true;
             }
             current = current.getCause();

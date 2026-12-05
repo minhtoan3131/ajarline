@@ -17,6 +17,7 @@ public record ContentRecordView(
         String title,
         String slug,
         String summary,
+        UUID coverMediaId,
         PublicationStatus status,
         long revision,
         Instant publishedAt,

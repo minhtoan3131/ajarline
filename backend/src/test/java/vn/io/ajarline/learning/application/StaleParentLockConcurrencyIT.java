@@ -229,7 +229,7 @@ class StaleParentLockConcurrencyIT {
 
     private static ModuleContentInput moduleInput(String title, UUID seriesId, int position) {
         return new ModuleContentInput(
-                new ContentRecordInput(title, "module", "Fixture summary", List.of()),
+                new ContentRecordInput(title, "module", "Fixture summary", List.of(), vn.io.ajarline.content.contract.CoverSelection.keep()),
                 "Fixture overview",
                 seriesId,
                 position);

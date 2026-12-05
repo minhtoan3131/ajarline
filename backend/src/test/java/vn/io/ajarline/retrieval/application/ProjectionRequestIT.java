@@ -262,7 +262,7 @@ class ProjectionRequestIT {
     }
 
     private static ContentRecordInput common(String slug, UUID... topicIds) {
-        return new ContentRecordInput("Title " + slug, slug, "Summary", List.of(topicIds));
+        return new ContentRecordInput("Title " + slug, slug, "Summary", List.of(topicIds), vn.io.ajarline.content.contract.CoverSelection.keep());
     }
 
     private static ArticleContentInput article(String slug, String body, UUID... topicIds) {

@@ -50,7 +50,7 @@ public class DatabaseSchemaIT {
     }
 
     @Test
-    void schema_ShouldContainOnlyConstraintIndexes_WhenMigrationCompletes() {
+    void schema_ShouldContainExpectedIndexes_WhenMigrationCompletes() {
         List<String> indexes = jdbcTemplate.queryForList("""
                 SELECT indexname
                 FROM pg_indexes
@@ -60,6 +60,8 @@ public class DatabaseSchemaIT {
                 ORDER BY indexname
                 """, String.class);
         assertThat(indexes).containsExactlyInAnyOrder(
+                "ix_content_item_cover_media_id",
+                "ix_topic_picture_media_id",
                 "pk_content_item",
                 "uk_content_item_type_slug",
                 "pk_article",

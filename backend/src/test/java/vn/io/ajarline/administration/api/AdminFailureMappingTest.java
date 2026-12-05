@@ -18,7 +18,7 @@ class AdminFailureMappingTest {
     private final ApiProblemWriter problems = new ApiProblemWriter(JsonMapper.builder().build());
 
     @ParameterizedTest(name = "[{index}] maps {0}")
-    @EnumSource(ContentFailureCode.class)
+    @EnumSource(value = ContentFailureCode.class, mode = EnumSource.Mode.EXCLUDE, names = "COVER_MEDIA_NOT_FOUND")
     void response_ShouldNotBeInternalError_WhenContentFailureHasACode(ContentFailureCode code) {
         ResponseEntity<ApiProblem> response = map(code.name());
 
@@ -60,6 +60,19 @@ class AdminFailureMappingTest {
         ResponseEntity<ApiProblem> response = map(LearningFailureCode.CONTENT_IN_USE.name());
 
         assertThat(response.getStatusCode().value()).isEqualTo(409);
+    }
+
+    @Test
+    void mediaNotFound_ShouldBeAValidationFailureWithTheFieldError_WhenAnImageIsMissing() {
+        ResponseEntity<ApiProblem> response = AdminFailureMapping.mediaNotFound(
+                problems, new MockHttpServletRequest(), "coverMediaId");
+
+        assertThat(response.getStatusCode().value()).isEqualTo(422);
+        assertThat(response.getBody().code()).isEqualTo("VALIDATION_FAILED");
+        assertThat(response.getBody().errors()).singleElement().satisfies(error -> {
+            assertThat(error.field()).isEqualTo("coverMediaId");
+            assertThat(error.code()).isEqualTo("MEDIA_NOT_FOUND");
+        });
     }
 
     private ResponseEntity<ApiProblem> map(String code) {

@@ -305,7 +305,7 @@ class PublicSearchIT {
 
     private UUID publishedNews(String slug, String title) {
         UUID id = newsCreator.create(new NewsContentInput(
-                new ContentRecordInput(title, slug, "A summary", List.of()),
+                new ContentRecordInput(title, slug, "A summary", List.of(), vn.io.ajarline.content.contract.CoverSelection.keep()),
                 "A body",
                 new NewsSource("Fixture source", "https://example.com/story",
                         Instant.parse("2026-10-01T00:00:00Z"))))

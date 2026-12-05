@@ -154,7 +154,7 @@ class SemanticBranchIT {
 
     private void publishedNews(String slug) {
         UUID id = newsCreator.create(new NewsContentInput(
-                new ContentRecordInput("A news title", slug, "A summary", List.of()),
+                new ContentRecordInput("A news title", slug, "A summary", List.of(), vn.io.ajarline.content.contract.CoverSelection.keep()),
                 "A body",
                 new NewsSource("Fixture source", "https://example.com/story",
                         Instant.parse("2026-10-01T00:00:00Z"))))

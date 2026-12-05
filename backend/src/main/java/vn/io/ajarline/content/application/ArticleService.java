@@ -221,7 +221,8 @@ public class ArticleService
         boolean hasCommonChanged = !contentItemEntity.hasSameEditableContent(
                 normalizedInput.title(),
                 normalizedInput.slug(),
-                normalizedInput.summary()
+                normalizedInput.summary(),
+                contentItemEntity.getCoverMediaId()
         );
         boolean hasBodyChanged = !articleEntity.hasSameBody(normalizedInput.bodyMarkdown());
         boolean hasTopicsChanged = topicAssignment.replaceAssignments(id, normalizedInput.topicIds());
@@ -235,6 +236,7 @@ public class ArticleService
                 normalizedInput.title(),
                 normalizedInput.slug(),
                 normalizedInput.summary(),
+                contentItemEntity.getCoverMediaId(),
                 now
         );
 

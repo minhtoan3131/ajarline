@@ -179,7 +179,7 @@ class RankedSearchIT {
     }
 
     private static ContentRecordInput record(String slug, String title) {
-        return new ContentRecordInput(title, slug, "A summary", List.of());
+        return new ContentRecordInput(title, slug, "A summary", List.of(), vn.io.ajarline.content.contract.CoverSelection.keep());
     }
 
     // Adding a child raises the revision of its parent, so it is read just before.

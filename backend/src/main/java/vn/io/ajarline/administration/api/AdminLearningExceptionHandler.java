@@ -1,5 +1,6 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.content.contract.ContentFailureCode;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -39,6 +40,9 @@ public class AdminLearningExceptionHandler {
 
     @ExceptionHandler(ContentOperationException.class)
     ResponseEntity<ApiProblem> content(ContentOperationException exception, HttpServletRequest request) {
+        if (exception.code() == ContentFailureCode.COVER_MEDIA_NOT_FOUND) {
+            return AdminFailureMapping.mediaNotFound(problems, request, "coverMediaId");
+        }
         return AdminFailureMapping.response(problems, request, exception.code().name());
     }
 
