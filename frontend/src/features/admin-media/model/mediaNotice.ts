@@ -17,3 +17,19 @@ export function mediaNoticeText(notice: MediaNotice): string {
       return 'Ảnh không còn tồn tại. Danh sách đã được tải lại.'
   }
 }
+
+/**
+ * Reads a notice from the state of a navigation. Only the two notices that
+ * the detail page can send are accepted; anything else gives null.
+ */
+export function mediaNoticeFrom(state: unknown): MediaNotice | null {
+  if (typeof state !== 'object' || state === null || !('notice' in state)) {
+    return null
+  }
+  const notice = state.notice
+  if (typeof notice !== 'object' || notice === null || !('kind' in notice)) {
+    return null
+  }
+  const kind = notice.kind
+  return kind === 'deleted' || kind === 'missing' ? { kind } : null
+}

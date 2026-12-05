@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 
 import { AdminStateBlock } from '../../../shared/ui/AdminStateBlock'
 import { Pagination } from '../../../shared/ui/Pagination'
@@ -12,7 +12,7 @@ import {
   parseMediaListQuery,
   type MediaListQuery,
 } from '../model/mediaListState'
-import type { MediaNotice } from '../model/mediaNotice'
+import { mediaNoticeFrom, type MediaNotice } from '../model/mediaNotice'
 import type { MediaPage } from '../types'
 import { useAdminMediaList, type MediaListLoad } from '../useAdminMediaList'
 import { MediaGrid } from './MediaGrid'
@@ -25,11 +25,12 @@ import { MediaUploadDialog } from './MediaUploadDialog'
 export function MediaLibrary() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
   // One object per URL, so the hook loads once per URL and not once per render.
   const query = useMemo(() => parseMediaListQuery(searchParams), [searchParams])
   const { load, reload } = useAdminMediaList(query)
   const [uploading, setUploading] = useState(false)
-  const [notice, setNotice] = useState<MediaNotice | null>(null)
+  const [notice, setNotice] = useState<MediaNotice | null>(() => mediaNoticeFrom(location.state))
 
   function show(next: MediaListQuery) {
     setNotice(null)

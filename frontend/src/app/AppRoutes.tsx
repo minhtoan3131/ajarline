@@ -9,6 +9,7 @@ import { ArticleEditorPage } from '../pages/admin/ArticleEditorPage'
 import { ConceptManagementPage } from '../pages/admin/ConceptManagementPage'
 import { ContentIndexPage } from '../pages/admin/ContentIndexPage'
 import { MediaLibraryPage } from '../pages/admin/MediaLibraryPage'
+import { MediaDetailPage } from '../pages/admin/MediaDetailPage'
 import { ModuleEditorPage } from '../pages/admin/ModuleEditorPage'
 import { NewsEditorPage } from '../pages/admin/NewsEditorPage'
 import { SeriesEditorPage } from '../pages/admin/SeriesEditorPage'
@@ -64,6 +65,7 @@ export function AppRoutes() {
           <Route path="modules/new" element={<ModuleEditorPage />} />
           <Route path="modules/:moduleId" element={<ModuleEditorPage />} />
           <Route path="media" element={<MediaLibraryPage />} />
+          <Route path="media/:mediaId" element={<MediaDetailPage />} />
           <Route path="topics" element={<TopicManagementPage />} />
           <Route path="concepts" element={<ConceptManagementPage />} />
         </Route>

@@ -1,4 +1,4 @@
-import type { MediaLicense } from '../types'
+import type { MediaAdmin, MediaLicense } from '../types'
 
 export const MAX_UPLOAD_MEBIBYTES = 15
 
@@ -67,4 +67,19 @@ export function validateMediaForm(values: MediaFormValues): MediaFormErrors {
     errors.sourceUrl = 'Địa chỉ nguồn phải bắt đầu bằng https://.'
   }
   return errors
+}
+
+/** Form values of a stored image. An empty value is an empty string, as in a new form. */
+export function formValuesOf(media: MediaAdmin): MediaFormValues {
+  return {
+    license: media.license,
+    credit: media.credit?.text ?? '',
+    sourceUrl: media.sourceUrl ?? '',
+    altDefault: media.altDefault ?? '',
+    note: media.note ?? '',
+  }
+}
+
+export function sameMediaForm(left: MediaFormValues, right: MediaFormValues): boolean {
+  return MEDIA_FORM_FIELDS.every((field) => left[field] === right[field])
 }
