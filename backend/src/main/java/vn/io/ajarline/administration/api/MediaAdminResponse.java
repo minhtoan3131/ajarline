@@ -13,7 +13,7 @@ import vn.io.ajarline.media.contract.MediaView;
  */
 @Schema(requiredProperties = {
         "id", "url", "srcset", "width", "height", "credit", "kind", "originalMime", "bytes", "sha256",
-        "license", "altDefault", "note", "variantPolicy", "usages", "createdAt", "updatedAt"
+        "license", "sourceUrl", "altDefault", "note", "variantPolicy", "usages", "createdAt", "updatedAt"
 })
 public record MediaAdminResponse(
         UUID id,
@@ -27,6 +27,7 @@ public record MediaAdminResponse(
         long bytes,
         String sha256,
         String license,
+        String sourceUrl,
         String altDefault,
         String note,
         String variantPolicy,
@@ -57,6 +58,7 @@ public record MediaAdminResponse(
                 view.bytes(),
                 view.sha256(),
                 view.license().name(),
+                view.sourceUrl(),
                 view.altDefault(),
                 view.note(),
                 view.variantPolicy(),

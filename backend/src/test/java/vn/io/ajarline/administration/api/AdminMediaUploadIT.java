@@ -80,7 +80,8 @@ class AdminMediaUploadIT extends AbstractAdminAuthenticationIT {
         JsonNode body = JSON.readTree(response.body());
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
                 "id", "url", "srcset", "width", "height", "credit", "kind", "originalMime", "bytes",
-                "sha256", "license", "altDefault", "note", "variantPolicy", "usages", "createdAt", "updatedAt");
+                "sha256", "license", "sourceUrl", "altDefault", "note", "variantPolicy", "usages", "createdAt",
+                "updatedAt");
         assertThat(response.headers().firstValue("Location")).contains(MEDIA + "/" + body.get("id").asString());
         assertThat(body.get("width").asInt()).isEqualTo(200);
         assertThat(body.get("height").asInt()).isEqualTo(300);
@@ -89,6 +90,7 @@ class AdminMediaUploadIT extends AbstractAdminAuthenticationIT {
         assertThat(body.get("bytes").asLong()).isEqualTo(jpeg.length);
         assertThat(body.get("variantPolicy").asString()).isEqualTo("v1");
         assertThat(body.get("credit").isNull()).isTrue();
+        assertThat(body.get("sourceUrl").isNull()).isTrue();
         assertThat(body.get("usages").isArray()).isTrue();
         assertThat(body.get("usages")).isEmpty();
         String aa = sha.substring(0, 2);
@@ -98,6 +100,19 @@ class AdminMediaUploadIT extends AbstractAdminAuthenticationIT {
         assertThat(root.resolve("originals/" + aa + "/" + sha + ".jpg")).exists();
         assertThat(root.resolve("public/" + aa + "/" + sha + "-w200.webp")).exists();
         assertThat(rowCount()).isEqualTo(1);
+    }
+
+    @Test
+    void upload_ShouldReturnSourceUrlWithoutCredit_WhenOwnImageHasOnlyASource() throws Exception {
+        String metadata = "{\"license\":\"OWN\",\"credit\":null,\"sourceUrl\":\"https://example.com/origin\","
+                + "\"altDefault\":null,\"note\":null}";
+
+        HttpResponse<String> response = upload(ImageFixtures.jpeg(60, 40), metadata);
+
+        assertThat(response.statusCode()).isEqualTo(201);
+        JsonNode body = JSON.readTree(response.body());
+        assertThat(body.get("credit").isNull()).isTrue();
+        assertThat(body.get("sourceUrl").asString()).isEqualTo("https://example.com/origin");
     }
 
     @Test

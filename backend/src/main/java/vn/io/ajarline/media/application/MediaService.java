@@ -267,8 +267,8 @@ public class MediaService implements MediaUploader, MediaReader, MediaEditor, Me
                 : new MediaCredit(asset.getCredit(), asset.getSourceUrl());
         MediaRef ref = new MediaRef(asset.getId(), url, srcset, asset.getWidth(), asset.getHeight(), credit);
         return new MediaView(ref, asset.getKind(), asset.getOriginalMime(), asset.getBytes(), sha256,
-                asset.getLicense(), asset.getAltDefault(), asset.getNote(), asset.getVariantPolicy(),
-                usagesOf(asset.getId()), asset.getCreatedAt(), asset.getUpdatedAt());
+                asset.getLicense(), asset.getSourceUrl(), asset.getAltDefault(), asset.getNote(),
+                asset.getVariantPolicy(), usagesOf(asset.getId()), asset.getCreatedAt(), asset.getUpdatedAt());
     }
 
     private record Size(int width, int height) {

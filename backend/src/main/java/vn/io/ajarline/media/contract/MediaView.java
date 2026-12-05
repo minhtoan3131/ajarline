@@ -13,6 +13,7 @@ public record MediaView(
         long bytes,
         String sha256,
         MediaLicense license,
+        String sourceUrl,
         String altDefault,
         String note,
         String variantPolicy,

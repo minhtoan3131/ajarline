@@ -292,6 +292,19 @@ class MediaServiceTest {
     }
 
     @Test
+    void get_ShouldKeepSourceUrl_WhenImageHasNoCredit() {
+        MediaAssetEntity asset = MediaAssetEntity.create(UUID.randomUUID(), "c".repeat(64), MediaKind.RASTER,
+                "image/jpeg", 800, 600, 1234, "v1", MediaLicense.OWN, null, null, "https://example.com/a", null,
+                Instant.parse("2026-12-01T00:00:00Z"));
+        when(assets.findById(asset.getId())).thenReturn(Optional.of(asset));
+
+        MediaView view = service.get(asset.getId());
+
+        assertThat(view.ref().credit()).isNull();
+        assertThat(view.sourceUrl()).isEqualTo("https://example.com/a");
+    }
+
+    @Test
     void get_ShouldFailWithNotFound_WhenNoImageHasTheId() {
         when(assets.findById(any())).thenReturn(Optional.empty());
 

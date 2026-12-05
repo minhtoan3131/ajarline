@@ -163,7 +163,8 @@ class AdminMediaLibraryIT extends AbstractAdminAuthenticationIT {
         JsonNode body = JSON.readTree(response.body());
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
                 "id", "url", "srcset", "width", "height", "credit", "kind", "originalMime", "bytes",
-                "sha256", "license", "altDefault", "note", "variantPolicy", "usages", "createdAt", "updatedAt");
+                "sha256", "license", "sourceUrl", "altDefault", "note", "variantPolicy", "usages", "createdAt",
+                "updatedAt");
         assertThat(body.get("id").asString()).isEqualTo(r3.toString());
         assertThat(body.get("license").asString()).isEqualTo("CC_BY");
         assertThat(body.get("credit").get("text").asString()).isEqualTo("Lin");

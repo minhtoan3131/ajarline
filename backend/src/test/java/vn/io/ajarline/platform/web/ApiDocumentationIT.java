@@ -444,6 +444,9 @@ class ApiDocumentationIT {
         assertThat(schemas.propertyNames()).contains(
                 "MediaAdminResponse", "MediaAdminListResponse", "MediaMetadataEditable", "MediaUsage", "MediaCredit");
         assertThat(schemas.get("MediaMetadataEditable").get("properties").has("sha256")).isFalse();
+        JsonNode mediaAdmin = schemas.get("MediaAdminResponse");
+        assertThat(mediaAdmin.get("properties").has("sourceUrl")).isTrue();
+        assertThat(mediaAdmin.get("required").valueStream().map(JsonNode::asString)).contains("sourceUrl");
     }
 
     @Test

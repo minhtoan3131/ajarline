@@ -65,6 +65,7 @@ class AdminMediaUpdateIT extends AbstractAdminAuthenticationIT {
         assertThat(body.get("license").asString()).isEqualTo("CC0");
         assertThat(body.get("credit").get("text").asString()).isEqualTo("Mai");
         assertThat(body.get("credit").get("url").asString()).isEqualTo("https://example.com/new");
+        assertThat(body.get("sourceUrl").asString()).isEqualTo("https://example.com/new");
         assertThat(body.get("altDefault").asString()).isEqualTo("New alt");
         assertThat(body.get("note").isNull()).isTrue();
         for (String untouched : List.of("id", "url", "srcset", "width", "height", "kind", "originalMime",
