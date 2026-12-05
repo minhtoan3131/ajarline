@@ -1,4 +1,5 @@
 import type { PublicTopicRef } from '../../topic-browsing/model/publicTopic'
+import type { MediaRef } from '../../../shared/media/mediaRef'
 import type { ModuleArticleItem } from './publicModule'
 
 /** One public Module inside a Series. `position` is its rank among the public Modules. */
@@ -20,6 +21,7 @@ export interface PublicSeries {
   slug: string
   title: string
   summary: string
+  cover: MediaRef | null
   overviewMarkdown: string
   topics: PublicTopicRef[]
   modules: SeriesModuleItem[]

@@ -111,7 +111,7 @@ function NewsArticle({ news }: { news: PublicNews }) {
         <NewsHeader news={news} />
         <div className="shell">
           <div className="cover">
-            <NewsPicture topics={news.topics} eager />
+            <NewsPicture cover={news.cover} eager topics={news.topics} />
           </div>
         </div>
         <div className="shell body-grid">
@@ -223,7 +223,7 @@ function OtherNews({ currentId }: { currentId: string }) {
           <ul aria-label="Các tin mới khác" className="tiles">
             {others.map((item) => (
               <li key={item.id} className="story">
-                <NewsPicture topics={item.topics} />
+                <NewsPicture cover={item.cover} topics={item.topics} />
                 <div>
                   <NewsTopics topics={item.topics} label={`Chủ đề của ${item.title}`} />
                   <h3>

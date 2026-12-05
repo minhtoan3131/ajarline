@@ -1091,6 +1091,16 @@
   transition: transform 500ms var(--reader-ease);
 }
 
+.reader-home .gen--photo {
+  background: none;
+}
+
+.reader-home .gen--photo img {
+  width: 100%;
+  object-fit: cover;
+  mask-image: none;
+}
+
 .reader-home .story:hover .gen img {
   transform: scale(1.04);
 }

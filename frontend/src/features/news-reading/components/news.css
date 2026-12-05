@@ -99,6 +99,19 @@
   pointer-events: none;
 }
 
+/* A real cover is a photo: it fills the frame, with no mask and no grain. */
+.reader-news .news-picture--photo img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: none;
+}
+
+.reader-news .news-picture--photo::after {
+  display: none;
+}
+
 .reader-news .news-picture-label {
   position: absolute;
   bottom: 12px;

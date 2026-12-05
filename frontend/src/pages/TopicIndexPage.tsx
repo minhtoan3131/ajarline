@@ -5,9 +5,10 @@ import { TopicPeek } from '../features/topic-browsing/components/TopicPeek'
 import type { PublicTopicRef } from '../features/topic-browsing/model/publicTopic'
 import { topicHomePath } from '../features/topic-browsing/topicRoutes'
 import { useTopicIndex, type TopicIndexState } from '../features/topic-browsing/useTopicIndex'
-import { illustrations, topicPicture } from '../shared/assets/illustrations'
+import { illustrations } from '../shared/assets/illustrations'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
+import { TopicPicture } from '../shared/ui/TopicPicture'
 import './TopicIndexPage.css'
 
 const INTRO_LEAD = 'Chọn điều bạn quan tâm, rồi đọc mọi nội dung Ajarline đã gắn với chủ đề đó.'
@@ -236,7 +237,7 @@ function TopicGrid({ topics }: { topics: PublicTopicRef[] }) {
             }}
           >
             <span aria-hidden="true" className="topic-tile-picture">
-              <img alt="" decoding="async" height="240" loading="lazy" src={topicPicture(topic.slug)} width="240" />
+              <TopicPicture height={240} sizes="240px" topic={topic} width={240} />
             </span>
             <div className="topic-tile-body">
               {/* The name link covers the card; the quick look button stays above it. */}

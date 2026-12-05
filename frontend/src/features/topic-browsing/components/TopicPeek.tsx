@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 
-import { illustrations, topicPicture } from '../../../shared/assets/illustrations'
+import { illustrations } from '../../../shared/assets/illustrations'
+import { TopicPicture } from '../../../shared/ui/TopicPicture'
 import { formatReaderShortDate } from '../../../shared/lib/formatReaderDate'
 import { ArrowRightIcon } from '../../../shared/ui/ArrowRightIcon'
 import type { PublicTopicRef, TopicContentItem } from '../model/publicTopic'
@@ -52,7 +53,7 @@ export function TopicPeek({
     <li className="topic-peek" style={{ '--notch': `${notch}px` } as CSSProperties}>
       <section aria-label={`Xem nhanh: ${topic.name}`} id="topic-peek">
         <div className="topic-peek-head">
-          <img alt="" height="52" src={topicPicture(topic.slug)} width="52" />
+          <TopicPicture height={52} sizes="52px" topic={topic} width={52} />
           <div>
             <h3>{topic.name}</h3>
             <p>Vài nội dung đầu trong chủ đề, theo từng loại.</p>

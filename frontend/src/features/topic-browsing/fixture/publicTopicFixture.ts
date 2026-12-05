@@ -6,12 +6,14 @@ export const JAVA_TOPIC_REF: PublicTopicRef = {
   id: '3b1e7c52-8f4a-4d2b-9c61-0a5e2f7d8b94',
   slug: 'java',
   name: 'Java',
+  picture: null,
 }
 
 export const SPRING_TOPIC_REF: PublicTopicRef = {
   id: 'e6c0a9d1-24b7-4f3e-8a15-7d92c4b0f638',
   slug: 'spring-boot',
   name: 'Spring Boot',
+  picture: null,
 }
 
 /** Body of the public Topic list. */
@@ -41,6 +43,7 @@ export function contentItem(changes: Partial<TopicContentItem> = {}): TopicConte
     slug: 'hieu-protobuf',
     title: 'Hiểu Protobuf với Java',
     summary: 'Tóm tắt bài viết.',
+    cover: null,
     topics: [JAVA_TOPIC_REF],
     publishedAt: '2026-11-01T02:00:00Z',
     updatedAt: '2026-11-01T02:00:00Z',

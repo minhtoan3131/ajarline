@@ -1,4 +1,5 @@
 import type { PublicTopicRef } from '../../topic-browsing/model/publicTopic'
+import type { MediaRef } from '../../../shared/media/mediaRef'
 
 /** One public News item as the Index row shows it. */
 export interface NewsSummary {
@@ -7,6 +8,8 @@ export interface NewsSummary {
   title: string
   /** Every public News item has a summary, so the contract never sends null. */
   summary: string
+  /** `null` when the News item has no cover of its own. */
+  cover: MediaRef | null
   topics: PublicTopicRef[]
   /** When Ajarline first published the item. It is not the date of the source. */
   publishedAt: string

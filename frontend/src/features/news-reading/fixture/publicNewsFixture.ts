@@ -21,6 +21,7 @@ export function newsSummary(changes: Partial<NewsSummaryWire> = {}): NewsSummary
     slug: 'spring-boot-4-1',
     title: 'Spring Boot 4.1 ra mắt',
     summary: 'Bản phát hành mới có nhiều thay đổi.',
+    cover: null,
     topics: [JAVA_TOPIC_REF],
     publishedAt: '2026-11-04T02:00:00Z',
     updatedAt: '2026-11-04T02:00:00Z',
@@ -50,6 +51,7 @@ export function publicNews(changes: Partial<PublicNewsWire> = {}): PublicNewsWir
     slug: 'spring-boot-4-1',
     title: 'Spring Boot 4.1 ra mắt',
     summary: 'Bản phát hành mới có nhiều thay đổi.',
+    cover: null,
     bodyMarkdown: '## Điểm mới\n\nNội dung tin.',
     topics: [JAVA_TOPIC_REF],
     source: {

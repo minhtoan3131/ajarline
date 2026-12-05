@@ -10,6 +10,7 @@ import {
 } from '../features/learning-navigation/fixture/publicLearningFixture'
 import { JAVA_TOPIC_REF, SPRING_TOPIC_REF } from '../features/topic-browsing/fixture/publicTopicFixture'
 import { topicPicture } from '../shared/assets/illustrations'
+import { rasterRef } from '../shared/media/mediaRefFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
 const SECOND_SERIES = seriesSummary({
@@ -257,6 +258,21 @@ describe('SeriesIndexPage', () => {
 
     const list = await screen.findByRole('list', { name: 'Các Series' })
     expect(list.querySelector('.cover img')).toHaveAttribute('src', topicPicture('java'))
+  })
+
+  it('render_ShouldShowTheRealCoverWithItsCredit_WhenSeriesHasACover', async () => {
+    const cover = rasterRef()
+    new StubApiServer()
+      .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary({ cover })])))
+      .install()
+
+    renderAppRoute('/series')
+
+    const list = await screen.findByRole('list', { name: 'Các Series' })
+    const image = list.querySelector('.cover img')
+    expect(image).toHaveAttribute('src', cover.url)
+    expect(image).toHaveAttribute('alt', '')
+    expect(within(list).getByRole('link', { name: /Lan Anh/ })).toHaveAttribute('href', 'https://example.com/lan-anh')
   })
 
   it('render_ShouldShowNoCount_WhenSeriesExist', async () => {

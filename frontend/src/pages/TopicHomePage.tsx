@@ -10,11 +10,12 @@ import type { PublicTopic, TopicContentItem } from '../features/topic-browsing/m
 import { groupByRoute, groupTopicContent, readerPathOf } from '../features/topic-browsing/model/topicContentGroups'
 import { useTopicHome } from '../features/topic-browsing/useTopicHome'
 import { useTopicZone, type TopicZone } from '../features/topic-browsing/useTopicZone'
-import { illustrations, topicPicture } from '../shared/assets/illustrations'
+import { illustrations } from '../shared/assets/illustrations'
 import { formatReaderShortDate, readerDateParts } from '../shared/lib/formatReaderDate'
 import { Breadcrumbs } from '../shared/ui/Breadcrumbs'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
+import { TopicPicture } from '../shared/ui/TopicPicture'
 import { NotFoundPage } from './NotFoundPage'
 import './TopicHomePage.css'
 
@@ -138,7 +139,7 @@ function TopicHome({
                       {series.items.map((item) => (
                         <SeriesCard
                           key={item.id}
-                          coverTopicSlug={item.topics[0]?.slug}
+                          coverTopic={item.topics[0]}
                           series={{ ...item, topics: otherTopicsOf(item, topic.slug) }}
                         />
                       ))}
@@ -251,7 +252,7 @@ function TopicHead({ topic, ways }: { topic: PublicTopic; ways: ZoneKey[] }) {
             )}
           </div>
           <figure aria-hidden="true" className="topic-head-picture">
-            <img alt="" decoding="async" height="240" src={topicPicture(topic.slug)} width="240" />
+            <TopicPicture eager height={240} sizes="(max-width: 40rem) 90vw, 480px" topic={topic} width={240} />
           </figure>
         </div>
       </div>

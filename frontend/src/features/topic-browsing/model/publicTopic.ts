@@ -1,8 +1,11 @@
+import type { MediaRef } from '../../../shared/media/mediaRef'
 /** Public identity of a Topic, as every public response embeds it. */
 export interface PublicTopicRef {
   id: string
   slug: string
   name: string
+  /** `null` when the Topic has no picture of its own. */
+  picture: MediaRef | null
 }
 
 /** One public Topic. The public API never says whether it is active. */
@@ -11,6 +14,7 @@ export interface PublicTopic {
   slug: string
   name: string
   description: string | null
+  picture: MediaRef | null
 }
 
 export type PublicContentType = 'series' | 'module' | 'article' | 'news'
@@ -40,6 +44,8 @@ export interface TopicContentItem {
   slug: string
   title: string
   summary: string
+  /** The cover of a Series or a News item. `null` when there is none, and always `null` for other types. */
+  cover: MediaRef | null
   topics: PublicTopicRef[]
   publishedAt: string
   updatedAt: string

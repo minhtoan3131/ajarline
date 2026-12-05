@@ -15,7 +15,7 @@ import {
 import type { PublicTopicRef } from '../features/topic-browsing/model/publicTopic'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
-const DOCKER_TOPIC_REF: PublicTopicRef = { id: 'topic-docker', slug: 'docker', name: 'Đóng gói' }
+const DOCKER_TOPIC_REF: PublicTopicRef = { id: 'topic-docker', slug: 'docker', name: 'Đóng gói', picture: null }
 
 function topicNames(): string[] {
   const list = screen.getByRole('list', { name: 'Các chủ đề' })

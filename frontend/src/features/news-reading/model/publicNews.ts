@@ -1,4 +1,5 @@
 import type { PublicTopicRef } from '../../topic-browsing/model/publicTopic'
+import type { MediaRef } from '../../../shared/media/mediaRef'
 
 /** Where a News item came from. Only `publishedAt` can be null. */
 export interface NewsSource {
@@ -19,6 +20,7 @@ export interface PublicNews {
   slug: string
   title: string
   summary: string
+  cover: MediaRef | null
   bodyMarkdown: string
   topics: PublicTopicRef[]
   source: NewsSource

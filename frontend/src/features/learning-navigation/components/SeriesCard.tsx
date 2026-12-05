@@ -4,23 +4,24 @@ import { formatReaderShortDate } from '../../../shared/lib/formatReaderDate'
 import { ArrowRightIcon } from '../../../shared/ui/ArrowRightIcon'
 import { FallbackCover } from '../../../shared/ui/FallbackCover'
 import { TopicChips } from '../../topic-browsing/components/TopicChips'
+import type { PublicTopicRef } from '../../topic-browsing/model/publicTopic'
 import { seriesPath } from '../learningRoutes'
 import type { SeriesSummary } from '../model/seriesCollection'
 import './series-card.css'
 
-type SeriesCardData = Pick<SeriesSummary, 'slug' | 'title' | 'summary' | 'updatedAt' | 'topics'>
+type SeriesCardData = Pick<SeriesSummary, 'slug' | 'title' | 'summary' | 'updatedAt' | 'topics' | 'cover'>
 
 /**
  * One Series as a card. The title link covers the card; the Topic links sit on
- * the cover, above that link. The API has no cover picture, so the cover is
- * drawn from the first Topic.
+ * the cover, above that link. A Series with no cover of its own is drawn from
+ * its first Topic.
  *
- * @param coverTopicSlug Topic that picks the cover, when `topics` leaves it out
+ * @param coverTopic Topic that picks the fallback cover, when `topics` leaves it out
  */
-export function SeriesCard({ series, coverTopicSlug }: { series: SeriesCardData; coverTopicSlug?: string }) {
+export function SeriesCard({ series, coverTopic }: { series: SeriesCardData; coverTopic?: PublicTopicRef }) {
   return (
     <li className="scard">
-      <FallbackCover topicSlug={coverTopicSlug ?? series.topics[0]?.slug}>
+      <FallbackCover cover={series.cover} topic={coverTopic ?? series.topics[0]}>
         <TopicChips label={`Chủ đề của ${series.title}`} topics={series.topics} />
       </FallbackCover>
       <div className="scard-body">

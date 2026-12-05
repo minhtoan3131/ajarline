@@ -15,8 +15,9 @@ import {
 import { useSearch } from '../features/search/useSearch'
 import { topicHomePath } from '../features/topic-browsing/topicRoutes'
 import { useTopicIndex } from '../features/topic-browsing/useTopicIndex'
-import { illustrations, topicPicture } from '../shared/assets/illustrations'
+import { illustrations } from '../shared/assets/illustrations'
 import { ReaderPage } from '../shared/ui/ReaderPage'
+import { TopicPicture } from '../shared/ui/TopicPicture'
 import './SearchPage.css'
 
 const SEARCH_LEAD = 'Bài viết, Module, Series và tin công nghệ. Gõ điều bạn đang muốn hiểu, theo cách bạn vẫn nói.'
@@ -197,7 +198,7 @@ function BrowseInstead() {
                 {topics.map((topic) => (
                   <li key={topic.id}>
                     <Link to={topicHomePath(topic.slug)}>
-                      <img alt="" decoding="async" height="48" loading="lazy" src={topicPicture(topic.slug)} width="64" />
+                      <TopicPicture height={48} sizes="64px" topic={topic} width={64} />
                       {topic.name}
                     </Link>
                   </li>

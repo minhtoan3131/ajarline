@@ -19,9 +19,12 @@ import { searchParamsOf } from '../features/search/model/searchQuery'
 import type { PublicTopicRef } from '../features/topic-browsing/model/publicTopic'
 import { topicHomePath } from '../features/topic-browsing/topicRoutes'
 import { useTopicIndex, type TopicIndexState } from '../features/topic-browsing/useTopicIndex'
-import { illustrations, topicPicture } from '../shared/assets/illustrations'
+import { illustrations } from '../shared/assets/illustrations'
 import { formatReaderDate, formatReaderShortDate } from '../shared/lib/formatReaderDate'
 import { FallbackCover } from '../shared/ui/FallbackCover'
+import { MediaCredit } from '../shared/ui/MediaCredit'
+import { MediaImage } from '../shared/ui/MediaImage'
+import { TopicPicture } from '../shared/ui/TopicPicture'
 import { ReaderPage } from '../shared/ui/ReaderPage'
 import { ReaderStateBlock } from '../shared/ui/ReaderStateBlock'
 import './HomePage.css'
@@ -295,7 +298,7 @@ function SeriesCard({ series }: { series: SeriesSummary }) {
 
   return (
     <li className="scard">
-      <FallbackCover topicSlug={topic?.slug}>
+      <FallbackCover cover={series.cover} topic={topic}>
         {topic !== undefined && (
           <Link className="cover-tag" to={topicHomePath(topic.slug)}>
             {topic.name}
@@ -421,7 +424,7 @@ function TopicsCorner({ block, onRetry }: CornerBlockProps<PublicTopicRef>) {
           {block.items.slice(0, TOPIC_LIMIT).map((topic) => (
             <li key={topic.id} className="topic">
               <span aria-hidden="true" className="topic-pic">
-                <img alt="" decoding="async" height="240" loading="lazy" src={topicPicture(topic.slug)} width="240" />
+                <TopicPicture height={240} sizes="240px" topic={topic} width={240} />
               </span>
               <h4>
                 <Link to={topicHomePath(topic.slug)}>{topic.name}</Link>
@@ -481,13 +484,21 @@ function NewsCorner({ block, onRetry }: CornerBlockProps<NewsSummary>) {
 
 function NewsStory({ item, lead = false }: { item: NewsSummary; lead?: boolean }) {
   const topic = item.topics[0]
-  const picture = (
-    <figure aria-hidden="true" className="ph">
-      <div className="gen">
-        <img alt="" decoding="async" loading="lazy" src={topicPicture(topic?.slug ?? '')} />
-      </div>
-    </figure>
-  )
+  const picture =
+    item.cover === null ? (
+      <figure aria-hidden="true" className="ph">
+        <div className="gen">
+          <TopicPicture sizes="240px" topic={topic} />
+        </div>
+      </figure>
+    ) : (
+      <figure className="ph">
+        <div className="gen gen--photo">
+          <MediaImage media={item.cover} sizes="(max-width: 40rem) 100vw, 480px" />
+          <MediaCredit credit={item.cover.credit} overlay />
+        </div>
+      </figure>
+    )
   const text = (
     <>
       {item.topics.length > 0 && (

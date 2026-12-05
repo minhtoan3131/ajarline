@@ -504,6 +504,48 @@
   transform: none;
 }
 
+/* ---------- Photo cover and credit (shared/ui/FallbackCover, MediaCredit) ----------
+   A real cover fills the frame; the picture of a Topic is drawn instead by the
+   fallback rules above. */
+.reader-scope .cover.cover--photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 400 / 220;
+  background: var(--reader-night);
+}
+
+.reader-scope .cover.cover--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reader-scope .media-credit {
+  margin: 8px 0 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* On a narrow card the credit sits in the corner, above the link that covers the card. */
+.reader-scope .media-credit--over {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(12, 26, 30, 0.72);
+  color: #fff;
+  opacity: 1;
+}
+
+.reader-scope .media-credit--over a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* ---------- Reveal: a block appears once when it enters the view ----------
    useRevealOnScroll adds the hidden class only when it can also remove it, so
    with no script or no IntersectionObserver nothing is ever hidden. */

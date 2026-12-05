@@ -198,7 +198,7 @@ function LeadStory({ news }: { news: NewsSummary }) {
     <section aria-label="Tin mới nhất" className="hero">
       <div className="shell">
         <article className="story">
-          <NewsPicture topics={news.topics} eager />
+          <NewsPicture cover={news.cover} eager topics={news.topics} />
           <div>
             <NewsTags news={news} />
             <h2>
@@ -223,7 +223,7 @@ function Tiles({ items }: { items: NewsSummary[] }) {
         <ul aria-label="Các tin mới khác" className="tiles">
           {items.map((news) => (
             <li key={news.id} className="story">
-              <NewsPicture topics={news.topics} />
+              <NewsPicture cover={news.cover} topics={news.topics} />
               <div>
                 <NewsTags news={news} />
                 <h3>
@@ -260,7 +260,7 @@ function NewsRiver({ items }: { items: NewsSummary[] }) {
                   <p className="summary">{news.summary}</p>
                   <DateLine iso={news.publishedAt} />
                 </div>
-                <NewsPicture topics={news.topics} />
+                <NewsPicture cover={news.cover} topics={news.topics} />
               </li>
             ))}
           </ul>

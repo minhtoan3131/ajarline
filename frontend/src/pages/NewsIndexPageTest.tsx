@@ -10,7 +10,7 @@ import {
 } from '../features/news-reading/fixture/publicNewsFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
-const FIRST = newsSummary({ topics: [{ id: '3b1e7c52-8f4a-4d2b-9c61-0a5e2f7d8b94', slug: 'java', name: 'Java' }] })
+const FIRST = newsSummary({ topics: [{ id: '3b1e7c52-8f4a-4d2b-9c61-0a5e2f7d8b94', slug: 'java', name: 'Java', picture: null }] })
 const SECOND = newsSummary({
   id: '2c7e9a14-6b3d-4f80-9a25-d1e8f0b4c6a3',
   slug: 'java-26-ra-mat',
@@ -109,7 +109,7 @@ describe('NewsIndexPage', () => {
   })
 
   it('render_ShouldListEachTopicOfThePageOnce_WhenRiverIsShown', async () => {
-    const java = { id: '3b1e7c52-8f4a-4d2b-9c61-0a5e2f7d8b94', slug: 'java', name: 'Java' }
+    const java = { id: '3b1e7c52-8f4a-4d2b-9c61-0a5e2f7d8b94', slug: 'java', name: 'Java', picture: null }
     const tagged = NINE.map((news) => ({ ...news, topics: [java] }))
     new StubApiServer()
       .on('GET', newsCollectionApiPath(0), jsonResponse(200, newsCollectionResponse(tagged)))
