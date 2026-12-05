@@ -110,4 +110,52 @@ describe('HttpClient', () => {
     // When / Then
     await expect(new HttpClient().request('/api/x')).rejects.toMatchObject({ status: 0, code: null })
   })
+
+  it('request_ShouldSendFormDataWithoutContentType_WhenBodyIsFormData', async () => {
+    const api = new StubApiServer().on('POST', '/api/x', jsonResponse(201, { ok: true })).install()
+    const client = new HttpClient()
+    client.setCsrfToken({ headerName: 'X-CSRF-TOKEN', token: 'token-1' })
+    const formData = new FormData()
+    formData.append('file', new File(['abc'], 'a.png', { type: 'image/png' }))
+
+    await client.request('/api/x', { method: 'POST', body: formData })
+
+    const [request] = api.requests
+    expect(request.formData?.get('file')).toBeInstanceOf(File)
+    expect(request.headers.has('Content-Type')).toBe(false)
+    expect(request.headers.get('X-CSRF-TOKEN')).toBe('token-1')
+  })
+
+  it('request_ShouldKeepFieldErrors_WhenProblemHasErrorsList', async () => {
+    new StubApiServer()
+      .on('POST', '/api/x', {
+        status: 422,
+        body: {
+          code: 'VALIDATION_FAILED',
+          errors: [
+            { field: 'credit', code: 'REQUIRED', message: 'Credit is required for this license.' },
+            { field: 3, code: 'BAD', message: 'The field is not a string.' },
+          ],
+        },
+        headers: { 'Content-Type': 'application/problem+json' },
+      })
+      .install()
+
+    const error = await new HttpClient().request('/api/x', { method: 'POST' }).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({
+      status: 422,
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: 'credit', code: 'REQUIRED', message: 'Credit is required for this license.' }],
+    })
+  })
+
+  it('request_ShouldGiveEmptyErrors_WhenProblemHasNoErrorsList', async () => {
+    new StubApiServer().on('POST', '/api/x', problemResponse(409, 'MEDIA_IN_USE')).install()
+
+    const error = await new HttpClient().request('/api/x', { method: 'POST' }).catch((caught: unknown) => caught)
+
+    expect(error).toMatchObject({ status: 409, errors: [] })
+  })
 })

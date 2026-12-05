@@ -1,3 +1,10 @@
+/** One wrong field, or one forbidden SVG element, in the `errors` list of a problem. */
+export interface ApiFieldError {
+  field: string
+  code: string
+  message: string
+}
+
 /** Problem Details body returned by the backend for failed requests. */
 export interface ApiProblem {
   type?: string
@@ -6,6 +13,8 @@ export interface ApiProblem {
   detail?: string
   code?: string
   requestId?: string
+  /** Read with care: it comes from the network, so it is not trusted as typed. */
+  errors?: unknown
 }
 
 /** CSRF proof that the server issued for the current session. */
@@ -18,7 +27,7 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 export interface RequestOptions {
   method?: HttpMethod
-  /** JSON body. Leave undefined to send no body at all. */
+  /** JSON body, or a FormData for a multipart request. Leave undefined to send no body at all. */
   body?: unknown
   /** Exact ETag of the version being changed. Sent as If-Match. */
   ifMatch?: string
@@ -40,6 +49,7 @@ export class ApiError extends Error {
   readonly code: string | null
   readonly detail: string | null
   readonly requestId: string | null
+  readonly errors: ApiFieldError[]
   readonly retryAfterSeconds: number | null
 
   constructor(status: number, problem: ApiProblem | null, retryAfterSeconds: number | null) {
@@ -49,6 +59,7 @@ export class ApiError extends Error {
     this.code = typeof problem?.code === 'string' ? problem.code : null
     this.detail = typeof problem?.detail === 'string' ? problem.detail : null
     this.requestId = typeof problem?.requestId === 'string' ? problem.requestId : null
+    this.errors = readFieldErrors(problem?.errors)
     this.retryAfterSeconds = retryAfterSeconds
   }
 }
@@ -93,8 +104,11 @@ export class HttpClient {
   async request<T>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
     const method = options.method ?? 'GET'
     const headers = new Headers({ Accept: 'application/json' })
-    let body: string | undefined
-    if (options.body !== undefined) {
+    let body: string | FormData | undefined
+    if (options.body instanceof FormData) {
+      // No Content-Type here: the browser adds it with the multipart boundary.
+      body = options.body
+    } else if (options.body !== undefined) {
       headers.set('Content-Type', 'application/json')
       body = JSON.stringify(options.body)
     }
@@ -151,4 +165,26 @@ function readRetryAfter(response: Response): number | null {
   const value = response.headers.get('Retry-After')
   const seconds = value === null ? Number.NaN : Number(value)
   return Number.isInteger(seconds) && seconds >= 0 ? seconds : null
+}
+
+function readFieldErrors(value: unknown): ApiFieldError[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+  return value.flatMap((entry: unknown) => {
+    if (
+      typeof entry === 'object' &&
+      entry !== null &&
+      'field' in entry &&
+      'code' in entry &&
+      'message' in entry &&
+      typeof entry.field === 'string' &&
+      typeof entry.code === 'string' &&
+      typeof entry.message === 'string'
+    ) {
+      return [{ field: entry.field, code: entry.code, message: entry.message }]
+    }
+    // A malformed entry is skipped, so one bad item cannot hide the others.
+    return []
+  })
 }

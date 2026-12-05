@@ -11,6 +11,8 @@ export interface RecordedRequest {
   path: string
   headers: Headers
   body: unknown
+  /** The multipart body when the request sent a FormData, otherwise null. */
+  formData: FormData | null
 }
 
 export function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): StubResponse {
@@ -60,7 +62,8 @@ export class StubApiServer {
     const method = init?.method ?? 'GET'
     const path = String(input)
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
-    this.requests.push({ method, path, headers: new Headers(init?.headers), body })
+    const formData = init?.body instanceof FormData ? init.body : null
+    this.requests.push({ method, path, headers: new Headers(init?.headers), body, formData })
 
     const queue = this.#routes.get(`${method} ${path}`)
     if (queue === undefined || queue.length === 0) {
