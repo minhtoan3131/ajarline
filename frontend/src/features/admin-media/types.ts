@@ -80,3 +80,7 @@ export interface MediaPayload {
   altDefault: string | null
   note: string | null
 }
+
+export function isMediaLicense(value: string): value is MediaLicense {
+  return (MEDIA_LICENSES as readonly string[]).includes(value)
+}

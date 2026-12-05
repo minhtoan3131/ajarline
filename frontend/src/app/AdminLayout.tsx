@@ -7,6 +7,7 @@ import {
   type AdminSessionStatus,
 } from '../features/admin-auth/AdminSessionContext'
 import { CONTENT_INDEX_PATH } from '../features/admin-content/contentRoutes'
+import { MEDIA_LIBRARY_PATH } from '../features/admin-media/mediaRoutes'
 
 const BRAND_TEXT = 'Ajarline · Quản trị'
 const NAV_LABEL = 'Điều hướng quản trị'
@@ -19,6 +20,7 @@ const SIGN_IN_AGAIN_TEXT = 'đăng nhập lại'
 /** Groups of the sidebar, in the order of the information architecture. */
 const NAV_GROUPS = [
   { label: 'Nội dung', link: { to: CONTENT_INDEX_PATH, text: 'Content' } },
+  { label: 'Thư viện', link: { to: MEDIA_LIBRARY_PATH, text: 'Ảnh' } },
   { label: 'Tổ chức', link: { to: '/admin/topics', text: 'Topic' } },
   { label: 'Từ vựng truy hồi', link: { to: '/admin/concepts', text: 'Concept' } },
 ]

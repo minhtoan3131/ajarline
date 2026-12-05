@@ -45,6 +45,14 @@ describe('AdminLayout', () => {
     expect(screen.getByRole('link', { name: 'Topic' })).toHaveAttribute('href', '/admin/topics')
   })
 
+  it('render_ShouldShowMediaLinkInLibraryGroup_WhenAdminIsSignedIn', async () => {
+    givenSignedInAdmin(new StubApiServer()).install()
+
+    renderAppRoute('/admin/khong-co-trang-nay')
+
+    expect(await screen.findByRole('link', { name: 'Ảnh' })).toHaveAttribute('href', '/admin/media')
+  })
+
   it('render_ShouldPlaceRetrievalVocabularyGroupAfterOrganization_WhenAdminIsSignedIn', async () => {
     givenSignedInAdmin(new StubApiServer()).install()
 
