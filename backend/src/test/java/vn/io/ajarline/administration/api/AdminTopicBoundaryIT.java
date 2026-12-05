@@ -164,6 +164,7 @@ class AdminTopicBoundaryIT extends AbstractAdminAuthenticationIT {
         body.put("name", "Original");
         body.putNull("description");
         body.put("active", true);
+        body.putNull("pictureMediaId");
         return body;
     }
 
@@ -176,6 +177,7 @@ class AdminTopicBoundaryIT extends AbstractAdminAuthenticationIT {
         body.put("name", name);
         body.putNull("description");
         body.put("active", true);
+        body.putNull("pictureMediaId");
         return body;
     }
 

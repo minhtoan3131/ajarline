@@ -134,13 +134,14 @@ class AdminTopicApiIT extends AbstractAdminAuthenticationIT {
             body.put("description", description);
         }
         body.put("active", active);
+        body.putNull("pictureMediaId");
         return JSON.writeValueAsString(body);
     }
 
     private static void assertItem(
             JsonNode body, String slug, String name, String description, boolean active) {
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
-                "id", "slug", "name", "description", "active", "createdAt", "updatedAt");
+                "id", "slug", "name", "description", "active", "pictureMediaId", "picture", "createdAt", "updatedAt");
         assertThat(body.get("id").asString()).isNotBlank();
         assertThat(body.get("slug").asString()).isEqualTo(slug);
         assertThat(body.get("name").asString()).isEqualTo(name);
@@ -225,6 +226,7 @@ class AdminTopicApiIT extends AbstractAdminAuthenticationIT {
             body.put("description", description);
         }
         body.put("active", active);
+        body.putNull("pictureMediaId");
         return JSON.writeValueAsString(body);
     }
 

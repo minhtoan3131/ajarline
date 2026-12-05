@@ -18,7 +18,7 @@ class TopicPolicyTest {
     @Test
     void normalizeCreate_ShouldTrimAndLowercaseSlug_WhenSlugHasSpacesAndCapitals() {
         TopicCreateInput result = policy.normalizeCreate(
-                new TopicCreateInput("  Java-Basics ", "Java basics", "Core Java.", true));
+                new TopicCreateInput("  Java-Basics ", "Java basics", "Core Java.", true, null));
 
         assertThat(result.slug()).isEqualTo("java-basics");
         assertThat(result.name()).isEqualTo("Java basics");
@@ -30,20 +30,20 @@ class TopicPolicyTest {
     @ValueSource(strings = {"", "   ", "java_basics", "-java", "java-", "java--basics", "java basics", "java.basics"})
     void normalizeCreate_ShouldRejectSlug_WhenFormatIsInvalid(String slug) {
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput(slug, "Name", null, true)));
+                new TopicCreateInput(slug, "Name", null, true, null)));
     }
 
     @Test
     void normalizeCreate_ShouldRejectSlug_WhenSlugIsMissing() {
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput(null, "Name", null, true)));
+                new TopicCreateInput(null, "Name", null, true, null)));
     }
 
     @Test
     void normalizeCreate_ShouldAcceptSlug_WhenSlugHasExactlyMaximumLength() {
         String slug = "a".repeat(160);
 
-        TopicCreateInput result = policy.normalizeCreate(new TopicCreateInput(slug, "Name", null, true));
+        TopicCreateInput result = policy.normalizeCreate(new TopicCreateInput(slug, "Name", null, true, null));
 
         assertThat(result.slug()).isEqualTo(slug);
     }
@@ -53,22 +53,22 @@ class TopicPolicyTest {
         String slug = "a".repeat(161);
 
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput(slug, "Name", null, true)));
+                new TopicCreateInput(slug, "Name", null, true, null)));
     }
 
     @Test
     void normalizeCreate_ShouldRejectName_WhenNameIsMissingOrBlank() {
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput("a-slug", null, null, true)));
+                new TopicCreateInput("a-slug", null, null, true, null)));
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput("a-slug", "   ", null, true)));
+                new TopicCreateInput("a-slug", "   ", null, true, null)));
     }
 
     @Test
     void normalizeCreate_ShouldCountCharactersNotUtf16Units_WhenNameHasEmoji() {
         String name = "😀".repeat(200);
 
-        TopicCreateInput result = policy.normalizeCreate(new TopicCreateInput("a-slug", name, null, true));
+        TopicCreateInput result = policy.normalizeCreate(new TopicCreateInput("a-slug", name, null, true, null));
 
         assertThat(result.name()).isEqualTo(name);
     }
@@ -78,12 +78,12 @@ class TopicPolicyTest {
         String name = "a".repeat(201);
 
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput("a-slug", name, null, true)));
+                new TopicCreateInput("a-slug", name, null, true, null)));
     }
 
     @Test
     void normalizeCreate_ShouldConvertEmptyDescriptionToNull_WhenDescriptionIsEmpty() {
-        TopicCreateInput result = policy.normalizeCreate(new TopicCreateInput("a-slug", "Name", "", true));
+        TopicCreateInput result = policy.normalizeCreate(new TopicCreateInput("a-slug", "Name", "", true, null));
 
         assertThat(result.description()).isNull();
     }
@@ -91,10 +91,10 @@ class TopicPolicyTest {
     @Test
     void normalizeCreate_ShouldRejectDescription_WhenDescriptionIsBlankOrTooLong() {
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput("a-slug", "Name", "   ", true)));
+                new TopicCreateInput("a-slug", "Name", "   ", true, null)));
         String tooLong = "a".repeat(4001);
         assertValidationFailure(() -> policy.normalizeCreate(
-                new TopicCreateInput("a-slug", "Name", tooLong, true)));
+                new TopicCreateInput("a-slug", "Name", tooLong, true, null)));
     }
 
     @Test

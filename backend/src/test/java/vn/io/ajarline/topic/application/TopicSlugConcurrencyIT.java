@@ -114,7 +114,7 @@ class TopicSlugConcurrencyIT {
     }
 
     private static TopicCreateInput input(String name) {
-        return new TopicCreateInput(SLUG, name, null, true);
+        return new TopicCreateInput(SLUG, name, null, true, null);
     }
 
     private CreateAttempt inTransaction(String actorId, Supplier<TopicView> work) {

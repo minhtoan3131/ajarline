@@ -37,6 +37,9 @@ public class AdminTopicExceptionHandler {
 
     @ExceptionHandler(TopicOperationException.class)
     ResponseEntity<ApiProblem> topic(TopicOperationException exception, HttpServletRequest request) {
+        if (exception.code() == TopicFailureCode.PICTURE_MEDIA_NOT_FOUND) {
+            return AdminFailureMapping.mediaNotFound(problems, request, "pictureMediaId");
+        }
         ProblemMapping mapping = mapping(exception.code());
         return problems.response(
                 request,
@@ -81,7 +84,7 @@ public class AdminTopicExceptionHandler {
 
     private ProblemMapping mapping(TopicFailureCode code) {
         return switch (code) {
-            case VALIDATION_FAILED -> new ProblemMapping(422, "Request validation failed",
+            case VALIDATION_FAILED, PICTURE_MEDIA_NOT_FOUND -> new ProblemMapping(422, "Request validation failed",
                     "One or more fields are invalid.");
             case SLUG_CONFLICT -> new ProblemMapping(409, "Topic slug conflicts",
                     "A Topic with this slug already exists.");

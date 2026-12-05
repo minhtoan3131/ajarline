@@ -173,7 +173,7 @@ class AdminArticleTopicIT extends AbstractAdminAuthenticationIT {
         Browser browser = authenticatedBrowser();
         String token = csrf(browser);
         UUID id = create(browser, token, "renamed-topic", JAVA);
-        String rename = "{\"name\":\"Java renamed\",\"description\":null,\"active\":true}";
+        String rename = "{\"name\":\"Java renamed\",\"description\":null,\"active\":true,\"pictureMediaId\":null}";
         assertThat(browser.put(TOPICS + "/" + JAVA, rename, token, null).statusCode()).isEqualTo(200);
 
         HttpResponse<String> stale = browser.put(

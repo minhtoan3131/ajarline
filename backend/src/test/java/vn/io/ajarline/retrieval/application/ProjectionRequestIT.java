@@ -110,7 +110,7 @@ class ProjectionRequestIT {
 
     @Test
     void change_ShouldRequestEveryNewRevision_WhenArticleAndNewsChange() {
-        UUID topicId = topicCreator.create(new TopicCreateInput("java", "Java", null, true)).id();
+        UUID topicId = topicCreator.create(new TopicCreateInput("java", "Java", null, true, null)).id();
 
         UUID articleId = requiringJobs(
                 () -> articleCreator.create(article("an-article", "# Body", topicId))).id();
@@ -127,7 +127,7 @@ class ProjectionRequestIT {
         requiringJobs(() -> unpublisher.unpublish(newsId, revisionOf(newsId)));
 
         requiringJobs(() -> topicEditor.replace(
-                topicId, new TopicUpdateInput("Java platform", null, true)));
+                topicId, new TopicUpdateInput("Java platform", null, true, null)));
     }
 
     @Test
@@ -183,7 +183,7 @@ class ProjectionRequestIT {
 
     @Test
     void change_ShouldRequestNothing_WhenNoRevisionRises() {
-        UUID topicId = topicCreator.create(new TopicCreateInput("java", "Java", null, true)).id();
+        UUID topicId = topicCreator.create(new TopicCreateInput("java", "Java", null, true, null)).id();
         UUID seriesId = seriesCreator.create(series("# Overview")).record().id();
         UUID moduleId = moduleCreator.create(module("a-module", seriesId, 1)).record().id();
         UUID articleId = articleCreator.create(article("an-article", "# Body", topicId)).id();
@@ -206,7 +206,7 @@ class ProjectionRequestIT {
         requiringNoJob(() -> unpublisher.unpublish(articleId, revisionOf(articleId)));
 
         requiringNoJob(() -> topicEditor.replace(
-                topicId, new TopicUpdateInput("Java", null, false)));
+                topicId, new TopicUpdateInput("Java", null, false, null)));
         requiringNoJob(() -> conceptCreator.create(new ConceptCreateInput(
                 "threading", "Threading", null, true,
                 List.of(new ConceptExpressionInput("Thread", "en", true)))));

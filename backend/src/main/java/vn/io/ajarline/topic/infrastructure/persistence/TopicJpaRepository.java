@@ -89,4 +89,17 @@ public interface TopicJpaRepository extends JpaRepository<TopicEntity, UUID> {
              ORDER BY t.name, t.id
             """, nativeQuery = true)
     List<TopicEntity> findAssignedToAnyContent(@Param("contentIds") Collection<UUID> contentIds);
+    /**
+     * Returns the Topics that use one of the images as their picture, active or not.
+     */
+    @Query(value = """
+            SELECT t.picture_media_id AS "mediaId",
+                   t.id               AS "topicId",
+                   t.name             AS "name"
+              FROM topic t
+             WHERE t.picture_media_id IN (:mediaIds)
+             ORDER BY t.name, t.id
+            """, nativeQuery = true)
+    List<PictureUsageRow> findPictureUsages(@Param("mediaIds") Collection<UUID> mediaIds);
+
 }

@@ -69,7 +69,7 @@ class TopicApplicationIT {
     @Test
     void create_ShouldReturnTopic_WhenInputIsValid() {
         TopicView created = creator.create(
-                new TopicCreateInput(" Java-Basics ", "Java basics", "Core Java.", true));
+                new TopicCreateInput(" Java-Basics ", "Java basics", "Core Java.", true, null));
 
         assertThat(created.id()).isNotNull();
         assertThat(created.slug()).isEqualTo("java-basics");
@@ -83,16 +83,16 @@ class TopicApplicationIT {
 
     @Test
     void create_ShouldStoreNullDescription_WhenDescriptionIsEmpty() {
-        TopicView created = creator.create(new TopicCreateInput("empty-description", "Name", "", true));
+        TopicView created = creator.create(new TopicCreateInput("empty-description", "Name", "", true, null));
 
         assertThat(created.description()).isNull();
     }
 
     @Test
     void create_ShouldRejectTopic_WhenSlugAlreadyExists() {
-        creator.create(new TopicCreateInput("same-slug", "First", null, true));
+        creator.create(new TopicCreateInput("same-slug", "First", null, true, null));
 
-        assertThatThrownBy(() -> creator.create(new TopicCreateInput("Same-Slug", "Second", null, true)))
+        assertThatThrownBy(() -> creator.create(new TopicCreateInput("Same-Slug", "Second", null, true, null)))
                 .isInstanceOfSatisfying(TopicOperationException.class,
                         exception -> assertThat(exception.code())
                                 .isEqualTo(TopicFailureCode.SLUG_CONFLICT));
@@ -101,7 +101,7 @@ class TopicApplicationIT {
 
     @Test
     void create_ShouldRejectTopic_WhenInputIsInvalid() {
-        assertThatThrownBy(() -> creator.create(new TopicCreateInput("Not a slug", "Name", null, true)))
+        assertThatThrownBy(() -> creator.create(new TopicCreateInput("Not a slug", "Name", null, true, null)))
                 .isInstanceOfSatisfying(TopicOperationException.class,
                         exception -> assertThat(exception.code())
                                 .isEqualTo(TopicFailureCode.VALIDATION_FAILED));
@@ -115,9 +115,9 @@ class TopicApplicationIT {
 
     @Test
     void list_ShouldReturnActiveAndInactiveTopicsOrderedByName_WhenTopicsExist() {
-        creator.create(new TopicCreateInput("gamma", "Gamma", null, true));
-        creator.create(new TopicCreateInput("alpha", "Alpha", null, false));
-        creator.create(new TopicCreateInput("beta", "Beta", null, true));
+        creator.create(new TopicCreateInput("gamma", "Gamma", null, true, null));
+        creator.create(new TopicCreateInput("alpha", "Alpha", null, false, null));
+        creator.create(new TopicCreateInput("beta", "Beta", null, true, null));
 
         assertThat(reader.list())
                 .extracting(TopicView::name)
@@ -139,11 +139,11 @@ class TopicApplicationIT {
 
     @Test
     void replace_ShouldChangeEditableValuesAndUpdatedAt_WhenValuesDiffer() {
-        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true));
+        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true, null));
         clock.set(CREATED_AT.plus(Duration.ofHours(1)));
 
         TopicView updated = editor.replace(
-                created.id(), new TopicUpdateInput("Java basics", "Core Java.", false));
+                created.id(), new TopicUpdateInput("Java basics", "Core Java.", false, null));
 
         assertThat(updated.slug()).isEqualTo("java-basics");
         assertThat(updated.name()).isEqualTo("Java basics");
@@ -156,11 +156,11 @@ class TopicApplicationIT {
 
     @Test
     void replace_ShouldKeepUpdatedAt_WhenNoValueDiffers() {
-        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", "Core.", true));
+        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", "Core.", true, null));
         clock.set(CREATED_AT.plus(Duration.ofHours(1)));
 
         TopicView result = editor.replace(
-                created.id(), new TopicUpdateInput("Java", "Core.", true));
+                created.id(), new TopicUpdateInput("Java", "Core.", true, null));
 
         assertThat(result.updatedAt()).isEqualTo(CREATED_AT);
         assertThat(storedUpdatedAt(created.id())).isEqualTo(CREATED_AT);
@@ -168,10 +168,10 @@ class TopicApplicationIT {
 
     @Test
     void replace_ShouldTreatEmptyDescriptionAsNull_WhenStoredDescriptionIsNull() {
-        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true));
+        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true, null));
         clock.set(CREATED_AT.plus(Duration.ofHours(1)));
 
-        TopicView result = editor.replace(created.id(), new TopicUpdateInput("Java", "", true));
+        TopicView result = editor.replace(created.id(), new TopicUpdateInput("Java", "", true, null));
 
         assertThat(result.updatedAt()).isEqualTo(CREATED_AT);
     }
@@ -179,7 +179,7 @@ class TopicApplicationIT {
     @Test
     void replace_ShouldRejectUpdate_WhenTopicDoesNotExist() {
         assertThatThrownBy(() -> editor.replace(
-                uuid(404), new TopicUpdateInput("Name", null, true)))
+                uuid(404), new TopicUpdateInput("Name", null, true, null)))
                 .isInstanceOfSatisfying(TopicOperationException.class,
                         exception -> assertThat(exception.code())
                                 .isEqualTo(TopicFailureCode.TOPIC_NOT_FOUND));
@@ -187,9 +187,9 @@ class TopicApplicationIT {
 
     @Test
     void replace_ShouldRejectUpdate_WhenValuesAreInvalid() {
-        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true));
+        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true, null));
 
-        assertThatThrownBy(() -> editor.replace(created.id(), new TopicUpdateInput("  ", null, true)))
+        assertThatThrownBy(() -> editor.replace(created.id(), new TopicUpdateInput("  ", null, true, null)))
                 .isInstanceOfSatisfying(TopicOperationException.class,
                         exception -> assertThat(exception.code())
                                 .isEqualTo(TopicFailureCode.VALIDATION_FAILED));
@@ -197,7 +197,7 @@ class TopicApplicationIT {
 
     @Test
     void replace_ShouldReportValidationFailure_WhenValuesAreInvalidAndTopicDoesNotExist() {
-        assertThatThrownBy(() -> editor.replace(uuid(404), new TopicUpdateInput("  ", null, true)))
+        assertThatThrownBy(() -> editor.replace(uuid(404), new TopicUpdateInput("  ", null, true, null)))
                 .isInstanceOfSatisfying(TopicOperationException.class,
                         exception -> assertThat(exception.code())
                                 .isEqualTo(TopicFailureCode.VALIDATION_FAILED));
@@ -210,7 +210,7 @@ class TopicApplicationIT {
 
     @Test
     void delete_ShouldRemoveTopic_WhenTopicIsNotAssigned() {
-        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true));
+        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true, null));
 
         remover.delete(created.id());
 
@@ -219,7 +219,7 @@ class TopicApplicationIT {
 
     @Test
     void delete_ShouldRejectDeletion_WhenTopicIsAssigned() {
-        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true));
+        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, true, null));
         insertContentItem(jdbcTemplate, uuid(10), "an-article");
         insertAssignment(jdbcTemplate, uuid(10), created.id());
 
@@ -232,7 +232,7 @@ class TopicApplicationIT {
 
     @Test
     void delete_ShouldRejectDeletion_WhenTopicIsInactiveButStillAssigned() {
-        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, false));
+        TopicView created = creator.create(new TopicCreateInput("java-basics", "Java", null, false, null));
         insertContentItem(jdbcTemplate, uuid(10), "an-article");
         insertAssignment(jdbcTemplate, uuid(10), created.id());
 
@@ -258,7 +258,7 @@ class TopicApplicationIT {
         insertAssignment(jdbcTemplate, uuid(10), uuid(1));
         clock.set(RENAMED_AT);
 
-        editor.replace(uuid(1), new TopicUpdateInput("Java renamed", null, true));
+        editor.replace(uuid(1), new TopicUpdateInput("Java renamed", null, true, null));
 
         assertThat(contentRevision(uuid(10))).isEqualTo(2);
         assertThat(contentUpdatedAt(uuid(10))).isEqualTo(RENAMED_AT);
@@ -271,7 +271,7 @@ class TopicApplicationIT {
         insertContentItem(jdbcTemplate, uuid(10), "assigned-draft");
         insertAssignment(jdbcTemplate, uuid(10), uuid(1));
 
-        editor.replace(uuid(1), new TopicUpdateInput("Java", "New description", false));
+        editor.replace(uuid(1), new TopicUpdateInput("Java", "New description", false, null));
 
         assertThat(contentRevision(uuid(10))).isEqualTo(1);
     }
@@ -282,7 +282,7 @@ class TopicApplicationIT {
         insertContentItem(jdbcTemplate, uuid(10), "assigned-draft");
         insertAssignment(jdbcTemplate, uuid(10), uuid(1));
 
-        editor.replace(uuid(1), new TopicUpdateInput("Java", null, true));
+        editor.replace(uuid(1), new TopicUpdateInput("Java", null, true, null));
 
         assertThat(contentRevision(uuid(10))).isEqualTo(1);
     }
@@ -291,7 +291,7 @@ class TopicApplicationIT {
     void replace_ShouldRenameTopic_WhenNoContentIsAssigned() {
         insertTopic(jdbcTemplate, uuid(1), "java", "Java", true);
 
-        TopicView renamed = editor.replace(uuid(1), new TopicUpdateInput("Java renamed", null, true));
+        TopicView renamed = editor.replace(uuid(1), new TopicUpdateInput("Java renamed", null, true, null));
 
         assertThat(renamed.name()).isEqualTo("Java renamed");
     }

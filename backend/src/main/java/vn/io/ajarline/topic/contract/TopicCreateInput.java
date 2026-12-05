@@ -1,5 +1,7 @@
 package vn.io.ajarline.topic.contract;
 
+import java.util.UUID;
+
 /**
  * Carries the values needed to create a Topic.
  *
@@ -10,6 +12,7 @@ public record TopicCreateInput(
         String slug,
         String name,
         String description,
-        boolean active
+        boolean active,
+        UUID pictureMediaId
 ) {
 }

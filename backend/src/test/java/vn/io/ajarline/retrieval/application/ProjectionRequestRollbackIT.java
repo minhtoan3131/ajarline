@@ -159,7 +159,7 @@ class ProjectionRequestRollbackIT {
         TopicTestData.insertAssignment(jdbc, CONTENT_ID, TOPIC_ID);
 
         assertPortFailure(() -> topicEditor.replace(
-                TOPIC_ID, new TopicUpdateInput("New name", null, true)));
+                TOPIC_ID, new TopicUpdateInput("New name", null, true, null)));
 
         assertUnchanged("An article", "DRAFT");
         assertThat(jdbc.queryForObject(

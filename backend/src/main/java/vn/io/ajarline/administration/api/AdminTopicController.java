@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import vn.io.ajarline.platform.web.OpenApiConfiguration;
+import vn.io.ajarline.media.contract.MediaLookup;
+import vn.io.ajarline.media.contract.MediaRef;
 import vn.io.ajarline.topic.contract.TopicCreator;
 import vn.io.ajarline.topic.contract.TopicEditor;
 import vn.io.ajarline.topic.contract.TopicReader;
@@ -31,6 +33,10 @@ import vn.io.ajarline.topic.contract.TopicView;
 
 import java.net.URI;
 import java.util.UUID;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Tag(name = "Admin Topic", description = "Authenticated Topic catalog operations.")
 @SecurityRequirement(name = OpenApiConfiguration.ADMIN_SESSION)
@@ -42,13 +48,15 @@ public class AdminTopicController {
     private final TopicReader reader;
     private final TopicEditor editor;
     private final TopicRemover remover;
+    private final MediaLookup mediaLookup;
 
     public AdminTopicController(
-            TopicCreator creator, TopicReader reader, TopicEditor editor, TopicRemover remover) {
+            TopicCreator creator, TopicReader reader, TopicEditor editor, TopicRemover remover, MediaLookup mediaLookup) {
         this.creator = creator;
         this.reader = reader;
         this.editor = editor;
         this.remover = remover;
+        this.mediaLookup = mediaLookup;
     }
 
     @Operation(
@@ -65,9 +73,10 @@ public class AdminTopicController {
     })
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<TopicAdminList> list() {
+        List<TopicView> topics = reader.list();
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(TopicAdminList.from(reader.list()));
+                .body(TopicAdminList.from(topics, picturesOf(topics)));
     }
 
     @Operation(
@@ -119,7 +128,7 @@ public class AdminTopicController {
         URI location = URI.create(BASE_PATH + "/" + created.id());
         return ResponseEntity.created(location)
                 .cacheControl(CacheControl.noStore())
-                .body(TopicAdminItem.from(created));
+                .body(TopicAdminItem.from(created, pictureOf(created)));
     }
 
     @Operation(
@@ -171,7 +180,17 @@ public class AdminTopicController {
         TopicView updated = editor.replace(id, editable.toInput());
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(TopicAdminItem.from(updated));
+                .body(TopicAdminItem.from(updated, pictureOf(updated)));
+    }
+
+    private MediaRef pictureOf(TopicView view) {
+        UUID id = view.pictureMediaId();
+        return id == null ? null : mediaLookup.refsOf(List.of(id)).get(id);
+    }
+
+    private Map<UUID, MediaRef> picturesOf(List<TopicView> topics) {
+        return mediaLookup.refsOf(topics.stream().map(TopicView::pictureMediaId)
+                .filter(Objects::nonNull).collect(Collectors.toSet()));
     }
 
     @Operation(

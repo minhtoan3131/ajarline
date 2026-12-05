@@ -15,6 +15,7 @@ public record TopicView(
         String name,
         String description,
         boolean active,
+        UUID pictureMediaId,
         Instant createdAt,
         Instant updatedAt
 ) {

@@ -29,6 +29,9 @@ public class TopicEntity {
     @Column(name = "active", nullable = false)
     private boolean active;
 
+    @Column(name = "picture_media_id")
+    private UUID pictureMediaId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -43,35 +46,38 @@ public class TopicEntity {
     }
 
     private TopicEntity(UUID id, String slug, String name, String description,
-                        boolean active, Instant now) {
+                        boolean active, UUID pictureMediaId, Instant now) {
         this.id = id;
         this.slug = slug;
         this.name = name;
         this.description = description;
         this.active = active;
+        this.pictureMediaId = pictureMediaId;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     public static TopicEntity create(UUID id, String slug, String name, String description,
-                                     boolean active, Instant now) {
-        return new TopicEntity(id, slug, name, description, active, now);
+                                     boolean active, UUID pictureMediaId, Instant now) {
+        return new TopicEntity(id, slug, name, description, active, pictureMediaId, now);
     }
 
     public boolean hasSameName(String name) {
         return Objects.equals(this.name, name);
     }
 
-    public boolean hasSameEditableState(String name, String description, boolean active) {
+    public boolean hasSameEditableState(String name, String description, boolean active, UUID pictureMediaId) {
         return Objects.equals(this.name, name)
                 && Objects.equals(this.description, description)
-                && this.active == active;
+                && this.active == active
+                && Objects.equals(this.pictureMediaId, pictureMediaId);
     }
 
-    public void replaceEditableState(String name, String description, boolean active, Instant now) {
+    public void replaceEditableState(String name, String description, boolean active, UUID pictureMediaId, Instant now) {
         this.name = name;
         this.description = description;
         this.active = active;
+        this.pictureMediaId = pictureMediaId;
         this.updatedAt = now;
     }
 
@@ -93,6 +99,10 @@ public class TopicEntity {
 
     public boolean isActive() {
         return active;
+    }
+
+    public UUID getPictureMediaId() {
+        return pictureMediaId;
     }
 
     public Instant getCreatedAt() {

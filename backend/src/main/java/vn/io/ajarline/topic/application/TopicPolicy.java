@@ -42,7 +42,7 @@ public class TopicPolicy {
         validateText(input.name(), "Name", NAME_MAX_LENGTH, false);
         String description = normalizeDescription(input.description());
         validateText(description, "Description", DESCRIPTION_MAX_LENGTH, true);
-        return new TopicCreateInput(slug, input.name(), description, input.active());
+        return new TopicCreateInput(slug, input.name(), description, input.active(), input.pictureMediaId());
     }
 
     /**
@@ -57,7 +57,7 @@ public class TopicPolicy {
         validateText(input.name(), "Name", NAME_MAX_LENGTH, false);
         String description = normalizeDescription(input.description());
         validateText(description, "Description", DESCRIPTION_MAX_LENGTH, true);
-        return new TopicUpdateInput(input.name(), description, input.active());
+        return new TopicUpdateInput(input.name(), description, input.active(), input.pictureMediaId());
     }
 
     private String normalizeSlug(String slug) {
