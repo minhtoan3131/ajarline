@@ -22,6 +22,10 @@ public class MediaFileNaming {
     private static final Pattern EXTENSION = Pattern.compile("[a-z0-9]{2,5}");
     private static final Pattern SERVED_FILE = Pattern.compile(
             "([0-9a-f]{2})/([0-9a-f]{64})(?:-w[1-9][0-9]{0,4}\\.webp|\\.svg)");
+    private static final Pattern STORED_FILE = Pattern.compile(
+            "(?:originals|public)/([0-9a-f]{2})/([0-9a-f]{64})(?:-w[1-9][0-9]{0,4})?\\.[a-z0-9]{2,5}");
+    private static final Pattern STORE_TEMP_FILE = Pattern.compile(
+            "(?:originals|public)/[0-9a-f]{2}/\\.tmp-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
 
     public String originalPath(String sha256, String extension) {
         if (!EXTENSION.matcher(extension).matches()) {
@@ -66,6 +70,38 @@ public class MediaFileNaming {
             return Optional.empty();
         }
         return Optional.of(PUBLIC_DIRECTORY + "/" + candidate);
+    }
+
+    /**
+     * Returns the SHA-256 of the original that a stored file belongs to. Returns empty when the
+     * path is not the exact name of a file that the store writes.
+     */
+    public Optional<String> sha256Of(String relativePath) {
+        var matcher = STORED_FILE.matcher(relativePath);
+        if (!matcher.matches() || !matcher.group(2).startsWith(matcher.group(1))) {
+            return Optional.empty();
+        }
+        return Optional.of(matcher.group(2));
+    }
+
+    /**
+     * Tells whether the path is the hidden name that the store gives a file while it is being written.
+     */
+    public boolean isStoreTempFile(String relativePath) {
+        return STORE_TEMP_FILE.matcher(relativePath).matches();
+    }
+
+    /**
+     * Returns the content type of a public file from its extension, or empty for any other file.
+     */
+    public Optional<String> contentType(String fileName) {
+        if (fileName.endsWith(".webp")) {
+            return Optional.of("image/webp");
+        }
+        if (fileName.endsWith(".svg")) {
+            return Optional.of("image/svg+xml");
+        }
+        return Optional.empty();
     }
 
     private String variantFileName(String sha256, int width) {

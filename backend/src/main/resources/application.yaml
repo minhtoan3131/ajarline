@@ -45,6 +45,11 @@ ajarline:
     vipsheader-command: vipsheader
     vipsthumbnail-command: vipsthumbnail
     processing-timeout: 60s
+    gc:
+      enabled: true
+      cron: "0 30 3 * * *"
+      orphan-age: 24h
+      deleted-age: 35d
 
 ---
 

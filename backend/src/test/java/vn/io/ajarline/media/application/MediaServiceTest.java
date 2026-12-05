@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
+import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.support.TransactionOperations;
 import vn.io.ajarline.media.contract.MediaFailureCode;
@@ -345,6 +346,21 @@ class MediaServiceTest {
                 throw new MediaOperationException(MediaFailureCode.STORAGE_FAILURE, "The disk is full.");
             }
             files.forEach(file -> paths.add(file.relativePath()));
+        }
+
+        @Override
+        public Optional<Resource> read(String relativePath) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<StoredFile> list() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void delete(String relativePath) {
+            throw new UnsupportedOperationException();
         }
     }
 

@@ -6,3 +6,6 @@ ajarline:
   # Tests do not load the real model. Only the model smoke test does.
   embedding:
     model-dir: target/no-model
+  media:
+    gc:
+      enabled: false

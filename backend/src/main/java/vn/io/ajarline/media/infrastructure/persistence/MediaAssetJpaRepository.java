@@ -15,6 +15,8 @@ public interface MediaAssetJpaRepository extends JpaRepository<MediaAssetEntity,
 
     Optional<MediaAssetEntity> findBySha256(String sha256);
 
+    boolean existsBySha256(String sha256);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select asset from MediaAssetEntity asset where asset.id = :id")
     Optional<MediaAssetEntity> findByIdForUpdate(@Param("id") UUID id);

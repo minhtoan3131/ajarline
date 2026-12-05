@@ -11,7 +11,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class MediaFileNamingTest {
 
-    private static final String SHA = "ab" + "c".repeat(62);
+    // A literal, not a concatenation: annotation values must be compile-time constants.
+    private static final String SHA = "abcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
 
     private final MediaFileNaming naming = new MediaFileNaming();
 
@@ -66,5 +67,44 @@ class MediaFileNamingTest {
     @Test
     void publicFilePath_ShouldReturnEmpty_WhenNameHasATrailingLineBreak() {
         assertThat(naming.publicFilePath("ab", SHA + ".svg\n")).isEmpty();
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} belongs to the image")
+    @ValueSource(strings = {
+            "originals/ab/" + SHA + ".jpg",
+            "originals/ab/" + SHA + ".png",
+            "public/ab/" + SHA + "-w480.webp",
+            "public/ab/" + SHA + ".svg"})
+    void sha256Of_ShouldReturnTheHash_WhenPathIsAFileOfTheStore(String path) {
+        assertThat(naming.sha256Of(path)).contains(SHA);
+    }
+
+    @ParameterizedTest(name = "[{index}] {0} is not a file of the store")
+    @ValueSource(strings = {
+            "notes.txt",
+            "public/ab/notes.txt",
+            "public/zz/" + SHA + "-w480.webp",
+            "public/cd/" + SHA + "-w480.webp",
+            "other/ab/" + SHA + ".svg",
+            "public/ab/" + SHA + "-w0.webp",
+            "public/ab/.tmp-0b9d3a1e-6f3a-4c8e-9a52-1f0f6c4d7e10"})
+    void sha256Of_ShouldReturnEmpty_WhenPathIsNotTheNameOfAStoredFile(String path) {
+        assertThat(naming.sha256Of(path)).isEmpty();
+    }
+
+    @Test
+    void isStoreTempFile_ShouldRecognizeOnlyTheHiddenNameOfTheStore() {
+        assertThat(naming.isStoreTempFile("public/ab/.tmp-0b9d3a1e-6f3a-4c8e-9a52-1f0f6c4d7e10")).isTrue();
+        assertThat(naming.isStoreTempFile("originals/ab/.tmp-0b9d3a1e-6f3a-4c8e-9a52-1f0f6c4d7e10")).isTrue();
+        assertThat(naming.isStoreTempFile("public/ab/.tmp-left-over")).isFalse();
+        assertThat(naming.isStoreTempFile("public/ab/" + SHA + ".svg")).isFalse();
+        assertThat(naming.isStoreTempFile("elsewhere/.tmp-0b9d3a1e-6f3a-4c8e-9a52-1f0f6c4d7e10")).isFalse();
+    }
+
+    @Test
+    void contentType_ShouldFollowTheExtension_WhenFileIsServable() {
+        assertThat(naming.contentType(SHA + "-w480.webp")).contains("image/webp");
+        assertThat(naming.contentType(SHA + ".svg")).contains("image/svg+xml");
+        assertThat(naming.contentType(SHA + ".jpg")).isEmpty();
     }
 }
