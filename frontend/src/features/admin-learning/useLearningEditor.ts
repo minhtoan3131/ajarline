@@ -5,6 +5,7 @@ import { useHttpClient } from '../../shared/api/HttpClientContext'
 import { useAdminSession } from '../admin-auth/AdminSessionContext'
 import { publishContent, unpublishContent } from '../admin-content/api/articleAdminApi'
 import type { Versioned } from '../admin-content/model/article'
+import type { MediaRef } from '../../shared/media/mediaRef'
 import type { LearningFields, LearningTextField, ParentFields } from './model/learning'
 import type { LearningDetail } from './model/learningDetail'
 import { toLearningEditorFailure } from './model/learningEditorFailure'
@@ -37,6 +38,7 @@ export interface LearningEditorController {
   changeField(field: LearningTextField, value: string): void
   changeTopics(topicIds: string[]): void
   changeParent(parent: ParentFields): void
+  changeCover(cover: MediaRef | null): void
   save(): Promise<void>
   reload(): Promise<void>
   publish(): Promise<void>
@@ -131,6 +133,7 @@ export function useLearningEditor(
     changeField: (field, value) => dispatch({ type: 'field-changed', field, value }),
     changeTopics: (topicIds) => dispatch({ type: 'topics-changed', topicIds }),
     changeParent: (parent) => dispatch({ type: 'parent-changed', parent }),
+    changeCover: (cover) => dispatch({ type: 'cover-changed', cover }),
     save,
     reload,
     publish: () => changePublication('publish'),

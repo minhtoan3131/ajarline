@@ -19,6 +19,8 @@ export function draftNews(changes: Partial<NewsAdminDetail> = {}): NewsAdminDeta
     bodyMarkdown: '## Điểm mới\n\nNội dung tin.',
     source: { name: 'Spring Blog', url: 'https://spring.io/blog/spring-boot-4-1', publishedAt: '2026-11-18T02:00:00Z' },
     topicIds: [],
+    coverMediaId: null,
+    cover: null,
     status: 'DRAFT',
     revision: 1,
     publishedAt: null,

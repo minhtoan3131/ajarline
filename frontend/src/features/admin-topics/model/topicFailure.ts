@@ -1,4 +1,5 @@
 import { ApiError } from '../../../shared/api/httpClient'
+import { isMediaMissing, MEDIA_MISSING_MESSAGE } from '../../admin-media/model/mediaFieldError'
 import type { TopicFields } from './topic'
 
 export type TopicFailure =
@@ -34,7 +35,9 @@ export function toTopicFailure(error: unknown): TopicFailure {
     case 409:
       return conflictFailure(error)
     case 422:
-      return general(LIMITS, error)
+      return isMediaMissing(error, 'pictureMediaId')
+        ? { kind: 'field', field: 'picture', message: MEDIA_MISSING_MESSAGE }
+        : general(LIMITS, error)
     default:
       return general(
         error.status === 0 || error.status >= 500

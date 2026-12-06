@@ -55,6 +55,7 @@ describe('NewsEditorPage', () => {
       bodyMarkdown: '## Điểm mới\n\nNội dung tin.',
       source: { name: 'Spring Blog', url: 'https://spring.io/blog/spring-boot-4-1', publishedAt: null },
       topicIds: [],
+      coverMediaId: null,
     })
     expect(create.headers.get('X-CSRF-TOKEN')).toBe(CSRF_TOKEN.token)
     expect(screen.getByText('Trạng thái: Bản nháp')).toBeInTheDocument()
@@ -136,6 +137,7 @@ describe('NewsEditorPage', () => {
       bodyMarkdown: news.bodyMarkdown,
       source: news.source,
       topicIds: news.topicIds,
+      coverMediaId: null,
     })
   })
 

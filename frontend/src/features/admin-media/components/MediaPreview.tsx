@@ -1,9 +1,10 @@
 import { useState } from 'react'
 
-import type { MediaAdmin } from '../types'
+import type { MediaRef } from '../../../shared/media/mediaRef'
 
 export interface MediaPreviewProps {
-  media: MediaAdmin
+  /** An image of the library, or a `MediaRef` that has no alt of its own. */
+  media: Pick<MediaRef, 'url' | 'srcset' | 'width' | 'height'> & { altDefault?: string | null }
   /** The `sizes` attribute: how wide the picture is drawn, so the browser picks a variant. */
   sizes: string
   /** An image above the fold should not wait until it scrolls into view. */

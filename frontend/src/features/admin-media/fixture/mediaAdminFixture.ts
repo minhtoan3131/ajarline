@@ -11,6 +11,9 @@ export function mediaPath(mediaId: string): string {
   return `${MEDIA_PATH}/${mediaId}`
 }
 
+/** First page of the library with no filter, as the app asks for it. */
+export const FIRST_MEDIA_PAGE_PATH = `${MEDIA_PATH}?page=0&pageSize=24`
+
 /** A JPEG photo from someone else: it has a credit and a srcset. */
 export function rasterMedia(changes: Partial<MediaAdmin> = {}): MediaAdmin {
   return {

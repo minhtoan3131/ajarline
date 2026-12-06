@@ -1,4 +1,5 @@
 import { sameIds, type PublicationStatus } from '../../admin-content/model/article'
+import { sameMedia, type MediaRef } from '../../../shared/media/mediaRef'
 
 /** The editable text and Topics that a Series and a Module share on the wire. */
 export interface LearningPayload {
@@ -36,10 +37,12 @@ export interface LearningFields {
   topicIds: string[]
   /** Only a Module has a parent. It is `null` for a Series. */
   parent: ParentFields | null
+  /** Only a Series has a cover. It is `null` for a Module, and a Module never sends it. */
+  cover: MediaRef | null
 }
 
-/** Fields that are edited as text. The Topic choice and the parent have their own controls. */
-export type LearningTextField = Exclude<keyof LearningFields, 'topicIds' | 'parent'>
+/** Fields that are edited as text. The Topic choice, the parent and the cover have their own controls. */
+export type LearningTextField = Exclude<keyof LearningFields, 'topicIds' | 'parent' | 'cover'>
 
 export const EMPTY_LEARNING_FIELDS: LearningFields = {
   title: '',
@@ -48,6 +51,7 @@ export const EMPTY_LEARNING_FIELDS: LearningFields = {
   overviewMarkdown: '',
   topicIds: [],
   parent: null,
+  cover: null,
 }
 
 /** Form values of a saved record that has no parent. A Module adds its parent in `moduleFieldsOf`. */
@@ -59,6 +63,7 @@ export function learningFieldsOf(record: LearningPayload): LearningFields {
     overviewMarkdown: record.overviewMarkdown ?? '',
     topicIds: [...record.topicIds],
     parent: null,
+    cover: null,
   }
 }
 
@@ -76,7 +81,8 @@ export function sameLearningFields(left: LearningFields, right: LearningFields):
     left.summary === right.summary &&
     left.overviewMarkdown === right.overviewMarkdown &&
     sameIds(left.topicIds, right.topicIds) &&
-    sameParent(left.parent, right.parent)
+    sameParent(left.parent, right.parent) &&
+    sameMedia(left.cover, right.cover)
   )
 }
 

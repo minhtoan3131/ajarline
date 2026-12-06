@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ApiError } from '../../../shared/api/httpClient'
+import { MEDIA_MISSING_MESSAGE } from '../../admin-media/model/mediaFieldError'
 import { toTopicFailure } from './topicFailure'
 
 function apiError(status: number, code: string | null = null): ApiError {
@@ -8,6 +9,20 @@ function apiError(status: number, code: string | null = null): ApiError {
 }
 
 describe('toTopicFailure', () => {
+  it('toTopicFailure_ShouldPointAtPicture_WhenThePictureImageIsNotInTheLibrary', () => {
+    const error = new ApiError(
+      422,
+      {
+        code: 'VALIDATION_FAILED',
+        requestId: 'r',
+        errors: [{ field: 'pictureMediaId', code: 'MEDIA_NOT_FOUND', message: 'Image not found.' }],
+      },
+      null,
+    )
+
+    expect(toTopicFailure(error)).toEqual({ kind: 'field', field: 'picture', message: MEDIA_MISSING_MESSAGE })
+  })
+
   it('toTopicFailure_ShouldPointAtSlug_WhenSlugConflicts', () => {
     expect(toTopicFailure(apiError(409, 'SLUG_CONFLICT'))).toEqual({
       kind: 'field',

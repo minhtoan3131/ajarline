@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ApiError } from '../../../shared/api/httpClient'
+import { MEDIA_MISSING_MESSAGE } from '../../admin-media/model/mediaFieldError'
 import { toLearningEditorFailure } from './learningEditorFailure'
 import { ParentNotReadyError } from './module'
 
@@ -9,6 +10,20 @@ function apiError(status: number, code: string): ApiError {
 }
 
 describe('toLearningEditorFailure', () => {
+  it('toLearningEditorFailure_ShouldPointAtCover_WhenTheCoverImageIsNotInTheLibrary', () => {
+    const error = new ApiError(
+      422,
+      {
+        code: 'VALIDATION_FAILED',
+        requestId: 'r',
+        errors: [{ field: 'coverMediaId', code: 'MEDIA_NOT_FOUND', message: 'Image not found.' }],
+      },
+      null,
+    )
+
+    expect(toLearningEditorFailure(error)).toEqual({ kind: 'field', field: 'cover', message: MEDIA_MISSING_MESSAGE })
+  })
+
   it('toLearningEditorFailure_ShouldPointAtOverview_WhenOverviewIsRequired', () => {
     expect(toLearningEditorFailure(apiError(422, 'SERIES_OVERVIEW_REQUIRED'))).toMatchObject({
       kind: 'field',

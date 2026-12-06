@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { svgRef } from '../../../shared/media/mediaRefFixture'
 import { activeTopic } from '../fixture/topicAdminFixture'
 import {
   INITIAL_TOPIC_MANAGER_STATE,
@@ -17,7 +18,7 @@ describe('topicManagerReducer', () => {
     const state = openedCreate()
 
     expect(state.panel).toEqual({ mode: 'create' })
-    expect(state.fields).toEqual({ slug: '', name: '', description: '', active: true })
+    expect(state.fields).toEqual({ slug: '', name: '', description: '', active: true, picture: null })
     expect(isDirty(state)).toBe(false)
   })
 
@@ -71,8 +72,29 @@ describe('topicManagerReducer', () => {
     const state = topicManagerReducer(INITIAL_TOPIC_MANAGER_STATE, { type: 'edit-opened', topic })
 
     expect(state.panel).toEqual({ mode: 'edit', topic })
-    expect(state.fields).toEqual({ slug: 'java', name: 'Java', description: 'Ngôn ngữ và nền tảng Java.', active: true })
+    expect(state.fields).toEqual({
+      slug: 'java',
+      name: 'Java',
+      description: 'Ngôn ngữ và nền tảng Java.',
+      active: true,
+      picture: null,
+    })
     expect(isDirty(state)).toBe(false)
+  })
+
+  it('reduce_ShouldDropThePictureAndKeepTheText_WhenTheServerSaysTheImageIsGone', () => {
+    let state = topicManagerReducer(INITIAL_TOPIC_MANAGER_STATE, { type: 'edit-opened', topic: activeTopic() })
+    state = topicManagerReducer(state, { type: 'fields-changed', changes: { name: 'Java Core' } })
+    state = topicManagerReducer(state, { type: 'fields-changed', changes: { picture: svgRef() } })
+    expect(isDirty(state)).toBe(true)
+
+    state = topicManagerReducer(state, {
+      type: 'mutation-failed',
+      failure: { kind: 'field', field: 'picture', message: 'x' },
+    })
+
+    expect(state.fields.picture).toBeNull()
+    expect(state.fields.name).toBe('Java Core')
   })
 
   it('reduce_ShouldCloseFormAndKeepFailure_WhenTopicIsNotFound', () => {

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { draftNews } from '../fixture/newsAdminFixture'
+import { rasterRef } from '../../../shared/media/mediaRefFixture'
 import { EMPTY_NEWS_FIELDS, fieldsOf, isoToLocalInput, localInputToIso, sameFields, toEditable } from './news'
 
 describe('news model', () => {
   it('toEditable_ShouldEqualSavedValues_WhenFormIsUnchanged', () => {
-    const news = draftNews({ topicIds: ['topic-a'] })
+    const news = draftNews({ topicIds: ['topic-a'], coverMediaId: null })
 
     expect(toEditable(fieldsOf(news))).toEqual({
       title: news.title,
@@ -14,6 +15,7 @@ describe('news model', () => {
       bodyMarkdown: news.bodyMarkdown,
       source: news.source,
       topicIds: news.topicIds,
+      coverMediaId: null,
     })
   })
 
@@ -25,7 +27,27 @@ describe('news model', () => {
       bodyMarkdown: null,
       source: { name: null, url: null, publishedAt: null },
       topicIds: [],
+      coverMediaId: null,
     })
+  })
+
+  it('toEditable_ShouldSendTheIdOfTheCover_WhenACoverIsChosen', () => {
+    const cover = rasterRef()
+
+    expect(toEditable({ ...EMPTY_NEWS_FIELDS, cover }).coverMediaId).toBe(cover.id)
+  })
+
+  it('fieldsOf_ShouldKeepTheCoverForThePreview_WhenNewsHasACover', () => {
+    const cover = rasterRef()
+
+    expect(fieldsOf(draftNews({ coverMediaId: cover.id, cover })).cover).toEqual(cover)
+  })
+
+  it('sameFields_ShouldSeeAChangedCover_WhenAnotherImageIsChosen', () => {
+    const fields = fieldsOf(draftNews())
+
+    expect(sameFields(fields, { ...fields, cover: rasterRef() })).toBe(false)
+    expect(sameFields({ ...fields, cover: rasterRef() }, { ...fields, cover: rasterRef() })).toBe(true)
   })
 
   it('toEditable_ShouldSendUrlAsTyped_WhenUrlIsNotValid', () => {

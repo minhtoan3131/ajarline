@@ -1,4 +1,5 @@
 import { sameIds, type PublicationStatus } from '../../admin-content/model/article'
+import { sameMedia, type MediaRef } from '../../../shared/media/mediaRef'
 
 /** The source of a News item on the wire. All three keys are always present. */
 export interface NewsSourceEditable {
@@ -16,6 +17,8 @@ export interface NewsEditable {
   bodyMarkdown: string | null
   source: NewsSourceEditable
   topicIds: string[]
+  /** The chosen cover, or `null` for none. The key is always present. */
+  coverMediaId: string | null
 }
 
 export interface NewsAdminDetail extends NewsEditable {
@@ -27,6 +30,8 @@ export interface NewsAdminDetail extends NewsEditable {
   unpublishedAt: string | null
   createdAt: string
   updatedAt: string
+  /** The cover to show in the form. Read-only: a PUT body has no such key. */
+  cover: MediaRef | null
 }
 
 /** Values the editor lets the Admin change. Optional text is an empty string here. */
@@ -41,10 +46,12 @@ export interface NewsFields {
   sourceUrl: string
   /** `datetime-local` text: `YYYY-MM-DDTHH:mm` in the browser time zone, or empty. */
   sourcePublishedAt: string
+  /** The chosen cover. Its id goes in the body; the rest draws the preview. */
+  cover: MediaRef | null
 }
 
-/** Fields that are edited as text. The Topic choice has its own control. */
-export type NewsTextField = Exclude<keyof NewsFields, 'topicIds'>
+/** Fields that are edited as text. The Topic choice and the cover have their own controls. */
+export type NewsTextField = Exclude<keyof NewsFields, 'topicIds' | 'cover'>
 
 /** The fields that make up the source block. */
 export type SourceField = 'sourceName' | 'sourceUrl' | 'sourcePublishedAt'
@@ -58,6 +65,7 @@ export const EMPTY_NEWS_FIELDS: NewsFields = {
   sourceName: '',
   sourceUrl: '',
   sourcePublishedAt: '',
+  cover: null,
 }
 
 export function fieldsOf(news: NewsAdminDetail): NewsFields {
@@ -70,6 +78,7 @@ export function fieldsOf(news: NewsAdminDetail): NewsFields {
     sourceName: news.source.name ?? '',
     sourceUrl: news.source.url ?? '',
     sourcePublishedAt: isoToLocalInput(news.source.publishedAt),
+    cover: news.cover,
   }
 }
 
@@ -90,6 +99,7 @@ export function toEditable(fields: NewsFields): NewsEditable {
       publishedAt: localInputToIso(fields.sourcePublishedAt),
     },
     topicIds: [...fields.topicIds],
+    coverMediaId: fields.cover?.id ?? null,
   }
 }
 
@@ -137,6 +147,7 @@ export function sameFields(left: NewsFields, right: NewsFields): boolean {
     sameIds(left.topicIds, right.topicIds) &&
     left.sourceName === right.sourceName &&
     left.sourceUrl === right.sourceUrl &&
-    left.sourcePublishedAt === right.sourcePublishedAt
+    left.sourcePublishedAt === right.sourcePublishedAt &&
+    sameMedia(left.cover, right.cover)
   )
 }

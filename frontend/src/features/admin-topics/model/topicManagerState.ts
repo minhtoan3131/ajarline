@@ -75,6 +75,10 @@ export function topicManagerReducer(state: TopicManagerState, action: TopicManag
       if (action.failure.kind === 'not-found') {
         return { ...INITIAL_TOPIC_MANAGER_STATE, failure: action.failure }
       }
+      // The image is gone from the library. The form drops it and keeps every other value.
+      if (action.failure.kind === 'field' && action.failure.field === 'picture') {
+        return { ...state, pending: null, failure: action.failure, fields: { ...state.fields, picture: null } }
+      }
       return { ...state, pending: null, failure: action.failure }
   }
 }

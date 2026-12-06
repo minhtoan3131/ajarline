@@ -1,4 +1,5 @@
 import type { PublicationState, Versioned } from '../../admin-content/model/article'
+import type { MediaRef } from '../../../shared/media/mediaRef'
 import type { EditorNotice, PendingMutation } from '../../admin-content/model/articleEditorState'
 import {
   EMPTY_NEWS_FIELDS,
@@ -28,6 +29,7 @@ export interface NewsEditorState {
 export type NewsEditorAction =
   | { type: 'field-changed'; field: NewsTextField; value: string }
   | { type: 'topics-changed'; topicIds: string[] }
+  | { type: 'cover-changed'; cover: MediaRef | null }
   | { type: 'mutation-started'; pending: PendingMutation; submitted: NewsFields | null }
   | { type: 'news-saved'; news: Versioned<NewsAdminDetail>; notice: EditorNotice }
   | { type: 'news-reloaded'; news: Versioned<NewsAdminDetail> }
@@ -83,6 +85,13 @@ export function newsEditorReducer(state: NewsEditorState, action: NewsEditorActi
         failure: answersFailure(state.failure, 'topicIds') ? null : state.failure,
         notice: null,
       }
+    case 'cover-changed':
+      return {
+        ...state,
+        fields: { ...state.fields, cover: action.cover },
+        failure: answersFailure(state.failure, 'cover') ? null : state.failure,
+        notice: null,
+      }
     case 'mutation-started':
       return { ...state, pending: action.pending, submitted: action.submitted, failure: null, notice: null }
     case 'news-saved': {
@@ -135,7 +144,16 @@ export function newsEditorReducer(state: NewsEditorState, action: NewsEditorActi
         notice: action.notice,
       }
     }
-    case 'mutation-failed':
-      return { ...state, pending: null, submitted: null, failure: action.failure }
+    case 'mutation-failed': {
+      // The image is gone from the library. The form drops it and keeps every other value.
+      const imageGone = action.failure.kind === 'field' && action.failure.field === 'cover'
+      return {
+        ...state,
+        pending: null,
+        submitted: null,
+        failure: action.failure,
+        fields: imageGone ? { ...state.fields, cover: null } : state.fields,
+      }
+    }
   }
 }

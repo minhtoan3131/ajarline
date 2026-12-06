@@ -12,6 +12,7 @@ import { SaveStatus } from '../../admin-content/components/SaveStatus'
 import { TopicPicker } from '../../admin-content/components/TopicPicker'
 import type { Versioned } from '../../admin-content/model/article'
 import type { CarriedNotice } from '../../admin-content/model/indexNotice'
+import { MediaPickerField } from '../../admin-media/components/MediaPickerField'
 import { useTopicList } from '../../admin-topics/useTopicList'
 import { moduleEditorPath, newModulePath } from '../learningRoutes'
 import type { LearningTextField } from '../model/learning'
@@ -47,6 +48,7 @@ export function SeriesEditor({ initial, initialNotice, onCreated, onRemoved }: S
   const slugLocked = series !== null && series.publishedAt !== null
   const failure = state.failure
   const topicError = failure?.kind === 'field' && failure.field === 'topicIds' ? failure.message : null
+  const coverError = failure?.kind === 'field' && failure.field === 'cover' ? failure.message : null
   const publishHintId = `${idPrefix}-publish-hint`
 
   function fieldProps(field: LearningTextField) {
@@ -117,6 +119,14 @@ export function SeriesEditor({ initial, initialNotice, onCreated, onRemoved }: S
             }
           />
           <EditorField label="Tóm tắt" {...fieldProps('summary')} rows={3} />
+          <MediaPickerField
+            label="Ảnh bìa"
+            value={state.fields.cover}
+            error={coverError}
+            disabled={state.pending !== null}
+            hint="Ảnh trang trí của Series. Để trống thì Reader dùng hình của Chủ đề đầu tiên."
+            onChange={editor.changeCover}
+          />
           <TopicPicker
             load={topicList.load}
             selectedIds={state.fields.topicIds}

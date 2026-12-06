@@ -21,6 +21,8 @@ export function draftSeries(changes: Partial<SeriesAdminDetail> = {}): SeriesAdm
     summary: 'Lộ trình học Spring Boot từ đầu.',
     overviewMarkdown: '## Giới thiệu\n\nBắt đầu từ đâu.',
     topicIds: [],
+    coverMediaId: null,
+    cover: null,
     status: 'DRAFT',
     revision: 1,
     publishedAt: null,

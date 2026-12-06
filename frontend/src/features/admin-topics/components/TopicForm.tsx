@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent, type RefObject } from 'react'
 
+import { MediaPickerField } from '../../admin-media/components/MediaPickerField'
 import type { TopicAdminItem, TopicFields } from '../model/topic'
 import type { TopicFailure } from '../model/topicFailure'
 import type { PendingTopicAction } from '../model/topicManagerState'
@@ -37,6 +38,7 @@ export function TopicForm({
   const saving = pending === 'saving'
   const busy = pending !== null
   const slugError = failure?.kind === 'field' && failure.field === 'slug' ? failure.message : null
+  const pictureError = failure?.kind === 'field' && failure.field === 'picture' ? failure.message : null
 
   return (
     <form
@@ -76,6 +78,14 @@ export function TopicForm({
         error={null}
         rows={4}
         onChange={(description) => onChange({ description })}
+      />
+      <MediaPickerField
+        label="Hình Chủ đề"
+        value={fields.picture}
+        error={pictureError}
+        disabled={busy}
+        hint="Để trống thì Chủ đề dùng hình khuôn chung."
+        onChange={(picture) => onChange({ picture })}
       />
       <div className="admin-checkbox-field">
         <input

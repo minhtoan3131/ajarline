@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { rasterRef } from '../../../shared/media/mediaRefFixture'
 import { draftModule } from '../fixture/learningAdminFixture'
 import { EMPTY_LEARNING_FIELDS } from './learning'
 import { blankModuleFields, moduleFieldsOf, ParentNotReadyError, toModuleEditable } from './module'
@@ -37,6 +38,12 @@ describe('module model', () => {
     ['fraction position', { seriesId: 's-1', position: '1.5' }],
   ])('toModuleEditable_ShouldThrow_When%s', (_name, parent) => {
     expect(() => toModuleEditable({ ...EMPTY_LEARNING_FIELDS, parent })).toThrow(ParentNotReadyError)
+  })
+
+  it('toModuleEditable_ShouldNeverSendACoverKey_WhenTheFormHasOne', () => {
+    const fields = { ...blankModuleFields({ seriesId: 'series-1', position: '1' }), cover: rasterRef() }
+
+    expect(Object.keys(toModuleEditable(fields))).not.toContain('coverMediaId')
   })
 
   it('toModuleEditable_ShouldThrow_WhenFormHasNoParent', () => {

@@ -1724,3 +1724,57 @@ body.scroll-locked {
 @media (max-width: 820px) {
   .media-detail-layout { grid-template-columns: 1fr; }
 }
+
+/* ---------- Media picker (features/admin-media) ---------- */
+button.media-card-link {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.media-picker-field {
+  display: grid;
+  gap: 8px;
+}
+
+.media-picker-field-label {
+  font-weight: 600;
+}
+
+.media-picker-field-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.media-picker-field-thumb {
+  flex: none;
+  width: 160px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.media-picker-field-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.media-picker-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.media-picker-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}

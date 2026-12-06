@@ -1,8 +1,12 @@
 import type { PublicationStatus } from '../../admin-content/model/article'
-import type { LearningChild, LearningFields, LearningPayload } from './learning'
+import type { MediaRef } from '../../../shared/media/mediaRef'
+import { learningFieldsOf, type LearningChild, type LearningFields, type LearningPayload } from './learning'
 
 /** Full request body of create and update. Update replaces every field. */
-export type SeriesEditable = LearningPayload
+export interface SeriesEditable extends LearningPayload {
+  /** The chosen cover, or `null` for none. The key is always present. */
+  coverMediaId: string | null
+}
 
 export interface SeriesAdminDetail extends SeriesEditable {
   id: string
@@ -13,8 +17,15 @@ export interface SeriesAdminDetail extends SeriesEditable {
   unpublishedAt: string | null
   createdAt: string
   updatedAt: string
+  /** The cover to show in the form. Read-only: a PUT body has no such key. */
+  cover: MediaRef | null
   /** Modules in order, every status. Read-only: a PUT body has no such key. */
   modules: LearningChild[]
+}
+
+/** Form values of a saved Series. The cover keeps its picture for the preview. */
+export function seriesFieldsOf(detail: SeriesAdminDetail): LearningFields {
+  return { ...learningFieldsOf(detail), cover: detail.cover }
 }
 
 /**
@@ -28,5 +39,6 @@ export function toSeriesEditable(fields: LearningFields): SeriesEditable {
     summary: fields.summary === '' ? null : fields.summary,
     overviewMarkdown: fields.overviewMarkdown === '' ? null : fields.overviewMarkdown,
     topicIds: [...fields.topicIds],
+    coverMediaId: fields.cover?.id ?? null,
   }
 }

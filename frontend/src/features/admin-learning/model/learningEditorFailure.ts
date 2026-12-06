@@ -4,6 +4,7 @@ import {
   toCommonEditorFailure,
   type CommonEditorFailure,
 } from '../../admin-content/model/editorFailure'
+import { isMediaMissing, MEDIA_MISSING_MESSAGE } from '../../admin-media/model/mediaFieldError'
 import type { LearningFields } from './learning'
 import { ParentNotReadyError } from './module'
 
@@ -59,6 +60,9 @@ function conflictFailure(error: ApiError): LearningEditorFailure {
 }
 
 function validationFailure(error: ApiError): LearningEditorFailure {
+  if (isMediaMissing(error, 'coverMediaId')) {
+    return { kind: 'field', field: 'cover', message: MEDIA_MISSING_MESSAGE }
+  }
   switch (error.code) {
     case 'CONTENT_SUMMARY_REQUIRED':
       return { kind: 'field', field: 'summary', message: 'Cần có tóm tắt cho nội dung đang hoặc sắp xuất bản.' }

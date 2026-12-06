@@ -1,3 +1,5 @@
+import { sameMedia, type MediaRef } from '../../../shared/media/mediaRef'
+
 /** One Topic as the Admin API returns it, active or not. */
 export interface TopicAdminItem {
   id: string
@@ -5,27 +7,34 @@ export interface TopicAdminItem {
   name: string
   description: string | null
   active: boolean
+  /** The chosen picture, or `null` when the Topic uses the shared template. */
+  pictureMediaId: string | null
+  /** The picture to show in the form. Read-only: a request body has no such key. */
+  picture: MediaRef | null
   createdAt: string
   updatedAt: string
 }
 
-/** Text and switch values of the Topic form. */
+/** Text, switch and picture values of the Topic form. */
 export interface TopicFields {
   slug: string
   name: string
   description: string
   active: boolean
+  /** The chosen picture. Its id goes in the body; the rest draws the preview. */
+  picture: MediaRef | null
 }
 
 /** A new Topic starts active, so it can be assigned right away. */
-export const EMPTY_TOPIC_FIELDS: TopicFields = { slug: '', name: '', description: '', active: true }
+export const EMPTY_TOPIC_FIELDS: TopicFields = { slug: '', name: '', description: '', active: true, picture: null }
 
-/** Full request body of create. Every field is required; description may be null. */
+/** Full request body of create. Every field is required; description and picture may be null. */
 export interface TopicCreatable {
   slug: string
   name: string
   description: string | null
   active: boolean
+  pictureMediaId: string | null
 }
 
 /**
@@ -38,6 +47,7 @@ export function toCreatable(fields: TopicFields): TopicCreatable {
     name: fields.name,
     description: fields.description === '' ? null : fields.description,
     active: fields.active,
+    pictureMediaId: fields.picture?.id ?? null,
   }
 }
 
@@ -46,7 +56,8 @@ export function sameTopicFields(left: TopicFields, right: TopicFields): boolean 
     left.slug === right.slug &&
     left.name === right.name &&
     left.description === right.description &&
-    left.active === right.active
+    left.active === right.active &&
+    sameMedia(left.picture, right.picture)
   )
 }
 
@@ -57,6 +68,7 @@ export function fieldsOf(topic: TopicAdminItem): TopicFields {
     name: topic.name,
     description: topic.description ?? '',
     active: topic.active,
+    picture: topic.picture,
   }
 }
 
@@ -65,6 +77,7 @@ export interface TopicEditable {
   name: string
   description: string | null
   active: boolean
+  pictureMediaId: string | null
 }
 
 export function toEditable(fields: TopicFields): TopicEditable {
@@ -72,5 +85,6 @@ export function toEditable(fields: TopicFields): TopicEditable {
     name: fields.name,
     description: fields.description === '' ? null : fields.description,
     active: fields.active,
+    pictureMediaId: fields.picture?.id ?? null,
   }
 }

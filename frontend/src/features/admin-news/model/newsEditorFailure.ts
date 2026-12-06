@@ -1,5 +1,6 @@
 import { ApiError } from '../../../shared/api/httpClient'
 import { generalFailure, toCommonEditorFailure, type CommonEditorFailure } from '../../admin-content/model/editorFailure'
+import { isMediaMissing, MEDIA_MISSING_MESSAGE } from '../../admin-media/model/mediaFieldError'
 import type { NewsFields } from './news'
 
 /** `'source'` is the whole source block. The server code does not say which part is missing. */
@@ -36,6 +37,9 @@ function conflictFailure(error: ApiError): NewsEditorFailure {
 }
 
 function validationFailure(error: ApiError): NewsEditorFailure {
+  if (isMediaMissing(error, 'coverMediaId')) {
+    return { kind: 'field', field: 'cover', message: MEDIA_MISSING_MESSAGE }
+  }
   switch (error.code) {
     case 'CONTENT_SUMMARY_REQUIRED':
       return { kind: 'field', field: 'summary', message: 'Cần có tóm tắt trước khi xuất bản.' }

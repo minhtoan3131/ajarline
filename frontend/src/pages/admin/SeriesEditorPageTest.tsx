@@ -76,6 +76,7 @@ describe('SeriesEditorPage', () => {
       summary: null,
       overviewMarkdown: null,
       topicIds: [],
+      coverMediaId: null,
     })
     expect(create.headers.get('X-CSRF-TOKEN')).toBe(CSRF_TOKEN.token)
     await user.click(screen.getByRole('button', { name: 'Back (test)' }))

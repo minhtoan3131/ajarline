@@ -6,6 +6,7 @@ import type { Versioned } from '../admin-content/model/article'
 import type { EditorNotice } from '../admin-content/model/articleEditorState'
 import { publishContent, unpublishContent } from '../admin-content/api/articleAdminApi'
 import { createNews, getNews, updateNews } from './api/newsAdminApi'
+import type { MediaRef } from '../../shared/media/mediaRef'
 import { toEditable, type NewsAdminDetail, type NewsTextField } from './model/news'
 import { toNewsEditorFailure } from './model/newsEditorFailure'
 import { createNewsEditorState, isDirty, newsEditorReducer, type NewsEditorState } from './model/newsEditorState'
@@ -15,6 +16,7 @@ export interface NewsEditorController {
   readonly dirty: boolean
   changeField(field: NewsTextField, value: string): void
   changeTopics(topicIds: string[]): void
+  changeCover(cover: MediaRef | null): void
   save(): Promise<void>
   reload(): Promise<void>
   publish(): Promise<void>
@@ -100,6 +102,7 @@ export function useNewsEditor(
     dirty: isDirty(state),
     changeField: (field, value) => dispatch({ type: 'field-changed', field, value }),
     changeTopics: (topicIds) => dispatch({ type: 'topics-changed', topicIds }),
+    changeCover: (cover) => dispatch({ type: 'cover-changed', cover }),
     save,
     reload,
     publish: () => changePublication('publish'),

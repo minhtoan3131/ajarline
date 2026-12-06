@@ -9,6 +9,7 @@ import { TopicPicker } from '../../admin-content/components/TopicPicker'
 import type { Versioned } from '../../admin-content/model/article'
 import type { EditorNotice } from '../../admin-content/model/articleEditorState'
 import type { CarriedNotice } from '../../admin-content/model/indexNotice'
+import { MediaPickerField } from '../../admin-media/components/MediaPickerField'
 import { useTopicList } from '../../admin-topics/useTopicList'
 import type { NewsAdminDetail, NewsTextField } from '../model/news'
 import type { NewsEditorFailure } from '../model/newsEditorFailure'
@@ -40,6 +41,7 @@ export function NewsEditor({ initial, initialNotice, onCreated, onRemoved }: New
   const failure = state.failure
   const topicError = failure?.kind === 'field' && failure.field === 'topicIds' ? failure.message : null
   const sourceError = failure?.kind === 'field' && failure.field === 'source' ? failure.message : null
+  const coverError = failure?.kind === 'field' && failure.field === 'cover' ? failure.message : null
   const news = state.current?.value ?? null
   // The public URL must stay stable once readers may have seen it.
   const slugLocked = news !== null && news.publishedAt !== null
@@ -139,6 +141,14 @@ export function NewsEditor({ initial, initialNotice, onCreated, onRemoved }: New
               }
             />
             <EditorField label="Tóm tắt" {...fieldProps('summary')} rows={3} />
+            <MediaPickerField
+              label="Ảnh bìa"
+              value={state.fields.cover}
+              error={coverError}
+              disabled={state.pending !== null}
+              hint="Ảnh trang trí của tin. Để trống thì Reader dùng ảnh tự sinh."
+              onChange={editor.changeCover}
+            />
             <SourceFields
               idPrefix={idPrefix}
               name={state.fields.sourceName}

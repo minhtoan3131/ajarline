@@ -16,3 +16,20 @@ export interface MediaRef {
   /** `null` when the image has no credit text. */
   credit: MediaCredit | null
 }
+
+/** The part of an image that a screen needs to show it. Anything extra the Admin API sent is dropped. */
+export function toMediaRef(media: MediaRef): MediaRef {
+  return {
+    id: media.id,
+    url: media.url,
+    srcset: media.srcset,
+    width: media.width,
+    height: media.height,
+    credit: media.credit,
+  }
+}
+
+/** Two choices are the same when they point at the same image, or both at none. */
+export function sameMedia(left: MediaRef | null, right: MediaRef | null): boolean {
+  return (left?.id ?? null) === (right?.id ?? null)
+}

@@ -16,6 +16,8 @@ export function activeTopic(changes: Partial<TopicAdminItem> = {}): TopicAdminIt
     name: 'Java',
     description: 'Ngôn ngữ và nền tảng Java.',
     active: true,
+    pictureMediaId: null,
+    picture: null,
     createdAt: '2026-11-10T02:00:00Z',
     updatedAt: '2026-11-10T02:00:00Z',
     ...changes,

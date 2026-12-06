@@ -1,13 +1,13 @@
-import { learningFieldsOf, type LearningChild, type LearningFields } from './learning'
+import type { LearningChild, LearningFields } from './learning'
 import { moduleFieldsOf, type ModuleAdminDetail } from './module'
-import type { SeriesAdminDetail } from './series'
+import { seriesFieldsOf, type SeriesAdminDetail } from './series'
 
 /** A Series or a Module as the Admin API returns it. `type` tells which. */
 export type LearningDetail = SeriesAdminDetail | ModuleAdminDetail
 
-/** Form values of a saved record. Only a Module has a parent. */
+/** Form values of a saved record. Only a Module has a parent, and only a Series has a cover. */
 export function fieldsOfDetail(detail: LearningDetail): LearningFields {
-  return detail.type === 'series' ? learningFieldsOf(detail) : moduleFieldsOf(detail)
+  return detail.type === 'series' ? seriesFieldsOf(detail) : moduleFieldsOf(detail)
 }
 
 /** The ordered children: Modules of a Series, Articles of a Module. */

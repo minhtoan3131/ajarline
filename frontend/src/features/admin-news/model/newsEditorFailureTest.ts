@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ApiError } from '../../../shared/api/httpClient'
+import { MEDIA_MISSING_MESSAGE } from '../../admin-media/model/mediaFieldError'
 import { toNewsEditorFailure } from './newsEditorFailure'
 
 function apiError(status: number, code: string): ApiError {
@@ -44,6 +45,34 @@ describe('toNewsEditorFailure', () => {
       kind: 'general',
       message: expect.stringContaining('source.url is not valid.'),
     })
+  })
+
+  it('toNewsEditorFailure_ShouldPointAtCover_WhenTheCoverImageIsNotInTheLibrary', () => {
+    const error = new ApiError(
+      422,
+      {
+        code: 'VALIDATION_FAILED',
+        requestId: 'r',
+        errors: [{ field: 'coverMediaId', code: 'MEDIA_NOT_FOUND', message: 'Image not found.' }],
+      },
+      null,
+    )
+
+    expect(toNewsEditorFailure(error)).toEqual({ kind: 'field', field: 'cover', message: MEDIA_MISSING_MESSAGE })
+  })
+
+  it('toNewsEditorFailure_ShouldStayGeneral_WhenValidationNamesAnotherField', () => {
+    const error = new ApiError(
+      422,
+      {
+        code: 'VALIDATION_FAILED',
+        requestId: 'r',
+        errors: [{ field: 'title', code: 'REQUIRED', message: 'Title is required.' }],
+      },
+      null,
+    )
+
+    expect(toNewsEditorFailure(error)).toMatchObject({ kind: 'general' })
   })
 
   it('toNewsEditorFailure_ShouldReturnGeneral_WhenCodeIsUnknown', () => {

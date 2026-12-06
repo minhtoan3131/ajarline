@@ -114,7 +114,13 @@ describe('TopicManagementPage create form', () => {
 
     expect(await screen.findByText('Đã tạo Topic.')).toBeInTheDocument()
     const [create] = api.requestsTo('POST', TOPICS_PATH)
-    expect(create.body).toEqual({ slug: 'java', name: 'Java', description: 'Ngôn ngữ và nền tảng Java.', active: true })
+    expect(create.body).toEqual({
+      slug: 'java',
+      name: 'Java',
+      description: 'Ngôn ngữ và nền tảng Java.',
+      active: true,
+      pictureMediaId: null,
+    })
     expect(create.headers.get('X-CSRF-TOKEN')).toBe(CSRF_TOKEN.token)
     expect(await screen.findByRole('table', { name: 'Danh sách Topic' })).toHaveTextContent('Java')
     expect(screen.queryByLabelText('Slug')).toBeNull()
@@ -139,6 +145,7 @@ describe('TopicManagementPage create form', () => {
       name: 'Java',
       description: null,
       active: true,
+      pictureMediaId: null,
     })
   })
 
@@ -289,7 +296,12 @@ describe('TopicManagementPage edit form', () => {
 
     expect(await screen.findByText('Đã lưu Topic.')).toBeInTheDocument()
     const [update] = api.requestsTo('PUT', topicPath(TOPIC_ID))
-    expect(update.body).toEqual({ name: 'Java Core', description: 'Ngôn ngữ và nền tảng Java.', active: false })
+    expect(update.body).toEqual({
+      name: 'Java Core',
+      description: 'Ngôn ngữ và nền tảng Java.',
+      active: false,
+      pictureMediaId: null,
+    })
     expect(update.headers.get('X-CSRF-TOKEN')).toBe(CSRF_TOKEN.token)
     expect(await screen.findByRole('button', { name: 'Sửa Topic Java Core' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Slug')).toBeNull()

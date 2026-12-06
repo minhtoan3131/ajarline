@@ -1,11 +1,37 @@
 import { describe, expect, it } from 'vitest'
 
+import { rasterRef } from '../../../shared/media/mediaRefFixture'
 import { articleChild, draftModule, draftSeries, moduleChild, OTHER_MODULE_ID, publicationOfSeries } from '../fixture/learningAdminFixture'
 import { childrenOf } from './learningDetail'
 import { blankModuleFields, moduleFieldsOf } from './module'
 import { createLearningEditorState, isDirty, learningEditorReducer } from './learningEditorState'
 
 const LOADED = { value: draftSeries({ modules: [moduleChild()] }), etag: '"1"' }
+
+describe('learningEditorReducer cover', () => {
+  it('reduce_ShouldMakeTheFormDirtyAndClearTheCoverError_WhenACoverIsChosen', () => {
+    let state = createLearningEditorState({ initial: LOADED, initialNotice: null })
+    state = learningEditorReducer(state, { type: 'mutation-failed', failure: { kind: 'field', field: 'cover', message: 'x' } })
+
+    state = learningEditorReducer(state, { type: 'cover-changed', cover: rasterRef() })
+
+    expect(state.fields.cover).toEqual(rasterRef())
+    expect(isDirty(state)).toBe(true)
+    expect(state.failure).toBeNull()
+  })
+
+  it('reduce_ShouldDropTheCoverAndKeepTheText_WhenTheServerSaysTheImageIsGone', () => {
+    let state = createLearningEditorState({ initial: LOADED, initialNotice: null })
+    state = learningEditorReducer(state, { type: 'field-changed', field: 'title', value: 'Tiêu đề mới' })
+    state = learningEditorReducer(state, { type: 'cover-changed', cover: rasterRef() })
+    expect(isDirty(state)).toBe(true)
+
+    state = learningEditorReducer(state, { type: 'mutation-failed', failure: { kind: 'field', field: 'cover', message: 'x' } })
+
+    expect(state.fields.cover).toBeNull()
+    expect(state.fields.title).toBe('Tiêu đề mới')
+  })
+})
 
 describe('learningEditorReducer', () => {
   it('reduce_ShouldReplaceEtag_WhenSeriesIsSaved', () => {

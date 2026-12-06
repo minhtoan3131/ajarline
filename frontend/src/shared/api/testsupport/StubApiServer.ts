@@ -22,11 +22,23 @@ export function jsonResponse(status: number, body: unknown, headers: Record<stri
 export function problemResponse(
   status: number,
   code: string,
-  options: { detail?: string; headers?: Record<string, string> } = {},
+  options: {
+    detail?: string
+    errors?: { field: string; code: string; message: string }[]
+    headers?: Record<string, string>
+  } = {},
 ): StubResponse {
   return {
     status,
-    body: { type: 'about:blank', title: code, status, detail: options.detail ?? code, code, requestId: 'test-request' },
+    body: {
+      type: 'about:blank',
+      title: code,
+      status,
+      detail: options.detail ?? code,
+      code,
+      requestId: 'test-request',
+      ...(options.errors === undefined ? {} : { errors: options.errors }),
+    },
     headers: { 'Content-Type': 'application/problem+json', ...options.headers },
   }
 }

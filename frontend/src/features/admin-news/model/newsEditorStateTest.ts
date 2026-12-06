@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { draftNews, publicationOfNews } from '../fixture/newsAdminFixture'
+import { rasterRef } from '../../../shared/media/mediaRefFixture'
 import { createNewsEditorState, isDirty, newsEditorReducer } from './newsEditorState'
 
 const LOADED = { value: draftNews(), etag: '"1"' }
@@ -137,5 +138,47 @@ describe('newsEditorReducer', () => {
     expect(state.fields.title).toBe('Bản từ nơi khác')
     expect(state.current?.etag).toBe('"2"')
     expect(isDirty(state)).toBe(false)
+  })
+})
+
+describe('newsEditorReducer cover', () => {
+  it('reduce_ShouldMakeTheFormDirtyAndClearTheCoverError_WhenACoverIsChosen', () => {
+    let state = createNewsEditorState({ initial: LOADED, initialNotice: null })
+    state = newsEditorReducer(state, {
+      type: 'mutation-failed',
+      failure: { kind: 'field', field: 'cover', message: 'x' },
+    })
+
+    state = newsEditorReducer(state, { type: 'cover-changed', cover: rasterRef() })
+
+    expect(state.fields.cover).toEqual(rasterRef())
+    expect(isDirty(state)).toBe(true)
+    expect(state.failure).toBeNull()
+  })
+
+  it('reduce_ShouldDropTheCoverAndKeepTheText_WhenTheServerSaysTheImageIsGone', () => {
+    let state = createNewsEditorState({ initial: LOADED, initialNotice: null })
+    state = newsEditorReducer(state, { type: 'field-changed', field: 'title', value: 'Tiêu đề mới' })
+    state = newsEditorReducer(state, { type: 'cover-changed', cover: rasterRef() })
+
+    state = newsEditorReducer(state, {
+      type: 'mutation-failed',
+      failure: { kind: 'field', field: 'cover', message: 'x' },
+    })
+
+    expect(state.fields.cover).toBeNull()
+    expect(state.fields.title).toBe('Tiêu đề mới')
+  })
+
+  it('reduce_ShouldKeepTheCover_WhenAnotherFailureHappens', () => {
+    let state = createNewsEditorState({ initial: LOADED, initialNotice: null })
+    state = newsEditorReducer(state, { type: 'cover-changed', cover: rasterRef() })
+
+    state = newsEditorReducer(state, {
+      type: 'mutation-failed',
+      failure: { kind: 'field', field: 'slug', message: 'x' },
+    })
+
+    expect(state.fields.cover).toEqual(rasterRef())
   })
 })

@@ -1,4 +1,5 @@
 import type { PublicationState, Versioned } from '../../admin-content/model/article'
+import type { MediaRef } from '../../../shared/media/mediaRef'
 import {
   EMPTY_LEARNING_FIELDS,
   sameLearningFields,
@@ -38,6 +39,7 @@ export type LearningEditorAction =
   | { type: 'field-changed'; field: LearningTextField; value: string }
   | { type: 'topics-changed'; topicIds: string[] }
   | { type: 'parent-changed'; parent: ParentFields }
+  | { type: 'cover-changed'; cover: MediaRef | null }
   | { type: 'order-changed'; order: LearningChild[] }
   | { type: 'mutation-started'; pending: LearningPending; submitted: LearningFields | null }
   | { type: 'saved'; detail: Versioned<LearningDetail>; notice: LearningNotice }
@@ -106,6 +108,17 @@ export function learningEditorReducer(state: LearningEditorState, action: Learni
       return {
         ...state,
         fields: { ...state.fields, parent: action.parent },
+        failure: keepFailure ? failure : null,
+        notice: null,
+      }
+    }
+    case 'cover-changed': {
+      const failure = state.failure
+      // Choosing another image clears the cover error only.
+      const keepFailure = !(failure?.kind === 'field' && failure.field === 'cover')
+      return {
+        ...state,
+        fields: { ...state.fields, cover: action.cover },
         failure: keepFailure ? failure : null,
         notice: null,
       }
@@ -190,7 +203,16 @@ export function learningEditorReducer(state: LearningEditorState, action: Learni
         notice: action.notice,
       }
     }
-    case 'mutation-failed':
-      return { ...state, pending: null, submitted: null, failure: action.failure }
+    case 'mutation-failed': {
+      // The image is gone from the library. The form drops it and keeps every other value.
+      const imageGone = action.failure.kind === 'field' && action.failure.field === 'cover'
+      return {
+        ...state,
+        pending: null,
+        submitted: null,
+        failure: action.failure,
+        fields: imageGone ? { ...state.fields, cover: null } : state.fields,
+      }
+    }
   }
 }
