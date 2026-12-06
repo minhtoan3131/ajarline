@@ -89,7 +89,7 @@ describe('toLearningEditorFailure', () => {
       {
         code: 'VALIDATION_FAILED',
         requestId: 'r',
-        errors: [{ field: 'overviewMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: '/images/a.png' }],
+        errors: [{ field: 'overviewMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'This image source is not allowed: /images/a.png' }],
       },
       null,
     )

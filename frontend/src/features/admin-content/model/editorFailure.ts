@@ -94,7 +94,7 @@ function validationFailure(error: ApiError): EditorFailure {
     case 'INACTIVE_TOPIC_ASSIGNMENT':
       return { kind: 'field', field: 'topicIds', message: 'Topic đã tắt không gắn thêm được. Hãy bỏ chọn Topic đó rồi lưu lại.' }
     case 'CONTENT_IMAGE_ALT_REQUIRED':
-      return generalFailure(imageAltMessage(error), error)
+      return generalFailure(imageAltMessage(), error)
     default:
       return generalFailure(`Dữ liệu chưa hợp lệ: ${error.detail ?? 'hãy kiểm tra lại các trường.'}`, error)
   }

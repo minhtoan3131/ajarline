@@ -34,7 +34,7 @@ describe('toEditorFailure', () => {
       {
         code: 'VALIDATION_FAILED',
         requestId: 'r',
-        errors: [{ field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'https://a.example/x.png' }],
+        errors: [{ field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'This image source is not allowed: https://a.example/x.png' }],
       },
       null,
     )

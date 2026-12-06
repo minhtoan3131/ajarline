@@ -57,17 +57,28 @@ export function MarkdownField({
       return
     }
     picked.current = null
-    const result = insertImage(
-      area.value,
-      area.selectionStart,
-      area.selectionEnd,
-      imageMarkdown(media.altDefault, media.id),
-    )
-    caret.current = result.cursor
-    if (!typeIntoFocusedField(result.inserted)) {
-      onChange(result.text)
-    }
-    onImageInserted?.(toMediaRef(media))
+    // The text is typed after this effect ends. Typed inside an effect, the input events are
+    // nested in React's own work, and React puts the old value back between them: the
+    // undo history of the browser is lost.
+    const timer = window.setTimeout(() => {
+      if (!area.isConnected) {
+        return
+      }
+      const result = insertImage(
+        area.value,
+        area.selectionStart,
+        area.selectionEnd,
+        imageMarkdown(media.altDefault, media.id),
+      )
+      if (typeIntoFocusedField(result.inserted)) {
+        area.setSelectionRange(result.cursor, result.cursor)
+      } else {
+        caret.current = result.cursor
+        onChange(result.text)
+      }
+      onImageInserted?.(toMediaRef(media))
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [choosing])
 
   // React writes the new value back into the text area, which moves the caret to the end.

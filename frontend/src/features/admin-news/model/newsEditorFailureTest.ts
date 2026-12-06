@@ -97,7 +97,7 @@ describe('toNewsEditorFailure', () => {
       {
         code: 'VALIDATION_FAILED',
         requestId: 'r',
-        errors: [{ field: 'bodyMarkdown', code: 'MEDIA_NOT_FOUND', message: 'media:abc' }],
+        errors: [{ field: 'bodyMarkdown', code: 'MEDIA_NOT_FOUND', message: 'The image is not in the library: media:abc' }],
       },
       null,
     )
@@ -105,7 +105,7 @@ describe('toNewsEditorFailure', () => {
     expect(toNewsEditorFailure(error)).toEqual({
       kind: 'field',
       field: 'bodyMarkdown',
-      message: 'Ảnh không còn trong thư viện: media:abc.',
+      message: 'Ảnh không còn trong thư viện. Ảnh bị thiếu: media:abc.',
     })
   })
 

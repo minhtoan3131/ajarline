@@ -14,19 +14,31 @@ export function markdownImageMessage(error: ApiError, field: MarkdownFieldName):
     return null
   }
   const entries = error.errors.filter((entry) => entry.field === field)
-  const notAllowed = entries.filter((entry) => entry.code === 'IMAGE_SOURCE_NOT_ALLOWED').map((entry) => entry.message)
-  const missing = entries.filter((entry) => entry.code === 'MEDIA_NOT_FOUND').map((entry) => entry.message)
+  const notAllowed = entries.filter((entry) => entry.code === 'IMAGE_SOURCE_NOT_ALLOWED')
+  const missing = entries.filter((entry) => entry.code === 'MEDIA_NOT_FOUND')
   const parts: string[] = []
   if (notAllowed.length > 0) {
-    parts.push(`Chỉ dùng ảnh của thư viện. Ảnh không hợp lệ: ${notAllowed.join(', ')}.`)
+    parts.push(`Chỉ dùng ảnh của thư viện.${listOf(' Ảnh không hợp lệ', notAllowed)}`)
   }
   if (missing.length > 0) {
-    parts.push(`Ảnh không còn trong thư viện: ${missing.join(', ')}.`)
+    parts.push(`Ảnh không còn trong thư viện.${listOf(' Ảnh bị thiếu', missing)}`)
   }
   return parts.length === 0 ? null : parts.join(' ')
 }
 
-/** The text for the whole editor when an image has no alt. The server names the first image in `detail`. */
-export function imageAltMessage(error: ApiError): string {
-  return error.detail === null ? IMAGE_ALT_REQUIRED : `${IMAGE_ALT_REQUIRED} ${error.detail}`
+/** The text for the whole editor when an image has no alt. The server does not say which image. */
+export function imageAltMessage(): string {
+  return `${IMAGE_ALT_REQUIRED} Tìm đoạn có dạng ![](media:…) trong ô Markdown và điền mô tả vào giữa dấu ngoặc vuông.`
+}
+
+/** The label and the images of the entries, or nothing when the server gave no image. */
+function listOf(label: string, entries: { message: string }[]): string {
+  const sources = entries.map((entry) => sourceOf(entry.message)).filter((source) => source !== null)
+  return sources.length === 0 ? '' : `${label}: ${sources.join(', ')}.`
+}
+
+/** The image in a server message such as "This image source is not allowed: <image>". */
+function sourceOf(message: string): string | null {
+  const separator = message.indexOf(': ')
+  return separator === -1 ? null : message.slice(separator + 2).replace(/\.$/, '')
 }

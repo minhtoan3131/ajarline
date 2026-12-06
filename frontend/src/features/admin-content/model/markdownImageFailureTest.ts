@@ -10,8 +10,8 @@ function validationError(errors: { field: string; code: string; message: string 
 describe('markdownImageMessage', () => {
   it('markdownImageMessage_ShouldListTheRejectedSources_WhenSourcesAreNotAllowed', () => {
     const error = validationError([
-      { field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'https://a.example/x.png' },
-      { field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: '/images/y.png' },
+      { field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'This image source is not allowed: https://a.example/x.png' },
+      { field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'This image source is not allowed: /images/y.png' },
     ])
 
     expect(markdownImageMessage(error, 'bodyMarkdown')).toBe(
@@ -20,19 +20,19 @@ describe('markdownImageMessage', () => {
   })
 
   it('markdownImageMessage_ShouldListTheMissingImages_WhenImagesAreNotInTheLibrary', () => {
-    const error = validationError([{ field: 'overviewMarkdown', code: 'MEDIA_NOT_FOUND', message: 'media:abc' }])
+    const error = validationError([{ field: 'overviewMarkdown', code: 'MEDIA_NOT_FOUND', message: 'The image is not in the library: media:abc' }])
 
-    expect(markdownImageMessage(error, 'overviewMarkdown')).toBe('Ảnh không còn trong thư viện: media:abc.')
+    expect(markdownImageMessage(error, 'overviewMarkdown')).toBe('Ảnh không còn trong thư viện. Ảnh bị thiếu: media:abc.')
   })
 
   it('markdownImageMessage_ShouldJoinBothParts_WhenBothKindsOfErrorExist', () => {
     const error = validationError([
-      { field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'https://a.example/x.png' },
-      { field: 'bodyMarkdown', code: 'MEDIA_NOT_FOUND', message: 'media:abc' },
+      { field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'This image source is not allowed: https://a.example/x.png' },
+      { field: 'bodyMarkdown', code: 'MEDIA_NOT_FOUND', message: 'The image is not in the library: media:abc' },
     ])
 
     expect(markdownImageMessage(error, 'bodyMarkdown')).toBe(
-      'Chỉ dùng ảnh của thư viện. Ảnh không hợp lệ: https://a.example/x.png. Ảnh không còn trong thư viện: media:abc.',
+      'Chỉ dùng ảnh của thư viện. Ảnh không hợp lệ: https://a.example/x.png. Ảnh không còn trong thư viện. Ảnh bị thiếu: media:abc.',
     )
   })
 
@@ -49,16 +49,18 @@ describe('markdownImageMessage', () => {
   })
 })
 
-describe('imageAltMessage', () => {
-  it('imageAltMessage_ShouldAddTheDetail_WhenServerNamesTheImage', () => {
-    const error = new ApiError(422, { code: 'CONTENT_IMAGE_ALT_REQUIRED', detail: 'media:abc', requestId: 'r' }, null)
+describe('markdownImageMessage without an image', () => {
+  it('markdownImageMessage_ShouldGiveTheRuleOnly_WhenServerNamesNoImage', () => {
+    const error = validationError([{ field: 'bodyMarkdown', code: 'MEDIA_NOT_FOUND', message: 'The image is not in the library.' }])
 
-    expect(imageAltMessage(error)).toBe('Mọi ảnh trong bài phải có mô tả (alt) trước khi xuất bản. media:abc')
+    expect(markdownImageMessage(error, 'bodyMarkdown')).toBe('Ảnh không còn trong thư viện.')
   })
+})
 
-  it('imageAltMessage_ShouldGiveTheRuleOnly_WhenServerSendsNoDetail', () => {
-    const error = new ApiError(422, { code: 'CONTENT_IMAGE_ALT_REQUIRED', requestId: 'r' }, null)
-
-    expect(imageAltMessage(error)).toBe('Mọi ảnh trong bài phải có mô tả (alt) trước khi xuất bản.')
+describe('imageAltMessage', () => {
+  it('imageAltMessage_ShouldTellTheAdminHowToFindTheImage_WhenAnImageHasNoAlt', () => {
+    expect(imageAltMessage()).toBe(
+      'Mọi ảnh trong bài phải có mô tả (alt) trước khi xuất bản. Tìm đoạn có dạng ![](media:…) trong ô Markdown và điền mô tả vào giữa dấu ngoặc vuông.',
+    )
   })
 })
