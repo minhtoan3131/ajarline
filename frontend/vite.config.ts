@@ -11,6 +11,11 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: false,
       },
+      // Development-only proxy: media files are served by the backend.
+      '/media': {
+        target: 'http://localhost:8080',
+        changeOrigin: false,
+      },
     },
   },
   test: {
