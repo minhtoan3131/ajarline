@@ -31,13 +31,14 @@ public class ArticleService
     private final ContentRevisionCommands revisions;
     private final ContentRecordWriter recordWriter;
     private final ProjectionRequestPort projections;
+    private final ContentImages contentImages;
 
     public ArticleService(ContentItemJpaRepository contentRepository,
                           ArticleJpaRepository articleRepository, ArticlePolicy policy, Clock clock,
                           TopicAssignmentPort topicAssignment, ArticlePlacementPort placementPort,
                           LearningContextPort learningContext, PublicLearningContextPort publicLearning,
                           ContentRevisionCommands revisions, ContentRecordWriter recordWriter,
-                          ProjectionRequestPort projections) {
+                          ProjectionRequestPort projections, ContentImages contentImages) {
         this.contentRepository = contentRepository;
         this.articleRepository = articleRepository;
         this.policy = policy;
@@ -49,12 +50,15 @@ public class ArticleService
         this.revisions = revisions;
         this.recordWriter = recordWriter;
         this.projections = projections;
+        this.contentImages = contentImages;
     }
 
     @Override
     @Transactional
     public ArticleView create(ArticleContentInput input) {
         ArticleContentInput normalizedInput = policy.normalizeAndValidate(input);
+        // The images are checked before the first write, so a bad image leaves nothing behind.
+        BodyImages images = contentImages.requireUsable(normalizedInput.bodyMarkdown());
         UUID id = UUID.randomUUID();
         Instant now = clock.instant();
         ArticlePlacement placement = normalizedInput.placement();
@@ -69,6 +73,8 @@ public class ArticleService
         contentRepository.save(contentItemEntity);
         articleRepository.save(articleEntity);
         flushCanonicalWrite();
+        // The common row and the Article row are written. The places of use point at them.
+        contentImages.replaceUsages(id, images);
         // The Article row must exist before a membership or an assignment can point at it.
         // A new Article is in no Module yet, so a standalone one has nothing to place.
         PlacementChange change = placement == null
@@ -215,6 +221,12 @@ public class ArticleService
             policy.requirePublishable(normalizedInput.summary(), normalizedInput.bodyMarkdown());
         }
 
+        // The images are checked before the first write. A text that did not change keeps its images.
+        boolean hasBodyChanged = !articleEntity.hasSameBody(normalizedInput.bodyMarkdown());
+        BodyImages images = hasBodyChanged
+                ? contentImages.requireUsable(normalizedInput.bodyMarkdown())
+                : null;
+
         // The place and the Topics are written here, before any decision to return early, so
         // that one failure rolls back the whole save.
         PlacementChange change = placementPort.place(id, placement);
@@ -224,7 +236,6 @@ public class ArticleService
                 normalizedInput.summary(),
                 contentItemEntity.getCoverMediaId()
         );
-        boolean hasBodyChanged = !articleEntity.hasSameBody(normalizedInput.bodyMarkdown());
         boolean hasTopicsChanged = topicAssignment.replaceAssignments(id, normalizedInput.topicIds());
         if (!hasCommonChanged && !hasBodyChanged && !hasTopicsChanged && !change.changed()) {
             return toView(contentItemEntity, articleEntity);
@@ -242,6 +253,9 @@ public class ArticleService
 
         articleEntity.replaceBody(normalizedInput.bodyMarkdown());
         flushCanonicalWrite();
+        if (hasBodyChanged) {
+            contentImages.replaceUsages(id, images);
+        }
         requestProjection(contentItemEntity);
         // Last, because this statement clears the persistence context. The Article is not in
         // the set: it rose above.

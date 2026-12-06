@@ -45,7 +45,8 @@ public class DatabaseSchemaIT {
                 "retrieval_projection_job",
                 "retrieval_passage",
                 "media_asset",
-                "media_deletion"
+                "media_deletion",
+                "media_usage"
         );
     }
 

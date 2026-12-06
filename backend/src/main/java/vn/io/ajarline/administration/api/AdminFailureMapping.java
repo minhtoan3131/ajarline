@@ -1,5 +1,7 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.content.contract.ContentFailureCode;
+import vn.io.ajarline.content.contract.ContentImageException;
 import vn.io.ajarline.platform.web.ApiFieldError;
 import java.util.List;
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,5 +62,28 @@ final class AdminFailureMapping {
                 request, 422, "VALIDATION_FAILED", "Request validation failed",
                 "One or more fields are invalid.",
                 List.of(new ApiFieldError(field, "MEDIA_NOT_FOUND", "The image is not in the library.")));
+    }
+
+    /**
+     * Builds the failure for images that a Markdown text cannot use. Each rejected image is one
+     * entry. An empty list means an image was deleted during the save, so the entry has a fixed
+     * message. The field name belongs to HTTP, so the caller gives it.
+     */
+    static ResponseEntity<ApiProblem> imageRejected(
+            ApiProblemWriter problems, HttpServletRequest request,
+            ContentImageException failure, String field) {
+        boolean missing = failure.code() == ContentFailureCode.BODY_MEDIA_NOT_FOUND;
+        String code = missing ? "MEDIA_NOT_FOUND" : "IMAGE_SOURCE_NOT_ALLOWED";
+        String prefix = missing
+                ? "The image is not in the library: "
+                : "This image source is not allowed: ";
+        List<ApiFieldError> errors = failure.rejected().isEmpty()
+                ? List.of(new ApiFieldError(field, code, "The image is not in the library."))
+                : failure.rejected().stream()
+                        .map(rejected -> new ApiFieldError(field, code, prefix + rejected))
+                        .toList();
+        return problems.response(
+                request, 422, "VALIDATION_FAILED", "Request validation failed",
+                "One or more fields are invalid.", errors);
     }
 }

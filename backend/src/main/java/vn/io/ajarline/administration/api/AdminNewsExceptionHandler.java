@@ -10,6 +10,7 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import vn.io.ajarline.content.contract.ContentImageException;
 import vn.io.ajarline.content.contract.ContentOperationException;
 import vn.io.ajarline.platform.web.ApiProblem;
 import vn.io.ajarline.platform.web.ApiProblemWriter;
@@ -41,6 +42,11 @@ public class AdminNewsExceptionHandler {
             return AdminFailureMapping.mediaNotFound(problems, request, "coverMediaId");
         }
         return AdminFailureMapping.response(problems, request, exception.code().name());
+    }
+
+    @ExceptionHandler(ContentImageException.class)
+    ResponseEntity<ApiProblem> image(ContentImageException exception, HttpServletRequest request) {
+        return AdminFailureMapping.imageRejected(problems, request, exception, "bodyMarkdown");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -2,6 +2,8 @@ package vn.io.ajarline.content.application;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.io.ajarline.content.contract.BodyImages;
+import vn.io.ajarline.content.contract.ContentImages;
 import vn.io.ajarline.content.contract.ContentRecordInput;
 import vn.io.ajarline.content.contract.ContentRecordReader;
 import vn.io.ajarline.content.contract.ContentRecordView;
@@ -40,19 +42,22 @@ public class NewsService implements NewsCreator, NewsReader, NewsEditor, NewsRem
     private final NewsJpaRepository newsRepository;
     private final ContentItemJpaRepository contentRepository;
     private final TopicAssignmentPort topicAssignment;
+    private final ContentImages contentImages;
 
     public NewsService(ContentRecordReader recordReader,
                        ContentRecordWriter recordWriter,
                        NewsPolicy policy,
                        NewsJpaRepository newsRepository,
                        ContentItemJpaRepository contentRepository,
-                       TopicAssignmentPort topicAssignment) {
+                       TopicAssignmentPort topicAssignment,
+                       ContentImages contentImages) {
         this.recordReader = recordReader;
         this.recordWriter = recordWriter;
         this.policy = policy;
         this.newsRepository = newsRepository;
         this.contentRepository = contentRepository;
         this.topicAssignment = topicAssignment;
+        this.contentImages = contentImages;
     }
 
     @Override
@@ -60,12 +65,16 @@ public class NewsService implements NewsCreator, NewsReader, NewsEditor, NewsRem
     public NewsView create(NewsContentInput input) {
         ContentRecordInput record = recordWriter.normalize(input.record());
         NewsSource source = policy.normalizeSource(input.source());
+        // The images are checked before the first write, so a bad image leaves nothing behind.
+        BodyImages images = contentImages.requireUsable(input.bodyMarkdown());
         // The common row must exist first, because the news row points at it.
         ContentRecordView created = recordWriter.create(ContentType.NEWS, record);
         NewsEntity news = new NewsEntity(
                 created.id(), input.bodyMarkdown(), source.name(), source.url(), source.publishedAt());
 
         newsRepository.save(news);
+        // The common row is already written. The places of use point at it.
+        contentImages.replaceUsages(created.id(), images);
         return toView(created, news);
     }
 
@@ -122,12 +131,19 @@ public class NewsService implements NewsCreator, NewsReader, NewsEditor, NewsRem
                     record.summary(), input.bodyMarkdown(), source.name(), source.url());
         }
 
-        boolean hasOwnPartChanged = !news.hasSameBody(input.bodyMarkdown())
+        // The images are checked before the first write. A text that did not change keeps its images.
+        boolean hasBodyChanged = !news.hasSameBody(input.bodyMarkdown());
+        BodyImages images = hasBodyChanged ? contentImages.requireUsable(input.bodyMarkdown()) : null;
+
+        boolean hasOwnPartChanged = hasBodyChanged
                 || !news.hasSameSource(source.name(), source.url(), source.publishedAt());
         ContentRecordView saved = recordWriter.replace(editable, record, hasOwnPartChanged);
         if (hasOwnPartChanged) {
             news.replaceBody(input.bodyMarkdown());
             news.replaceSource(source.name(), source.url(), source.publishedAt());
+        }
+        if (hasBodyChanged) {
+            contentImages.replaceUsages(id, images);
         }
         return toView(saved, news);
     }

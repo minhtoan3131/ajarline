@@ -3,7 +3,9 @@ package vn.io.ajarline.learning.application;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.io.ajarline.content.contract.BodyImages;
 import vn.io.ajarline.content.contract.ContentFailureCode;
+import vn.io.ajarline.content.contract.ContentImages;
 import vn.io.ajarline.content.contract.ContentOperationException;
 import vn.io.ajarline.content.contract.ContentRecordInput;
 import vn.io.ajarline.content.contract.ContentRecordReader;
@@ -53,6 +55,7 @@ public class ModuleService implements ModuleCreator, ModuleReader, ModuleEditor,
     private final ModuleJpaRepository moduleRepository;
     private final ModuleArticleJpaRepository moduleArticleRepository;
     private final Clock clock;
+    private final ContentImages contentImages;
 
     public ModuleService(ContentRecordReader recordReader,
                          ContentRecordWriter recordWriter,
@@ -61,7 +64,8 @@ public class ModuleService implements ModuleCreator, ModuleReader, ModuleEditor,
                          HierarchyPlacement placement,
                          ModuleJpaRepository moduleRepository,
                          ModuleArticleJpaRepository moduleArticleRepository,
-                         Clock clock) {
+                         Clock clock,
+                         ContentImages contentImages) {
         this.recordReader = recordReader;
         this.recordWriter = recordWriter;
         this.revisions = revisions;
@@ -70,18 +74,23 @@ public class ModuleService implements ModuleCreator, ModuleReader, ModuleEditor,
         this.moduleRepository = moduleRepository;
         this.moduleArticleRepository = moduleArticleRepository;
         this.clock = clock;
+        this.contentImages = contentImages;
     }
 
     @Override
     @Transactional
     public ModuleView create(ModuleContentInput input) {
         ContentRecordInput record = recordWriter.normalize(input.record());
+        // The images are checked before the first write, so a bad image leaves nothing behind.
+        BodyImages images = contentImages.requireUsable(input.overviewMarkdown());
         placement.lockStructure(null, input.seriesId());
         ContentRecordView created = recordWriter.create(ContentType.MODULE, record);
         ModuleEntity module = new ModuleEntity(
                 created.id(), input.seriesId(), input.position(), input.overviewMarkdown());
 
         PlacementChange change = placement.placeNew(module);
+        // The common row is already written. The places of use point at it.
+        contentImages.replaceUsages(created.id(), images);
         // Last, because this statement clears the persistence context.
         revisions.advanceRevisions(change.revisionTargets(), clock.instant());
         return toView(created, module);
@@ -112,14 +121,20 @@ public class ModuleService implements ModuleCreator, ModuleReader, ModuleEditor,
             policy.requirePublishableModuleOverview(input.overviewMarkdown());
         }
 
+        // The images are checked before the first write. A text that did not change keeps its images.
+        boolean hasOverviewChanged = !module.hasSameOverview(input.overviewMarkdown());
+        BodyImages images = hasOverviewChanged
+                ? contentImages.requireUsable(input.overviewMarkdown())
+                : null;
+
         // Write the placement before the "nothing changed" decision. A later failure
         // then rolls back the move with the rest of the save.
         PlacementChange change = placement.place(module, input.seriesId(), input.position());
-        boolean hasOverviewChanged = !module.hasSameOverview(input.overviewMarkdown());
         ContentRecordView saved = recordWriter.replace(
                 editable, record, hasOverviewChanged || change.changed());
         if (hasOverviewChanged) {
             module.replaceOverview(input.overviewMarkdown());
+            contentImages.replaceUsages(id, images);
         }
 
         // Last, because this statement clears the persistence context. The Module

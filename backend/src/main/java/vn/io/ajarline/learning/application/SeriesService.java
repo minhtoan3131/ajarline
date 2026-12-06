@@ -3,6 +3,8 @@ package vn.io.ajarline.learning.application;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.io.ajarline.content.contract.BodyImages;
+import vn.io.ajarline.content.contract.ContentImages;
 import vn.io.ajarline.content.contract.ContentRecordInput;
 import vn.io.ajarline.content.contract.ContentRecordReader;
 import vn.io.ajarline.content.contract.ContentRecordSummary;
@@ -45,27 +47,34 @@ public class SeriesService implements SeriesCreator, SeriesReader, SeriesEditor,
     private final LearningContentPolicy policy;
     private final SeriesJpaRepository seriesRepository;
     private final ModuleJpaRepository moduleRepository;
+    private final ContentImages contentImages;
 
     public SeriesService(ContentRecordReader recordReader,
                          ContentRecordWriter recordWriter,
                          LearningContentPolicy policy,
                          SeriesJpaRepository seriesRepository,
-                         ModuleJpaRepository moduleRepository) {
+                         ModuleJpaRepository moduleRepository,
+                         ContentImages contentImages) {
         this.recordReader = recordReader;
         this.recordWriter = recordWriter;
         this.policy = policy;
         this.seriesRepository = seriesRepository;
         this.moduleRepository = moduleRepository;
+        this.contentImages = contentImages;
     }
 
     @Override
     @Transactional
     public SeriesView create(SeriesContentInput input) {
         ContentRecordInput record = recordWriter.normalize(input.record());
+        // The images are checked before the first write, so a bad image leaves nothing behind.
+        BodyImages images = contentImages.requireUsable(input.overviewMarkdown());
         ContentRecordView created = recordWriter.create(ContentType.SERIES, record);
         SeriesEntity series = new SeriesEntity(created.id(), input.overviewMarkdown());
 
         seriesRepository.save(series);
+        // The common row is already written. The places of use point at it.
+        contentImages.replaceUsages(created.id(), images);
         return toView(created, series);
     }
 
@@ -92,10 +101,16 @@ public class SeriesService implements SeriesCreator, SeriesReader, SeriesEditor,
             policy.requirePublishableSeriesOverview(input.overviewMarkdown());
         }
 
+        // The images are checked before the first write. A text that did not change keeps its images.
         boolean hasOverviewChanged = !series.hasSameOverview(input.overviewMarkdown());
+        BodyImages images = hasOverviewChanged
+                ? contentImages.requireUsable(input.overviewMarkdown())
+                : null;
+
         ContentRecordView saved = recordWriter.replace(editable, record, hasOverviewChanged);
         if (hasOverviewChanged) {
             series.replaceOverview(input.overviewMarkdown());
+            contentImages.replaceUsages(id, images);
         }
         return toView(saved, series);
     }
