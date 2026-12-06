@@ -9,8 +9,8 @@ import {
   seriesSummary,
 } from '../features/learning-navigation/fixture/publicLearningFixture'
 import { JAVA_TOPIC_REF, SPRING_TOPIC_REF } from '../features/topic-browsing/fixture/publicTopicFixture'
-import { topicPicture } from '../shared/assets/illustrations'
-import { rasterRef } from '../shared/media/mediaRefFixture'
+import { TOPIC_TEMPLATE_PICTURE } from '../shared/assets/illustrations'
+import { rasterRef, svgRef } from '../shared/media/mediaRefFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
 
 const SECOND_SERIES = seriesSummary({
@@ -249,7 +249,23 @@ describe('SeriesIndexPage', () => {
     ])
   })
 
-  it('render_ShouldCoverEachSeriesWithThePictureOfItsFirstTopic_WhenApiHasNoCover', async () => {
+  it('render_ShouldCoverTheSeriesWithThePictureOfItsFirstTopic_WhenApiHasNoCover', async () => {
+    const picture = svgRef()
+    new StubApiServer()
+      .on(
+        'GET',
+        seriesCollectionApiPath(0),
+        jsonResponse(200, seriesCollectionResponse([seriesSummary({ topics: [{ ...JAVA_TOPIC_REF, picture }] })])),
+      )
+      .install()
+
+    renderAppRoute('/series')
+
+    const list = await screen.findByRole('list', { name: 'Các Series' })
+    expect(list.querySelector('.cover img')).toHaveAttribute('src', picture.url)
+  })
+
+  it('render_ShouldCoverTheSeriesWithTheTemplate_WhenApiHasNoCoverAndTheTopicHasNoPicture', async () => {
     new StubApiServer()
       .on('GET', seriesCollectionApiPath(0), jsonResponse(200, seriesCollectionResponse([seriesSummary({ topics: [JAVA_TOPIC_REF] })])))
       .install()
@@ -257,7 +273,7 @@ describe('SeriesIndexPage', () => {
     renderAppRoute('/series')
 
     const list = await screen.findByRole('list', { name: 'Các Series' })
-    expect(list.querySelector('.cover img')).toHaveAttribute('src', topicPicture('java'))
+    expect(list.querySelector('.cover img')).toHaveAttribute('src', TOPIC_TEMPLATE_PICTURE)
   })
 
   it('render_ShouldShowTheRealCoverWithItsCredit_WhenSeriesHasACover', async () => {

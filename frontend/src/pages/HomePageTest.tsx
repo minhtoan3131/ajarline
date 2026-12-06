@@ -28,7 +28,7 @@ import {
   TOPICS_PATH,
 } from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer, type StubResponse } from '../shared/api/testsupport/StubApiServer'
-import { topicPicture } from '../shared/assets/illustrations'
+import { TOPIC_TEMPLATE_PICTURE } from '../shared/assets/illustrations'
 
 type ShelfKey = 'topics' | 'series' | 'standalone' | 'news'
 
@@ -188,7 +188,7 @@ describe('HomePage', () => {
     expect(within(rows).getByRole('link', { name: 'Spring Data' })).toHaveAttribute('href', '/series/spring-data')
   })
 
-  it('render_ShouldCoverASeriesWithThePictureOfItsFirstTopic_WhenSeriesHasNoCover', async () => {
+  it('render_ShouldCoverASeriesWithTheTemplate_WhenSeriesHasNoCoverAndTopicHasNoPicture', async () => {
     stubHome({
       series: jsonResponse(
         200,
@@ -200,7 +200,7 @@ describe('HomePage', () => {
 
     const way = await screen.findByRole('region', SERIES)
     const card = (await within(way).findByRole('link', { name: 'Java Concurrency' })).closest('li')
-    expect(card?.querySelector('img')).toHaveAttribute('src', topicPicture(SPRING_TOPIC_REF.slug))
+    expect(card?.querySelector('img')).toHaveAttribute('src', TOPIC_TEMPLATE_PICTURE)
   })
 
   it('render_ShouldKeepTheSeriesWithoutPathAndWithoutError_WhenSeriesDetailsFail', async () => {

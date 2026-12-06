@@ -22,10 +22,6 @@ import state404 from './state-404.svg'
 import stateEmpty from './state-empty.svg'
 import stateError from './state-error.svg'
 import stateNoResult from './state-no-result.svg'
-import topicAi from './topic-ai.svg'
-import topicJava from './topic-java.svg'
-import topicPostgresql from './topic-postgresql.svg'
-import topicSpringBoot from './topic-spring-boot.svg'
 import topicTemplate from './topic-template.svg'
 import windowDawn from './window-dawn.svg'
 
@@ -52,16 +48,5 @@ export const illustrations = {
   windowDawn,
 } as const
 
-/** Topics with a drawn picture of their own. Any other Topic uses the template. */
-const TOPIC_PICTURES: Record<string, string> = {
-  ai: topicAi,
-  'tri-tue-nhan-tao': topicAi,
-  java: topicJava,
-  postgresql: topicPostgresql,
-  'spring-boot': topicSpringBoot,
-}
-
-/** The picture of a Topic, by slug. A Topic with no picture of its own gets the shared template. */
-export function topicPicture(slug: string): string {
-  return TOPIC_PICTURES[slug] ?? topicTemplate
-}
+/** The picture of a Topic that has none of its own. It is part of the interface, not of the library. */
+export const TOPIC_TEMPLATE_PICTURE = topicTemplate

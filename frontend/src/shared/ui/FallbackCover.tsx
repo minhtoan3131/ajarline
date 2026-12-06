@@ -12,7 +12,7 @@ interface FallbackCoverProps {
   /** The cover of the content, or `null` when it has none. */
   cover: MediaRef | null
   /** The first Topic of the content. Content with no Topic gets the shared template. */
-  topic: { slug: string; picture: MediaRef | null } | undefined
+  topic: { picture: MediaRef | null } | undefined
   /** Labels laid over the cover. */
   children?: ReactNode
 }

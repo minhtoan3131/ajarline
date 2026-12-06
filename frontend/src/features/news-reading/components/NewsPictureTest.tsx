@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { topicPicture } from '../../../shared/assets/illustrations'
+import { TOPIC_TEMPLATE_PICTURE } from '../../../shared/assets/illustrations'
 import { rasterRef } from '../../../shared/media/mediaRefFixture'
 import { JAVA_TOPIC_REF } from '../../topic-browsing/fixture/publicTopicFixture'
 import { NewsPicture } from './NewsPicture'
@@ -22,14 +22,14 @@ describe('NewsPicture', () => {
     const { container } = render(<NewsPicture cover={null} topics={[JAVA_TOPIC_REF]} />)
 
     expect(container.querySelector('figure')).toHaveAttribute('aria-hidden', 'true')
-    expect(container.querySelector('img')).toHaveAttribute('src', topicPicture('java'))
+    expect(container.querySelector('img')).toHaveAttribute('src', TOPIC_TEMPLATE_PICTURE)
     expect(container.querySelector('.news-picture-label')).toHaveTextContent('Java')
   })
 
   it('render_ShouldUseTheGenericLabelAndTemplate_WhenNewsHasNoCoverAndNoTopic', () => {
     const { container } = render(<NewsPicture cover={null} topics={[]} />)
 
-    expect(container.querySelector('img')).toHaveAttribute('src', topicPicture(''))
+    expect(container.querySelector('img')).toHaveAttribute('src', TOPIC_TEMPLATE_PICTURE)
     expect(container.querySelector('.news-picture-label')).toHaveTextContent('Tin công nghệ')
   })
 })
