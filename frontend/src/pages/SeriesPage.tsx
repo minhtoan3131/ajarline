@@ -126,7 +126,7 @@ function SeriesHome({ series }: { series: PublicSeries }) {
             <p className="section-label" id="series-overview-title">
               Giới thiệu Series
             </p>
-            <MarkdownRenderer markdown={series.overviewMarkdown} linkBehavior="navigate" />
+            <MarkdownRenderer markdown={series.overviewMarkdown} linkBehavior="navigate" media={series.media} />
           </section>
           <div className="map-column">
             <SeriesModuleMap modules={series.modules} onGo={view.open} />

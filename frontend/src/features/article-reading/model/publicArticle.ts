@@ -1,4 +1,5 @@
 import type { PublicTopicRef } from '../../topic-browsing/model/publicTopic'
+import type { MediaDictionary } from '../../../shared/media/mediaDictionary'
 
 /** The Series of an Article. It exists only when the Module and the Series are public. */
 export interface ArticleSeriesRef {
@@ -36,6 +37,8 @@ export interface PublicArticle {
   title: string
   summary: string | null
   bodyMarkdown: string | null
+  /** The images of the body, by id. It is empty when the body has none. */
+  media: MediaDictionary
   topics: PublicTopicRef[]
   series: ArticleSeriesRef | null
   module: ArticleModuleRef | null

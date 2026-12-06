@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isExternalHref, safeImageSrc, safeLinkHref } from './urlPolicy'
+import { isExternalHref, mediaIdOf, safeImageSrc, safeLinkHref } from './urlPolicy'
 
 describe('urlPolicy', () => {
   it.each([
@@ -47,23 +47,40 @@ describe('urlPolicy', () => {
     expect(safeLinkHref(url)).toBe(url)
   })
 
-  it.each(['https://cdn.example.com/a.png', '/images/a.png'])(
-    'safeImageSrc_ShouldKeepUrl_WhenSourceIsApproved [%s]',
+  const IMAGE_ID = '5b0e7d52-3c61-4e0a-8f43-9a2d1c6b7e08'
+
+  it.each([`media:${IMAGE_ID}`, `media:${IMAGE_ID.toUpperCase()}`, ` media:${IMAGE_ID} `])(
+    'safeImageSrc_ShouldKeepSource_WhenSourceIsALibraryImage [%s]',
     (url) => {
-      // When / Then
-      expect(safeImageSrc(url)).toBe(url)
+      expect(safeImageSrc(url)).toBe(url.trim())
     },
   )
 
   it.each([
+    'https://cdn.example.com/a.png',
     'http://example.com/a.png',
-    'data:image/png;base64,AAAA',
-    'javascript:alert(1)',
+    '/images/a.png',
     'images/a.png',
     '//cdn.example.com/a.png',
-  ])('safeImageSrc_ShouldRejectUrl_WhenSourceIsUnsafe [%s]', (url) => {
-    // When / Then
+    'data:image/png;base64,AAAA',
+    'javascript:alert(1)',
+    'media:',
+    'media:constructor',
+    'media:1-1-1-1-1',
+    `media:${IMAGE_ID.replaceAll('-', '')}`,
+    `media:${IMAGE_ID}x`,
+    `MEDIA:${IMAGE_ID}`,
+    '',
+  ])('safeImageSrc_ShouldRejectSource_WhenSourceIsNotALibraryImage [%s]', (url) => {
     expect(safeImageSrc(url)).toBeNull()
+  })
+
+  it('mediaIdOf_ShouldReturnTheIdInLowerCase_WhenSourceIsALibraryImage', () => {
+    expect(mediaIdOf(`media:${IMAGE_ID.toUpperCase()}`)).toBe(IMAGE_ID)
+  })
+
+  it('mediaIdOf_ShouldReturnNothing_WhenSourceIsNotALibraryImage', () => {
+    expect(mediaIdOf('https://example.com/a.png')).toBeNull()
   })
 
   it('isExternalHref_ShouldOnlyMatchAbsoluteHttpUrls_WhenHrefIsChecked', () => {

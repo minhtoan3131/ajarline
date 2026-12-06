@@ -37,4 +37,17 @@ describe('MediaCredit', () => {
 
     expect(container.querySelector('p')).toHaveClass('media-credit--over')
   })
+
+  it('render_ShouldUseASpan_WhenCreditIsInline', () => {
+    const { container } = render(<MediaCredit credit={{ text: 'Lan Anh', url: null }} inline />)
+
+    expect(container.querySelector('span.media-credit')).not.toBeNull()
+    expect(container.querySelector('p')).toBeNull()
+  })
+
+  it('render_ShouldUseAParagraph_WhenCreditIsNotInline', () => {
+    const { container } = render(<MediaCredit credit={{ text: 'Lan Anh', url: null }} />)
+
+    expect(container.querySelector('p.media-credit')).not.toBeNull()
+  })
 })

@@ -12,6 +12,7 @@ import {
   publicNews,
 } from '../features/news-reading/fixture/publicNewsFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
+import { rasterRef } from '../shared/media/mediaRefFixture'
 
 const NEWS_PATH = newsApiPath('spring-boot-4-1')
 /** The newest other News: the current item comes back among them and is left out. */
@@ -238,5 +239,21 @@ describe('NewsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Thử lại' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Spring Boot 4.1 ra mắt' })).toBeInTheDocument()
+  })
+
+  it('render_ShouldShowFigureWithCaption_WhenBodyHasALibraryImage', async () => {
+    const photo = rasterRef()
+    stubNews(
+      publicNews({
+        bodyMarkdown: `![Sơ đồ luồng](media:${photo.id} "Hình 1. Luồng đăng nhập")`,
+        media: { [photo.id]: photo },
+      }),
+    )
+
+    renderAppRoute('/news/spring-boot-4-1')
+
+    const image = await screen.findByRole('img', { name: 'Sơ đồ luồng' })
+    expect(image).toHaveAttribute('src', photo.url)
+    expect(image.closest('figure')).toHaveTextContent('Hình 1. Luồng đăng nhập')
   })
 })

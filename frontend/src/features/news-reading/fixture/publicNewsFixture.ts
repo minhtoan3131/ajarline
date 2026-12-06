@@ -53,6 +53,7 @@ export function publicNews(changes: Partial<PublicNewsWire> = {}): PublicNewsWir
     summary: 'Bản phát hành mới có nhiều thay đổi.',
     cover: null,
     bodyMarkdown: '## Điểm mới\n\nNội dung tin.',
+    media: {},
     topics: [JAVA_TOPIC_REF],
     source: {
       name: 'Spring Blog',

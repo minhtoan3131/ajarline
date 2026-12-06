@@ -1,7 +1,8 @@
 import type { Element, ElementContent } from 'hast'
-import { useState, type ComponentProps, type MouseEvent } from 'react'
+import type { ComponentProps, MouseEvent } from 'react'
 import type { Components, ExtraProps } from 'react-markdown'
 
+import { ArticleImage, type ImageMode } from './ArticleImage'
 import { CodeBlock } from './CodeBlock'
 import { ExternalLink } from './ExternalLink'
 import { isExternalHref } from './urlPolicy'
@@ -74,20 +75,61 @@ function decodeFragment(fragment: string): string {
   }
 }
 
-function ArticleImage({ src, alt, title }: ComponentProps<'img'> & ExtraProps) {
-  const [failed, setFailed] = useState(false)
+function textProperty(element: Element, name: string): string | undefined {
+  const value = element.properties[name]
+  return typeof value === 'string' ? value : undefined
+}
 
-  if (!src || failed) {
-    // A blocked or broken image must never break the page.
-    const text = alt ? `Không thể hiển thị hình ảnh: ${alt}` : 'Không thể hiển thị hình ảnh'
+/** The only image of a paragraph that holds nothing else but spaces, or `undefined`. */
+function loneImage(paragraph: Element | undefined): Element | undefined {
+  if (paragraph === undefined) {
+    return undefined
+  }
+  const content = paragraph.children.filter((child) => !(child.type === 'text' && child.value.trim() === ''))
+  const [only] = content
+  return content.length === 1 && only.type === 'element' && only.tagName === 'img' ? only : undefined
+}
+
+/**
+ * The `img` and `p` components of one mode. They are made once, so the mapping stays a
+ * constant and react-markdown does not rebuild the tree on every render.
+ */
+function imageComponents(mode: ImageMode): Pick<Components, 'img' | 'p'> {
+  // An image inside a line of text.
+  function MarkdownImage({ src, alt, title }: ComponentProps<'img'> & ExtraProps) {
     return (
-      <span className="md-image-fallback" role="img" aria-label={text}>
-        {text}
-      </span>
+      <ArticleImage
+        src={typeof src === 'string' ? src : undefined}
+        alt={alt}
+        title={title}
+        layout="inline"
+        mode={mode}
+      />
     )
   }
-  return <img src={src} alt={alt ?? ''} title={title} loading="lazy" onError={() => setFailed(true)} />
+
+  // A paragraph with only an image becomes a figure. A figure cannot sit inside a `p`.
+  function MarkdownParagraph({ node, ...attributes }: ComponentProps<'p'> & ExtraProps) {
+    const image = loneImage(node)
+    if (image === undefined) {
+      return <p {...attributes} />
+    }
+    return (
+      <ArticleImage
+        src={textProperty(image, 'src')}
+        alt={textProperty(image, 'alt')}
+        title={textProperty(image, 'title')}
+        layout="block"
+        mode={mode}
+      />
+    )
+  }
+
+  return { img: MarkdownImage, p: MarkdownParagraph }
 }
+
+const READING_IMAGES = imageComponents('reading')
+const PREVIEW_IMAGES = imageComponents('preview')
 
 function ArticleTable({ node, ...attributes }: ComponentProps<'table'> & ExtraProps) {
   // A wide table scrolls inside this container instead of the whole page.
@@ -151,19 +193,20 @@ function rawCode(code: Element): string {
 /**
  * Markdown elements that need behavior beyond their default HTML element.
  *
- * Headings, paragraphs, lists, blockquotes and rules keep their semantic
- * default elements and are styled by CSS only.
+ * Headings, lists, blockquotes and rules keep their semantic default elements
+ * and are styled by CSS only.
  */
 export const contentComponents: Components = {
   a: ArticleLink,
-  img: ArticleImage,
   table: ArticleTable,
   pre: ArticlePre,
   code: InlineCode,
+  ...READING_IMAGES,
 }
 
-/** Same components as contentComponents, with links that keep Preview in place. */
+/** Same components as contentComponents, with links that keep Preview in place and Preview words for unknown images. */
 export const previewContentComponents: Components = {
   ...contentComponents,
+  ...PREVIEW_IMAGES,
   a: PreviewArticleLink,
 }

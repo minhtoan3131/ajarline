@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { rasterRef, svgRef } from '../media/mediaRefFixture'
 import { MediaImage } from './MediaImage'
@@ -54,5 +54,26 @@ describe('MediaImage', () => {
     rerender(<MediaImage media={svgRef()} sizes={SIZES} />)
 
     expect(container.querySelector('img')).not.toHaveStyle({ visibility: 'hidden' })
+  })
+
+  it('render_ShouldUseTheGivenAlt_WhenTheImageCarriesInformation', () => {
+    const { container } = render(<MediaImage alt="Sơ đồ luồng" media={rasterRef()} sizes={SIZES} />)
+
+    expect(container.querySelector('img')).toHaveAttribute('alt', 'Sơ đồ luồng')
+  })
+
+  it('render_ShouldReportTheFailure_WhenLoadFails', () => {
+    const onFailed = vi.fn()
+    const { container } = render(<MediaImage media={rasterRef()} sizes={SIZES} onFailed={onFailed} />)
+
+    fireEvent.error(container.querySelector('img')!)
+
+    expect(onFailed).toHaveBeenCalledTimes(1)
+  })
+
+  it('render_ShouldNotFail_WhenLoadFailsAndNobodyListens', () => {
+    const { container } = render(<MediaImage media={rasterRef()} sizes={SIZES} />)
+
+    expect(() => fireEvent.error(container.querySelector('img')!)).not.toThrow()
   })
 })

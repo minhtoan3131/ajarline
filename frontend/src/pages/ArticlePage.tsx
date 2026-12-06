@@ -85,7 +85,7 @@ function ArticleHome({ article }: { article: PublicArticle }) {
           <article aria-labelledby="article-title" className="canvas">
             {article.bodyMarkdown && (
               <div ref={bodyRef}>
-                <MarkdownRenderer markdown={article.bodyMarkdown} linkBehavior="navigate" />
+                <MarkdownRenderer markdown={article.bodyMarkdown} linkBehavior="navigate" media={article.media} />
               </div>
             )}
             {context === null ? <StandaloneClosing article={article} /> : <Onward article={article} context={context} />}

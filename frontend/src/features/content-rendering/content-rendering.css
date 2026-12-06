@@ -70,6 +70,51 @@
   font-size: 0.875rem;
 }
 
+.md-content .md-figure {
+  display: block;
+  /* As wide as the picture, but never wider than the column. */
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.6em 0;
+}
+
+/* A picture wider than the text takes the whole main column, like code and tables. */
+.md-content .md-figure-wide {
+  width: 100%;
+}
+
+.md-content .md-figure-wide img {
+  width: 100%;
+}
+
+/* In a paragraph the figure is a box inside the line of text. */
+.md-content .md-figure-inline {
+  display: inline-block;
+  margin: 0;
+  vertical-align: bottom;
+}
+
+.md-content .md-figcaption {
+  display: block;
+  margin-top: 0.5em;
+  color: var(--md-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  /* The caption wraps inside the picture. It never makes the figure wider. */
+  contain: inline-size;
+}
+
+.md-content .md-caption {
+  display: block;
+}
+
+.md-content .md-figcaption .media-credit {
+  display: block;
+  margin: 0.25em 0 0;
+  font-size: 0.8125rem;
+  opacity: 1;
+}
+
 .md-content .contains-task-list {
   padding-left: 1.2em;
   list-style: none;

@@ -13,6 +13,7 @@ import {
   seriesModuleItem,
 } from '../features/learning-navigation/fixture/publicLearningFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
+import { rasterRef } from '../shared/media/mediaRefFixture'
 
 const SERIES_API = seriesApiPath('java-concurrency')
 
@@ -309,5 +310,19 @@ describe('SeriesPage', () => {
     expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-hub')
     await screen.findByRole('heading', { level: 1, name: 'Java Concurrency' })
     expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-full')
+  })
+
+  it('render_ShouldShowFigureWithCaption_WhenOverviewHasALibraryImage', async () => {
+    const photo = rasterRef()
+    const overview = `![Sơ đồ luồng](media:${photo.id} "Hình 1. Luồng đăng nhập")`
+    new StubApiServer()
+      .on('GET', SERIES_API, jsonResponse(200, publicSeries({ overviewMarkdown: overview, media: { [photo.id]: photo } })))
+      .install()
+
+    renderAppRoute('/series/java-concurrency')
+
+    const image = await screen.findByRole('img', { name: 'Sơ đồ luồng' })
+    expect(image).toHaveAttribute('src', photo.url)
+    expect(image.closest('figure')).toHaveTextContent('Hình 1. Luồng đăng nhập')
   })
 })

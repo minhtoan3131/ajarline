@@ -104,7 +104,7 @@ function ModuleHome({ module }: { module: PublicModule }) {
             <p className="section-label" id="module-overview-title">
               Giới thiệu Module
             </p>
-            <MarkdownRenderer markdown={module.overviewMarkdown} linkBehavior="navigate" />
+            <MarkdownRenderer markdown={module.overviewMarkdown} linkBehavior="navigate" media={module.media} />
           </section>
         </div>
       </div>

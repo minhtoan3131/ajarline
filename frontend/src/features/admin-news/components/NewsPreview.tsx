@@ -1,3 +1,4 @@
+import { EMPTY_MEDIA, type MediaDictionary } from '../../../shared/media/mediaDictionary'
 import { MarkdownRenderer } from '../../content-rendering/MarkdownRenderer'
 import { safeLinkHref } from '../../content-rendering/urlPolicy'
 import { localInputToIso, type NewsFields } from '../model/news'
@@ -7,13 +8,13 @@ import { localInputToIso, type NewsFields } from '../model/news'
  * It reads values only; it never saves, publishes or changes editor state.
  * Links keep the editor in place so unsaved text is never lost.
  */
-export function NewsPreview({ fields }: { fields: NewsFields }) {
+export function NewsPreview({ fields, media = EMPTY_MEDIA }: { fields: NewsFields; media?: MediaDictionary }) {
   return (
     <div className="article-preview">
       {fields.title !== '' && <h2 className="article-preview-title">{fields.title}</h2>}
       {fields.summary !== '' && <p className="article-preview-summary">{fields.summary}</p>}
       <SourcePreview name={fields.sourceName} url={fields.sourceUrl} publishedAt={fields.sourcePublishedAt} />
-      <MarkdownRenderer markdown={fields.bodyMarkdown} linkBehavior="preview" />
+      <MarkdownRenderer markdown={fields.bodyMarkdown} linkBehavior="preview" media={media} />
     </div>
   )
 }

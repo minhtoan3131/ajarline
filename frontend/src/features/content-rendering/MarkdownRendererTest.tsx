@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { MarkdownRenderer } from './MarkdownRenderer'
@@ -135,29 +135,6 @@ describe('MarkdownRenderer', () => {
     expect(container.querySelector('a[data-footnote-ref]')).not.toHaveAttribute('target')
   })
 
-  it('render_ShouldRenderImage_WhenImageUrlIsApproved', () => {
-    // When
-    renderMarkdown('![Sơ đồ](https://cdn.example.com/so-do.png)')
-
-    // Then
-    expect(screen.getByRole('img', { name: 'Sơ đồ' })).toHaveAttribute(
-      'src',
-      'https://cdn.example.com/so-do.png',
-    )
-  })
-
-  it('render_ShouldShowFallback_WhenImageFailsToLoad', () => {
-    // Given
-    renderMarkdown('![Sơ đồ](https://cdn.example.com/so-do.png)')
-
-    // When
-    fireEvent.error(screen.getByRole('img', { name: 'Sơ đồ' }))
-
-    // Then
-    expect(
-      screen.getByRole('img', { name: 'Không thể hiển thị hình ảnh: Sơ đồ' }),
-    ).toBeInTheDocument()
-  })
 })
 
 describe('MarkdownRenderer security', () => {
@@ -201,8 +178,10 @@ describe('MarkdownRenderer security', () => {
   it.each([
     '![ảnh](data:image/png;base64,AAAA)',
     '![ảnh](http://example.com/a.png)',
+    '![ảnh](https://example.com/a.png)',
+    '![ảnh](/images/a.png)',
     '![ảnh](javascript:alert(1))',
-  ])('render_ShouldShowImageFallback_WhenImageUrlIsUnsafe [%s]', (markdown) => {
+  ])('render_ShouldShowImageFallback_WhenImageSourceIsNotALibraryImage [%s]', (markdown) => {
     // When
     const { container } = renderMarkdown(markdown)
 

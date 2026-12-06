@@ -14,6 +14,7 @@ import {
   topicPath,
 } from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
+import { rasterRef } from '../shared/media/mediaRefFixture'
 
 const ARTICLE_PATH = '/api/v1/articles/hieu-protobuf'
 
@@ -25,6 +26,7 @@ const PUBLIC_ARTICLE = {
   title: 'Hiểu Protobuf với Java',
   summary: 'Tóm tắt bài viết.',
   bodyMarkdown: '## Mở đầu\n\nNội dung bài.',
+  media: {},
   topics: [],
   series: null,
   module: null,
@@ -228,5 +230,19 @@ describe('ArticlePage', () => {
     expect(screen.getByRole('main')).toHaveTextContent(/Cập nhật\s*10\.11\.2026/)
     const slip = screen.getByRole('complementary', { name: 'Thông tin bài viết' })
     expect(slip).toHaveTextContent(`${EDITORIAL_PROFILE.responsibilityLabel}${EDITORIAL_PROFILE.displayName}`)
+  })
+
+  it('render_ShouldShowFigureWithCaption_WhenBodyHasALibraryImage', async () => {
+    const photo = rasterRef()
+    const body = `![Sơ đồ luồng](media:${photo.id} "Hình 1. Luồng đăng nhập")`
+    new StubApiServer()
+      .on('GET', ARTICLE_PATH, jsonResponse(200, { ...PUBLIC_ARTICLE, bodyMarkdown: body, media: { [photo.id]: photo } }))
+      .install()
+
+    renderAppRoute('/articles/hieu-protobuf')
+
+    const image = await screen.findByRole('img', { name: 'Sơ đồ luồng' })
+    expect(image).toHaveAttribute('src', photo.url)
+    expect(image.closest('figure')).toHaveTextContent('Hình 1. Luồng đăng nhập')
   })
 })

@@ -17,6 +17,6 @@ export const contentSanitizeSchema: SanitizeSchema = {
   protocols: {
     ...defaultSchema.protocols,
     href: ['http', 'https', 'mailto'],
-    src: ['https'],
+    src: ['media'],
   },
 }

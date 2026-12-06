@@ -116,7 +116,7 @@ function NewsArticle({ news }: { news: PublicNews }) {
         </div>
         <div className="shell body-grid">
           <div className="news-copy" ref={body}>
-            <MarkdownRenderer markdown={news.bodyMarkdown} linkBehavior="navigate" />
+            <MarkdownRenderer markdown={news.bodyMarkdown} linkBehavior="navigate" media={news.media} />
           </div>
           <NewsSourceBlock source={news.source}>
             <NewsFacts news={news} />

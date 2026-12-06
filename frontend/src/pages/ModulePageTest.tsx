@@ -11,6 +11,7 @@ import {
 } from '../features/learning-navigation/fixture/publicLearningFixture'
 import { JAVA_TOPIC_REF } from '../features/topic-browsing/fixture/publicTopicFixture'
 import { jsonResponse, problemResponse, StubApiServer } from '../shared/api/testsupport/StubApiServer'
+import { rasterRef } from '../shared/media/mediaRefFixture'
 
 const MODULE_API = moduleApiPath('thread-co-ban')
 
@@ -198,5 +199,19 @@ describe('ModulePage', () => {
     expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-reading')
     await screen.findByRole('heading', { level: 1, name: 'Thread cơ bản' })
     expect(screen.getByRole('main').firstElementChild).toHaveClass('reader-page-full')
+  })
+
+  it('render_ShouldShowFigureWithCaption_WhenOverviewHasALibraryImage', async () => {
+    const photo = rasterRef()
+    const overview = `![Sơ đồ luồng](media:${photo.id} "Hình 1. Luồng đăng nhập")`
+    new StubApiServer()
+      .on('GET', MODULE_API, jsonResponse(200, publicModule({ overviewMarkdown: overview, media: { [photo.id]: photo } })))
+      .install()
+
+    renderAppRoute('/modules/thread-co-ban')
+
+    const image = await screen.findByRole('img', { name: 'Sơ đồ luồng' })
+    expect(image).toHaveAttribute('src', photo.url)
+    expect(image.closest('figure')).toHaveTextContent('Hình 1. Luồng đăng nhập')
   })
 })
