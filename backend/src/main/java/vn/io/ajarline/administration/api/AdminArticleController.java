@@ -24,6 +24,7 @@ import vn.io.ajarline.content.contract.ArticleView;
 import vn.io.ajarline.platform.web.OpenApiConfiguration;
 
 import java.net.URI;
+import vn.io.ajarline.content.contract.ContentRecordReader;
 import java.util.UUID;
 
 @Tag(name = "Admin Content", description = "Authenticated Article authoring operations.")
@@ -36,13 +37,16 @@ public class AdminArticleController {
     private final ArticleReader reader;
     private final ArticleEditor editor;
     private final ArticleRemover remover;
+    private final ContentRecordReader recordReader;
 
     public AdminArticleController(ArticleCreator creator, ArticleReader reader, ArticleEditor editor,
-                                  ArticleRemover remover) {
+                                  ArticleRemover remover,
+                                  ContentRecordReader recordReader) {
         this.creator = creator;
         this.reader = reader;
         this.editor = editor;
         this.remover = remover;
+        this.recordReader = recordReader;
     }
 
 
@@ -99,7 +103,7 @@ public class AdminArticleController {
         return ResponseEntity.created(location)
                 .eTag(RevisionHttpHeaders.etag(created.revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(ArticleAdminDetail.from(created));
+                .body(ArticleAdminDetail.from(created, recordReader.mediaOf(created.id())));
     }
 
     @Operation(
@@ -129,7 +133,7 @@ public class AdminArticleController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(article.revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(ArticleAdminDetail.from(article));
+                .body(ArticleAdminDetail.from(article, recordReader.mediaOf(article.id())));
 
     }
 
@@ -203,7 +207,7 @@ public class AdminArticleController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(updated.revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(ArticleAdminDetail.from(updated));
+                .body(ArticleAdminDetail.from(updated, recordReader.mediaOf(updated.id())));
     }
 
     @Operation(

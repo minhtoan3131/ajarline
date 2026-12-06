@@ -8,13 +8,14 @@ import vn.io.ajarline.learning.contract.SeriesView;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
  * Series data of the Admin API, with its Modules in order. The Module list is read-only.
  */
 @Schema(requiredProperties = {
-        "id", "type", "title", "slug", "summary", "overviewMarkdown", "coverMediaId", "cover", "topicIds",
+        "id", "type", "title", "slug", "summary", "overviewMarkdown", "media", "coverMediaId", "cover", "topicIds",
         "status", "revision", "publishedAt", "unpublishedAt", "createdAt", "updatedAt",
         "modules"
 })
@@ -25,6 +26,7 @@ public record SeriesAdminDetail(
         String slug,
         String summary,
         String overviewMarkdown,
+        Map<UUID, MediaRef> media,
         @Schema(nullable = true) UUID coverMediaId,
         @Schema(nullable = true) MediaRef cover,
         List<UUID> topicIds,
@@ -36,7 +38,7 @@ public record SeriesAdminDetail(
         Instant updatedAt,
         List<AdminChildItem> modules
 ) {
-    static SeriesAdminDetail from(SeriesView view, MediaRef cover) {
+    static SeriesAdminDetail from(SeriesView view, MediaRef cover, Map<UUID, MediaRef> media) {
         ContentRecordView record = view.record();
         return new SeriesAdminDetail(
                 record.id(),
@@ -45,6 +47,7 @@ public record SeriesAdminDetail(
                 record.slug(),
                 record.summary(),
                 view.overviewMarkdown(),
+                media,
                 record.coverMediaId(),
                 cover,
                 view.topicIds(),

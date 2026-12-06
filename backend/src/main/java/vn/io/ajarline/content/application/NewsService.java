@@ -104,6 +104,7 @@ public class NewsService implements NewsCreator, NewsReader, NewsEditor, NewsRem
                             item.getSummary(),
                             recordReader.coversOf(java.util.List.of(item.getId())).get(item.getId()),
                             news.getBodyMarkdown(),
+                            recordReader.mediaOf(item.getId()),
                             new NewsSource(
                                     news.getSourceName(),
                                     news.getSourceUrl(),

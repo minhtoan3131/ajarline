@@ -29,6 +29,7 @@ import vn.io.ajarline.content.infrastructure.persistence.ArticleEntity;
 import vn.io.ajarline.content.infrastructure.persistence.ArticleJpaRepository;
 import vn.io.ajarline.content.infrastructure.persistence.ContentItemEntity;
 import vn.io.ajarline.content.infrastructure.persistence.ContentItemJpaRepository;
+import vn.io.ajarline.content.infrastructure.persistence.MediaUsageJpaRepository;
 import vn.io.ajarline.content.infrastructure.persistence.NewsEntity;
 import vn.io.ajarline.content.infrastructure.persistence.NewsJpaRepository;
 
@@ -63,6 +64,7 @@ public class ContentRecordService
     private final ProjectionRequestPort projections;
     private final MediaLookup media;
     private final ContentImages contentImages;
+    private final MediaUsageJpaRepository mediaUsages;
 
     public ContentRecordService(ContentItemJpaRepository contentRepository,
                                 ArticleJpaRepository articleRepository,
@@ -73,7 +75,8 @@ public class ContentRecordService
                                 Clock clock,
                                 TopicAssignmentPort topicAssignment,
                                 ProjectionRequestPort projections, MediaLookup media,
-                                ContentImages contentImages) {
+                                ContentImages contentImages,
+                                MediaUsageJpaRepository mediaUsages) {
         this.contentRepository = contentRepository;
         this.articleRepository = articleRepository;
         this.newsRepository = newsRepository;
@@ -85,6 +88,7 @@ public class ContentRecordService
         this.projections = projections;
         this.media = media;
         this.contentImages = contentImages;
+        this.mediaUsages = mediaUsages;
     }
 
     @Override
@@ -124,6 +128,16 @@ public class ContentRecordService
         Map<UUID, MediaRef> covers = new HashMap<>();
         mediaByContent.forEach((id, mediaId) -> { if (refs.get(mediaId) != null) covers.put(id, refs.get(mediaId)); });
         return covers;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, MediaRef> mediaOf(UUID id) {
+        List<UUID> ids = mediaUsages.findMediaIdsByContentId(id);
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return media.refsOf(ids);
     }
 
     @Override

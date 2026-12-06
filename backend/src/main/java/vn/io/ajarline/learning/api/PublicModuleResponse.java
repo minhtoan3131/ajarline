@@ -2,11 +2,13 @@ package vn.io.ajarline.learning.api;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import vn.io.ajarline.content.contract.PublicContentSummary;
+import vn.io.ajarline.media.contract.MediaRef;
 import vn.io.ajarline.content.contract.PublicSeriesRef;
 import vn.io.ajarline.learning.application.PublicModuleView;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -14,7 +16,7 @@ import java.util.UUID;
  * cannot see it.
  */
 @Schema(requiredProperties = {
-        "id", "type", "slug", "title", "summary", "overviewMarkdown",
+        "id", "type", "slug", "title", "summary", "overviewMarkdown", "media",
         "topics", "series", "articles", "publishedAt", "updatedAt"
 })
 public record PublicModuleResponse(
@@ -24,6 +26,7 @@ public record PublicModuleResponse(
         String title,
         String summary,
         String overviewMarkdown,
+        Map<UUID, MediaRef> media,
         List<LearningTopicReference> topics,
         @Schema(nullable = true) ParentSeries series,
         List<ArticleListItem> articles,
@@ -32,6 +35,7 @@ public record PublicModuleResponse(
 ) {
 
     public PublicModuleResponse {
+        media = Map.copyOf(media);
         topics = List.copyOf(topics);
         articles = List.copyOf(articles);
     }
@@ -45,6 +49,7 @@ public record PublicModuleResponse(
                 module.title(),
                 module.summary(),
                 view.overviewMarkdown(),
+                view.media(),
                 view.topics().stream().map(LearningTopicReference::from).toList(),
                 ParentSeries.from(view.series()),
                 view.articles().stream().map(ArticleListItem::from).toList(),

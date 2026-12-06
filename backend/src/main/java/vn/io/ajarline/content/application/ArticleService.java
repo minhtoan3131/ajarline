@@ -32,13 +32,15 @@ public class ArticleService
     private final ContentRecordWriter recordWriter;
     private final ProjectionRequestPort projections;
     private final ContentImages contentImages;
+    private final ContentRecordReader recordReader;
 
     public ArticleService(ContentItemJpaRepository contentRepository,
                           ArticleJpaRepository articleRepository, ArticlePolicy policy, Clock clock,
                           TopicAssignmentPort topicAssignment, ArticlePlacementPort placementPort,
                           LearningContextPort learningContext, PublicLearningContextPort publicLearning,
                           ContentRevisionCommands revisions, ContentRecordWriter recordWriter,
-                          ProjectionRequestPort projections, ContentImages contentImages) {
+                          ProjectionRequestPort projections, ContentImages contentImages,
+                          ContentRecordReader recordReader) {
         this.contentRepository = contentRepository;
         this.articleRepository = articleRepository;
         this.policy = policy;
@@ -51,6 +53,7 @@ public class ArticleService
         this.recordWriter = recordWriter;
         this.projections = projections;
         this.contentImages = contentImages;
+        this.recordReader = recordReader;
     }
 
     @Override
@@ -110,6 +113,7 @@ public class ArticleService
                         PublicationStatus.PUBLISHED)
                 .map(content -> new PublicArticleView(
                         toView(content, requireArticle(content.getId())),
+                        recordReader.mediaOf(content.getId()),
                         topicAssignment.topicLabelsOf(content.getId()),
                         publicLearning.articleContextOf(content.getId())));
     }

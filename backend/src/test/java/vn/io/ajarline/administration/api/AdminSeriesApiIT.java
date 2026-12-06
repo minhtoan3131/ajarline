@@ -287,7 +287,7 @@ class AdminSeriesApiIT extends AbstractAdminAuthenticationIT {
 
     private static void assertDetail(JsonNode body, String slug, String overview, long revision) {
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "title", "slug", "summary", "overviewMarkdown", "coverMediaId", "cover", "topicIds",
+                "id", "type", "title", "slug", "summary", "overviewMarkdown", "media", "coverMediaId", "cover", "topicIds",
                 "status", "revision", "publishedAt", "unpublishedAt", "createdAt", "updatedAt",
                 "modules");
         assertThat(body.get("type").asString()).isEqualTo("series");

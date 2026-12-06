@@ -122,6 +122,22 @@ class AdminBodyImageApiIT extends AbstractAdminAuthenticationIT {
                 .containsExactly(imageId);
     }
 
+    @ParameterizedTest
+    @EnumSource(Kind.class)
+    void detail_ShouldHaveTheImagesOfTheSavedText_WhenTheTextHasALibraryImage(Kind kind) throws Exception {
+        Browser browser = authenticatedBrowser();
+        String token = csrf(browser);
+        String id = create(browser, token, kind, "# Plain");
+        assertThat(JSON.readTree(browser.get(kind.path + "/" + id).body()).get("media").size()).isZero();
+
+        HttpResponse<String> saved = browser.put(
+                kind.path + "/" + id, body(kind, "![The alt](media:" + imageId + ")"), token, "\"1\"");
+        JsonNode read = JSON.readTree(browser.get(kind.path + "/" + id).body());
+
+        assertThat(JSON.readTree(saved.body()).get("media").propertyNames()).containsExactly(imageId.toString());
+        assertThat(read.get("media").get(imageId.toString()).get("id").asString()).isEqualTo(imageId.toString());
+    }
+
     private String create(Browser browser, String token, Kind kind, String markdown) throws Exception {
         HttpResponse<String> response = browser.post(kind.path, body(kind, markdown), token);
         assertThat(response.statusCode()).isEqualTo(201);

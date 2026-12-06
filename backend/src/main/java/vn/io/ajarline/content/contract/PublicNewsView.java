@@ -4,6 +4,7 @@ import vn.io.ajarline.media.contract.MediaRef;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -13,6 +14,7 @@ import java.util.UUID;
  * item must be complete. If it is not, the data is broken and the constructor fails
  * instead of letting an empty value reach the reader.</p>
  *
+ * @param media the library images of the body, by image id
  * @param source the outside source; only {@code source.publishedAt()} may be null
  * @param topics ordered by name and then by id
  * @param publishedAt when Ajarline first published it, not when the source did
@@ -24,6 +26,7 @@ public record PublicNewsView(
         String summary,
         MediaRef cover,
         String bodyMarkdown,
+        Map<UUID, MediaRef> media,
         NewsSource source,
         List<TopicLabel> topics,
         Instant publishedAt,
@@ -35,6 +38,7 @@ public record PublicNewsView(
         requireText(id, "body", bodyMarkdown);
         requireText(id, "source name", source.name());
         requireText(id, "source URL", source.url());
+        media = Map.copyOf(media);
         topics = List.copyOf(topics);
     }
 

@@ -78,7 +78,7 @@ class PublicNewsApiIT extends AbstractAdminAuthenticationIT {
                 .startsWith("application/json");
         JsonNode body = JSON.readTree(response.body());
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "cover", "bodyMarkdown",
+                "id", "type", "slug", "title", "summary", "cover", "bodyMarkdown", "media",
                 "topics", "source", "publishedAt", "updatedAt");
         assertThat(body.get("id").asString()).isEqualTo(NEWS_ID.toString());
         assertThat(body.get("type").asString()).isEqualTo("news");
@@ -87,6 +87,8 @@ class PublicNewsApiIT extends AbstractAdminAuthenticationIT {
         assertThat(body.get("summary").asString()).isEqualTo("A summary");
         assertThat(body.get("bodyMarkdown").asString()).isEqualTo("# A body");
         assertThat(body.get("topics").size()).isEqualTo(1);
+        assertThat(body.get("media").isObject()).isTrue();
+        assertThat(body.get("media").size()).isZero();
         assertThat(body.get("topics").get(0).propertyNames())
                 .containsExactlyInAnyOrder("id", "slug", "name", "picture");
         assertThat(body.get("topics").get(0).get("slug").asString()).isEqualTo("java");

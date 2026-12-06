@@ -38,4 +38,12 @@ public interface ContentRecordReader {
 
     /** Reads the covers visible to readers in one batch. */
     Map<UUID, MediaRef> coversOf(Collection<UUID> ids);
+
+    /**
+     * Reads the library images that the Markdown of the item uses, with one query to the library.
+     * The key is the image id. It is empty when the text has no library image, and then the
+     * library is not asked. Unlike the other methods, it also works without a transaction: it
+     * starts a read-only one.
+     */
+    Map<UUID, MediaRef> mediaOf(UUID id);
 }

@@ -60,7 +60,7 @@ class AdminNewsApiIT extends AbstractAdminAuthenticationIT {
         assertNoStore(response);
         JsonNode body = JSON.readTree(response.body());
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "title", "slug", "summary", "bodyMarkdown", "source", "coverMediaId", "cover", "topicIds",
+                "id", "type", "title", "slug", "summary", "bodyMarkdown", "media", "source", "coverMediaId", "cover", "topicIds",
                 "status", "revision", "publishedAt", "unpublishedAt", "createdAt", "updatedAt");
         assertThat(body.get("type").asString()).isEqualTo("news");
         assertThat(body.get("status").asString()).isEqualTo("DRAFT");

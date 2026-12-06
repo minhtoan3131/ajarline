@@ -347,7 +347,7 @@ class ApiDocumentationIT {
                 .get("PublicArticleResponse")
                 .get("properties");
         assertThat(properties.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "bodyMarkdown",
+                "id", "type", "slug", "title", "summary", "bodyMarkdown", "media",
                 "topics", "series", "module", "previousArticle",
                 "nextArticle", "publishedAt", "updatedAt");
         assertThat(properties.has("status")).isFalse();
@@ -376,7 +376,7 @@ class ApiDocumentationIT {
         JsonNode schemas = document.get("components").get("schemas");
         JsonNode properties = schemas.get("PublicNewsResponse").get("properties");
         assertThat(properties.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "cover", "bodyMarkdown",
+                "id", "type", "slug", "title", "summary", "cover", "bodyMarkdown", "media",
                 "topics", "source", "publishedAt", "updatedAt");
         assertThat(schemas.get("NewsSourcePublic").get("properties").propertyNames())
                 .containsExactlyInAnyOrder("name", "url", "publishedAt");
@@ -606,11 +606,11 @@ class ApiDocumentationIT {
         JsonNode schemas = document.get("components").get("schemas");
         assertThat(schemas.get("PublicSeriesResponse").get("properties").propertyNames())
                 .containsExactlyInAnyOrder(
-                        "id", "type", "slug", "title", "summary", "cover", "overviewMarkdown",
+                        "id", "type", "slug", "title", "summary", "cover", "overviewMarkdown", "media",
                         "topics", "modules", "publishedAt", "updatedAt");
         assertThat(schemas.get("PublicModuleResponse").get("properties").propertyNames())
                 .containsExactlyInAnyOrder(
-                        "id", "type", "slug", "title", "summary", "overviewMarkdown",
+                        "id", "type", "slug", "title", "summary", "overviewMarkdown", "media",
                         "topics", "series", "articles", "publishedAt", "updatedAt");
         assertThat(schemas.get("ModuleListItem").get("properties").propertyNames())
                 .containsExactlyInAnyOrder("id", "slug", "title", "summary", "position", "articles");

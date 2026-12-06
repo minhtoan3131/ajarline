@@ -54,7 +54,7 @@ class PublicModuleApiIT extends AbstractAdminAuthenticationIT {
                 .startsWith("application/json");
         JsonNode body = JSON.readTree(response.body());
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "overviewMarkdown",
+                "id", "type", "slug", "title", "summary", "overviewMarkdown", "media",
                 "topics", "series", "articles", "publishedAt", "updatedAt");
         assertThat(body.get("type").asString()).isEqualTo("module");
         assertThat(body.get("overviewMarkdown").asString()).isEqualTo("# Module A1");

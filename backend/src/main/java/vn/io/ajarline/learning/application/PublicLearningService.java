@@ -127,6 +127,7 @@ public class PublicLearningService {
         return Optional.of(new PublicSeriesView(
                 toPublic(texts.get(seriesId), covers.get(seriesId)),
                 requireOverview(series.getOverviewMarkdown(), seriesId),
+                records.mediaOf(seriesId),
                 topicAssignments.topicLabelsOf(seriesId),
                 moduleEntries));
     }
@@ -167,6 +168,7 @@ public class PublicLearningService {
         return Optional.of(new PublicModuleView(
                 toPublic(texts.get(moduleId), null),
                 requireOverview(module.getOverviewMarkdown(), moduleId),
+                records.mediaOf(moduleId),
                 topicAssignments.topicLabelsOf(moduleId),
                 series,
                 articleEntries(articles, texts)));

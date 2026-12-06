@@ -58,7 +58,7 @@ class PublicArticleApiIT extends AbstractAdminAuthenticationIT {
                 .startsWith("application/json");
         JsonNode body = JSON.readTree(response.body());
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "bodyMarkdown",
+                "id", "type", "slug", "title", "summary", "bodyMarkdown", "media",
                 "topics", "series", "module", "previousArticle",
                 "nextArticle", "publishedAt", "updatedAt");
         assertThat(body.get("type").asString()).isEqualTo("article");

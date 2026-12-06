@@ -150,7 +150,7 @@ class ArticlePublicationFlowIT extends AbstractAdminAuthenticationIT {
 
     private static void assertPublicArticle(JsonNode body, String id) {
         assertThat(body.propertyNames()).containsExactlyInAnyOrder(
-                "id", "type", "slug", "title", "summary", "bodyMarkdown",
+                "id", "type", "slug", "title", "summary", "bodyMarkdown", "media",
                 "topics", "series", "module", "previousArticle",
                 "nextArticle", "publishedAt", "updatedAt");
         assertThat(body.get("id").asString()).isEqualTo(id);

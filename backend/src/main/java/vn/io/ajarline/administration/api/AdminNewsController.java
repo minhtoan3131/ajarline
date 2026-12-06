@@ -1,5 +1,6 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.content.contract.ContentRecordReader;
 import java.util.List;
 import vn.io.ajarline.media.contract.MediaRef;
 import vn.io.ajarline.media.contract.MediaLookup;
@@ -47,14 +48,17 @@ public class AdminNewsController {
     private final NewsEditor editor;
     private final NewsRemover remover;
     private final MediaLookup mediaLookup;
+    private final ContentRecordReader recordReader;
 
     public AdminNewsController(NewsCreator creator, NewsReader reader, NewsEditor editor,
-                               NewsRemover remover, MediaLookup mediaLookup) {
+                               NewsRemover remover, MediaLookup mediaLookup,
+                               ContentRecordReader recordReader) {
         this.creator = creator;
         this.reader = reader;
         this.editor = editor;
         this.remover = remover;
         this.mediaLookup = mediaLookup;
+        this.recordReader = recordReader;
     }
 
     @Operation(
@@ -110,7 +114,7 @@ public class AdminNewsController {
         return ResponseEntity.created(location)
                 .eTag(RevisionHttpHeaders.etag(created.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(NewsAdminDetail.from(created, coverOf(created)));
+                .body(NewsAdminDetail.from(created, coverOf(created), recordReader.mediaOf(created.record().id())));
     }
 
     @Operation(
@@ -140,7 +144,7 @@ public class AdminNewsController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(news.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(NewsAdminDetail.from(news, coverOf(news)));
+                .body(NewsAdminDetail.from(news, coverOf(news), recordReader.mediaOf(news.record().id())));
     }
 
     @Operation(
@@ -213,7 +217,7 @@ public class AdminNewsController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(updated.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(NewsAdminDetail.from(updated, coverOf(updated)));
+                .body(NewsAdminDetail.from(updated, coverOf(updated), recordReader.mediaOf(updated.record().id())));
     }
 
     @Operation(

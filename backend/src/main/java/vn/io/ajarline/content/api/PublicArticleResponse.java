@@ -5,6 +5,7 @@ import vn.io.ajarline.media.contract.MediaRef;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import vn.io.ajarline.content.contract.ArticleView;
 import vn.io.ajarline.content.contract.PublicArticleContext;
@@ -18,7 +19,7 @@ import vn.io.ajarline.content.contract.TopicLabel;
  * Represents one publicly eligible Article returned by the public API.
  */
 @Schema(requiredProperties = {
-        "id", "type", "slug", "title", "summary", "bodyMarkdown",
+        "id", "type", "slug", "title", "summary", "bodyMarkdown", "media",
         "topics", "series", "module", "previousArticle", "nextArticle",
         "publishedAt", "updatedAt"
 })
@@ -29,6 +30,7 @@ public record PublicArticleResponse(
         String title,
         String summary,
         String bodyMarkdown,
+        Map<UUID, MediaRef> media,
         List<TopicReference> topics,
         @Schema(nullable = true) SeriesReference series,
         @Schema(nullable = true) ModuleReference module,
@@ -39,6 +41,7 @@ public record PublicArticleResponse(
 ) {
 
     public PublicArticleResponse {
+        media = Map.copyOf(media);
         topics = List.copyOf(topics);
     }
 
@@ -52,6 +55,7 @@ public record PublicArticleResponse(
                 article.title(),
                 article.summary(),
                 article.bodyMarkdown(),
+                view.media(),
                 view.topics().stream().map(TopicReference::from).toList(),
                 SeriesReference.from(learning.context().series()),
                 ModuleReference.from(learning.context().module()),

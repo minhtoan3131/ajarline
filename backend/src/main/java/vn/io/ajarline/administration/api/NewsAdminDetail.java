@@ -8,13 +8,14 @@ import vn.io.ajarline.content.contract.PublicationStatus;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
  * News data of the Admin API.
  */
 @Schema(requiredProperties = {
-        "id", "type", "title", "slug", "summary", "bodyMarkdown", "source", "coverMediaId", "cover",
+        "id", "type", "title", "slug", "summary", "bodyMarkdown", "media", "source", "coverMediaId", "cover",
         "topicIds", "status", "revision", "publishedAt", "unpublishedAt", "createdAt", "updatedAt"
 })
 public record NewsAdminDetail(
@@ -24,6 +25,7 @@ public record NewsAdminDetail(
         String slug,
         String summary,
         String bodyMarkdown,
+        Map<UUID, MediaRef> media,
         NewsSourceEditable source,
         @Schema(nullable = true) UUID coverMediaId,
         @Schema(nullable = true) MediaRef cover,
@@ -35,7 +37,7 @@ public record NewsAdminDetail(
         Instant createdAt,
         Instant updatedAt
 ) {
-    static NewsAdminDetail from(NewsView view, MediaRef cover) {
+    static NewsAdminDetail from(NewsView view, MediaRef cover, Map<UUID, MediaRef> media) {
         ContentRecordView record = view.record();
         return new NewsAdminDetail(
                 record.id(),
@@ -44,6 +46,7 @@ public record NewsAdminDetail(
                 record.slug(),
                 record.summary(),
                 view.bodyMarkdown(),
+                media,
                 NewsSourceEditable.from(view.source()),
                 record.coverMediaId(),
                 cover,

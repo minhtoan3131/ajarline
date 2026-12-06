@@ -9,13 +9,14 @@ import vn.io.ajarline.learning.application.PublicSeriesView;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
  * Represents one public Series with its public Modules and their public Articles.
  */
 @Schema(requiredProperties = {
-        "id", "type", "slug", "title", "summary", "cover", "overviewMarkdown",
+        "id", "type", "slug", "title", "summary", "cover", "overviewMarkdown", "media",
         "topics", "modules", "publishedAt", "updatedAt"
 })
 public record PublicSeriesResponse(
@@ -26,6 +27,7 @@ public record PublicSeriesResponse(
         String summary,
             @Schema(nullable = true) MediaRef cover,
         String overviewMarkdown,
+        Map<UUID, MediaRef> media,
         List<LearningTopicReference> topics,
         List<ModuleListItem> modules,
         Instant publishedAt,
@@ -33,6 +35,7 @@ public record PublicSeriesResponse(
 ) {
 
     public PublicSeriesResponse {
+        media = Map.copyOf(media);
         topics = List.copyOf(topics);
         modules = List.copyOf(modules);
     }
@@ -47,6 +50,7 @@ public record PublicSeriesResponse(
                 series.summary(),
                 series.cover(),
                 view.overviewMarkdown(),
+                view.media(),
                 view.topics().stream().map(LearningTopicReference::from).toList(),
                 view.modules().stream().map(ModuleListItem::from).toList(),
                 series.publishedAt(),

@@ -33,6 +33,7 @@ import vn.io.ajarline.learning.contract.ModuleView;
 import vn.io.ajarline.platform.web.OpenApiConfiguration;
 
 import java.net.URI;
+import vn.io.ajarline.content.contract.ContentRecordReader;
 import java.util.UUID;
 
 @Tag(name = "Admin Content", description = "Authenticated Module authoring operations.")
@@ -46,14 +47,17 @@ public class AdminModuleController {
     private final ModuleEditor editor;
     private final ArticleOrderEditor orderEditor;
     private final ModuleRemover remover;
+    private final ContentRecordReader recordReader;
 
     public AdminModuleController(ModuleCreator creator, ModuleReader reader, ModuleEditor editor,
-                                 ArticleOrderEditor orderEditor, ModuleRemover remover) {
+                                 ArticleOrderEditor orderEditor, ModuleRemover remover,
+                                 ContentRecordReader recordReader) {
         this.creator = creator;
         this.reader = reader;
         this.editor = editor;
         this.orderEditor = orderEditor;
         this.remover = remover;
+        this.recordReader = recordReader;
     }
 
     @Operation(
@@ -109,7 +113,7 @@ public class AdminModuleController {
         return ResponseEntity.created(location)
                 .eTag(RevisionHttpHeaders.etag(created.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(ModuleAdminDetail.from(created));
+                .body(ModuleAdminDetail.from(created, recordReader.mediaOf(created.record().id())));
     }
 
     @Operation(
@@ -139,7 +143,7 @@ public class AdminModuleController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(module.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(ModuleAdminDetail.from(module));
+                .body(ModuleAdminDetail.from(module, recordReader.mediaOf(module.record().id())));
     }
 
     @Operation(
@@ -211,7 +215,7 @@ public class AdminModuleController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(updated.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(ModuleAdminDetail.from(updated));
+                .body(ModuleAdminDetail.from(updated, recordReader.mediaOf(updated.record().id())));
     }
 
     @Operation(

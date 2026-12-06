@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -57,7 +58,7 @@ class PublicNewsViewTest {
     private static PublicNewsView view(
             String summary, String body, String sourceName, String sourceUrl) {
         return new PublicNewsView(
-                UUID.randomUUID(), "a-news", "A news", summary, null, body,
+                UUID.randomUUID(), "a-news", "A news", summary, null, body, Map.of(),
                 new NewsSource(sourceName, sourceUrl, null),
                 List.of(), TIME, TIME);
     }

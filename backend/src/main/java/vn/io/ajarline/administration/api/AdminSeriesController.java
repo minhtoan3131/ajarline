@@ -1,5 +1,6 @@
 package vn.io.ajarline.administration.api;
 
+import vn.io.ajarline.content.contract.ContentRecordReader;
 import java.util.List;
 import vn.io.ajarline.media.contract.MediaRef;
 import vn.io.ajarline.media.contract.MediaLookup;
@@ -50,15 +51,18 @@ public class AdminSeriesController {
     private final ModuleOrderEditor orderEditor;
     private final SeriesRemover remover;
     private final MediaLookup mediaLookup;
+    private final ContentRecordReader recordReader;
 
     public AdminSeriesController(SeriesCreator creator, SeriesReader reader, SeriesEditor editor,
-                                 ModuleOrderEditor orderEditor, SeriesRemover remover, MediaLookup mediaLookup) {
+                                 ModuleOrderEditor orderEditor, SeriesRemover remover, MediaLookup mediaLookup,
+                                 ContentRecordReader recordReader) {
         this.creator = creator;
         this.reader = reader;
         this.editor = editor;
         this.orderEditor = orderEditor;
         this.remover = remover;
         this.mediaLookup = mediaLookup;
+        this.recordReader = recordReader;
     }
 
     @Operation(
@@ -114,7 +118,7 @@ public class AdminSeriesController {
         return ResponseEntity.created(location)
                 .eTag(RevisionHttpHeaders.etag(created.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(SeriesAdminDetail.from(created, coverOf(created)));
+                .body(SeriesAdminDetail.from(created, coverOf(created), recordReader.mediaOf(created.record().id())));
     }
 
     @Operation(
@@ -144,7 +148,7 @@ public class AdminSeriesController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(series.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(SeriesAdminDetail.from(series, coverOf(series)));
+                .body(SeriesAdminDetail.from(series, coverOf(series), recordReader.mediaOf(series.record().id())));
     }
 
     @Operation(
@@ -216,7 +220,7 @@ public class AdminSeriesController {
         return ResponseEntity.ok()
                 .eTag(RevisionHttpHeaders.etag(updated.record().revision()))
                 .cacheControl(CacheControl.noStore())
-                .body(SeriesAdminDetail.from(updated, coverOf(updated)));
+                .body(SeriesAdminDetail.from(updated, coverOf(updated), recordReader.mediaOf(updated.record().id())));
     }
 
     @Operation(
