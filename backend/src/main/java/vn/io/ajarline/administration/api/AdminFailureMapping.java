@@ -36,7 +36,8 @@ final class AdminFailureMapping {
             entry("MODULE_HAS_NO_PUBLIC_ARTICLE", new Problem(422, "Module has no public Article", "A Module needs at least one published Article before it can be published.")),
             entry("SERIES_HAS_NO_PUBLIC_MODULE", new Problem(422, "Series has no public Module", "A Series needs at least one published Module with a published Article before it can be published.")),
             entry("CONTENT_ALREADY_EVER_PUBLISHED", new Problem(409, "Content cannot be hard-deleted in its current state", "Content cannot be hard-deleted in its current state.")),
-            entry("CONTENT_IN_USE", new Problem(409, "Content cannot be hard-deleted in its current state", "Content cannot be hard-deleted in its current state."))
+            entry("CONTENT_IN_USE", new Problem(409, "Content cannot be hard-deleted in its current state", "Content cannot be hard-deleted in its current state.")),
+            entry("CONTENT_IMAGE_ALT_REQUIRED", new Problem(422, "Image alt text is required", "Every image needs an alt text before the content can be public."))
     );
 
     private AdminFailureMapping() {

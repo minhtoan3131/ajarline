@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import vn.io.ajarline.content.contract.BodyImages;
 import vn.io.ajarline.content.contract.ContentFailureCode;
 import vn.io.ajarline.content.contract.ContentImageException;
+import vn.io.ajarline.content.contract.ContentOperationException;
 import vn.io.ajarline.content.infrastructure.persistence.MediaUsageJpaRepository;
 import vn.io.ajarline.media.contract.MediaLookup;
 import vn.io.ajarline.media.contract.MediaRef;
@@ -89,6 +90,40 @@ class ContentImageServiceTest {
 
         assertThat(service.requireUsable("Just text").mediaIds()).isEmpty();
         assertThat(service.requireUsable(null).mediaIds()).isEmpty();
+    }
+
+    @Test
+    void requireDescribed_ShouldPass_WhenEveryImageHasAnAlt() {
+        service.requireDescribed("""
+                ![First](media:11111111-1111-1111-1111-111111111111)
+
+                ![Second](media:22222222-2222-2222-2222-222222222222)
+                """);
+    }
+
+    @Test
+    void requireDescribed_ShouldPass_WhenTheTextHasNoImage() {
+        service.requireDescribed("Just text");
+        service.requireDescribed(null);
+    }
+
+    @Test
+    void requireDescribed_ShouldNameTheFirstImageWithoutAlt_WhenAnAltIsMissing() {
+        assertThatThrownBy(() -> service.requireDescribed("""
+                ![First](media:11111111-1111-1111-1111-111111111111)
+
+                ![](media:22222222-2222-2222-2222-222222222222)
+                """))
+                .isInstanceOfSatisfying(ContentOperationException.class, failure -> {
+                    assertThat(failure.code()).isEqualTo(ContentFailureCode.CONTENT_IMAGE_ALT_REQUIRED);
+                    assertThat(failure.getMessage()).contains("22222222-2222-2222-2222-222222222222");
+                });
+    }
+
+    @Test
+    void requireDescribed_ShouldTreatBlankAltAsMissing_WhenAltHasOnlySpaces() {
+        assertThatThrownBy(() -> service.requireDescribed("![ ](media:11111111-1111-1111-1111-111111111111)"))
+                .isInstanceOf(ContentOperationException.class);
     }
 
     @Test

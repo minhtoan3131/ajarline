@@ -14,6 +14,7 @@ import vn.io.ajarline.content.contract.ContentOperationException;
 import vn.io.ajarline.content.contract.ContentPublicationAccess;
 import vn.io.ajarline.content.contract.ContentRecordInput;
 import vn.io.ajarline.content.contract.ContentRecordReader;
+import vn.io.ajarline.content.contract.ContentImages;
 import vn.io.ajarline.content.contract.ContentRecordSummary;
 import vn.io.ajarline.content.contract.ContentRecordView;
 import vn.io.ajarline.content.contract.ContentRecordWriter;
@@ -61,6 +62,7 @@ public class ContentRecordService
     private final TopicAssignmentPort topicAssignment;
     private final ProjectionRequestPort projections;
     private final MediaLookup media;
+    private final ContentImages contentImages;
 
     public ContentRecordService(ContentItemJpaRepository contentRepository,
                                 ArticleJpaRepository articleRepository,
@@ -70,7 +72,8 @@ public class ContentRecordService
                                 NewsPolicy newsPolicy,
                                 Clock clock,
                                 TopicAssignmentPort topicAssignment,
-                                ProjectionRequestPort projections, MediaLookup media) {
+                                ProjectionRequestPort projections, MediaLookup media,
+                                ContentImages contentImages) {
         this.contentRepository = contentRepository;
         this.articleRepository = articleRepository;
         this.newsRepository = newsRepository;
@@ -81,6 +84,7 @@ public class ContentRecordService
         this.topicAssignment = topicAssignment;
         this.projections = projections;
         this.media = media;
+        this.contentImages = contentImages;
     }
 
     @Override
@@ -307,6 +311,7 @@ public class ContentRecordService
             ArticleEntity article = articleRepository.findById(id).orElseThrow(
                     () -> new IllegalStateException("Article subtype row is missing for " + id));
             articlePolicy.requirePublishable(item.getSummary(), article.getBodyMarkdown());
+            contentImages.requireDescribed(article.getBodyMarkdown());
             return;
         }
         if (item.getType() == ContentType.NEWS) {
@@ -314,6 +319,7 @@ public class ContentRecordService
                     () -> new IllegalStateException("News subtype row is missing for " + id));
             newsPolicy.requirePublishable(
                     item.getSummary(), news.getBodyMarkdown(), news.getSourceName(), news.getSourceUrl());
+            contentImages.requireDescribed(news.getBodyMarkdown());
             return;
         }
         policy.requirePublishableSummary(item.getSummary());

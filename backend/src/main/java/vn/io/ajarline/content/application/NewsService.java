@@ -133,7 +133,13 @@ public class NewsService implements NewsCreator, NewsReader, NewsEditor, NewsRem
 
         // The images are checked before the first write. A text that did not change keeps its images.
         boolean hasBodyChanged = !news.hasSameBody(input.bodyMarkdown());
-        BodyImages images = hasBodyChanged ? contentImages.requireUsable(input.bodyMarkdown()) : null;
+        BodyImages images = null;
+        if (hasBodyChanged) {
+            images = contentImages.requireUsable(input.bodyMarkdown());
+            if (editable.current().status() == PublicationStatus.PUBLISHED) {
+                contentImages.requireDescribed(input.bodyMarkdown());
+            }
+        }
 
         boolean hasOwnPartChanged = hasBodyChanged
                 || !news.hasSameSource(source.name(), source.url(), source.publishedAt());

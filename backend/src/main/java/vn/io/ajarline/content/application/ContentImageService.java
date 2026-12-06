@@ -15,6 +15,7 @@ import vn.io.ajarline.content.contract.BodyImages;
 import vn.io.ajarline.content.contract.ContentFailureCode;
 import vn.io.ajarline.content.contract.ContentImageException;
 import vn.io.ajarline.content.contract.ContentImages;
+import vn.io.ajarline.content.contract.ContentOperationException;
 import vn.io.ajarline.content.infrastructure.persistence.MediaUsageEntity;
 import vn.io.ajarline.content.infrastructure.persistence.MediaUsageId;
 import vn.io.ajarline.content.infrastructure.persistence.MediaUsageJpaRepository;
@@ -86,6 +87,17 @@ public class ContentImageService implements ContentImages {
         usages.deleteAllById(toRemove.stream().map(id -> new MediaUsageId(id, contentId)).toList());
         usages.saveAll(toAdd.stream().map(id -> new MediaUsageEntity(id, contentId)).toList());
         flushUsages();
+    }
+
+    @Override
+    public void requireDescribed(String markdown) {
+        for (MarkdownImage image : MarkdownImages.of(markdown)) {
+            if (image.alt().isBlank()) {
+                throw new ContentOperationException(
+                        ContentFailureCode.CONTENT_IMAGE_ALT_REQUIRED,
+                        "An image has no alt text: " + image.source());
+            }
+        }
     }
 
     /**

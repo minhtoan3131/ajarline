@@ -223,9 +223,13 @@ public class ArticleService
 
         // The images are checked before the first write. A text that did not change keeps its images.
         boolean hasBodyChanged = !articleEntity.hasSameBody(normalizedInput.bodyMarkdown());
-        BodyImages images = hasBodyChanged
-                ? contentImages.requireUsable(normalizedInput.bodyMarkdown())
-                : null;
+        BodyImages images = null;
+        if (hasBodyChanged) {
+            images = contentImages.requireUsable(normalizedInput.bodyMarkdown());
+            if (contentItemEntity.getStatus() == PublicationStatus.PUBLISHED) {
+                contentImages.requireDescribed(normalizedInput.bodyMarkdown());
+            }
+        }
 
         // The place and the Topics are written here, before any decision to return early, so
         // that one failure rolls back the whole save.

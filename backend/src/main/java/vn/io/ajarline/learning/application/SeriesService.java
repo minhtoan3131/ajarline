@@ -103,9 +103,13 @@ public class SeriesService implements SeriesCreator, SeriesReader, SeriesEditor,
 
         // The images are checked before the first write. A text that did not change keeps its images.
         boolean hasOverviewChanged = !series.hasSameOverview(input.overviewMarkdown());
-        BodyImages images = hasOverviewChanged
-                ? contentImages.requireUsable(input.overviewMarkdown())
-                : null;
+        BodyImages images = null;
+        if (hasOverviewChanged) {
+            images = contentImages.requireUsable(input.overviewMarkdown());
+            if (editable.current().status() == PublicationStatus.PUBLISHED) {
+                contentImages.requireDescribed(input.overviewMarkdown());
+            }
+        }
 
         ContentRecordView saved = recordWriter.replace(editable, record, hasOverviewChanged);
         if (hasOverviewChanged) {

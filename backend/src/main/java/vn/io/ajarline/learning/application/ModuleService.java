@@ -123,9 +123,13 @@ public class ModuleService implements ModuleCreator, ModuleReader, ModuleEditor,
 
         // The images are checked before the first write. A text that did not change keeps its images.
         boolean hasOverviewChanged = !module.hasSameOverview(input.overviewMarkdown());
-        BodyImages images = hasOverviewChanged
-                ? contentImages.requireUsable(input.overviewMarkdown())
-                : null;
+        BodyImages images = null;
+        if (hasOverviewChanged) {
+            images = contentImages.requireUsable(input.overviewMarkdown());
+            if (editable.current().status() == PublicationStatus.PUBLISHED) {
+                contentImages.requireDescribed(input.overviewMarkdown());
+            }
+        }
 
         // Write the placement before the "nothing changed" decision. A later failure
         // then rolls back the move with the rest of the save.

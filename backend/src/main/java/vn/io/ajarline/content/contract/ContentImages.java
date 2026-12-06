@@ -30,4 +30,13 @@ public interface ContentImages {
      *         image was deleted after the check
      */
     void replaceUsages(UUID contentId, BodyImages images);
+
+    /**
+     * Requires every image of the text to have an alt text. A blank alt counts as no alt. It needs
+     * no transaction, because it reads only the text.
+     *
+     * @throws ContentOperationException with {@link ContentFailureCode#CONTENT_IMAGE_ALT_REQUIRED}
+     *         for the first image without an alt
+     */
+    void requireDescribed(String markdown);
 }

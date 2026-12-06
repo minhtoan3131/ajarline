@@ -3,6 +3,7 @@ package vn.io.ajarline.learning.application;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import vn.io.ajarline.content.contract.ContentImages;
 import vn.io.ajarline.learning.contract.LearningEligibility;
 import vn.io.ajarline.learning.contract.LearningStructureQuery;
 import vn.io.ajarline.learning.infrastructure.persistence.ModuleArticleEntity;
@@ -25,15 +26,18 @@ public class LearningStructureService implements LearningEligibility, LearningSt
     private final SeriesJpaRepository seriesRepository;
     private final ModuleJpaRepository moduleRepository;
     private final ModuleArticleJpaRepository moduleArticleRepository;
+    private final ContentImages contentImages;
 
     public LearningStructureService(LearningContentPolicy policy,
                                     SeriesJpaRepository seriesRepository,
                                     ModuleJpaRepository moduleRepository,
-                                    ModuleArticleJpaRepository moduleArticleRepository) {
+                                    ModuleArticleJpaRepository moduleArticleRepository,
+                                    ContentImages contentImages) {
         this.policy = policy;
         this.seriesRepository = seriesRepository;
         this.moduleRepository = moduleRepository;
         this.moduleArticleRepository = moduleArticleRepository;
+        this.contentImages = contentImages;
     }
 
     @Override
@@ -42,6 +46,7 @@ public class LearningStructureService implements LearningEligibility, LearningSt
         SeriesEntity series = seriesRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("Series subtype row is missing for " + id));
         policy.requirePublishableSeriesOverview(series.getOverviewMarkdown());
+        contentImages.requireDescribed(series.getOverviewMarkdown());
     }
 
     @Override
@@ -50,6 +55,7 @@ public class LearningStructureService implements LearningEligibility, LearningSt
         ModuleEntity module = moduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("Module subtype row is missing for " + id));
         policy.requirePublishableModuleOverview(module.getOverviewMarkdown());
+        contentImages.requireDescribed(module.getOverviewMarkdown());
     }
 
     @Override
