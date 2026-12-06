@@ -12,9 +12,9 @@ const USAGE_KIND_LABELS: Record<MediaUsageKind, string> = {
 }
 
 /**
- * Where the Admin can remove the image from this place. A cover can belong to a
- * Series or a News item and the usage does not say which, so it opens the
- * content list filtered by its title. A Topic is edited in a dialog of its list.
+ * Where the Admin can remove the image from this place. A cover or an image in a text can
+ * belong to more than one type of content and the usage does not say which, so they open the
+ * content list filtered by title. A Topic is edited in a dialog of its list.
  */
 function usagePath(usage: MediaUsage): string | null {
   switch (usage.kind) {
@@ -23,7 +23,7 @@ function usagePath(usage: MediaUsage): string | null {
     case 'TOPIC_PICTURE':
       return TOPIC_MANAGEMENT_PATH
     case 'BODY':
-      return null
+      return contentIndexPath({ ...NO_FILTER, q: usage.title })
   }
 }
 

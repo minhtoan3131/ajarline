@@ -1,4 +1,5 @@
 import type { PublicationStatus } from '../../admin-content/model/article'
+import type { MediaDictionary } from '../../../shared/media/mediaDictionary'
 import type { MediaRef } from '../../../shared/media/mediaRef'
 import { learningFieldsOf, type LearningChild, type LearningFields, type LearningPayload } from './learning'
 
@@ -21,6 +22,8 @@ export interface SeriesAdminDetail extends SeriesEditable {
   cover: MediaRef | null
   /** Modules in order, every status. Read-only: a PUT body has no such key. */
   modules: LearningChild[]
+  /** The images of the overview, for the preview. Read-only: a PUT body has no such key. */
+  media: MediaDictionary
 }
 
 /** Form values of a saved Series. The cover keeps its picture for the preview. */

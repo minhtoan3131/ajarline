@@ -27,6 +27,7 @@ export function draftNews(changes: Partial<NewsAdminDetail> = {}): NewsAdminDeta
     unpublishedAt: null,
     createdAt: '2026-11-19T02:00:00Z',
     updatedAt: '2026-11-19T02:00:00Z',
+    media: {},
     ...changes,
   }
 }

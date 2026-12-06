@@ -4,6 +4,7 @@ import {
   toCommonEditorFailure,
   type CommonEditorFailure,
 } from '../../admin-content/model/editorFailure'
+import { imageAltMessage, markdownImageMessage } from '../../admin-content/model/markdownImageFailure'
 import { isMediaMissing, MEDIA_MISSING_MESSAGE } from '../../admin-media/model/mediaFieldError'
 import type { LearningFields } from './learning'
 import { ParentNotReadyError } from './module'
@@ -63,6 +64,10 @@ function validationFailure(error: ApiError): LearningEditorFailure {
   if (isMediaMissing(error, 'coverMediaId')) {
     return { kind: 'field', field: 'cover', message: MEDIA_MISSING_MESSAGE }
   }
+  const imageMessage = markdownImageMessage(error, 'overviewMarkdown')
+  if (imageMessage !== null) {
+    return { kind: 'field', field: 'overviewMarkdown', message: imageMessage }
+  }
   switch (error.code) {
     case 'CONTENT_SUMMARY_REQUIRED':
       return { kind: 'field', field: 'summary', message: 'Cần có tóm tắt cho nội dung đang hoặc sắp xuất bản.' }
@@ -97,6 +102,8 @@ function validationFailure(error: ApiError): LearningEditorFailure {
       return { kind: 'field', field: 'topicIds', message: 'Có Topic đã chọn không còn tồn tại. Hãy tải lại trang để xem danh sách mới.' }
     case 'INACTIVE_TOPIC_ASSIGNMENT':
       return { kind: 'field', field: 'topicIds', message: 'Topic đã tắt không gắn thêm được. Hãy bỏ chọn Topic đó rồi lưu lại.' }
+    case 'CONTENT_IMAGE_ALT_REQUIRED':
+      return generalFailure(imageAltMessage(error), error)
     default:
       return generalFailure(`Dữ liệu chưa hợp lệ: ${error.detail ?? 'hãy kiểm tra lại các trường.'}`, error)
   }

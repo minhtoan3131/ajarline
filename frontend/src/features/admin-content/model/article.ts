@@ -1,3 +1,5 @@
+import type { MediaDictionary } from '../../../shared/media/mediaDictionary'
+
 export type PublicationStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'
 
 /** Value with the ETag of the server version it came from. */
@@ -26,6 +28,8 @@ export interface ArticleAdminDetail extends ArticleEditable {
   unpublishedAt: string | null
   createdAt: string
   updatedAt: string
+  /** The images of the body, for the preview. Read-only: a PUT body has no such key. */
+  media: MediaDictionary
 }
 
 /** The Module an Article sits in and its position there. An Article outside every Module has no placement. */

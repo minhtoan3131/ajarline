@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { draftNews, publicationOfNews } from '../fixture/newsAdminFixture'
-import { rasterRef } from '../../../shared/media/mediaRefFixture'
+import { rasterRef, svgRef } from '../../../shared/media/mediaRefFixture'
 import { createNewsEditorState, isDirty, newsEditorReducer } from './newsEditorState'
 
 const LOADED = { value: draftNews(), etag: '"1"' }
@@ -180,5 +180,53 @@ describe('newsEditorReducer cover', () => {
     })
 
     expect(state.fields.cover).toEqual(rasterRef())
+  })
+})
+
+describe('newsEditorReducer images', () => {
+  const PHOTO = rasterRef()
+  const DRAWING = svgRef()
+
+  it('createNewsEditorState_ShouldTakeTheImagesOfTheNews_WhenNewsIsLoaded', () => {
+    const initial = { value: draftNews({ media: { [PHOTO.id]: PHOTO } }), etag: '"1"' }
+
+    expect(createNewsEditorState({ initial, initialNotice: null }).media).toEqual({ [PHOTO.id]: PHOTO })
+  })
+
+  it('reduce_ShouldAddTheImageWithoutMakingTheFormDirty_WhenAnImageIsInserted', () => {
+    const state = newsEditorReducer(createNewsEditorState({ initial: LOADED, initialNotice: null }), {
+      type: 'image-inserted',
+      media: PHOTO,
+    })
+
+    expect(state.media[PHOTO.id]).toEqual(PHOTO)
+    expect(isDirty(state)).toBe(false)
+  })
+
+  it('reduce_ShouldReplaceTheImages_WhenNewsIsReloaded', () => {
+    let state = createNewsEditorState({ initial: LOADED, initialNotice: null })
+    state = newsEditorReducer(state, { type: 'image-inserted', media: PHOTO })
+
+    state = newsEditorReducer(state, {
+      type: 'news-reloaded',
+      news: { value: draftNews({ revision: 2, media: { [DRAWING.id]: DRAWING } }), etag: '"2"' },
+    })
+
+    expect(state.media).toEqual({ [DRAWING.id]: DRAWING })
+  })
+
+  it('reduce_ShouldKeepTheNewImage_WhenAnImageIsInsertedDuringSave', () => {
+    let state = createNewsEditorState({ initial: LOADED, initialNotice: null })
+    state = newsEditorReducer(state, { type: 'mutation-started', pending: 'saving', submitted: state.fields })
+    state = newsEditorReducer(state, { type: 'image-inserted', media: PHOTO })
+    state = newsEditorReducer(state, { type: 'field-changed', field: 'bodyMarkdown', value: 'Gõ trong lúc lưu' })
+
+    state = newsEditorReducer(state, {
+      type: 'news-saved',
+      news: { value: draftNews({ revision: 2, media: { [DRAWING.id]: DRAWING } }), etag: '"2"' },
+      notice: 'saved',
+    })
+
+    expect(state.media).toEqual({ [DRAWING.id]: DRAWING, [PHOTO.id]: PHOTO })
   })
 })

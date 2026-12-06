@@ -21,6 +21,7 @@ export function draftArticle(changes: Partial<ArticleAdminDetail> = {}): Article
     unpublishedAt: null,
     createdAt: '2026-11-10T02:00:00Z',
     updatedAt: '2026-11-10T02:00:00Z',
+    media: {},
     ...changes,
   }
 }

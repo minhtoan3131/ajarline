@@ -1,3 +1,4 @@
+import type { MediaDictionary } from '../../../shared/media/mediaDictionary'
 import type { PublicationStatus } from '../../admin-content/model/article'
 import {
   EMPTY_LEARNING_FIELDS,
@@ -26,6 +27,8 @@ export interface ModuleAdminDetail extends ModuleEditable {
   updatedAt: string
   /** Articles in order, every status. Read-only: a PUT body has no such key. */
   articles: LearningChild[]
+  /** The images of the overview, for the preview. Read-only: a PUT body has no such key. */
+  media: MediaDictionary
 }
 
 /** Form values of a saved Module. The parent is text, like the form holds it. */

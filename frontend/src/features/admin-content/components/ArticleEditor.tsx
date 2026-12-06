@@ -5,6 +5,7 @@ import { ArticlePreview } from './ArticlePreview'
 import { EditorDeleteControl } from './EditorDeleteControl'
 import { EditorField } from './EditorField'
 import { FullPreviewOverlay } from './FullPreviewOverlay'
+import { MarkdownField } from './MarkdownField'
 import { PublicationBadge, PublicationControls, PublicationHint } from './PublicationControls'
 import { SaveStatus } from './SaveStatus'
 import { TopicPicker } from './TopicPicker'
@@ -174,20 +175,26 @@ export function ArticleEditor({ initial, initialNotice, onCreated, renderPlaceme
               error: placementError,
               disabled: state.pending !== null,
             })}
-            <EditorField label="Nội dung Markdown" {...fieldProps('bodyMarkdown')} rows={24} monospace />
+            <MarkdownField
+              label="Nội dung Markdown"
+              {...fieldProps('bodyMarkdown')}
+              rows={24}
+              disabled={state.pending !== null}
+              onImageInserted={editor.addImage}
+            />
           </section>
           <section className="article-editor-preview" aria-label="Xem trước trực tiếp">
             <p className="article-editor-preview-label">{PREVIEW_LABEL}</p>
             <div className="article-editor-preview-body">
               {/* Not shown under the full preview: two copies would repeat every heading id on the page. */}
-              {!previewOpen && <ArticlePreview fields={previewFields} />}
+              {!previewOpen && <ArticlePreview fields={previewFields} media={state.media} />}
             </div>
           </section>
         </div>
       </form>
       {previewOpen && (
         <FullPreviewOverlay title="Xem trước bài viết" onClose={() => setPreviewOpen(false)}>
-          <ArticlePreview fields={state.fields} />
+          <ArticlePreview fields={state.fields} media={state.media} />
         </FullPreviewOverlay>
       )}
     </>

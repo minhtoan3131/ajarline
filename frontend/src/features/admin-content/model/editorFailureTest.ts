@@ -28,6 +28,30 @@ describe('toEditorFailure', () => {
       expect(toEditorFailure(apiError(422, code))).toMatchObject({ kind: 'field', field: 'placement' })
     },
   )
+  it('toEditorFailure_ShouldPointAtBody_WhenAnImageSourceIsNotAllowed', () => {
+    const error = new ApiError(
+      422,
+      {
+        code: 'VALIDATION_FAILED',
+        requestId: 'r',
+        errors: [{ field: 'bodyMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: 'https://a.example/x.png' }],
+      },
+      null,
+    )
+
+    expect(toEditorFailure(error)).toEqual({
+      kind: 'field',
+      field: 'bodyMarkdown',
+      message: 'Chỉ dùng ảnh của thư viện. Ảnh không hợp lệ: https://a.example/x.png.',
+    })
+  })
+
+  it('toEditorFailure_ShouldShowAGeneralMessage_WhenAnImageHasNoAlt', () => {
+    const error = new ApiError(422, { code: 'CONTENT_IMAGE_ALT_REQUIRED', detail: 'media:abc', requestId: 'req-1' }, null)
+
+    expect(toEditorFailure(error)).toMatchObject({ kind: 'general' })
+    expect(toEditorFailure(error)).toHaveProperty('message', expect.stringContaining('mô tả (alt)'))
+  })
 })
 
 describe('toCommonEditorFailure', () => {

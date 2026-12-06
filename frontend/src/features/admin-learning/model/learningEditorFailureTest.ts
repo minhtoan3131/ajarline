@@ -82,4 +82,29 @@ describe('toLearningEditorFailure', () => {
   it('toLearningEditorFailure_ShouldPointAtParent_WhenParentIsNotReady', () => {
     expect(toLearningEditorFailure(new ParentNotReadyError())).toMatchObject({ kind: 'field', field: 'parent' })
   })
+
+  it('toLearningEditorFailure_ShouldPointAtOverview_WhenAnImageSourceIsNotAllowed', () => {
+    const error = new ApiError(
+      422,
+      {
+        code: 'VALIDATION_FAILED',
+        requestId: 'r',
+        errors: [{ field: 'overviewMarkdown', code: 'IMAGE_SOURCE_NOT_ALLOWED', message: '/images/a.png' }],
+      },
+      null,
+    )
+
+    expect(toLearningEditorFailure(error)).toEqual({
+      kind: 'field',
+      field: 'overviewMarkdown',
+      message: 'Chỉ dùng ảnh của thư viện. Ảnh không hợp lệ: /images/a.png.',
+    })
+  })
+
+  it('toLearningEditorFailure_ShouldShowAGeneralMessage_WhenAnImageHasNoAlt', () => {
+    const error = new ApiError(422, { code: 'CONTENT_IMAGE_ALT_REQUIRED', detail: 'media:abc', requestId: 'req-1' }, null)
+
+    expect(toLearningEditorFailure(error)).toMatchObject({ kind: 'general' })
+    expect(toLearningEditorFailure(error)).toHaveProperty('message', expect.stringContaining('mô tả (alt)'))
+  })
 })

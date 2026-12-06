@@ -1,6 +1,7 @@
 import { useReducer } from 'react'
 
 import { useHttpClient } from '../../shared/api/HttpClientContext'
+import type { MediaRef } from '../../shared/media/mediaRef'
 import { useAdminSession } from '../admin-auth/AdminSessionContext'
 import { createArticle, getArticle, publishContent, unpublishContent, updateArticle } from './api/articleAdminApi'
 import { toEditable, type ArticleAdminDetail, type ArticleTextField, type Placement, type Versioned } from './model/article'
@@ -13,6 +14,7 @@ export interface ArticleEditorController {
   changeField(field: ArticleTextField, value: string): void
   changeTopics(topicIds: string[]): void
   changePlacement(placement: Placement | null): void
+  addImage(media: MediaRef): void
   save(): Promise<void>
   reload(): Promise<void>
   publish(): Promise<void>
@@ -99,6 +101,7 @@ export function useArticleEditor(
     changeField: (field, value) => dispatch({ type: 'field-changed', field, value }),
     changeTopics: (topicIds) => dispatch({ type: 'topics-changed', topicIds }),
     changePlacement: (placement) => dispatch({ type: 'placement-changed', placement }),
+    addImage: (media) => dispatch({ type: 'image-inserted', media }),
     save,
     reload,
     publish: () => changePublication('publish'),

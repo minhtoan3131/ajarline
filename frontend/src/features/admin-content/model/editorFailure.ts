@@ -1,5 +1,6 @@
 import { ApiError } from '../../../shared/api/httpClient'
 import type { ArticleFields } from './article'
+import { imageAltMessage, markdownImageMessage } from './markdownImageFailure'
 
 /** Failures that every Admin editor shows in the same way. */
 export type CommonEditorFailure =
@@ -71,6 +72,10 @@ function conflictFailure(error: ApiError): EditorFailure {
 }
 
 function validationFailure(error: ApiError): EditorFailure {
+  const imageMessage = markdownImageMessage(error, 'bodyMarkdown')
+  if (imageMessage !== null) {
+    return { kind: 'field', field: 'bodyMarkdown', message: imageMessage }
+  }
   switch (error.code) {
     case 'CONTENT_SUMMARY_REQUIRED':
       return { kind: 'field', field: 'summary', message: 'Cần có tóm tắt trước khi xuất bản.' }
@@ -88,6 +93,8 @@ function validationFailure(error: ApiError): EditorFailure {
       return { kind: 'field', field: 'topicIds', message: 'Có Topic đã chọn không còn tồn tại. Hãy tải lại trang để xem danh sách mới.' }
     case 'INACTIVE_TOPIC_ASSIGNMENT':
       return { kind: 'field', field: 'topicIds', message: 'Topic đã tắt không gắn thêm được. Hãy bỏ chọn Topic đó rồi lưu lại.' }
+    case 'CONTENT_IMAGE_ALT_REQUIRED':
+      return generalFailure(imageAltMessage(error), error)
     default:
       return generalFailure(`Dữ liệu chưa hợp lệ: ${error.detail ?? 'hãy kiểm tra lại các trường.'}`, error)
   }

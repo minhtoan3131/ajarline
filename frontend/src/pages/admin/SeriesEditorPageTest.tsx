@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderAppRoute } from '../../app/testsupport/renderAppRoute'
+import { FIRST_MEDIA_PAGE_PATH, mediaPage, rasterMedia } from '../../features/admin-media/fixture/mediaAdminFixture'
 import { CSRF_TOKEN } from '../../features/admin-auth/fixture/adminSessionFixture'
 import { CONTENT_INDEX_PATH } from '../../features/admin-content/contentRoutes'
 import { givenContentIndex } from '../../features/admin-content/fixture/contentIndexFixture'
@@ -393,5 +394,19 @@ describe('SeriesEditorPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('còn Module')
     expect(screen.getByTestId('location')).toHaveTextContent(EDIT_ROUTE)
     expect(screen.getByRole('button', { name: `Xóa ${series.title}` })).toBeEnabled()
+  })
+
+  it('insertImage_ShouldFillTheOverview_WhenAnImageIsPickedFromTheLibrary', async () => {
+    const image = rasterMedia()
+    givenLoaded(draftSeries({ overviewMarkdown: null }))
+      .on('GET', FIRST_MEDIA_PAGE_PATH, jsonResponse(200, mediaPage(image)))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(EDIT_ROUTE)
+
+    await user.click(await screen.findByRole('button', { name: 'Chèn ảnh' }))
+    await user.click(await screen.findByRole('button', { name: 'Chọn ảnh: Bàn làm việc có đèn' }))
+
+    expect(screen.getByLabelText('Giới thiệu (overview)')).toHaveValue(`![Bàn làm việc có đèn](media:${image.id})\n\n`)
   })
 })

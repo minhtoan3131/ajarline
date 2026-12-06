@@ -9,6 +9,8 @@ import {
   type PublicationState,
   type Versioned,
 } from './article'
+import { EMPTY_MEDIA, type MediaDictionary } from '../../../shared/media/mediaDictionary'
+import type { MediaRef } from '../../../shared/media/mediaRef'
 import type { EditorFailure } from './editorFailure'
 
 export type PendingMutation = 'saving' | 'reloading' | 'publishing' | 'unpublishing'
@@ -24,6 +26,8 @@ export interface EditorState {
   current: Versioned<ArticleAdminDetail> | null
   baseline: ArticleFields
   fields: ArticleFields
+  /** The images the preview can draw: those of the saved Article, and those the Admin just inserted. Not a form value. */
+  media: MediaDictionary
   pending: PendingMutation | null
   submitted: ArticleFields | null
   failure: EditorFailure | null
@@ -34,6 +38,7 @@ export type EditorAction =
   | { type: 'field-changed'; field: ArticleTextField; value: string }
   | { type: 'topics-changed'; topicIds: string[] }
   | { type: 'placement-changed'; placement: Placement | null }
+  | { type: 'image-inserted'; media: MediaRef }
   | { type: 'mutation-started'; pending: PendingMutation; submitted: ArticleFields | null }
   | { type: 'article-saved'; article: Versioned<ArticleAdminDetail>; notice: EditorNotice }
   | { type: 'article-reloaded'; article: Versioned<ArticleAdminDetail> }
@@ -51,6 +56,7 @@ export function createEditorState({ initial, initialNotice }: EditorStart): Edit
     current: initial,
     baseline: fields,
     fields,
+    media: initial?.value.media ?? EMPTY_MEDIA,
     pending: null,
     submitted: null,
     failure: null,
@@ -97,6 +103,8 @@ export function articleEditorReducer(state: EditorState, action: EditorAction): 
         notice: null,
       }
     }
+    case 'image-inserted':
+      return { ...state, media: { ...state.media, [action.media.id.toLowerCase()]: action.media } }
     case 'mutation-started':
       return { ...state, pending: action.pending, submitted: action.submitted, failure: null, notice: null }
     case 'article-saved': {
@@ -108,6 +116,8 @@ export function articleEditorReducer(state: EditorState, action: EditorAction): 
         current: action.article,
         baseline: canonical,
         fields: untouched ? canonical : state.fields,
+        // An image inserted while the request ran is not in the saved version yet. Keep it for the preview.
+        media: untouched ? action.article.value.media : { ...state.media, ...action.article.value.media },
         pending: null,
         submitted: null,
         notice: action.notice,
@@ -120,6 +130,7 @@ export function articleEditorReducer(state: EditorState, action: EditorAction): 
         current: action.article,
         baseline: canonical,
         fields: canonical,
+        media: action.article.value.media,
         pending: null,
         submitted: null,
         failure: null,

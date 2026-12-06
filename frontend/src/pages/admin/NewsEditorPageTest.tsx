@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { renderAppRoute } from '../../app/testsupport/renderAppRoute'
+import { FIRST_MEDIA_PAGE_PATH, mediaPage, rasterMedia } from '../../features/admin-media/fixture/mediaAdminFixture'
 import { CSRF_TOKEN } from '../../features/admin-auth/fixture/adminSessionFixture'
 import { CONTENT_INDEX_PATH } from '../../features/admin-content/contentRoutes'
 import { givenContentIndex } from '../../features/admin-content/fixture/contentIndexFixture'
@@ -301,5 +302,20 @@ describe('NewsEditorPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('gỡ xuất bản')
     expect(screen.getByTestId('location')).toHaveTextContent(EDIT_ROUTE)
     expect(screen.queryByRole('button', { name: `Xóa ${news.title}` })).toBeNull()
+  })
+
+  it('insertImage_ShouldFillTheTextAndThePreview_WhenAnImageIsPickedFromTheLibrary', async () => {
+    const image = rasterMedia()
+    givenLoadedDraft(draftNews({ bodyMarkdown: null }))
+      .on('GET', FIRST_MEDIA_PAGE_PATH, jsonResponse(200, mediaPage(image)))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(EDIT_ROUTE)
+
+    await user.click(await screen.findByRole('button', { name: 'Chèn ảnh' }))
+    await user.click(await screen.findByRole('button', { name: 'Chọn ảnh: Bàn làm việc có đèn' }))
+
+    expect(screen.getByLabelText('Nội dung Markdown')).toHaveValue(`![Bàn làm việc có đèn](media:${image.id})\n\n`)
+    expect(await screen.findByRole('img', { name: 'Bàn làm việc có đèn' })).toHaveAttribute('src', image.url)
   })
 })

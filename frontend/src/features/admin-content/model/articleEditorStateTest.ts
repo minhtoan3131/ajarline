@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { rasterRef, svgRef } from '../../../shared/media/mediaRefFixture'
 import { draftArticle } from '../fixture/articleAdminFixture'
 import { articleEditorReducer, createEditorState, isDirty } from './articleEditorState'
 
@@ -132,5 +133,70 @@ describe('articleEditorReducer', () => {
 
     expect(afterTitle.failure).not.toBeNull()
     expect(afterPlacement.failure).toBeNull()
+  })
+})
+
+describe('articleEditorReducer images', () => {
+  const PHOTO = rasterRef()
+  const DRAWING = svgRef()
+
+  it('createEditorState_ShouldTakeTheImagesOfTheArticle_WhenArticleIsLoaded', () => {
+    const initial = { value: draftArticle({ media: { [PHOTO.id]: PHOTO } }), etag: '"1"' }
+
+    expect(createEditorState({ initial, initialNotice: null }).media).toEqual({ [PHOTO.id]: PHOTO })
+  })
+
+  it('createEditorState_ShouldStartWithNoImages_WhenArticleIsNew', () => {
+    expect(createEditorState({ initial: null, initialNotice: null }).media).toEqual({})
+  })
+
+  it('reduce_ShouldAddTheImageWithoutMakingTheFormDirty_WhenAnImageIsInserted', () => {
+    const state = articleEditorReducer(createEditorState({ initial: LOADED, initialNotice: null }), {
+      type: 'image-inserted',
+      media: PHOTO,
+    })
+
+    expect(state.media[PHOTO.id]).toEqual(PHOTO)
+    expect(isDirty(state)).toBe(false)
+  })
+
+  it('reduce_ShouldReplaceTheImages_WhenArticleIsReloaded', () => {
+    let state = createEditorState({ initial: LOADED, initialNotice: null })
+    state = articleEditorReducer(state, { type: 'image-inserted', media: PHOTO })
+
+    state = articleEditorReducer(state, {
+      type: 'article-reloaded',
+      article: { value: draftArticle({ revision: 2, media: { [DRAWING.id]: DRAWING } }), etag: '"2"' },
+    })
+
+    expect(state.media).toEqual({ [DRAWING.id]: DRAWING })
+  })
+
+  it('reduce_ShouldTakeTheSavedImages_WhenNothingChangedDuringSave', () => {
+    let state = createEditorState({ initial: LOADED, initialNotice: null })
+    state = articleEditorReducer(state, { type: 'mutation-started', pending: 'saving', submitted: state.fields })
+
+    state = articleEditorReducer(state, {
+      type: 'article-saved',
+      article: { value: draftArticle({ revision: 2, media: { [DRAWING.id]: DRAWING } }), etag: '"2"' },
+      notice: 'saved',
+    })
+
+    expect(state.media).toEqual({ [DRAWING.id]: DRAWING })
+  })
+
+  it('reduce_ShouldKeepTheNewImage_WhenAnImageIsInsertedDuringSave', () => {
+    let state = createEditorState({ initial: LOADED, initialNotice: null })
+    state = articleEditorReducer(state, { type: 'mutation-started', pending: 'saving', submitted: state.fields })
+    state = articleEditorReducer(state, { type: 'image-inserted', media: PHOTO })
+    state = articleEditorReducer(state, { type: 'field-changed', field: 'bodyMarkdown', value: 'Gõ trong lúc lưu' })
+
+    state = articleEditorReducer(state, {
+      type: 'article-saved',
+      article: { value: draftArticle({ revision: 2, media: { [DRAWING.id]: DRAWING } }), etag: '"2"' },
+      notice: 'saved',
+    })
+
+    expect(state.media).toEqual({ [DRAWING.id]: DRAWING, [PHOTO.id]: PHOTO })
   })
 })

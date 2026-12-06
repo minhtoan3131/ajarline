@@ -575,6 +575,12 @@ textarea.admin-input {
   font-size: var(--admin-size-xs);
 }
 
+.admin-field-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .admin-input-mono {
   font-family: var(--admin-mono);
   font-size: var(--admin-size-sm);

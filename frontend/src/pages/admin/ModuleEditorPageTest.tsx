@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { renderAppRoute } from '../../app/testsupport/renderAppRoute'
+import { FIRST_MEDIA_PAGE_PATH, mediaPage, rasterMedia } from '../../features/admin-media/fixture/mediaAdminFixture'
 import { givenContentIndex } from '../../features/admin-content/fixture/contentIndexFixture'
 import {
   ARTICLE_ONE_ID,
@@ -256,5 +257,19 @@ describe('ModuleEditorPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('còn bài viết')
     expect(screen.getByTestId('location')).toHaveTextContent(EDIT_ROUTE)
+  })
+
+  it('insertImage_ShouldFillTheOverview_WhenAnImageIsPickedFromTheLibrary', async () => {
+    const image = rasterMedia()
+    givenLoaded(draftModule({ overviewMarkdown: null }))
+      .on('GET', FIRST_MEDIA_PAGE_PATH, jsonResponse(200, mediaPage(image)))
+      .install()
+    const user = userEvent.setup()
+    renderAppRoute(EDIT_ROUTE)
+
+    await user.click(await screen.findByRole('button', { name: 'Chèn ảnh' }))
+    await user.click(await screen.findByRole('button', { name: 'Chọn ảnh: Bàn làm việc có đèn' }))
+
+    expect(screen.getByLabelText('Giới thiệu (overview)')).toHaveValue(`![Bàn làm việc có đèn](media:${image.id})\n\n`)
   })
 })

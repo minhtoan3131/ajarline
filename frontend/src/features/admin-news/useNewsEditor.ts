@@ -17,6 +17,7 @@ export interface NewsEditorController {
   changeField(field: NewsTextField, value: string): void
   changeTopics(topicIds: string[]): void
   changeCover(cover: MediaRef | null): void
+  addImage(media: MediaRef): void
   save(): Promise<void>
   reload(): Promise<void>
   publish(): Promise<void>
@@ -103,6 +104,7 @@ export function useNewsEditor(
     changeField: (field, value) => dispatch({ type: 'field-changed', field, value }),
     changeTopics: (topicIds) => dispatch({ type: 'topics-changed', topicIds }),
     changeCover: (cover) => dispatch({ type: 'cover-changed', cover }),
+    addImage: (media) => dispatch({ type: 'image-inserted', media }),
     save,
     reload,
     publish: () => changePublication('publish'),

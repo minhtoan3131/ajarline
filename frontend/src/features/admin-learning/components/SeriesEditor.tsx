@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { EditorDeleteControl } from '../../admin-content/components/EditorDeleteControl'
 import { EditorField } from '../../admin-content/components/EditorField'
+import { MarkdownField } from '../../admin-content/components/MarkdownField'
 import {
   PublicationBadge,
   PublicationControls,
@@ -136,7 +137,12 @@ export function SeriesEditor({ initial, initialNotice, onCreated, onRemoved }: S
             onChange={editor.changeTopics}
             onRetry={topicList.reload}
           />
-          <EditorField label="Giới thiệu (overview)" {...fieldProps('overviewMarkdown')} rows={12} monospace />
+          <MarkdownField
+            label="Giới thiệu (overview)"
+            {...fieldProps('overviewMarkdown')}
+            rows={12}
+            disabled={state.pending !== null}
+          />
         </section>
         {series !== null && (
           <>

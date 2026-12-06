@@ -3,6 +3,7 @@ import { useDeferredValue, useId, useState } from 'react'
 import { EditorDeleteControl } from '../../admin-content/components/EditorDeleteControl'
 import { EditorField } from '../../admin-content/components/EditorField'
 import { FullPreviewOverlay } from '../../admin-content/components/FullPreviewOverlay'
+import { MarkdownField } from '../../admin-content/components/MarkdownField'
 import { PublicationBadge, PublicationControls, PublicationHint } from '../../admin-content/components/PublicationControls'
 import { SaveStatus } from '../../admin-content/components/SaveStatus'
 import { TopicPicker } from '../../admin-content/components/TopicPicker'
@@ -166,19 +167,25 @@ export function NewsEditor({ initial, initialNotice, onCreated, onRemoved }: New
               onChange={editor.changeTopics}
               onRetry={topicList.reload}
             />
-            <EditorField label="Nội dung Markdown" {...fieldProps('bodyMarkdown')} rows={24} monospace />
+            <MarkdownField
+              label="Nội dung Markdown"
+              {...fieldProps('bodyMarkdown')}
+              rows={24}
+              disabled={state.pending !== null}
+              onImageInserted={editor.addImage}
+            />
           </section>
           <section className="article-editor-preview" aria-label="Xem trước trực tiếp">
             <p className="article-editor-preview-label">{PREVIEW_LABEL}</p>
             <div className="article-editor-preview-body">
-              <NewsPreview fields={previewFields} />
+              <NewsPreview fields={previewFields} media={state.media} />
             </div>
           </section>
         </div>
       </form>
       {previewOpen && (
         <FullPreviewOverlay title="Xem trước tin" onClose={() => setPreviewOpen(false)}>
-          <NewsPreview fields={state.fields} />
+          <NewsPreview fields={state.fields} media={state.media} />
         </FullPreviewOverlay>
       )}
     </>

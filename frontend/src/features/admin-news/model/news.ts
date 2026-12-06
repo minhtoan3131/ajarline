@@ -1,4 +1,5 @@
 import { sameIds, type PublicationStatus } from '../../admin-content/model/article'
+import type { MediaDictionary } from '../../../shared/media/mediaDictionary'
 import { sameMedia, type MediaRef } from '../../../shared/media/mediaRef'
 
 /** The source of a News item on the wire. All three keys are always present. */
@@ -32,6 +33,8 @@ export interface NewsAdminDetail extends NewsEditable {
   updatedAt: string
   /** The cover to show in the form. Read-only: a PUT body has no such key. */
   cover: MediaRef | null
+  /** The images of the body, for the preview. Read-only: a PUT body has no such key. */
+  media: MediaDictionary
 }
 
 /** Values the editor lets the Admin change. Optional text is an empty string here. */

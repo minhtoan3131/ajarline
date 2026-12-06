@@ -90,4 +90,29 @@ describe('toNewsEditorFailure', () => {
   it('toNewsEditorFailure_ShouldReturnSessionExpired_WhenStatusIs401', () => {
     expect(toNewsEditorFailure(apiError(401, 'AUTHENTICATION_REQUIRED'))).toEqual({ kind: 'session-expired' })
   })
+
+  it('toNewsEditorFailure_ShouldPointAtBody_WhenAnImageIsNotInTheLibrary', () => {
+    const error = new ApiError(
+      422,
+      {
+        code: 'VALIDATION_FAILED',
+        requestId: 'r',
+        errors: [{ field: 'bodyMarkdown', code: 'MEDIA_NOT_FOUND', message: 'media:abc' }],
+      },
+      null,
+    )
+
+    expect(toNewsEditorFailure(error)).toEqual({
+      kind: 'field',
+      field: 'bodyMarkdown',
+      message: 'Ảnh không còn trong thư viện: media:abc.',
+    })
+  })
+
+  it('toNewsEditorFailure_ShouldShowAGeneralMessage_WhenAnImageHasNoAlt', () => {
+    const error = new ApiError(422, { code: 'CONTENT_IMAGE_ALT_REQUIRED', detail: 'media:abc', requestId: 'req-1' }, null)
+
+    expect(toNewsEditorFailure(error)).toMatchObject({ kind: 'general' })
+    expect(toNewsEditorFailure(error)).toHaveProperty('message', expect.stringContaining('mô tả (alt)'))
+  })
 })

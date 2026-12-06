@@ -30,6 +30,7 @@ export function draftSeries(changes: Partial<SeriesAdminDetail> = {}): SeriesAdm
     createdAt: '2026-11-18T02:00:00Z',
     updatedAt: '2026-11-18T02:00:00Z',
     modules: [],
+    media: {},
     ...changes,
   }
 }
@@ -112,6 +113,7 @@ export function draftModule(changes: Partial<ModuleAdminDetail> = {}): ModuleAdm
     createdAt: '2026-11-18T02:00:00Z',
     updatedAt: '2026-11-18T02:00:00Z',
     articles: [],
+    media: {},
     ...changes,
   }
 }

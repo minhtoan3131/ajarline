@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, ReactNode, Ref } from 'react'
 
 export interface EditorFieldProps {
   id: string
@@ -10,10 +10,26 @@ export interface EditorFieldProps {
   readOnly?: boolean
   rows?: number
   monospace?: boolean
+  /** Reaches the `<textarea>`. It has no effect on a one-line field. */
+  inputRef?: Ref<HTMLTextAreaElement>
+  /** Buttons that act on the field. They sit between the label and the control. */
+  toolbar?: ReactNode
 }
 
 /** A text input or textarea with its label, hint and error message. Without `rows` it is one line. */
-export function EditorField({ id, label, value, error, onChange, hint, readOnly = false, rows, monospace = false }: EditorFieldProps) {
+export function EditorField({
+  id,
+  label,
+  value,
+  error,
+  onChange,
+  hint,
+  readOnly = false,
+  rows,
+  monospace = false,
+  inputRef,
+  toolbar,
+}: EditorFieldProps) {
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const describedBy = [hint === undefined ? null : hintId, error === null ? null : errorId]
@@ -32,10 +48,11 @@ export function EditorField({ id, label, value, error, onChange, hint, readOnly 
   return (
     <div className="admin-field">
       <label htmlFor={id}>{label}</label>
+      {toolbar !== undefined && <div className="admin-field-toolbar">{toolbar}</div>}
       {rows === undefined ? (
         <input type="text" {...control} />
       ) : (
-        <textarea rows={rows} spellCheck={!monospace} {...control} />
+        <textarea ref={inputRef} rows={rows} spellCheck={!monospace} {...control} />
       )}
       {hint !== undefined && (
         <p id={hintId} className="admin-field-hint">

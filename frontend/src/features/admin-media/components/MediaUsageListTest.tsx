@@ -43,11 +43,14 @@ describe('MediaUsageList', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('render_ShouldShowPlainTitle_WhenKindHasNoPageYet', () => {
+  it('render_ShouldLinkAnImageInATextToTheContentListFilteredByItsTitle_WhenImageIsInTheBodyOfAContent', () => {
     renderList([{ kind: 'BODY', contentId: 'content-2', topicId: null, title: 'Một bài viết' }])
 
-    expect(screen.getByText('Một bài viết')).toBeInTheDocument()
-    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Một bài viết' })).toHaveAttribute(
+      'href',
+      contentIndexPath({ ...NO_FILTER, q: 'Một bài viết' }),
+    )
+    expect(screen.getByText('Trong bài')).toBeInTheDocument()
   })
 
   it('render_ShouldSayThereIsNoUse_WhenThereAreNoUsages', () => {

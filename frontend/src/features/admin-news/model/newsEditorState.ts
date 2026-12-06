@@ -1,4 +1,5 @@
 import type { PublicationState, Versioned } from '../../admin-content/model/article'
+import { EMPTY_MEDIA, type MediaDictionary } from '../../../shared/media/mediaDictionary'
 import type { MediaRef } from '../../../shared/media/mediaRef'
 import type { EditorNotice, PendingMutation } from '../../admin-content/model/articleEditorState'
 import {
@@ -20,6 +21,8 @@ export interface NewsEditorState {
   current: Versioned<NewsAdminDetail> | null
   baseline: NewsFields
   fields: NewsFields
+  /** The images the preview can draw: those of the saved News item, and those the Admin just inserted. Not a form value. */
+  media: MediaDictionary
   pending: PendingMutation | null
   submitted: NewsFields | null
   failure: NewsEditorFailure | null
@@ -30,6 +33,7 @@ export type NewsEditorAction =
   | { type: 'field-changed'; field: NewsTextField; value: string }
   | { type: 'topics-changed'; topicIds: string[] }
   | { type: 'cover-changed'; cover: MediaRef | null }
+  | { type: 'image-inserted'; media: MediaRef }
   | { type: 'mutation-started'; pending: PendingMutation; submitted: NewsFields | null }
   | { type: 'news-saved'; news: Versioned<NewsAdminDetail>; notice: EditorNotice }
   | { type: 'news-reloaded'; news: Versioned<NewsAdminDetail> }
@@ -47,6 +51,7 @@ export function createNewsEditorState({ initial, initialNotice }: NewsEditorStar
     current: initial,
     baseline: fields,
     fields,
+    media: initial?.value.media ?? EMPTY_MEDIA,
     pending: null,
     submitted: null,
     failure: null,
@@ -92,6 +97,8 @@ export function newsEditorReducer(state: NewsEditorState, action: NewsEditorActi
         failure: answersFailure(state.failure, 'cover') ? null : state.failure,
         notice: null,
       }
+    case 'image-inserted':
+      return { ...state, media: { ...state.media, [action.media.id.toLowerCase()]: action.media } }
     case 'mutation-started':
       return { ...state, pending: action.pending, submitted: action.submitted, failure: null, notice: null }
     case 'news-saved': {
@@ -103,6 +110,8 @@ export function newsEditorReducer(state: NewsEditorState, action: NewsEditorActi
         current: action.news,
         baseline: canonical,
         fields: untouched ? canonical : state.fields,
+        // An image inserted while the request ran is not in the saved version yet. Keep it for the preview.
+        media: untouched ? action.news.value.media : { ...state.media, ...action.news.value.media },
         pending: null,
         submitted: null,
         notice: action.notice,
@@ -115,6 +124,7 @@ export function newsEditorReducer(state: NewsEditorState, action: NewsEditorActi
         current: action.news,
         baseline: canonical,
         fields: canonical,
+        media: action.news.value.media,
         pending: null,
         submitted: null,
         failure: null,
