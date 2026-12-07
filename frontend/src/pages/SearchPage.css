@@ -365,9 +365,13 @@
   z-index: -1;
   background: url("../shared/assets/night-grain.svg") top left repeat, var(--reader-night);
   box-shadow: 0 14px 24px -18px rgba(0, 0, 0, calc(0.7 * var(--p)));
-  /* Solid from the first step, so nothing shows through; it spreads to the
-     right together with the box. The negative bottom keeps the shadow. */
-  clip-path: inset(0 calc((100% - var(--slot-width) - (100% - var(--reader-shell)) / 2) * (1 - var(--p))) -30px 0);
+  /* Solid under the box from the first step, so nothing shows through; it
+     spreads to the right together with the box and fades out past it, so no
+     hard edge cuts across the scene. no-clip keeps the shadow. */
+  --edge-left: calc(var(--slot-width) + (100% - var(--reader-shell)) / 2);
+  --edge: calc(var(--edge-left) + (100% - var(--edge-left)) * var(--p));
+  mask-image: linear-gradient(to right, #000 var(--edge), transparent calc(var(--edge) + 160px));
+  mask-clip: no-clip;
   pointer-events: none;
 }
 
