@@ -43,8 +43,9 @@ public class OpenApiConfiguration {
     @Bean
     OpenApiCustomizer apiResponsePolicyDocumentation() {
         return openApi -> {
+            // readAll also adds the schemas that ApiProblem refers to, such as ApiFieldError.
             ModelConverters.getInstance()
-                    .read(ApiProblem.class)
+                    .readAll(ApiProblem.class)
                     .forEach(openApi.getComponents()::addSchemas);
 
             openApi.getPaths().forEach((path, pathItem) ->

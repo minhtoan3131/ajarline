@@ -159,6 +159,18 @@ class ApiDocumentationIT {
     }
 
     @Test
+    void openApi_ShouldDefineEveryReferencedSchema_WhenDocumentIsGenerated()
+            throws Exception {
+        JsonNode document = openApiDocument();
+        Set<String> referenced = new HashSet<>();
+        collectSchemaRefs(document, referenced);
+
+        assertThat(referenced).isNotEmpty();
+        assertThat(document.get("components").get("schemas").propertyNames())
+                .containsAll(referenced);
+    }
+
+    @Test
     void openApi_ShouldExposeSearchErrors_WhenDocumentIsGenerated()
             throws Exception {
         JsonNode search = operation(
@@ -739,6 +751,23 @@ class ApiDocumentationIT {
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build()) {
             return client.send(request, HttpResponse.BodyHandlers.ofString());
+        }
+    }
+
+    private static void collectSchemaRefs(JsonNode node, Set<String> names) {
+        String prefix = "#/components/schemas/";
+        if (node.isObject()) {
+            node.properties().forEach(property -> {
+                JsonNode value = property.getValue();
+                if (property.getKey().equals("$ref") && value.isString()
+                        && value.asString().startsWith(prefix)) {
+                    names.add(value.asString().substring(prefix.length()));
+                } else {
+                    collectSchemaRefs(value, names);
+                }
+            });
+        } else if (node.isArray()) {
+            node.forEach(element -> collectSchemaRefs(element, names));
         }
     }
 
