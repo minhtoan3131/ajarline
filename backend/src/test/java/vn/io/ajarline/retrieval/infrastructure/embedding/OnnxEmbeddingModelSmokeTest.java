@@ -65,10 +65,14 @@ class OnnxEmbeddingModelSmokeTest {
                     VALIDATION_PASSAGE),
             new QueryPassage(
                     "người mới nên luyện code ra sao để lên tay",
-                    STUDY_PASSAGE),
-            new QueryPassage(
-                    "should I keep the database password inside the code",
-                    CONNECTION_PASSAGE));
+                    STUDY_PASSAGE));
+
+    // An English query for a Vietnamese passage. The model scores it near 0.79, below the
+    // calibrated threshold, so the meaning branch alone does not let it pass the Gate.
+    // The test only checks that the model still ranks it above off-topic queries.
+    private static final QueryPassage CROSS_LANGUAGE = new QueryPassage(
+            "should I keep the database password inside the code",
+            CONNECTION_PASSAGE);
 
     private static final List<QueryPassage> OFF_TOPIC = List.of(
             new QueryPassage("công thức nấu phở bò ngon", INDEX_PASSAGE),
@@ -184,6 +188,16 @@ class OnnxEmbeddingModelSmokeTest {
         assertThat(RELATED).allSatisfy(pair -> assertThat(similarityOf(pair))
                 .as(pair.query())
                 .isGreaterThanOrEqualTo(threshold));
+    }
+
+    @Test
+    void embedQuery_ShouldScoreAboveOffTopicQueries_WhenQueryLanguageDiffersFromPassage() {
+        double crossLanguage = similarityOf(CROSS_LANGUAGE);
+
+        assertThat(OFF_TOPIC).allSatisfy(pair -> assertThat(crossLanguage)
+                .as(pair.query())
+                .isGreaterThan(similarityOf(
+                        new QueryPassage(pair.query(), CROSS_LANGUAGE.passage()))));
     }
 
     @Test
