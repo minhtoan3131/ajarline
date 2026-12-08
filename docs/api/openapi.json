@@ -10693,13 +10693,13 @@
       "CsrfToken": {
         "type": "object",
         "properties": {
-          "headerName": {
-            "type": "string"
-          },
           "parameterName": {
             "type": "string"
           },
           "token": {
+            "type": "string"
+          },
+          "headerName": {
             "type": "string"
           }
         }
@@ -10904,6 +10904,19 @@
         "required": [
           "concepts"
         ]
+      },
+      "ApiFieldError": {
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
       },
       "ApiProblem": {
         "properties": {
