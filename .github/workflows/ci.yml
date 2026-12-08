@@ -32,11 +32,31 @@ jobs:
           java-version: "25"
           cache: maven
 
-      # The media tests call the libvips command line tools.
+      # The media tests call the libvips command line tools. The .deb files are kept in
+      # the cache, because the Ubuntu mirror of the runner is sometimes slow. If GitHub
+      # updates the runner image and the install fails, raise the version in the key.
+      - name: Restore libvips packages
+        id: libvips-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/libvips-debs
+          key: libvips-debs-ubuntu-24.04-v1
+
+      # A mirror that does not answer is given up after 10 seconds, not 30.
+      - name: Download libvips packages
+        if: steps.libvips-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/libvips-debs/partial
+          sudo apt-get -o Acquire::http::Timeout=10 update
+          sudo apt-get install -y --no-install-recommends --download-only \
+            -o Acquire::http::Timeout=10 -o Dir::Cache::archives="$HOME/libvips-debs" \
+            libvips-tools
+          sudo rm -rf ~/libvips-debs/partial ~/libvips-debs/lock
+          sudo chown -R "$USER" ~/libvips-debs
+
       - name: Install libvips
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libvips-tools
+          sudo apt-get install -y --no-install-recommends ~/libvips-debs/*.deb
           vips --version
 
       # All *Test, then all *IT. The integration tests start PostgreSQL with pgvector
