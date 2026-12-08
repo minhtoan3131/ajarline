@@ -54,8 +54,11 @@ jobs:
           sudo rm -rf ~/libvips-debs/partial ~/libvips-debs/lock
           sudo chown -R "$USER" ~/libvips-debs
 
+      # The copy in the apt cache stops apt from downloading the same packages again
+      # when the step above has just run apt-get update.
       - name: Install libvips
         run: |
+          sudo cp ~/libvips-debs/*.deb /var/cache/apt/archives/
           sudo apt-get install -y --no-install-recommends ~/libvips-debs/*.deb
           vips --version
 
