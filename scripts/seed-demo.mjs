@@ -105,7 +105,7 @@ async function ensureTopics(session, topics) {
       continue
     }
     const created = await session.send('POST', '/api/admin/v1/topics', {
-      body: { slug: topic.slug, name: topic.name, description: topic.description, active: true },
+      body: { slug: topic.slug, name: topic.name, description: topic.description, active: true, pictureMediaId: null },
     })
     ids.set(topic.slug, created.id)
     counts.created += 1
@@ -200,6 +200,7 @@ async function main() {
         slug: series.slug,
         summary: series.summary,
         overviewMarkdown: markdown(series.overviewMarkdown),
+        coverMediaId: null,
         topicIds: topicIdsOf(topicIds, series.topics),
       },
     )
@@ -248,6 +249,7 @@ async function main() {
         summary: item.summary,
         bodyMarkdown: markdown(item.bodyMarkdown),
         source: item.source,
+        coverMediaId: null,
         topicIds: topicIdsOf(topicIds, item.topics),
       },
     )
