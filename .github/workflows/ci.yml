@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MODEL_REVISION: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+  MODEL_DIR: model/downloads/multilingual-e5-small
+
+jobs:
+  backend:
+    name: Backend (unit, integration, model smoke)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      # The media tests call the libvips command line tools.
+      - name: Install libvips
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvips-tools
+          vips --version
+
+      # All *Test, then all *IT. The integration tests start PostgreSQL with pgvector
+      # through Testcontainers, using the Docker of the runner.
+      - name: Run unit and integration tests
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      # The model files are not in Git. They are downloaded once per revision and kept
+      # in the cache. The checksums come from model/multilingual-e5-small.json.
+      - name: Restore embedding model
+        id: model-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.MODEL_DIR }}
+          key: e5-small-${{ env.MODEL_REVISION }}
+
+      - name: Download embedding model
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$MODEL_DIR"
+          cd "$MODEL_DIR"
+          base="https://huggingface.co/intfloat/multilingual-e5-small/resolve/$MODEL_REVISION/onnx"
+          curl -fsSL --retry 3 -o model.onnx "$base/model.onnx"
+          curl -fsSL --retry 3 -o tokenizer.json "$base/tokenizer.json"
+
+      - name: Check model checksums
+        run: |
+          python3 - <<'EOF'
+          import json
+          manifest = json.load(open("model/multilingual-e5-small.json"))
+          lines = [f"{f['sha256']}  {f['path']}" for f in manifest["files"]]
+          open("model.sha256", "w").write("\n".join(lines) + "\n")
+          EOF
+          cd "$MODEL_DIR" && sha256sum --check "$GITHUB_WORKSPACE/model.sha256"
+
+      - name: Run model smoke test
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress test -Pmodel-smoke
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: |
+            backend/target/surefire-reports
+            backend/target/failsafe-reports
+          retention-days: 7
+
+  frontend:
+    name: Frontend (type check, build, tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check and build
+        run: npm run build
+
+      - name: Run tests
+        run: npm test

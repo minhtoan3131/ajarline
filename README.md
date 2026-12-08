@@ -1,5 +1,7 @@
 # Ajarline
 
+[![CI](https://github.com/minhtoan7868/ajarline/actions/workflows/ci.yml/badge.svg)](https://github.com/minhtoan7868/ajarline/actions/workflows/ci.yml)
+
 [![Java 25](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
 [![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
@@ -368,6 +370,11 @@ npm --prefix frontend test
 - Lệnh cuối: test frontend bằng Vitest và Testing Library.
 
 Cả hai script Maven nhận tên lớp hoặc phương thức để chạy riêng, ví dụ `scripts/mvn-verify.sh PublicSearchApiIT`.
+
+Mỗi lần push lên `main`, [GitHub Actions](https://github.com/minhtoan7868/ajarline/actions/workflows/ci.yml) chạy lại toàn bộ trên một máy Linux sạch ([`ci.yml`](.github/workflows/ci.yml)), chia thành hai job chạy song song:
+
+- **Backend**: unit test, integration test, rồi tải model embedding theo đúng revision, kiểm checksum và chạy test khói của model thật (`-Pmodel-smoke`).
+- **Frontend**: kiểm kiểu TypeScript, build và chạy Vitest.
 
 ## Trạng thái và giới hạn
 
