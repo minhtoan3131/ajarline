@@ -2,10 +2,12 @@ package vn.io.ajarline.content.infrastructure.persistence;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import vn.io.ajarline.content.contract.ContentType;
 import vn.io.ajarline.support.PostgreSqlTestConfiguration;
@@ -31,6 +33,15 @@ class NewsPersistenceIT {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    // Runs inside the test transaction, so the delete is rolled back with the test.
+    @BeforeEach
+    void removeRowsLeftByOtherTests() {
+        jdbcTemplate.update("DELETE FROM content_item");
+    }
 
     @Test
     @Transactional
