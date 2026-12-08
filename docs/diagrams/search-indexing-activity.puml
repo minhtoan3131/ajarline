@@ -1,0 +1,38 @@
+@startuml search-indexing-activity
+
+title Cập nhật chỉ mục khi nội dung thay đổi
+
+|Biên tập viên|
+start
+:Lưu, sửa hoặc xuất bản bài;
+
+|Hệ thống nội dung|
+:Lưu thay đổi nội dung;
+:Ghi yêu cầu cập nhật chỉ mục;
+note right
+  Cùng một giao dịch với thay đổi nội dung:
+  thay đổi bị hủy thì yêu cầu cũng bị hủy
+end note
+
+|Tiến trình chạy nền|
+:Nhận yêu cầu đến hạn\n(kiểm tra mỗi 2 giây);
+repeat
+  :Phân tích bài theo\ncấu trúc Markdown;
+  :Lưu chỉ mục từ khóa và\ndanh sách tên kỹ thuật;
+  note right: Từ đây bài đã tìm được bằng từ khóa
+  :Chia bài thành các đoạn\nngắn theo heading;
+  :Chuyển mỗi đoạn thành\nvector ý nghĩa;
+  backward :Chờ 5 giây, 30 giây\nhoặc 2 phút;
+repeat while (lỗi và còn lượt thử?\n(tối đa 4 lần)) is (có) not (không)
+
+if (tạo vector thành công?) then (có)
+  :Lưu vector, đánh dấu sẵn sàng;
+  note right: Bài tìm được bằng cả từ khóa và ý nghĩa
+else (không)
+  :Đánh dấu hoàn tất một phần;
+  note right: Bài chỉ tìm được bằng từ khóa
+endif
+
+stop
+
+@enduml

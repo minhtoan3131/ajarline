@@ -1,0 +1,52 @@
+@startuml search-query-activity
+
+title Trả lời một câu tìm kiếm
+
+|Người đọc|
+start
+:Nhập câu tìm kiếm,\nchọn loại nội dung;
+
+|Hệ thống tìm kiếm|
+:Phân tích câu: tách từ, nhận ra
+tên kỹ thuật và ý định
+("học từ đầu", "mới nhất");
+
+if (câu có từ để tìm?) then (có)
+  :Lấy danh sách bài đang công khai,\nđúng loại đã chọn;
+
+  fork
+    :Tìm theo từ khóa, kèm cách\ngọi tương đương Việt–Anh;
+  fork again
+    :Tìm theo ý nghĩa: so câu hỏi\nvới từng đoạn văn;
+  end fork
+  note right
+    Một cách tìm bị lỗi thì
+    dùng kết quả của cách còn lại
+  end note
+
+  :Gộp hai danh sách theo thứ hạng;
+  :Tinh chỉnh thứ tự theo tên kỹ thuật\nvà ý định của câu hỏi;
+
+  repeat :Xét bài tiếp theo;
+    if (đủ bằng chứng liên quan?) then (đủ)
+      :Giữ lại;
+    else (không đủ)
+      :Loại bỏ;
+    endif
+  repeat while (còn bài chưa xét?) is (còn) not (hết)
+
+  :Lấy nội dung mới nhất,\nkiểm tra lại trạng thái công khai;
+else (không)
+endif
+
+if (còn bài phù hợp?) then (có)
+  :Trả danh sách kết quả theo trang;
+else (không)
+  :Báo không có kết quả phù hợp;
+endif
+
+|Người đọc|
+:Xem kết quả;
+stop
+
+@enduml
